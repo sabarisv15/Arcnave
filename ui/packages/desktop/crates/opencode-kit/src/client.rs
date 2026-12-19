@@ -310,6 +310,14 @@ pub(crate) fn base64_into(input: &[u8], out: &mut Vec<u8>) {
     out.truncate(start + written);
 }
 
+#[allow(clippy::disallowed_methods)]
+fn env_remote_files() -> bool {
+    let check = |k: &str| {
+        std::env::var(k).ok().is_some_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "1" | "true" | "yes"))
+    };
+    check("ARCNAVE_REMOTE_FILES") || check("OPENCODE_REMOTE_FILES")
+}
+
 impl Server {
     /// Interrupt only sleeping stream retries; healthy streams stay connected.
     pub fn wake_reconnects() { worker::wake_reconnects(); }
@@ -323,13 +331,13 @@ impl Server {
         let auth = password
             .filter(|p| !p.is_empty())
             .map(|p| format!("Basic {}", base64(format!("opencode:{p}").as_bytes())));
-        Server { agent: std::sync::Arc::new(std::sync::OnceLock::new()), transport: std::sync::Arc::default(), base: clean, auth, media_refs: false, remote_files: false, scope: None }
+        Server { agent: std::sync::Arc::new(std::sync::OnceLock::new()), transport: std::sync::Arc::default(), base: clean, auth, media_refs: false, remote_files: env_remote_files(), scope: None }
     }
 
     /// `base` with no password (not even the environment's), for a caller that brings its own.
     pub fn anonymous(base: &str) -> Server {
         let clean = base.trim_end_matches('/').to_owned();
-        Server { agent: std::sync::Arc::new(std::sync::OnceLock::new()), transport: std::sync::Arc::default(), base: clean, auth: None, media_refs: false, remote_files: false, scope: None }
+        Server { agent: std::sync::Arc::new(std::sync::OnceLock::new()), transport: std::sync::Arc::default(), base: clean, auth: None, media_refs: false, remote_files: env_remote_files(), scope: None }
     }
 
     /// Joins `self.base` (without surrounding whitespace, `#fragment`, or trailing `/`) with
