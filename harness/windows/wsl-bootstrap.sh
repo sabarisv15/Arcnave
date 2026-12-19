@@ -3,9 +3,9 @@
 # Installs:
 #   1. Linux Bubblewrap sandbox + OCR (English/Tamil) + PDF/Office tools
 #   2. Pinned Python packages from specs/requirements-core.txt
-#   3. Official OpenCode V2 CLI & Server (https://opencode.ai/v2/install)
+#   3. ArcNave runtime engine
 #   4. Harness config, per-session sandbox plugin, and all skills
-#   5. OpenCode V2 background service configuration (127.0.0.1:49374)
+#   5. ArcNave background service configuration (127.0.0.1:49374)
 set -euo pipefail
 
 BUNDLE_DIR="${1:?Usage: wsl-bootstrap.sh <bundle_dir> [vllm|adaption] [base_url] [api_key]}"
@@ -58,9 +58,9 @@ else
   pip3 install --user -r "$BUNDLE_DIR/specs/requirements-core.txt"
 fi
 
-echo "[3/5] Installing official OpenCode V2 CLI & Server..."
+echo "[3/5] Installing ArcNave runtime engine..."
 if command -v opencode >/dev/null 2>&1; then
-  echo "[3/5] OpenCode already installed: $(opencode --version 2>/dev/null || echo ok)"
+  echo "[3/5] ArcNave runtime already installed: $(opencode --version 2>/dev/null || echo ok)"
 else
   curl -fsSL https://opencode.ai/v2/install | bash
   export PATH="$HOME/.opencode/bin:$HOME/.local/bin:$PATH"
@@ -81,7 +81,7 @@ case "$PROVIDER_MODE" in
   *)        bash "$BUNDLE_DIR/sandbox/install.sh" --vllm --skip-opencode ;;
 esac
 
-echo "[5/5] Configuring OpenCode V2 background server & per-session isolation..."
+echo "[5/5] Configuring ArcNave background server & per-session isolation..."
 mkdir -p "$HOME/.config/opencode"
 ENV_FILE="$HOME/.config/opencode/env.sh"
 cat > "$ENV_FILE" <<'EOF'
@@ -123,7 +123,7 @@ fi
 chmod 600 "$ENV_FILE"
 
 echo ""
-echo "[verify] OpenCode version : $(opencode --version 2>/dev/null || echo 'check PATH')"
+echo "[verify] Engine version   : $(opencode --version 2>/dev/null || echo 'check PATH')"
 echo "[verify] Bubblewrap       : $(bwrap --version 2>/dev/null || echo 'missing')"
 echo "[verify] Tesseract OCR    : $(tesseract --version 2>/dev/null | head -n 1 || echo 'missing')"
 echo "[verify] Python libraries : $(python3 -c 'import fitz, pdfplumber, openpyxl, docx, pptx; print("OK")' 2>/dev/null || echo 'check pip')"

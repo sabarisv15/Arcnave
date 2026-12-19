@@ -1,5 +1,5 @@
 # One-Click Windows Installer for ArcNave General Harness
-# Sets up: WSL2 Ubuntu Sandbox (Bubblewrap) + OpenCode V2 Harness + Web/Desktop UI
+# Sets up: WSL2 Ubuntu Sandbox (Bubblewrap) + ArcNave Harness + Web/Desktop UI
 param(
     [ValidateSet("", "muse15", "vllm", "adaption")]
     [string]$Provider = "",
@@ -43,7 +43,7 @@ function Create-Shortcut([string]$ShortcutPath, [string]$TargetPath, [string]$Wo
 
 Write-Host "=================================================================" -ForegroundColor Green
 Write-Host "  ArcNave General Harness - Windows One-Click Installer" -ForegroundColor Green
-Write-Host "  Includes: Linux Sandbox (WSL2+bwrap) + OpenCode V2 + UI" -ForegroundColor Green
+Write-Host "  Includes: Linux Sandbox (WSL2+bwrap) + ArcNave Engine + UI" -ForegroundColor Green
 Write-Host "=================================================================" -ForegroundColor Green
 
 # 1. Verify WSL2 + Ubuntu
@@ -109,7 +109,7 @@ if ($Provider -eq "adaption") {
 }
 
 # 3. Copy workspace folder & run WSL bootstrapper
-Write-Step "Step 3/5: Installing Sandbox, OpenCode V2 Engine, OCR & Skills inside WSL2..."
+Write-Step "Step 3/5: Installing Sandbox, ArcNave Engine, OCR & Skills inside WSL2..."
 if (-not (Test-Path $WorkspaceWin)) {
     New-Item -ItemType Directory -Path $WorkspaceWin -Force | Out-Null
 }
@@ -144,20 +144,20 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
-# 4. Optional official OpenCode Windows Desktop App UI
+# 4. Optional ArcNave Desktop App UI
 Write-Step "Step 4/5: UI Setup (ArcNave Web UI + Optional Windows Desktop App)"
 Write-Host "ArcNave Web UI is ready automatically (opens in Chrome/Edge via Start-ArcNave-UI.bat)." -ForegroundColor Green
 
 $wantDesktop = $InstallDesktopApp.IsPresent
 if (-not $wantDesktop -and -not $NonInteractive) {
-    $ans = Read-Host "Also download & install official OpenCode Windows Desktop App (159 MB)? (y/N)"
+    $ans = Read-Host "Also download & install ArcNave Desktop App (159 MB)? (y/N)"
     if ($ans -match "^[Yy]") { $wantDesktop = $true }
 }
 if ($wantDesktop) {
     $desktopInstaller = Join-Path $env:TEMP "opencode-desktop-win-x64.exe"
-    Write-Host "Downloading official OpenCode V2 Desktop App..." -ForegroundColor Cyan
+    Write-Host "Downloading ArcNave Desktop App..." -ForegroundColor Cyan
     Invoke-WebRequest -Uri "https://opencode.ai/update/api/latest/desktop/opencode/opencode-desktop-win-x64.exe" -OutFile $desktopInstaller
-    Write-Host "Launching official OpenCode Desktop installer..." -ForegroundColor Cyan
+    Write-Host "Launching ArcNave Desktop installer..." -ForegroundColor Cyan
     Start-Process -FilePath $desktopInstaller -Wait
 }
 

@@ -41,7 +41,7 @@ fn apply_card_surface_in(
         return box_el;
     }
     // White on white needs the same full outline on the start page and in chat.
-    if p.lagoon_light && !p.forced {
+    if p.arcnave_light && !p.forced {
         let mut elevation = p.raised;
         elevation[0].y = 3.0;
         elevation[0].blur = 12.0;

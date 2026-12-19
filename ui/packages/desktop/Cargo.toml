@@ -1,7 +1,7 @@
 [workspace]
 resolver = "3"
 members = [
-    "crates/lagoon-icons",
+    "crates/arcnave-icons",
     "apps/desktop",
     "apps/desktop-library",
     "apps/desktop-thin",
@@ -124,7 +124,7 @@ rune-json = { git = "https://github.com/anomalyco/rune", rev = "0762f0724dee1661
 rune-markdown = { git = "https://github.com/anomalyco/rune", rev = "0762f0724dee1661040455f44d7d7178e71410d8" }
 rune-text = { git = "https://github.com/anomalyco/rune", rev = "0762f0724dee1661040455f44d7d7178e71410d8", default-features = false, features = ["text-full"] }
 rune-kit = { package = "rune-kit-core", git = "https://github.com/anomalyco/rune", rev = "0762f0724dee1661040455f44d7d7178e71410d8" }
-rune-theme-opencode = { package = "lagoon-icons", path = "crates/lagoon-icons" }
+rune-theme-opencode = { package = "arcnave-icons", path = "crates/arcnave-icons" }
 rune-i18n = { git = "https://github.com/anomalyco/rune", rev = "0762f0724dee1661040455f44d7d7178e71410d8" }
 procwatch = { git = "https://github.com/anomalyco/rune", rev = "0762f0724dee1661040455f44d7d7178e71410d8" }
 rune-knobs = { git = "https://github.com/anomalyco/rune", rev = "0762f0724dee1661040455f44d7d7178e71410d8" }

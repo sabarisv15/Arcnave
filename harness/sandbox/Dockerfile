@@ -71,7 +71,7 @@ RUN chmod +x \
 USER user
 WORKDIR /home/user/workspace
 
-# 5. Install OpenCode V2 CLI (pass --build-arg OPENCODE_INSTALL_MODE=offline with pre-copied binary for air-gapped builds)
+# 5. Install ArcNave CLI (pass --build-arg OPENCODE_INSTALL_MODE=offline with pre-copied binary for air-gapped builds)
 RUN if [ "$OPENCODE_INSTALL_MODE" = "online" ]; then \
       curl -fsSL https://opencode.ai/v2/install | bash; \
     else \

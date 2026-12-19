@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Per-Chat Isolated Bubblewrap Sandbox Launcher for OpenCode V2 General Harness
+# ArcNave Per-Chat Isolated Sandbox Launcher
 #
 # Guarantees:
 #   - Every run gets a BRAND-NEW OS-level Bubblewrap sandbox (--new-session --unshare-pid --die-with-parent)
-#   - Private writable /workspace/work, private /tmp, and private OpenCode session DB (XDG_DATA_HOME)
+#   - Private writable /workspace/work, private /tmp, and private ArcNave session DB (XDG_DATA_HOME)
 #   - Zero file or history leakage between chats
 #   - Input folder is mounted READ-ONLY at /workspace/work/evidence and /workspace/input
 #

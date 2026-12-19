@@ -228,7 +228,7 @@ fn rail(p: &Pal) -> El {
             .size(34.0, 32.0).center().radius(7.0).hover(p.hover).press(p.pressed)
             .child(icon(glyph, 18.0).color(p.text))
     };
-    col().key("lagoon-rail").pin(Some(11.0), Some(chrome().row_h + 9.0), None, Some(10.0)).w(34.0).gap(1.0)
+    col().key("arcnave-rail").pin(Some(11.0), Some(chrome().row_h + 9.0), None, Some(10.0)).w(34.0).gap(1.0)
         .child(button("rail-new", t!("command.session.new"), &ic::PLUS).on_press(|s: &mut App, tx: &mut Tx| s.new_session(tx)))
         .child(button("rail-home", t!("home.title"), &pinned_area::SESSIONS_STACK).on_press(|s: &mut App, tx: &mut Tx| { s.toggle_home(tx); }))
         .child(button("rail-search", t!("command.session.search"), &ic::MAGNIFYING_GLASS).on_press(App::open_session_search))

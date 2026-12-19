@@ -24,7 +24,7 @@ pub struct Pal {
     /// builds a new palette, and what memoizes on the theme keys on both.
     pub generation: u64,
     pub bg_base: Color,
-    pub lagoon_light: bool,
+    pub arcnave_light: bool,
     pub bg_deep: Color,
     pub layer1: Color,
     pub layer2: Color,
@@ -462,10 +462,10 @@ fn resolve_color(t: &Theme, fallback: &OnceCell<Option<Theme>>, dark: bool, name
 fn build(theme: usize, generation: u64, dark: bool, raised: bool, readable: bool, active_sel: crate::field_selection::ActiveSelection) -> Pal {
     let (t, fell_back) = load_theme(theme, dark).unwrap_or_else(|| (fallback_theme(dark), true));
     let fallback = OnceCell::new();
-    let lagoon_light = !dark && crate::themes::all().get(theme).is_some_and(|i| i.name.eq_ignore_ascii_case("ArcNave"));
+    let arcnave_light = !dark && crate::themes::all().get(theme).is_some_and(|i| i.name.eq_ignore_ascii_case("ArcNave"));
     let c = |n: &str| {
         let color = resolve_color(&t, &fallback, dark, n);
-        if !lagoon_light { return color; }
+        if !arcnave_light { return color; }
         match n {
             "background-bg-base" => hex_or("#ffffffff", color),
             "background-bg-deep" => hex_or("#f3f8fcff", color),
@@ -544,7 +544,7 @@ fn build(theme: usize, generation: u64, dark: bool, raised: bool, readable: bool
         v1_icon_warning: oc2("state-fg-warning", "#c78b05", "#f9b13f"),
         v1_icon_strong: if themed { text } else { hex(if dark { "#ededed" } else { "#171717" }) },
         v1_icon_weak: oc2("icon-icon-faint", "#343434", "#dbdbdb"),
-        lagoon_light,
+        arcnave_light,
         bg_base: c("background-bg-base"), bg_deep: c("background-bg-deep"),
         layer1: c("background-bg-layer-01"), layer2, layer3: c("background-bg-layer-03"),
         contrast: c("background-bg-contrast"), text, muted: c("text-text-muted"),

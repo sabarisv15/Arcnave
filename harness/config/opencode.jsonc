@@ -17,7 +17,7 @@
     "-opencode.tool.cross-session"
   ],
 
-  // Async background compaction (OpenCode v2.6.3 + Perplexity architecture):
+  // Async background compaction:
   // summarizes ahead of time in background while reusing prompt cache.
   "compaction": {
     "auto": true,
@@ -28,7 +28,7 @@
     "buffer": "15%"
   },
 
-  // Prefix cache warming (OpenCode v2.6.3): keeps local vLLM KV cache warm
+  // Prefix cache warming: keeps local vLLM KV cache warm
   // every 4 minutes across pauses/long commands for up to 30 minutes.
   "warming": {
     "interval": "auto",
@@ -92,7 +92,7 @@
 
   "providers": {
     "vllm-gemma": {
-      "name": "Gemma 4 31B IT (vLLM)",
+      "name": "ArcNave — Gemma 4 31B (Local GPU)",
       "package": "@opencode/ai/providers/openai-compatible",
       "settings": {
         // Set before running:
@@ -119,7 +119,7 @@
             "input": 110000,
             "output": 16384
           },
-          // Per OpenCode V2 schema: omitting reasoningField auto-detects
+          // Omitting reasoningField auto-detects
           // the streamed field ("reasoning" on vLLM 0.35+, else "reasoning_content").
           "compatibility": {
             "requireReasoning": true

@@ -14,7 +14,7 @@
     "-opencode.tool.cross-session"
   ],
 
-  // Async background compaction (OpenCode v2.6.3): reuses prompt cache without blocking.
+  // Async background compaction: reuses prompt cache without blocking.
   "compaction": {
     "auto": true,
     "background": true,

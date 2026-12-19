@@ -31,7 +31,7 @@ use crate::plugin_host::{Overlay, PluginHost};
 
 /// Desktop's default titlebar item icon: a download arrow (`titlebar-items.tsx`).
 pub static DOWNLOAD: rune::Icon = rune::Icon {
-    name: "lagoon-download", view: 24.0,
+    name: "arcnave-download", view: 24.0,
     body: r#"<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m-5-5 5 5 5-5 M4 15v4q0 2 2 2h12q2 0 2-2v-4" />"#,
 };
 

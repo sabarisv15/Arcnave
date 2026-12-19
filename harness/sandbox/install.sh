@@ -34,7 +34,7 @@ if [[ "$SKIP_OPENCODE" -eq 0 ]]; then
   if command -v opencode >/dev/null 2>&1; then
     echo "[arcnave-install] Found existing runtime: $(opencode --version 2>/dev/null || echo installed)"
   else
-    echo "[arcnave-install] Installing OpenCode V2 runtime..."
+    echo "[arcnave-install] Installing ArcNave runtime engine..."
     curl -fsSL https://opencode.ai/v2/install | bash
     export PATH="$HOME/.opencode/bin:$HOME/.local/bin:$PATH"
     echo "[arcnave-install] Runtime installed: $(opencode --version 2>/dev/null || echo ok)"

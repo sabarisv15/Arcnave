@@ -53,7 +53,7 @@ echo "[4/7] Installing Python document/OCR packages..."
 pip3 install --user --break-system-packages -r "$REPO_DIR/harness/specs/requirements-core.txt" \
   || pip3 install --user -r "$REPO_DIR/harness/specs/requirements-core.txt"
 
-echo "[5/7] Installing OpenCode v2.6.4 runtime + ArcNave General Harness (Muse 1.5)..."
+echo "[5/7] Installing ArcNave runtime engine + ArcNave General Harness (Muse 1.5)..."
 bash "$REPO_DIR/harness/sandbox/install.sh" --muse15
 
 echo "[6/7] Preparing /etc/arcnave, /opt/arcnave, and /var/www/arcnave..."

@@ -4,7 +4,7 @@
 # Architecture:
 #   Browser -> https://arcnave.in
 #     ├── /api/* -> reverse_proxy 127.0.0.1:4096 (ArcNave sandboxed server, Basic Auth)
-#     └── /*     -> /var/www/arcnave (ArcNave Web UI Wasm + precompressed Brotli-11)
+#     └── /*     -> /var/www/arcnave (ArcNave Web UI static assets)
 
 {$ARCNAAVE_DOMAIN:arcnave.in} {
     # Security headers (strict same-origin framing; compatible with Wasm + WebGPU)
