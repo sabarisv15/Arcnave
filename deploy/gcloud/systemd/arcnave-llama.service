@@ -1,0 +1,14 @@
+[Unit]
+Description=ArcNave Muse Glimmer 1.5 Inference Server (127.0.0.1:8080)
+After=network.target
+
+[Service]
+Type=simple
+User=__ARCNAAVE_USER__
+EnvironmentFile=/etc/arcnave/arcnave.env
+ExecStart=/usr/bin/env bash __ARCNAAVE_REPO__/deploy/gcloud/start-muse15.sh
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

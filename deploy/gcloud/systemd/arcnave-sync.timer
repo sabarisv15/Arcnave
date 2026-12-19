@@ -1,0 +1,10 @@
+[Unit]
+Description=Check GitHub every 2 minutes for ArcNave Harness/UI updates
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=2min
+Unit=arcnave-sync.service
+
+[Install]
+WantedBy=timers.target

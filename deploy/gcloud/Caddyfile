@@ -1,0 +1,50 @@
+# ArcNave HTTPS Reverse Proxy & Static Web UI Server (https://arcnave.in)
+# Caddy automatically provisions and renews Let's Encrypt TLS certificates.
+#
+# Architecture:
+#   Browser -> https://arcnave.in
+#     ├── /api/* -> reverse_proxy 127.0.0.1:4096 (ArcNave sandboxed server, Basic Auth)
+#     └── /*     -> /var/www/arcnave (ArcNave Web UI Wasm + precompressed Brotli-11)
+
+{$ARCNAAVE_DOMAIN:arcnave.in} {
+    # Security headers (strict same-origin framing; compatible with Wasm + WebGPU)
+    header {
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "no-referrer"
+        X-Frame-Options "SAMEORIGIN"
+    }
+
+    # Backend API, SSE (/api/event), and WebSocket streaming -> local loopback server
+    handle /api/* {
+        reverse_proxy 127.0.0.1:4096 {
+            # Required for real-time SSE token streaming
+            flush_interval -1
+            transport http {
+                read_timeout 0
+                write_timeout 0
+            }
+        }
+    }
+
+    # Static ArcNave Web UI (precompressed .br sidecars produced by scripts/web.ps1)
+    handle {
+        root * /var/www/arcnave
+
+        @wasm path *.wasm
+        header @wasm Content-Type "application/wasm"
+
+        @manifest path *.webmanifest
+        header @manifest Content-Type "application/manifest+json; charset=utf-8"
+
+        @psbc path *.psbcpack
+        header @psbc Content-Type "application/octet-stream"
+
+        # Revalidate via ETag on every visit so UI rebuilds apply cleanly (matches web-serve.ts)
+        header Cache-Control "no-cache"
+        header Vary "Accept-Encoding"
+
+        file_server {
+            precompressed br
+        }
+    }
+}

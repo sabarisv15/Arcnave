@@ -1,0 +1,142 @@
+{
+  // ArcNave General Harness Configuration (Meta Muse Glimmer 1.5 30B via local llama-server)
+  // Official runtime docs: https://opencode.ai/docs/configure/config/
+  // Official model docs  : https://dev.meta.ai/docs/muse-glimmer/settings
+  "$schema": "https://opencode.ai/config.json",
+  "update": "disable",
+  "model": "muse15/muse-glimmer-1.5#think",
+  "default_agent": "build",
+
+  // Disable unused auto-detected providers AND built-in cross-session tools
+  // so Chat B can never search, read, or message Chat A's history.
+  "plugins": [
+    "-opencode.provider.ollama",
+    "-opencode.provider.lmstudio",
+    "-opencode.provider.vllm",
+    "-opencode.tool.session-search",
+    "-opencode.tool.cross-session"
+  ],
+
+  "compaction": {
+    "auto": true,
+    "background": true,
+    "keep": {
+      "tokens": 15000
+    },
+    "buffer": "15%"
+  },
+
+  "warming": false,
+
+  "tool_output": {
+    "max_lines": 2000,
+    "max_bytes": 51200
+  },
+
+  "media": {
+    "image": {
+      "auto_resize": true,
+      "max_width": 1568,
+      "max_height": 1568,
+      "max_base64_bytes": 5242880
+    }
+  },
+
+  "permissions": [
+    { "action": "execute", "resource": "*", "effect": "deny" },
+    { "action": "websearch", "resource": "*", "effect": "deny" },
+    { "action": "webfetch", "resource": "*", "effect": "deny" },
+    { "action": "browser", "resource": "*", "effect": "deny" },
+    { "action": "external_directory", "resource": "*", "effect": "ask" },
+    { "action": "external_directory", "resource": "~/.config/opencode/skills/*", "effect": "allow" },
+    { "action": "external_directory", "resource": "/workspace/input/*", "effect": "allow" },
+    { "action": "external_directory", "resource": "/tmp/opencode-sessions/*", "effect": "allow" },
+    { "action": "external_directory", "resource": "/tmp/*", "effect": "allow" },
+    { "action": "read", "resource": "~/.config/opencode/skills/*", "effect": "allow" },
+    { "action": "read", "resource": "/workspace/input/*", "effect": "allow" },
+    { "action": "read", "resource": "/tmp/opencode-sessions/*", "effect": "allow" },
+    { "action": "edit", "resource": "~/.config/opencode/skills/*", "effect": "deny" },
+    { "action": "edit", "resource": "/workspace/input/*", "effect": "deny" }
+  ],
+
+  "policies": [
+    { "action": "provider.use", "resource": "*", "effect": "deny" },
+    { "action": "provider.use", "resource": "muse15", "effect": "allow" },
+    { "action": "tool.use", "resource": "opencode_session_*:*", "effect": "deny" },
+    { "action": "tool.use", "resource": "execute:*", "effect": "deny" },
+    { "action": "tool.use", "resource": "websearch:*", "effect": "deny" },
+    { "action": "tool.use", "resource": "webfetch:*", "effect": "deny" },
+    { "action": "tool.use", "resource": "browser:*", "effect": "deny" },
+    { "action": "websearch.use", "resource": "*", "effect": "deny" },
+    { "action": "mcp.use", "resource": "*", "effect": "deny" },
+    { "action": "experimental.permission.save", "resource": "*", "effect": "deny" },
+    { "action": "experimental.server.pair", "resource": "*", "effect": "deny" }
+  ],
+
+  "agents": {
+    "build": {
+      "model": "muse15/muse-glimmer-1.5#think"
+    }
+  },
+
+  "providers": {
+    "muse15": {
+      "name": "ArcNave — Muse Glimmer 1.5 (GPU)",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        // Set before running (GCloud default: http://127.0.0.1:8080/v1):
+        //   export MUSE_BASE_URL="http://127.0.0.1:8080/v1"
+        //   export MUSE_API_KEY="arcnave-local"
+        "baseURL": "{env:MUSE_BASE_URL}",
+        "apiKey": "{env:MUSE_API_KEY}"
+      },
+      "models": {
+        "muse-glimmer-1.5": {
+          "name": "Muse Glimmer 1.5 30B (Q8_0 + Vision + DFlash-2, medium)",
+          "capabilities": {
+            "tools": true,
+            "input": ["text", "image"],
+            "output": ["text"],
+            "reasoning": {
+              "supported": true,
+              "effort": ["low", "medium", "high"]
+            }
+          },
+          "limit": {
+            "context": 131072,
+            "input": 115000,
+            "output": 16384
+          },
+          "compatibility": {
+            "reasoningField": "reasoning_content",
+            "requireReasoning": true
+          },
+          "body": {
+            "temperature": 1.0,
+            "top_p": 0.95,
+            "top_k": 64,
+            "chat_template_kwargs": {
+              "reasoning_effort": "medium"
+            }
+          },
+          "variants": [
+            {
+              "id": "think",
+              "settings": {
+                "reasoningEffort": "medium"
+              },
+              "body": {
+                "temperature": 1.0,
+                "top_p": 0.95,
+                "top_k": 64,
+                "chat_template_kwargs": {
+                  "reasoning_effort": "medium"
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

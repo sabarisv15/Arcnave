@@ -1,0 +1,23 @@
+# Secrets & local environment
+.env
+*.env
+!deploy/gcloud/.env.example
+
+# Build outputs
+/ui/packages/desktop/target/
+/target/
+*.exe
+*.dll
+*.wasm.br
+
+# Python & OS noise
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+Thumbs.db
+
+# Runtime sandboxes & model weights
+/tmp/opencode-sessions/
+*.gguf
+*.safetensors

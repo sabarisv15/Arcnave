@@ -1,0 +1,12 @@
+[Unit]
+Description=ArcNave Automatic Git Sync (Harness & Web UI)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=__ARCNAAVE_USER__
+Environment=HOME=__ARCNAAVE_HOME__
+Environment=PATH=__ARCNAAVE_HOME__/.cargo/bin:__ARCNAAVE_HOME__/.opencode/bin:__ARCNAAVE_HOME__/.local/bin:/usr/local/bin:/usr/bin:/bin
+EnvironmentFile=/etc/arcnave/arcnave.env
+ExecStart=/usr/bin/env bash __ARCNAAVE_REPO__/deploy/gcloud/sync-harness.sh
