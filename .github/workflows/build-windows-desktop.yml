@@ -1,65 +1,25 @@
 name: Build ArcNave Windows Desktop
-
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
-    paths:
-      - 'ui/**'
-      - 'deploy/windows/**'
-      - '.github/workflows/build-windows-desktop.yml'
-
+    branches: [main]
+    paths: ['ui/**', 'deploy/windows/**', '.github/workflows/build-windows-desktop.yml']
 permissions:
-  contents: write
-
+  contents: read
 jobs:
   build-windows:
     runs-on: windows-latest
-    defaults:
-      run:
-        shell: pwsh
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Install Rust toolchain from rust-toolchain.toml
-        uses: dtolnay/rust-toolchain@master
+      - uses: actions/checkout@v4
         with:
-          toolchain: '1.99.1'
-
-      - name: Cache Cargo registry & build outputs
-        uses: Swatinem/rust-cache@v2
+          persist-credentials: false
+      - shell: pwsh
+        run: ./deploy/windows/Build-ArcNave-Desktop.ps1
+      - uses: actions/upload-artifact@v4
         with:
-          workspaces: ui/packages/desktop
-
-      - name: Build ArcNave.exe (release-quick)
-        working-directory: ui/packages/desktop
-        env:
-          OPENCODE_RUNE_WINDOW_TITLE: ArcNave
-          OPENCODE_RUNE_BUILD_CHANNEL: stable
-          OPENCODE_RUNE_VERSION: 2.6.4
-          OPENCODE_VERSION: 2.6.4
-          CARGO_TERM_COLOR: always
-        run: |
-          cargo build --locked -p opencode-desktop --bin opencode-desktop --profile release-quick
-
-      - name: Stage portable ArcNave Desktop Windows bundle
-        run: |
-          $stage = Join-Path $PWD "dist/ArcNave-Desktop-Windows-x64"
-          New-Item -ItemType Directory -Force -Path $stage | Out-Null
-          Copy-Item "ui/packages/desktop/target/release-quick/opencode-desktop.exe" (Join-Path $stage "ArcNave.exe")
-          Copy-Item -Recurse "ui/runtime/fonts" (Join-Path $stage "fonts")
-          Copy-Item "deploy/windows/Start-ArcNave-GCloud.bat" $stage
-          Copy-Item "deploy/windows/Start-ArcNave-LAN.bat" $stage
-          Copy-Item "deploy/windows/Launch-ArcNave.bat" $stage
-          Copy-Item "deploy/windows/README.txt" $stage
-          Copy-Item "LICENSE" (Join-Path $stage "LICENSE.txt")
-          Get-ChildItem -Recurse $stage
-          Compress-Archive -Path "$stage\*" -DestinationPath "dist/ArcNave-Desktop-Windows-x64.zip" -Force
-
-      - name: Upload Windows Desktop ZIP artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: ArcNave-Desktop-Windows-x64
-          path: dist/ArcNave-Desktop-Windows-x64.zip
+          name: ArcNave-Windows
+          path: |
+            dist/*Setup.exe
+            dist/*.zip
+          if-no-files-found: error
           retention-days: 30

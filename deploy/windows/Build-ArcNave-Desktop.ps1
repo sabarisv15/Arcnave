@@ -3,6 +3,8 @@
 # Output: dist\ArcNave-Desktop-Windows-x64\ArcNave.exe (+ fonts & GCloud launcher)
 # ==============================================================================
 $ErrorActionPreference = "Stop"
+$Version = (Get-Content "$PSScriptRoot\upstream-version.txt" -Raw).Trim().TrimStart('v')
+if ($Version -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid desktop version' }
 
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 $DesktopDir = Join-Path $RepoRoot "ui\packages\desktop"
@@ -30,8 +32,8 @@ Push-Location $DesktopDir
 try {
     $env:OPENCODE_RUNE_WINDOW_TITLE = "ArcNave"
     $env:OPENCODE_RUNE_BUILD_CHANNEL = "stable"
-    $env:OPENCODE_RUNE_VERSION = "2.6.5"
-    $env:OPENCODE_VERSION = "2.6.5"
+    $env:OPENCODE_RUNE_VERSION = "$Version"
+    $env:OPENCODE_VERSION = "$Version"
     cargo build --locked -p opencode-desktop --bin opencode-desktop --profile release-quick
     if ($LASTEXITCODE -ne 0) { throw "cargo build failed with exit code $LASTEXITCODE" }
 } finally {
@@ -50,6 +52,28 @@ Copy-Item (Join-Path $PSScriptRoot "Start-ArcNave-LAN.bat") $StageDir
 Copy-Item (Join-Path $PSScriptRoot "Launch-ArcNave.bat") $StageDir
 Copy-Item (Join-Path $PSScriptRoot "README.txt") $StageDir
 Copy-Item (Join-Path $RepoRoot "LICENSE") (Join-Path $StageDir "LICENSE.txt")
+
+
+# Build the installer using the same AppId and install location as 2.6.5.
+$release = Invoke-RestMethod "https://api.github.com/repos/anomalyco/opencode/releases/tags/v$Version"
+$asset = $release.assets | Where-Object name -eq 'opencode-windows-x64-baseline.zip'
+if ($asset.digest -notmatch '^sha256:[0-9a-f]{64}$') { throw 'Missing upstream CLI digest' }
+$work = Join-Path $RepoRoot "dist\installer-$Version"
+New-Item -ItemType Directory -Force -Path $work | Out-Null
+$cli = Join-Path $work 'cli.zip'
+Invoke-WebRequest $asset.browser_download_url -OutFile $cli
+if ("sha256:$((Get-FileHash $cli).Hash)" -ne $asset.digest) { throw 'Unexpected CLI digest' }
+Expand-Archive $cli "$work\cli" -Force
+Copy-Item "$work\cli\opencode.exe" "$StageDir\ArcNave-CLI.exe"
+Copy-Item "$DesktopDir\apps\desktop\assets\arcnave\icon.ico" "$StageDir\ArcNave.ico"
+Copy-Item "$DesktopDir\LICENSE-APACHE","$DesktopDir\LICENSE-MIT","$DesktopDir\THIRD_PARTY_NOTICES.md","$RepoRoot\ui\LICENSE-Lucide.txt" $StageDir
+$compiler = Get-Command ISCC.exe -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source -First 1
+if (!$compiler) { $compiler = Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Inno Setup 6\ISCC.exe' }
+if (!(Test-Path $compiler)) { throw 'Install Inno Setup 6 to produce the Windows installer' }
+$spec = (Get-Content "$PSScriptRoot\ArcNave.iss" -Raw).Replace('@VERSION@',$Version)
+$spec.Replace('payload\',"$StageDir\").Replace('OutputDir=.',"OutputDir=$RepoRoot\dist") | Set-Content "$work\setup.iss" -Encoding utf8
+& $compiler "$work\setup.iss"
+if ($LASTEXITCODE) { throw 'Installer build failed' }
 
 Compress-Archive -Path "$StageDir\*" -DestinationPath $ZipPath -Force
 
