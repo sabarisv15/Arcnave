@@ -323,12 +323,12 @@ impl Reads {
                 if let Some(local_path) = local_pdf {
                     super::pdf::read_verified_local(&local_path)
                 } else {
-                    fetch_live_file_payload(&server, &directory, &guard.path).await
+                    fetch_live_file_payload(&server, &guard.sid, &directory, &guard.path).await
                 }
                 #[cfg(target_arch = "wasm32")]
                 {
                     let _ = local_pdf;
-                    fetch_live_file_payload(&server, &directory, &guard.path).await
+                    fetch_live_file_payload(&server, &guard.sid, &directory, &guard.path).await
                 }
             };
             let fetched = Instant::now();

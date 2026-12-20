@@ -565,7 +565,31 @@ fn read_payload(path: &str, read: Result<Vec<u8>, opencode_kit::wire_error::Wire
     }
 }
 
-pub async fn fetch_live_file_payload(server: &Server, directory: &str, path: &str) -> FilePayload {
+// ArcNave's Linux overlay stores generated files under the current session.
+// Prefer that layer, falling through to the shared input only for a missing file.
+pub async fn read_session_file(
+    server: &Server, sid: &str, dir: &str, rel: &str, limit: Option<u64>,
+) -> Result<Vec<u8>, opencode_kit::wire_error::WireError> {
+    let read = |folder: String| async move {
+        let url = format!("/api/fs/read/{}?{}", encode_fs_path(rel), location(&folder));
+        match limit {
+            Some(max) => server.get_bytes_with_limit(&url, max).await,
+            None => server.get_bytes(&url).await,
+        }
+    };
+    if dir.starts_with('/') && std::env::var("ARCNAVE_REMOTE_FILES").as_deref() == Ok("1")
+        && sid.starts_with("ses_") && sid.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-'))
+        && !rel.contains('\\') && rel.split('/').all(|p| !matches!(p, "" | "." | ".."))
+    {
+        let result = read(format!("/tmp/opencode-sessions/{sid}/work")).await;
+        if !matches!(&result, Err(e) if e.status() == Some(404)) {
+            return result;
+        }
+    }
+    read(dir.to_owned()).await
+}
+
+pub async fn fetch_live_file_payload(server: &Server, sid: &str, directory: &str, path: &str) -> FilePayload {
     if is_virtual_skill(path) {
         return fetch_skill_file(server, directory, path).await;
     }
@@ -585,11 +609,8 @@ pub async fn fetch_live_file_payload(server: &Server, directory: &str, path: &st
     } else {
         (directory, path)
     };
-    let url = format!("/api/fs/read/{}?{}", encode_fs_path(read_path), location(read_dir));
-    let res = match limit {
-        Some(max) => server.get_bytes_with_limit(&url, max).await,
-        None => server.get_bytes(&url).await,
-    };
+    let session = if read_dir == directory { sid } else { "" };
+    let res = read_session_file(server, session, read_dir, read_path, limit).await;
     match read_payload(read_path, res) {
         FilePayload::Missing => {
             if is_live_directory(server, directory, path).await { FilePayload::Directory } else { FilePayload::Missing }

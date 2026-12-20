@@ -419,6 +419,70 @@ function ensureSessionDirs(sessionID: string): SessionDirs {
   return { id, root, work, ovlwork, tmp, home }
 }
 
+// The desktop assigns upload IDs before the server allocates a message ID.
+// Stage only user attachment metadata. Never resolve paths from model/tool text.
+const stageUploads = String.raw`
+import os, re, sqlite3, shutil, stat, sys, pathlib
+sid, private = sys.argv[1:]
+db = pathlib.Path(os.getenv("XDG_DATA_HOME") or pathlib.Path.home()/".local/share")/"opencode/opencode.db"
+if not db.exists(): sys.exit(0)
+con = sqlite3.connect(db.as_uri()+"?mode=ro", uri=True, timeout=1)
+rows = con.execute("""
+  SELECT json_extract(a.value,'$.path'), json_extract(a.value,'$.name')
+  FROM session_message m, json_each(m.data,'$.metadata.attachments') a
+  WHERE m.session_id=? AND m.type='user' AND a.type='object'
+""", (sid,))
+flags = os.O_DIRECTORY | os.O_NOFOLLOW | os.O_RDONLY
+def descend(root, parts, create=False):
+    fd = os.open(root, flags)
+    try:
+        for part in parts:
+            if create:
+                try: os.mkdir(part, 0o700, dir_fd=fd)
+                except FileExistsError: pass
+            child = os.open(part, flags, dir_fd=fd)
+            os.close(fd)
+            fd = child
+        return fd
+    except:
+        os.close(fd)
+        raise
+for src, name in rows:
+    if not isinstance(src,str) or not isinstance(name,str): continue
+    match = re.fullmatch(r"/tmp/opencode/uploads/(msg_[A-Za-z0-9]+)/([^/]+)",src)
+    if not match or match[2]!=name or name in (".","..") or chr(0) in name: continue
+    parts = ("opencode","uploads",match[1])
+    srcdir = dst = None
+    try:
+        dst = descend(private, parts, True)
+        try:
+            os.stat(name,dir_fd=dst,follow_symlinks=False)
+            continue
+        except FileNotFoundError: pass
+        srcdir = descend("/tmp", parts)
+        with os.fdopen(os.open(name,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK,dir_fd=srcdir),"rb") as f:
+            st = os.fstat(f.fileno())
+            if not stat.S_ISREG(st.st_mode) or st.st_uid!=os.getuid() or st.st_nlink!=1: continue
+            tmp = ".stage-"+os.urandom(12).hex()
+            with os.fdopen(os.open(tmp,os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600,dir_fd=dst),"wb") as out:
+                try:
+                    shutil.copyfileobj(f,out)
+                    out.flush()
+                    os.link(tmp,name,src_dir_fd=dst,dst_dir_fd=dst,follow_symlinks=False)
+                finally: os.unlink(tmp,dir_fd=dst)
+    except FileExistsError: pass
+    except OSError as e: print("upload staging errno",e.errno,file=sys.stderr)
+    finally:
+        if dst is not None: os.close(dst)
+        if srcdir is not None: os.close(srcdir)
+`
+
+function stageSessionUploads(dirs: SessionDirs) {
+  if (process.platform !== "linux" || !existsSync("/tmp/opencode/uploads")) return
+  const result = spawnSync("/usr/bin/python3", ["-I", "-c", stageUploads, dirs.id, dirs.tmp], { timeout: 15000 })
+  if (result.status !== 0 || result.stderr?.length) console.warn("session-sandbox: attachment staging failed")
+}
+
 function probeBwrap(): boolean {
   if (BWRAP_MODE === "0" || BWRAP_MODE === "false" || BWRAP_MODE === "off") {
     return false
@@ -684,6 +748,7 @@ export default Plugin.define({
     const toolReg = await ctx.tool.hook("execute.before", (event) => {
       if (!event.sessionID) return
       const dirs = ensureSessionDirs(String(event.sessionID))
+      stageSessionUploads(dirs)
       const toolName = event.tool
       const rawInput = event.input
       if (!rawInput || typeof rawInput !== "object") return
