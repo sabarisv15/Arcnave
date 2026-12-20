@@ -783,3 +783,4 @@ pub(in crate::shell::view) fn composer_retained(s: &App, p: &Pal, region: &Retai
 pub(crate) fn composer_in(s: &App, p: &Pal, scope: &str) -> El {
     session_view::composer::composer_in(s, p, scope)
 }
+
