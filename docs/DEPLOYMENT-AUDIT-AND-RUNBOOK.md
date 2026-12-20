@@ -60,7 +60,7 @@ Every future deployment MUST match this exact verified stack before being handed
   -md <DRAFT_GGUF> --spec-type draft-dflash2 --spec-draft-n-max 15
   -ngld 999 -ngl 999 -fa on --jinja
   --chat-template-kwargs '{"reasoning_effort":"medium"}'
-  -c 131072 -np 1 --temp 1.0 --top-p 0.95 --top-k 64
+  -c 1048576 -np 1 --temp 1.0 --top-p 0.95 --top-k 64
   -a muse-glimmer-1.5 --host 127.0.0.1 --port 8080
   ```
 

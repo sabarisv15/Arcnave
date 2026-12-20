@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Private Loopback Launcher for Meta Muse Glimmer 1.5 30B (Q8_0 + Vision + DFlash-2)
 # Verified baseline flags matching benchmarked production configuration:
-#   reasoning_effort=medium, temp=1.0, top_p=0.95, top_k=64, ctx=131072, image-max-tokens=4096
+#   reasoning_effort=medium, temp=1.0, top_p=0.95, top_k=64, ctx=1048576 (1M native), image-max-tokens=4096
 set -euo pipefail
 
 [[ -f /etc/arcnave/arcnave.env ]] && set -a && source /etc/arcnave/arcnave.env && set +a
@@ -10,6 +10,7 @@ LLAMA_BIN="${LLAMA_SERVER_BIN:-/opt/arcnave/llama.cpp/build/bin/llama-server}"
 MODEL_DIR="${MUSE_MODEL_DIR:-/opt/arcnave/models}"
 HOST="${MUSE_HOST:-127.0.0.1}"
 PORT="${MUSE_PORT:-8080}"
+CTX_SIZE="${MUSE_CTX_SIZE:-1048576}"
 
 if [[ ! -x "$LLAMA_BIN" ]]; then
   echo "ERROR: llama-server not found or not executable at $LLAMA_BIN" >&2
@@ -40,7 +41,7 @@ ARGS=(
   -fa on
   --jinja
   --chat-template-kwargs '{"reasoning_effort":"medium"}'
-  -c 131072
+  -c "$CTX_SIZE"
   -np 1
   --temp 1.0
   --top-p 0.95
