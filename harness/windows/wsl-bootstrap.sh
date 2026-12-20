@@ -8,8 +8,8 @@
 #   5. ArcNave background service configuration (127.0.0.1:49374)
 set -euo pipefail
 
-BUNDLE_DIR="${1:?Usage: wsl-bootstrap.sh <bundle_dir> [vllm|adaption] [base_url] [api_key]}"
-PROVIDER_MODE="${2:-vllm}"
+BUNDLE_DIR="${1:?Usage: wsl-bootstrap.sh <bundle_dir> [muse15|vllm|adaption] [base_url] [api_key]}"
+PROVIDER_MODE="${2:-muse15}"
 MODEL_BASE_URL="${3:-}"
 API_KEY_VALUE="${4:-}"
 [[ "$MODEL_BASE_URL" == "__EMPTY__" ]] && MODEL_BASE_URL=""
@@ -102,25 +102,34 @@ opencode service set env OMP_NUM_THREADS 4 >/dev/null 2>&1 || true
 opencode service set env OPENBLAS_NUM_THREADS 4 >/dev/null 2>&1 || true
 opencode service set env OPENCODE_LOG_LEVEL ERROR >/dev/null 2>&1 || true
 
-if [[ "$PROVIDER_MODE" == "adaption" ]]; then
+if [[ "$PROVIDER_MODE" == "muse15" ]]; then
+  MUSE_URL="${MODEL_BASE_URL:-http://127.0.0.1:8080/v1}"
+  MUSE_KEY="${API_KEY_VALUE:-arcnave-local}"
+  opencode service set env MUSE_BASE_URL "$MUSE_URL" >/dev/null 2>&1 || true
+  opencode service set env MUSE_API_KEY "$MUSE_KEY" >/dev/null 2>&1 || true
+  printf 'export MUSE_BASE_URL=%q\n' "$MUSE_URL" >> "$ENV_FILE"
+  printf 'export MUSE_API_KEY=%q\n' "$MUSE_KEY" >> "$ENV_FILE"
+elif [[ "$PROVIDER_MODE" == "adaption" ]]; then
   if [[ -n "$API_KEY_VALUE" ]]; then
     opencode service set env ADAPTION_API_KEY "$API_KEY_VALUE" >/dev/null 2>&1 || true
-    printf 'export ADAPTION_API_KEY=%q
-' "$API_KEY_VALUE" >> "$ENV_FILE"
+    printf 'export ADAPTION_API_KEY=%q\n' "$API_KEY_VALUE" >> "$ENV_FILE"
   fi
 else
   if [[ -n "$MODEL_BASE_URL" ]]; then
     opencode service set env VLLM_BASE_URL "$MODEL_BASE_URL" >/dev/null 2>&1 || true
-    printf 'export VLLM_BASE_URL=%q
-' "$MODEL_BASE_URL" >> "$ENV_FILE"
+    printf 'export VLLM_BASE_URL=%q\n' "$MODEL_BASE_URL" >> "$ENV_FILE"
   fi
   if [[ -n "$API_KEY_VALUE" ]]; then
     opencode service set env VLLM_API_KEY "$API_KEY_VALUE" >/dev/null 2>&1 || true
-    printf 'export VLLM_API_KEY=%q
-' "$API_KEY_VALUE" >> "$ENV_FILE"
+    printf 'export VLLM_API_KEY=%q\n' "$API_KEY_VALUE" >> "$ENV_FILE"
   fi
 fi
 chmod 600 "$ENV_FILE"
+
+BWRAP_VER="$(bwrap --version 2>/dev/null | awk '{print $2}' || echo '0.0.0')"
+if [[ "$(printf '%s\n%s\n' "0.9.0" "$BWRAP_VER" | sort -V | head -n 1)" != "0.9.0" ]]; then
+  echo "[WARN] Bubblewrap $BWRAP_VER < 0.9.0 (OverlayFS disabled). Upgrade to bwrap >= 0.9.0 (e.g. 0.11.1) for Copy-on-Write workspace isolation."
+fi
 
 echo ""
 echo "[verify] Engine version   : $(opencode --version 2>/dev/null || echo 'check PATH')"

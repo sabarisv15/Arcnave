@@ -50,6 +50,7 @@ jobs:
           Copy-Item "ui/packages/desktop/target/release-quick/opencode-desktop.exe" (Join-Path $stage "ArcNave.exe")
           Copy-Item -Recurse "ui/runtime/fonts" (Join-Path $stage "fonts")
           Copy-Item "deploy/windows/Start-ArcNave-GCloud.bat" $stage
+          Copy-Item "deploy/windows/Start-ArcNave-LAN.bat" $stage
           Copy-Item "deploy/windows/Launch-ArcNave.bat" $stage
           Copy-Item "deploy/windows/README.txt" $stage
           Copy-Item "LICENSE" (Join-Path $stage "LICENSE.txt")

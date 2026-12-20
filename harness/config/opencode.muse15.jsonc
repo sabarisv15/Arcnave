@@ -99,7 +99,7 @@
             "output": ["text"],
             "reasoning": {
               "supported": true,
-              "effort": ["low", "medium", "high"]
+              "effort": ["medium"]
             }
           },
           "limit": {

@@ -46,6 +46,7 @@ New-Item -ItemType Directory -Force -Path $StageDir | Out-Null
 Copy-Item (Join-Path $DesktopDir "target\release-quick\opencode-desktop.exe") (Join-Path $StageDir "ArcNave.exe")
 Copy-Item -Recurse (Join-Path $RepoRoot "ui\runtime\fonts") (Join-Path $StageDir "fonts")
 Copy-Item (Join-Path $PSScriptRoot "Start-ArcNave-GCloud.bat") $StageDir
+Copy-Item (Join-Path $PSScriptRoot "Start-ArcNave-LAN.bat") $StageDir
 Copy-Item (Join-Path $PSScriptRoot "Launch-ArcNave.bat") $StageDir
 Copy-Item (Join-Path $PSScriptRoot "README.txt") $StageDir
 Copy-Item (Join-Path $RepoRoot "LICENSE") (Join-Path $StageDir "LICENSE.txt")

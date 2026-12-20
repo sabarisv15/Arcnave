@@ -44,7 +44,7 @@
  */
 import { Plugin } from "@opencode/plugin"
 import { spawnSync } from "node:child_process"
-import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, statSync } from "node:fs"
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs"
 import { homedir } from "node:os"
 import path from "node:path"
 
@@ -608,6 +608,15 @@ function wrapCommandInBwrap(
   if (existsSync(rapidDocCache)) {
     args.push("--ro-bind", rapidDocCache, rapidDocCache)
   }
+  const sharedRapidDoc = process.env.RAPID_DOC_CACHE_DIR || "/opt/arcnave/rapid_doc"
+  if (sharedRapidDoc !== rapidDocCache && existsSync(sharedRapidDoc)) {
+    args.push("--ro-bind", sharedRapidDoc, sharedRapidDoc)
+  }
+  for (const venvDir of [process.env.VIRTUAL_ENV, "/opt/arcnave/venv"]) {
+    if (venvDir && existsSync(venvDir)) {
+      args.push("--ro-bind", venvDir, venvDir)
+    }
+  }
 
   // Default CWD: with overlay, start right in resolvedProject so `ls`, relative paths,
   // and writes all work seamlessly while staying 100% isolated inside `dirs.work`.
@@ -892,6 +901,19 @@ export default Plugin.define({
           if (typeof deletedId === "string" && deletedId.length > 0) {
             const safeId = sanitizeSessionID(deletedId)
             const target = path.join(SESSION_ROOT, safeId)
+            // Remove host-side staged uploads belonging strictly to this deleted session
+            const stagedUploadsDir = path.join(target, "tmp", "opencode", "uploads")
+            if (existsSync(stagedUploadsDir)) {
+              try {
+                for (const entry of readdirSync(stagedUploadsDir)) {
+                  if (/^msg_[A-Za-z0-9]+$/.test(entry)) {
+                    safeRemoveDir(path.join("/tmp", "opencode", "uploads", entry))
+                  }
+                }
+              } catch {
+                // Best-effort cleanup of host upload folders.
+              }
+            }
             safeRemoveDir(target)
           }
         }

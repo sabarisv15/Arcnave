@@ -1,18 +1,24 @@
 ArcNave Desktop for Windows (x64)
 =================================
 
-How to test with your GCloud VM (on-demand, zero permanent VM cost):
-
-1. Start your GCloud VM (arcnave-gpu) when you want to test.
-2. On the GCloud VM, start Muse Glimmer 1.5 and the ArcNave sandboxed server:
+Option A — Connect to GCloud GPU VM (on-demand):
+1. Start your GCloud VM and run on the VM:
      bash ~/arcnave/deploy/gcloud/start-arcnave-vm.sh
-3. On your Windows PC, extract this ZIP and double-click:
+2. On Windows, double-click:
      Start-ArcNave-GCloud.bat
-   (It opens a private SSH tunnel to port 4096 and launches ArcNave.exe with
-    the ArcNave light theme and your sandboxed harness.)
-4. If you already opened your own SSH tunnel or local sandbox server on port 4096,
-   double-click:
+   (Opens a keepalive IAP SSH tunnel with automatic 3-second reconnect,
+    enables remote file uploads, and launches ArcNave.exe.)
+   To connect to a different GCloud VM, place an optional arcnave-gcloud.env
+   file next to the script with VM_NAME, VM_ZONE, and VM_PROJECT.
+
+Option B — Connect to On-Prem / Office LAN Linux GPU Server (no gcloud needed):
+1. On Windows, double-click:
+     Start-ArcNave-LAN.bat
+   (Supports either an auto-reconnecting OpenSSH tunnel or a direct HTTPS URL.
+    Optional arcnave-lan.env file saves SSH_TARGET or ARCNAVE_SERVER_URL.)
+
+Option C — Already have your own tunnel or local server on port 4096:
+   Double-click:
      Launch-ArcNave.bat
-5. When done testing, close ArcNave and stop your GCloud VM.
 
 License: Includes MIT-licensed open-source components from OpenCode.

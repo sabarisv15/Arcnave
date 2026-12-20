@@ -79,23 +79,35 @@ if ($LASTEXITCODE -ne 0 -or -not $testUser) {
 Write-Host "WSL2 Ubuntu user ready: $($testUser.Trim())" -ForegroundColor Green
 
 # 2. Choose model provider
-Write-Step "Step 2/5: Configuring AI Model Provider (Gemma 4 31B)"
+Write-Step "Step 2/5: Configuring AI Model Provider"
 if (-not $Provider -and -not $NonInteractive) {
-    Write-Host "Choose your Gemma 4 model backend:"
-    Write-Host "  [1] Self-Hosted vLLM Server (Default - Offline / Local GPU Server)"
-    Write-Host "  [2] Adaption Labs Hosted API (Quick Cloud Testing)"
-    $choice = Read-Host "Enter 1 or 2 [default: 1]"
+    Write-Host "Choose your model backend:"
+    Write-Host "  [1] Meta Muse Glimmer 1.5 30B (Default - Local/GCloud llama-server)"
+    Write-Host "  [2] Self-Hosted vLLM Server (Gemma 4 31B)"
+    Write-Host "  [3] Adaption Labs Hosted API (Cloud Testing)"
+    $choice = Read-Host "Enter 1, 2, or 3 [default: 1]"
     if ($choice -eq "2") {
+        $Provider = "vllm"
+    } elseif ($choice -eq "3") {
         $Provider = "adaption"
     } else {
-        $Provider = "vllm"
+        $Provider = "muse15"
     }
 }
-if (-not $Provider) { $Provider = "vllm" }
+if (-not $Provider) { $Provider = "muse15" }
 
 if ($Provider -eq "adaption") {
     if (-not $ApiKey -and -not $NonInteractive) {
         $ApiKey = Read-Host "Enter your ADAPTION_API_KEY (press Enter to set later)"
+    }
+} elseif ($Provider -eq "muse15") {
+    if (-not $ModelUrl -and -not $NonInteractive) {
+        $ModelUrl = Read-Host "Enter your Muse Glimmer 1.5 URL [default: http://127.0.0.1:8080/v1]"
+        if (-not $ModelUrl) { $ModelUrl = "http://127.0.0.1:8080/v1" }
+    }
+    if (-not $ApiKey -and -not $NonInteractive) {
+        $ApiKey = Read-Host "Enter MUSE_API_KEY [default: arcnave-local]"
+        if (-not $ApiKey) { $ApiKey = "arcnave-local" }
     }
 } else {
     if (-not $ModelUrl -and -not $NonInteractive) {
@@ -144,22 +156,10 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
-# 4. Optional ArcNave Desktop App UI
-Write-Step "Step 4/5: UI Setup (ArcNave Web UI + Optional Windows Desktop App)"
+# 4. ArcNave Desktop App UI
+Write-Step "Step 4/5: UI Setup (ArcNave Web UI + Branded ArcNave Desktop App)"
 Write-Host "ArcNave Web UI is ready automatically (opens in Chrome/Edge via Start-ArcNave-UI.bat)." -ForegroundColor Green
-
-$wantDesktop = $InstallDesktopApp.IsPresent
-if (-not $wantDesktop -and -not $NonInteractive) {
-    $ans = Read-Host "Also download & install ArcNave Desktop App (159 MB)? (y/N)"
-    if ($ans -match "^[Yy]") { $wantDesktop = $true }
-}
-if ($wantDesktop) {
-    $desktopInstaller = Join-Path $env:TEMP "opencode-desktop-win-x64.exe"
-    Write-Host "Downloading ArcNave Desktop App..." -ForegroundColor Cyan
-    Invoke-WebRequest -Uri "https://opencode.ai/update/api/latest/desktop/opencode/opencode-desktop-win-x64.exe" -OutFile $desktopInstaller
-    Write-Host "Launching ArcNave Desktop installer..." -ForegroundColor Cyan
-    Start-Process -FilePath $desktopInstaller -Wait
-}
+Write-Host "For the native Windows Desktop App, use the branded ArcNave.exe portable bundle from deploy\windows\Build-ArcNave-Desktop.bat." -ForegroundColor Cyan
 
 # 5. Create Windows Desktop & Start Menu shortcuts
 Write-Step "Step 5/5: Creating Windows Desktop & Start Menu Shortcuts..."
