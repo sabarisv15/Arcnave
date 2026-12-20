@@ -9,4 +9,4 @@ slim-web-icons = ["upstream/slim-web-icons"]
 
 [dependencies]
 rune.workspace = true
-upstream = { package = "rune-theme-opencode", git = "https://github.com/anomalyco/rune", rev = "0e644dd1010392233fd88222abcb7eefeab5882f" }
+upstream = { package = "rune-theme-opencode", git = "https://github.com/anomalyco/rune", rev = "be9106a4ece0e1b6c0dcfface706f5f8272f8732" }
