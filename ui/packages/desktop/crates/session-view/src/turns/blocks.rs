@@ -555,9 +555,11 @@ pub fn calls<S: TimelineHost>(
                 crate::tools::media::own_media(first.name, first.status, first.payload);
             let gal = if files.is_empty() || skip_files {
                 None
-            } else if s.transcript_media() {
-                let cfg = crate::media::Config::read(true, s.knobs());
-                let named = if cfg.dedupe == crate::media::Dedupe::Reply {
+            } else {
+                let named = if s.transcript_media()
+                    && crate::media::Config::read(true, s.knobs()).dedupe
+                        == crate::media::Dedupe::Reply
+                {
                     s.with_transcript(session, |t| find_turn_media_for_tool(t, first.id))
                         .flatten()
                         .unwrap_or_default()
@@ -566,10 +568,6 @@ pub fn calls<S: TimelineHost>(
                 };
                 with_key(format_args!("step-images-{}", first.id), |k| {
                     crate::media::tools::gallery_for_tool(s, p, k, files, &named)
-                })
-            } else {
-                with_key(format_args!("step-images-{}", first.id), |k| {
-                    crate::images::gallery(s, p, k, files, false, 0.0, None)
                 })
             };
             with_key(format_args!("step-{}", first.id), |k| {

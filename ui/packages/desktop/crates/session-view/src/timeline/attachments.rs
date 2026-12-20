@@ -207,7 +207,7 @@ pub(super) fn tool_images<S: TimelineHost>(s: &S, p: &Pal, messages: &[Message],
         Vec::new()
     };
     crate::media::tools::gallery_for_tool(s, p, &key, &files, &named)
-        .map_or_else(col, |g| g.pt(super::rhythm::S - super::rhythm::LINE_INSET))
+        .map_or_else(col, |g| g.pt(6.0))
 }
 
 // No file probes during layout. Validate the local source on explicit Save As.
