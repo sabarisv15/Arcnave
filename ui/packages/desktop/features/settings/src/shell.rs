@@ -2,7 +2,7 @@
 //! pages beside the open page. At 1008 pt and wider the two sit where Home's columns do, centred
 //! in 1056 with 24 pt gutters (a 256 pt rail, and a 728 pt page column 28 past it whose cards
 //! are Home's 720); from 800 the rail narrows to 240; below that the rail gives way to a bar with Back and the page menu. The
-//! whole screen scrolls, the rail holding at its top, so the wheel anywhere moves the page.
+//! desktop rail and content scroll independently.
 
 use std::cell::OnceCell;
 
@@ -209,11 +209,11 @@ pub fn view<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal, (width, heigh
     let rail = col()
         .key("settings-sidebar")
         .w(rail_w)
-        .pt(50.0)
-        .pb(48.0)
+        .pt(14.0)
+        .pb(16.0)
         .pl(pad_start)
         .pr(pad_end)
-        .sticky_top(0.0)
+        .h(height.max(1.0))
         .child(rune::region_with("settings-nav", nav_inputs, || {
             nav(s, p, nav_w, height, &frame)
         }));
@@ -234,7 +234,7 @@ pub fn view<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal, (width, heigh
                 .labelled_by(format!("settings-nav-{}", resolved.id()));
         }
     }
-    let page = page.child(content);
+    let page = page.child(content).transition(rune::Transition::offset(0.0, 9.0).combined(rune::Transition::opacity())).transition_motion(rune::Curve::tween(0.32, rune::Easing::ENTER), rune::Anim::INSTANT).enter_in_instant();
     col()
         .key("settings-page")
         .w_full()
@@ -243,7 +243,10 @@ pub fn view<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal, (width, heigh
         .min_h(0.0)
         .on_key_preview(|s: &mut H, ev, tx| pages::shortcuts::preview_key(s, ev, tx))
         // `padding-inline: max(24px, calc((100% - 1056px) / 2 + 24px))`.
-        .child(screen(row().w_full().px(24.0).justify_center().child(row().w_full().max_w(1056.0 - 48.0).items_start().child(rail).child(page))))
+        .child(row().w_full().grow(1.0).shrink().min_h(0.0)
+            .child(rail).child(el().w(1.0).h_full().fill(p.border_muted))
+            .child(col().grow(1.0).shrink().min_w(0.0).min_h(0.0)
+                .child(screen(row().w_full().justify_center().child(page)))))
 }
 
 /// Isolates non-plugin Settings pages inside `rune::region_with("settings-content-body", ...)`
@@ -395,7 +398,7 @@ fn nav_region_inputs(s: &dyn SettingsHost, p: &Pal, width: f32, height: f32, fra
 fn nav<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal, width: f32, height: f32, frame: &FrameData) -> El {
     let is_project = matches!(s.settings_pages().page, Page::Project(..));
     let show_back = is_project || !s.is_settings_window();
-    let header = show_back.then(|| back_button::<H>(p, is_project).mb(28.0));
+    let header = show_back.then(|| back_button::<H>(p, is_project).mb(0.0));
     if let Page::Project(dir, _) = &s.settings_pages().page {
         let dir = dir.clone();
         let tabs = pages::project::Tab::ALL
@@ -412,8 +415,8 @@ fn nav<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal, width: f32, height
     }
     let has_header = header.is_some();
     let nav = col().key("settings-nav").w(width).gap(16.0).children(header);
-    let header_h = if has_header { 28.0 + 28.0 + 16.0 } else { 0.0 };
-    let room = |gap: f32| if height > 0.0 { (height - 50.0 - 48.0 - header_h - 28.0 - gap).max(120.0) } else { 480.0 };
+    let header_h = if has_header { 28.0 + 16.0 } else { 0.0 };
+    let room = |gap: f32| if height > 0.0 { (height - 14.0 - 16.0 - header_h - 36.0 - gap).max(120.0) } else { 480.0 };
     let field = col().key("settings-search-list").w_full().child(search::field(s, p, false));
     if search::active(s) {
         let snap = frame.search_snapshot();
@@ -422,7 +425,7 @@ fn nav<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal, width: f32, height
     let nav = nav.child(field);
     let room = room(16.0);
     let groups = groups_with(s, frame.plugin_pages(s));
-    let content_h: f32 = groups.iter().map(|g| 30.0 + g.len() as f32 * 31.0).sum::<f32>()
+    let content_h: f32 = groups.iter().map(|g| g.len() as f32 * 28.0 + g.len().saturating_sub(1) as f32 * 4.0).sum::<f32>()
         + groups.len().saturating_sub(1) as f32 * 16.0;
     let gutter = if content_h > room + 0.5 { 8.0 } else { 0.0 };
     let mut list = col().key("settings-nav-list").role("tablist").focus_group().w_full().pr(gutter).gap(16.0);
@@ -472,7 +475,7 @@ fn tabpanel_visible(s: &dyn SettingsHost) -> bool {
 fn nav_item<H: SettingsHost + 'static>(s: &H, p: &Pal, page: &Page, frame: &FrameData) -> El {
     let on = &pages::resolved_page(s) == page;
     let controls_panel = on && tabpanel_visible(s);
-    let ink = p.text;
+    let ink = if on { p.text } else { p.muted };
     let label = label_with(s, page, frame);
     let to = page.clone();
     let pressed = page.clone();
@@ -488,22 +491,22 @@ fn nav_item<H: SettingsHost + 'static>(s: &H, p: &Pal, page: &Page, frame: &Fram
             ""
         })
         .w_full()
-        .h(28.0)
-        .px(6.0)
+        .h(30.0)
+        .px(9.0)
         // `tabs-v2-trigger`'s gap is 8 (opencode#65998; measured next to official).
         .gap(8.0)
         .center_y()
         .radius(6.0)
         .focus_inset(p)
-        .fill(if on { p.layer3 } else { Color::TRANSPARENT })
+        .fill(if on { p.accent.alpha(0.11) } else { Color::TRANSPARENT })
         // Under the pointer a row that isn't the open page takes `bg-layer-01` and the base ink,
         // over 120 ms (`transition: background-color, color 120ms ease-in-out`).
-        .hover(if on { p.layer3 } else { p.layer1 })
+        .hover(if p.dark || p.forced { p.hover } else { Color::BLACK.alpha(0.028) })
         .hover_group()
         .hover_motion(NAV_FADE, NAV_FADE)
         .on_press(move |s: &mut H, tx: &mut Tx| press_nav_item(s, &to, tx))
         .on_drag(move |s: &mut H, d: &mut Drag, tx: &mut Tx| drag_nav_item(s, &pressed, d, tx))
-        .child(icon(glyph_with(s, page, frame), 17.0).color(if on { p.accent } else { p.icon_muted }).group_color(p.accent))
+        .child(icon(glyph_with(s, page, frame), 17.0).color(ink).group_color(p.text))
         .child(text(label).font(TAB).color(ink).group_color(p.text).truncate())
 }
 
@@ -525,15 +528,15 @@ fn back_button<H: SettingsHost + 'static>(p: &Pal, project: bool) -> El {
         .label(words)
         .help(words)
         .help_keys([t!("common.key.esc")])
-        .h(28.0)
-        .px(6.0)
+        .h(30.0)
+        .px(9.0)
         .gap(8.0)
         .center_y()
         .radius(6.0)
         .self_start()
         .focus_default(p)
         .hover_group_focus()
-        .hover(p.layer1)
+        .hover(if p.dark || p.forced { p.hover } else { Color::BLACK.alpha(0.028) })
         .on_press(move |s: &mut H, tx: &mut Tx| press_back(s, project, tx))
         .child(icon(&ic::ARROW_LEFT, 16.0).mirror_in_rtl().color(p.muted).group_color(p.text))
         .child(text(words).font(BACK).color(p.muted).group_color(p.text))
@@ -577,7 +580,7 @@ fn narrow_bar<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal, inset: f32,
         .fill(p.bg_base)
         .box_shadow(Pal::ring_out(p.ring))
         .focus_default(p)
-        .hover(p.hover)
+        .hover(if p.dark || p.forced { p.hover } else { Color::BLACK.alpha(0.028) })
         .press(p.pressed)
         .menu_button("settings-mobile-menu", |s: &mut H, tx: &mut Tx| {
             let menu = build_narrow_menu(s);

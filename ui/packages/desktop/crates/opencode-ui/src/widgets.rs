@@ -93,7 +93,7 @@ pub fn status_row(p: &Pal, key: &str, label: &str) -> El {
 }
 
 /// `opencode-logo.tsx`: OpenCode's mark, which Desktop draws for the `opencode` provider.
-pub static OPENCODE_LOGO: Icon = Icon { name: "arcnave-mark", view: 24.0, body: r#"<path fill="currentColor" d="M1 21 10 2H14L23 21H18.6L12 7 5.4 21Z M6 15Q12 11 18 15L18 18Q12 14 6 18Z"/>"# };
+pub static OPENCODE_LOGO: Icon = Icon { name: "arcnave-mark", view: 24.0, body: r#"<g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><rect x="2.5" y="4" width="19" height="12" rx="2.5"/><path d="M9 9v2 M15 9v2 M2 20Q12 18 22 20"/></g><circle cx="12" cy="19" r="1.2" fill="currentColor"/>"# };
 
 /// The dialog's own close cross (`overlays/dialog/dialog.tsx`): a 1 pt stroke corner to corner.
 pub static DIALOG_CLOSE: Icon = Icon { name: "dialog-close", view: 24.0, body: r#"<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></g>"# };
@@ -285,6 +285,6 @@ pub fn arcnave_wordmark(p: &crate::palette::Pal) -> rune::El {
         .transition_motion(rune::Curve::tween(duration, rune::Easing::ENTER), rune::Anim::INSTANT)
         .enter_in_instant();
     rune::row().center().gap(7.0)
-        .child(reveal(rune::icon(&OPENCODE_LOGO, 32.0).key("arc-mark").color(p.accent), 4.0, 0.32))
-        .child(reveal(rune::text("ArcNave").key("arc-name").font(rune::TextStyle::new(27.0, 580.0).tracking(-0.8)).color(p.text), 6.0, 0.46))
+        .child(reveal(crate::motion::mark("create", false, false, crate::odometer::reduced_motion(), 40.0).key("arc-mark"), 4.0, 0.32))
+        .child(reveal(rune::text("arcnave").key("arc-name").font(rune::TextStyle::new(34.0, 400.0).family(rune::Family::Named("Arcnave Neo"))).color(p.text), 6.0, 0.46))
 }

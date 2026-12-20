@@ -9,14 +9,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "683d7910e743518b0e34f1186f92494becacb047c7b6bf616c96772180fef923"
 
 [[package]]
-name = "arcnave-icons"
-version = "0.0.1"
-dependencies = [
- "rune",
- "rune-theme-opencode",
-]
-
-[[package]]
 name = "authenticode"
 version = "0.0.1"
 dependencies = [
@@ -769,6 +761,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "lagoon-icons"
+version = "0.0.1"
+dependencies = [
+ "rune",
+ "rune-theme-opencode",
+]
+
+[[package]]
 name = "leveldb-ro"
 version = "0.0.1"
 dependencies = [
@@ -988,7 +988,7 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 name = "opencode-code-view"
 version = "0.0.1"
 dependencies = [
- "arcnave-icons",
+ "lagoon-icons",
  "opencode-i18n",
  "opencode-kit",
  "opencode-search",
@@ -1002,7 +1002,6 @@ dependencies = [
 name = "opencode-desktop"
 version = "0.0.1"
 dependencies = [
- "arcnave-icons",
  "base64",
  "browser-extensions",
  "browser-pane",
@@ -1012,6 +1011,7 @@ dependencies = [
  "hex-client",
  "jpeg-encoder",
  "js-sys",
+ "lagoon-icons",
  "libc",
  "mimalloc",
  "net-trust",
@@ -1120,7 +1120,7 @@ dependencies = [
 name = "opencode-feature-annotations"
 version = "0.0.1"
 dependencies = [
- "arcnave-icons",
+ "lagoon-icons",
  "opencode-code-view",
  "opencode-i18n",
  "opencode-kernel",
@@ -1138,8 +1138,8 @@ dependencies = [
 name = "opencode-feature-automations"
 version = "0.0.1"
 dependencies = [
- "arcnave-icons",
  "js-sys",
+ "lagoon-icons",
  "opencode-i18n",
  "opencode-kernel",
  "opencode-kit",
@@ -1157,13 +1157,13 @@ dependencies = [
 name = "opencode-feature-browser"
 version = "0.0.1"
 dependencies = [
- "arcnave-icons",
  "base64",
  "browser-extensions",
  "browser-pane",
  "browser-policy",
  "getrandom 0.4.3",
  "jpeg-encoder",
+ "lagoon-icons",
  "opencode-i18n",
  "opencode-kernel",
  "opencode-kit",
@@ -1198,7 +1198,7 @@ dependencies = [
 name = "opencode-feature-composer-input"
 version = "0.0.1"
 dependencies = [
- "arcnave-icons",
+ "lagoon-icons",
  "opencode-i18n",
  "opencode-kernel",
  "opencode-kit",
@@ -1216,8 +1216,8 @@ dependencies = [
 name = "opencode-feature-connect"
 version = "0.0.1"
 dependencies = [
- "arcnave-icons",
  "harness-log",
+ "lagoon-icons",
  "opencode-i18n",
  "opencode-kernel",
  "opencode-kit",
@@ -1232,7 +1232,7 @@ dependencies = [
 name = "opencode-feature-diag"
 version = "0.0.1"
 dependencies = [
- "arcnave-icons",
+ "lagoon-icons",
  "opencode-i18n",
  "opencode-kernel",
  "opencode-platform",
@@ -1295,9 +1295,9 @@ dependencies = [
 name = "opencode-feature-files"
 version = "0.0.1"
 dependencies = [
- "arcnave-icons",
  "browser-policy",
  "harness-log",
+ "lagoon-icons",
  "opencode-code-view",
  "opencode-i18n",
  "opencode-kernel",
@@ -1329,7 +1329,7 @@ dependencies = [
 name = "opencode-feature-history"
 version = "0.0.1"
 dependencies = [
- "arcnave-icons",
+ "lagoon-icons",
  "opencode-i18n",
  "opencode-kernel",
  "opencode-kit",
@@ -1346,7 +1346,7 @@ dependencies = [
 name = "opencode-feature-inbox"
 version = "0.0.1"
 dependencies = [
- "arcnave-icons",
+ "lagoon-icons",
  "opencode-i18n",
  "opencode-kernel",
  "opencode-kit",
@@ -1363,8 +1363,8 @@ dependencies = [
 name = "opencode-feature-mcp"
 version = "0.0.1"
 dependencies = [
- "arcnave-icons",
  "harness-log",
+ "lagoon-icons",
  "opencode-i18n",
  "opencode-kernel",
  "opencode-kit",
@@ -1377,10 +1377,10 @@ dependencies = [
 name = "opencode-feature-mcp-apps"
 version = "0.0.1"
 dependencies = [
- "arcnave-icons",
  "base64",
  "browser-pane",
  "getrandom 0.4.3",
+ "lagoon-icons",
  "opencode-i18n",
  "opencode-kernel",
  "opencode-kit",
@@ -1397,7 +1397,7 @@ dependencies = [
 name = "opencode-feature-mentions"
 version = "0.0.1"
 dependencies = [
- "arcnave-icons",
+ "lagoon-icons",
  "opencode-i18n",
  "opencode-kernel",
  "opencode-kit",
@@ -1411,8 +1411,8 @@ dependencies = [
 name = "opencode-feature-narrow"
 version = "0.0.1"
 dependencies = [
- "arcnave-icons",
  "harness-log",
+ "lagoon-icons",
  "opencode-i18n",
  "opencode-kernel",
  "opencode-runtime",
@@ -1440,11 +1440,11 @@ dependencies = [
 name = "opencode-feature-office"
 version = "0.0.1"
 dependencies = [
- "arcnave-icons",
  "authenticode",
  "browser-policy",
  "getrandom 0.4.3",
  "harness-log",
+ "lagoon-icons",
  "net-trust",
  "office-protocol",
  "opencode-i18n",
@@ -1479,7 +1479,7 @@ dependencies = [
 name = "opencode-feature-panels"
 version = "0.0.1"
 dependencies = [
- "arcnave-icons",
+ "lagoon-icons",
  "opencode-i18n",
  "opencode-kernel",
  "opencode-runtime",
@@ -1517,7 +1517,7 @@ dependencies = [
 name = "opencode-feature-projects"
 version = "0.0.1"
 dependencies = [
- "arcnave-icons",
+ "lagoon-icons",
  "opencode-i18n",
  "opencode-kernel",
  "opencode-kit",
@@ -1551,7 +1551,7 @@ dependencies = [
 name = "opencode-feature-review"
 version = "0.0.1"
 dependencies = [
- "arcnave-icons",
+ "lagoon-icons",
  "opencode-code-view",
  "opencode-i18n",
  "opencode-kernel",
@@ -1581,8 +1581,8 @@ dependencies = [
 name = "opencode-feature-settings"
 version = "0.0.1"
 dependencies = [
- "arcnave-icons",
  "harness-log",
+ "lagoon-icons",
  "opencode-i18n",
  "opencode-kernel",
  "opencode-kit",
@@ -1600,7 +1600,7 @@ dependencies = [
 name = "opencode-feature-subagents"
 version = "0.0.1"
 dependencies = [
- "arcnave-icons",
+ "lagoon-icons",
  "opencode-i18n",
  "opencode-kernel",
  "opencode-kit",
@@ -1616,7 +1616,7 @@ dependencies = [
 name = "opencode-feature-switcher"
 version = "0.0.1"
 dependencies = [
- "arcnave-icons",
+ "lagoon-icons",
  "opencode-i18n",
  "opencode-kernel",
  "opencode-kit",
@@ -1640,8 +1640,8 @@ dependencies = [
 name = "opencode-feature-terminal-surface"
 version = "0.0.1"
 dependencies = [
- "arcnave-icons",
  "browser-policy",
+ "lagoon-icons",
  "opencode-i18n",
  "opencode-kernel",
  "opencode-kit",
@@ -1735,7 +1735,7 @@ dependencies = [
 name = "opencode-feature-workspace-tools"
 version = "0.0.1"
 dependencies = [
- "arcnave-icons",
+ "lagoon-icons",
  "opencode-i18n",
  "opencode-kernel",
  "opencode-kit",
@@ -1796,7 +1796,7 @@ dependencies = [
 name = "opencode-pickers"
 version = "0.0.1"
 dependencies = [
- "arcnave-icons",
+ "lagoon-icons",
  "opencode-i18n",
  "opencode-kit",
  "opencode-search",
@@ -1828,11 +1828,11 @@ dependencies = [
 name = "opencode-plugin-runtime"
 version = "0.0.1"
 dependencies = [
- "arcnave-icons",
  "base64",
  "browser-policy",
  "getrandom 0.4.3",
  "harness-log",
+ "lagoon-icons",
  "libc",
  "net-trust",
  "notify",
@@ -1932,7 +1932,7 @@ dependencies = [
 name = "opencode-ui"
 version = "0.0.1"
 dependencies = [
- "arcnave-icons",
+ "lagoon-icons",
  "opencode-i18n",
  "opencode-kit",
  "rune",
@@ -1946,8 +1946,8 @@ dependencies = [
 name = "opencode-web"
 version = "0.0.1"
 dependencies = [
- "arcnave-icons",
  "js-sys",
+ "lagoon-icons",
  "opencode-desktop",
  "opencode-i18n",
  "opencode-kit",
@@ -2313,7 +2313,7 @@ dependencies = [
 name = "project-icon"
 version = "0.0.1"
 dependencies = [
- "arcnave-icons",
+ "lagoon-icons",
  "opencode-kit",
  "rune",
  "rune-jpeg",
@@ -3680,9 +3680,9 @@ dependencies = [
 name = "session-view"
 version = "0.0.1"
 dependencies = [
- "arcnave-icons",
  "browser-policy",
  "harness-log",
+ "lagoon-icons",
  "memchr",
  "opencode-i18n",
  "opencode-kit",

@@ -342,10 +342,17 @@ fn draw_group<S: TimelineHost>(
                 .marks(session)
                 .group_header(hk, sticky, el, p.bg_base, spring)
         });
+    let mut trigger = trigger;
+    if !open && let Heading::Activity { motion, failed, .. } = heading {
+        let badge = crate::style::status_face(motion, live, *failed, s.reduced_motion())
+            .key("arc-activity-badge").mr(6.0);
+        trigger = trigger.child(badge);
+    }
     let words = match heading {
         Heading::Activity {
             activity,
             script_failed,
+            ..
         } => activity_words(s, p, session, key, activity, live, *script_failed),
         Heading::Notice(n) => n.words(s, p),
         Heading::Used(l) => used_words(s, p, key, l, live),

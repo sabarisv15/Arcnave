@@ -500,6 +500,7 @@ fn strip(
         let nav_ids_for_tabs = std::rc::Rc::clone(&nav_ids);
         let lazy_marks = metas.is_none().then(|| s.marks_snapshot());
         let mut strip = TabStrip::new(key, orientation)
+            .overflow(if vertical { rune_kit::shell::TabOverflow::VERTICAL_DEFAULT } else { super::titlebar::STRIP_OVERFLOW })
             .words(tab_words())
             .lazy_tabs(slots, move |index| {
                 let label = vertical

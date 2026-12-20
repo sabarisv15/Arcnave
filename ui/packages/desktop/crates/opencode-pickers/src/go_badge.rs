@@ -22,11 +22,7 @@ pub const fn room(chevron: bool) -> f32 {
 /// GO on a 1.6 pt grid (14.4 × 8): the G (`M19.4 21H5V3H19.4V6.6H8.6V17.4H15.8V13.8H12.2V10.2H19.4V21Z`
 /// with its 3.6 unit divided out), a one-unit gap, the O with its hole, then the recessed blocks
 /// under the G's shelf and in the O's lower counter. A 9-unit square view, GO centred in it.
-static GO: Icon = Icon {
-    name: "opencode-go-badge",
-    view: 9.0,
-    body: r#"<g transform="translate(0 2)"><path opacity="0.28" d="M1 2H2V3H3V4H1ZM6 2H8V4H6Z" fill="currentColor"/><path fill-rule="evenodd" d="M4 5H0V0H4V1H1V4H3V3H2V2H4ZM5 0H9V5H5ZM6 1V4H8V1Z" fill="currentColor"/></g>"#,
-};
+static GO: Icon = Icon { name: "opencode-go-badge", view: 24.0, body: r#"<path d="M14 2 4 14h7l-1 8 10-12h-7Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>"# };
 /// The glyphs' square box: 9 units of 1.6 pt.
 const GLYPHS: f32 = 9.0 * 1.6;
 

@@ -96,7 +96,7 @@ fn draft_heading() -> El {
 /// the way down, the composer 32 below it with where the session will start under that, and the
 /// wordmark's Easter egg (`egg`) about them while it's out.
 /// `panel_sz`: the panel's `(width, height)` last frame, so Frame 1 positions the wordmark at
-/// exact `25.375%` without waiting a frame for `layout_with("draft")` (preventing any mid-fade jump).
+/// its resting position without waiting a frame for `layout_with("draft")` (preventing any mid-fade jump).
 pub(crate) fn draft_page(s: &App, p: &Pal, panel_sz: (f32, f32)) -> El {
     let (width, panel_h) = panel_sz;
     // A server that refused our credentials or runs an incompatible version covers the draft
@@ -119,7 +119,7 @@ pub(crate) fn draft_page(s: &App, p: &Pal, panel_sz: (f32, f32)) -> El {
             .children(crate::speech::listening(s).then(draft_heading))
             .child(super::server_unavailable::panel(p, cover, &tab.server, Some(id)));
     }
-    // The wordmark's top is 25.375% down the panel (`view.tsx:105`), under the 48 pt header;
+    // Keep the composer near 40% of the available height (`view.tsx:105`), under the 48 pt header;
     // fall back to the already-laid-out `panel` height (minus 28 pt debug status bar when visible)
     // on Frame 1 so there is zero vertical jump.
     let fallback_h = (panel_h > 0.0).then(|| if *s.diag.debug { (panel_h - 28.0).max(0.0) } else { panel_h });
@@ -141,44 +141,42 @@ pub(crate) fn draft_page(s: &App, p: &Pal, panel_sz: (f32, f32)) -> El {
             slot.last_draft_multiline_fade.set(false);
         }
     }
+    let location_inputs = (
+        super::shell_region_stamp(p),
+        super::project_servers_stamp(),
+        s.kernel.slots.version(&crate::new_worktree::NEW_WORKTREE),
+        super::draft_location::used_state(),
+        s.draft_project().is_some_and(|proj| opencode_kit::model::project_git(&proj.id)),
+        show_folder,
+    );
+    // Sibling region keeps `has_retained` from propagating onto the location bar; the inner
+    // wrapper preserves `"location"` as the row's layout key for `draft_location::folder`.
+    let location = rune::region_with("draft-location", location_inputs, || {
+        col()
+            .transition(rune::Transition::none())
+            .shrink().min_w(0.0)
+            .child(super::draft_location::location(s, p, false))
+    });
     let wrap = rune::region_with("draft-composer", (composer_stamp(s, p), show_folder), || {
         let primary = if missing {
             crate::location_missing::panel(s, p).max_w(612.0)
         } else if !egg
             && let Some(slot) = s.kernel.slots.try_untracked(&super::composer::COMPOSER_EDITOR_REGION)
         {
-            composer_retained(s, p, &slot.draft_region, &slot.draft_submit_region).max_w(612.0)
+            composer_retained(s, p, &slot.draft_region, &slot.draft_submit_region).max_w(880.0)
         } else {
             composer(s, p).max_w(612.0)
         };
-        let location_inputs = (
-            super::shell_region_stamp(p),
-            super::project_servers_stamp(),
-            s.kernel.slots.version(&crate::new_worktree::NEW_WORKTREE),
-            super::draft_location::used_state(),
-            s.draft_project().is_some_and(|proj| opencode_kit::model::project_git(&proj.id)),
-            show_folder,
-        );
-        // Sibling region keeps `has_retained` from propagating onto the location bar; the inner
-        // wrapper preserves `"location"` as the row's layout key for `draft_location::folder`.
-        let location = rune::region_with("draft-location", location_inputs, || {
-            col()
-                .transition(rune::Transition::none())
-                .w_full()
-                .child(super::draft_location::location(s, p, show_folder))
-        });
         #[cfg(not(target_arch = "wasm32"))]
         {
             let composer = crate::egg::view::composer_part(s, primary);
             let composer = if egg { composer.paint_order(1) } else { composer };
-            let tray = crate::egg::view::composer_part(s, location);
             let wrap = col()
                 .key("draft-composer")
                 .w_full()
                 .mt(61.0)
                 .gap(4.0)
                 .child(composer)
-                .child(tray)
                 .children(crate::egg::view::front(s));
             crate::egg::view::composer_wrap(s, wrap)
         }
@@ -189,7 +187,6 @@ pub(crate) fn draft_page(s: &App, p: &Pal, panel_sz: (f32, f32)) -> El {
             .mt(61.0)
             .gap(4.0)
             .child(primary)
-            .child(location)
     });
     let draft_pills = match &*s.route {
         Route::Draft(id) => crate::plugin_host::draft_pill_views(s, p, id),
@@ -204,15 +201,8 @@ pub(crate) fn draft_page(s: &App, p: &Pal, panel_sz: (f32, f32)) -> El {
         .child(row().key("welcome").w_full().h(31.0).mt(29.0).center()
             .children((!egg && width > 400.0).then(|| {
                 let title = if opencode_i18n::locale().tag().starts_with("en") { "What do you want to know?" } else { opencode_i18n::t!("command.session.new") };
-                text(title).font(TextStyle::new(23.636, 400.0).lh(30.0).tracking(-0.85)).color(p.text).truncate()
+                text(title).font(TextStyle::new(16.0, 400.0).lh(24.0).tracking(-0.25)).color(p.muted).truncate()
             })))
-        .children((!draft_pills.is_empty()).then(|| {
-            row().key("activity-lane").w_full().mt(16.0).mb(-24.0).gap(6.0).center_y().children(draft_pills)
-        }))
-        .children({
-            let before = crate::plugin_host::composer_before_slots(s, p, true);
-            (!before.is_empty()).then(|| col().key("plugin-composer-before").w_full().mt(16.0).mb(-20.0).gap(6.0).children(before))
-        })
         .child(wrap)
         .children((!after.is_empty()).then(|| col().key("plugin-draft-composer-after").w_full().mt(12.0).gap(8.0).children(after)));
     let above = match above_h {
@@ -228,12 +218,23 @@ pub(crate) fn draft_page(s: &App, p: &Pal, panel_sz: (f32, f32)) -> El {
         .children(crate::speech::listening(s).then(draft_heading));
     #[cfg(not(target_arch = "wasm32"))]
     let root = root.children(crate::egg::view::under(s).into_iter().flatten());
-    let header = row().key("header").h(48.0).pl(14.0).center_y().child(collapsed_slot(s));
-    let header = if chrome().sidebar_header() { header.window_drag_thresholded() } else { header };
+    #[cfg(not(target_arch = "wasm32"))]
+    let root = if egg || opencode_ui::odometer::reduced_motion() { root } else {
+        root.on_pointer_move_local(|app: &mut App, e: rune::PointerEvent, _: &mut rune::Tx| {
+            let state = app.kernel.slots.untracked(&crate::egg::EGG);
+            let geo = state.rest.get();
+            let scale = ((geo.panel[2] - 64.0) / 248.0).clamp(0.45, 1.0);
+            let dx = e.x as f64 - geo.panel[2]*0.5 + 100.0*scale;
+            let dy = e.y as f64 - geo.logo[1] - geo.logo[3]*0.5 + 5.0*scale;
+            let r = dx.hypot(dy).max(90.0);
+            let gaze = ((10.0*dx/r).round() as i8, (7.0*dy/r).round() as i8);
+            if gaze != state.gaze { app.kernel.slots.get_mut(&crate::egg::EGG).gaze = gaze; }
+        })
+    };
     let root = root
-        .child(header)
+        .child(row().key("header").h(48.0).pl(14.0).center_y().pr(9.0).window_drag().child(collapsed_slot(s)).child(el().grow(1.0)).child(location))
         .child(above)
-        .child(col().key("draft-column").w_full().px(24.0).center().child(content))
+        .child(col().key("draft-column").w_full().px(29.0).center().child(content))
         .child(el().key("below").grow(0.7))
         .children(super::home::tip::new_session(s, p));
     #[cfg(not(target_arch = "wasm32"))]

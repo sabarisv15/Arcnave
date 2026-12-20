@@ -619,16 +619,8 @@ fn apply_table_look(md: MarkdownStyle, p: &Pal, k: &rune_kit::Kit) -> MarkdownSt
         TableLook::Hairline => editorial(md.table_outline(None).table_header_fill(Color::TRANSPARENT).table_header_rule(p.border).table_flush_left(true), 8.0),
         TableLook::LegacyTray => md.table_card(k).table_header_text(p.muted).table_header_weight(530.0).table_column_align(false).table_fade(0.0),
         // Keep `Flat` full-width until upstream `anomalyco/rune#4488` shrinks ringed outline frames.
-        TableLook::Flat => shared(
-            md.table_frame(p.bg_base, p.border, 0.5)
-                .table_header_fill(p.text.alpha(if p.dark { 0.08 } else { 0.06 }))
-                .table_header_rule(p.border),
-            8.0,
-        )
-        .table_rules(p.border)
-        .table_full_width(true)
-        .table_header_weight(700.0)
-        .table_column_align(false),
+        TableLook::Flat => shared(md.table_frame(p.bg_base, p.border_muted, 0.5).table_header_fill(p.text.alpha(if p.dark { 0.03 } else { 0.02 })), 8.0)
+            .table_full_width(true).table_header_weight(700.0).table_column_align(false),
     }
 }
 

@@ -267,7 +267,7 @@ const TAIL: f32 = 92.0;
 /// Paired with a `0.25` vp refill edge, `0.75` vp per side doubles uninterrupted `PoseOnly`
 /// scroll travel (`0.25` -> `0.50` vp) while keeping per-refill Markdown shaping tightly bounded.
 pub(crate) const BOTTOM_OVERSCAN: f32 = 1.15;
-/// Row-count ceiling for keeping all virtualized timeline rows mounted for native assistive clients.
+/// Row-count ceiling for mounting all timeline rows eagerly for native assistive clients.
 const NATIVE_AT_MOUNT_CAP: usize = 200;
 /// Overscan multiplier (matches Rune's `MAX_OVERSCAN`) for larger native assistive timelines.
 const NATIVE_AT_OVERSCAN: f32 = 8.0;

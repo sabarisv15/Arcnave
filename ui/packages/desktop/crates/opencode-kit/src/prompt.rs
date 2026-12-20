@@ -369,17 +369,12 @@ pub const EXPORT_TAG: &str = "\n\n[ArcNave download only] ";
 /// Keep coding requests on the ordinary agent. A requested deliverable is
 /// generated as message content, never as a command or an on-disk path.
 pub fn export_format(request: &str) -> Option<&'static str> {
-    // Exclude appended attachment reference lines (`Attached file: ...`) so attaching a
-    // PDF/DOCX/XLSX/CSV for reading or analysis never false-triggers download-only mode.
-    let typed: String = request
-        .lines()
-        .filter(|line| {
-            let t = line.trim_start();
-            !t.starts_with("Attached file:") && !t.starts_with("Attached file (")
-        })
-        .collect::<Vec<_>>()
-        .join("\n");
-    let lower = typed.to_lowercase();
+    // A reference to an input file is not a request to export a document.
+    let request = request.lines().filter(|line| {
+        let line = line.trim_start();
+        !line.starts_with("Attached file:") && !line.starts_with("Attached file (")
+    }).collect::<Vec<_>>().join("\n");
+    let lower = request.to_lowercase();
     let words: Vec<_> = lower.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).collect();
     let has = |terms: &[&str]| terms.iter().any(|t| words.contains(t));
     if has(&["debug","refactor","fix","implement","edit","rename","delete","install","compile","parse","read","inspect","explain","summarize","analyse","analyze"]) && !has(&["export","download","downloadable"]) { return None; }

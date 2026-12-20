@@ -207,9 +207,9 @@ impl crate::Settings {
     }
 
     /// Experimental › Media in the timeline (`general.transcriptMedia`, `opencode#68464`):
-    /// show images, video, and audio a reply names in inline code (on by default in ArcNave).
+    /// show images, video, and audio a reply names in inline code (off by default).
     pub fn transcript_media(&self) -> bool {
-        self.transcript_media.unwrap_or(true)
+        self.transcript_media.unwrap_or(false)
     }
 
     /// Experimental › Model roles (`general.modelRoles`, `opencode#69420`): dedicated Settings ›

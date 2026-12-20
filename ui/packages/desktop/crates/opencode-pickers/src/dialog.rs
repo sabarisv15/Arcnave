@@ -37,11 +37,7 @@ const VARIANT_W: f32 = 120.0;
 /// name's cap height rather than over it.
 const STAR: f32 = 12.0;
 
-static STAR_FILLED: Icon = Icon {
-    name: "star-filled",
-    view: 16.0,
-    body: r#"<path d="M8 2.25L9.85 6L13.98 6.6L10.99 9.52L11.69 13.63L8 11.69L4.31 13.63L5.01 9.52L2.02 6.6L6.15 6Z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/>"#,
-};
+static STAR_FILLED: Icon = Icon { name: "star-filled", view: 24.0, body: r#"<path d="M12 2l3 6.5 7 1-5 5 1.2 7-6.2-3.4-6.2 3.4 1.2-7-5-5 7-1Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>"# };
 
 /// A favorite model's star, where it isn't already under Favorites (a search lists each model
 /// under its provider). Desktop's dialog shows no mark here, so a search can't tell which of a

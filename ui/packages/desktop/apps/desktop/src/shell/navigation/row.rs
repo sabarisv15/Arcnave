@@ -152,7 +152,7 @@ fn render_draft_row_inner(p: &Pal, uid: &str, id: &str, title: String, selected:
                 .center_y()
                 .radius(6.0)
                 .clip_x()
-                .fill(Color::TRANSPARENT)
+                .fill(if selected { p.pressed } else { Color::TRANSPARENT })
                 .hover(if selected { p.pressed } else { p.hover })
                 .focus_inset(p)
                 .on_press(move |s: &mut App, tx: &mut Tx| s.select_tab(&uid, tx))
@@ -343,7 +343,7 @@ fn render_session_row(
             let inline = inline_actions(p, sr, actions, always_show_actions, 16.0);
             let highlighted = selected || multi_selected;
             // Active rows use text ink; inactive rows stay calm muted ink.
-            let title_color = if sr.archived { p.faint } else { section_head::row_ink(p, highlighted) };
+            let title_color = if sr.archived { p.faint } else { p.text };
             let meta = if highlighted { p.muted } else { p.faint };
             let title_font = section_head::row_font(p, highlighted);
             let lane = |hovered: bool| {

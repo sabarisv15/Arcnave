@@ -319,6 +319,7 @@ fn header_in_with_toggle(
     let dir = info.map(|i| s.queue.starts.directory(&i.id).unwrap_or(&i.directory));
     let project = info.and_then(|i| s.project_for_session_in(i, dir.unwrap_or(&i.directory)));
     let proj = dir.filter(|d| !opencode_kit::path::is_scratch(d)).map(|d| super::project_or_dir(project, d));
+    let trail = info.map(|i| ancestors(s, i)).unwrap_or_default();
     let worktree = info.filter(|i| i.parent.is_none()).and(dir).and_then(|d| super::location::worktree_name(s, project, d));
     let actions_ctx = header_actions_ctx(s, reserve_side, inset_end, status_el.is_some(), find_el.is_some());
     let fit = fit(s, info, proj.as_deref().unwrap_or_default(), worktree.as_deref(), actions_ctx, scope);
@@ -385,7 +386,89 @@ fn header_in_with_toggle(
         }
         row().key("crumbs").gap(0.0).center_y().grow(1.0).min_w(0.0).child(location).child(title_box)
     };
-    let crumbs = if scope.is_empty()
+    let mut more = None;
+    let crumbs = if scope.is_empty() && info.is_some_and(|i| i.parent.is_none()) && s.kernel.slots.get(&crate::message_nav::MESSAGE_NAV).title_inset >= 66 && find_el.is_none() {
+    let mut location = with_session_scoped(scope, info, "header-location-", "header-location", |k| row().key(k))
+        .gap(0.0)
+        .center_y();
+    let mut title_box = with_session_scoped(scope, info, "header-title-", "header-title", |k| row().key(k))
+        .gap(TITLE_GAP)
+        .center_y()
+        .grow(1.0)
+        .min_w(0.0);
+    let inset = s.kernel.slots.get(&crate::message_nav::MESSAGE_NAV).title_inset as f32;
+    let tab = scope.is_empty() && info.is_some_and(|i| i.parent.is_none()) && inset >= 66.0 && find_el.is_none();
+
+    if tab {
+        location = location.min_w(inset - 10.0).child(
+            row().key("chat-back").size(28.0,28.0).ml(4.0).mr(5.0).center().radius(6.0)
+                .role("button").label(t!("desktop.menu.back")).hover(p.hover).focus_default(p)
+                .child(icon(&ic::ARROW_LEFT,15.0).color(p.muted))
+                .on_press(|s: &mut App, tx: &mut Tx| { s.navigate(false,tx); })
+        );
+    }
+    if let Some(info) = info {
+        let slash_beat = if proj.is_none() { 0 } else { 2 + usize::from(worktree.is_some()) };
+        let trigger = super::location::trigger(s, p, project, proj.as_deref(), worktree.as_deref(), fit.collapse(), launch);
+        location = location.child(trigger);
+        if proj.is_some() && !tab {
+            location = location.child(crumb(separator(p, !trail.is_empty()).key("session-slash"), launch, slash_beat));
+        }
+        if !trail.is_empty() {
+            // Beside a subagent's ancestors the location takes at most 60% and gives way first.
+            location = location.shrink().min_w(0.0);
+            let last = trail.len() - 1;
+            for (idx, ancestor) in trail.into_iter().enumerate() {
+                let pid = ancestor.id.clone();
+                let key = if idx == last { "parent-crumb".to_owned() } else { format!("ancestor-crumb-{idx}") };
+                location = location.child(
+                    row()
+                        .key(key)
+                        .role("button")
+                        .label(t!("rune.session.header.openParent", title = title_of(ancestor)))
+                        .help(title_of(ancestor))
+                        .h(28.0)
+                        .px(6.0)
+                        .max_w(200.0)
+                        .radius(6.0)
+                        .shrink()
+                        .min_w(0.0)
+                        .center_y()
+                        .hover(p.hover)
+                        .focus_fill(p.hover)
+                        .no_focus_ring()
+                        .hover_group_focus()
+                        .hover_motion(INSTANT, INSTANT)
+                        .on_press(move |s: &mut App, tx: &mut Tx| {
+                            tx.instant();
+                            s.open(&pid, tx);
+                        })
+                        .child(text(title_of(ancestor)).font(CRUMB).color(p.faint).group_color(p.muted).truncate().shrink().dir(rune::Direction::Auto)),
+                );
+                location = location.child(separator(p, idx < last));
+            }
+        }
+        // A running subagent's header spins beside its title (`SessionWorkingIndicator`): the
+        // 16 px session progress indicator in a 16 px box, 4 after the crumbs and 2 before the
+        // title on top of the gap (`ms-1 me-0.5 h-4 w-4`).
+        if info.parent.is_some() && s.subtree_running(&info.id) {
+            title_box = title_box.child(row().key("working").size(16.0, 16.0).ml(4.0).mr(2.0).center().child(activity_ring_sized(p, 16.0)));
+        }
+        let mut title = header_title(s, p, info, launch, slash_beat + 1);
+        if tab {
+            if title.len() > 1 { more = title.pop(); }
+            title_box = title_box.child(row().key("active-thread").shrink().min_w(0.0)
+                .h(session_view::style::HEADER_H).center_y().gap(2.0)
+                .child(icon(&ic::SPEECH_BUBBLE,16.0).color(p.text))
+                .children(title)
+                .child(el().pin(Some(0.0),None,Some(0.0),Some(0.0)).h(2.0).fill(p.text)));
+        } else {
+            title_box = title_box.children(title);
+        }
+    }
+    let crumbs = row().key("crumbs").gap(0.0).center_y().grow(1.0).min_w(0.0).child(location).child(title_box);
+        crumbs
+    } else if scope.is_empty()
         && let Some(info_hash) = info_hash
     {
         let target = info.map_or("none", |i| i.id.as_str());
@@ -428,6 +511,7 @@ fn header_in_with_toggle(
         .gap(8.0)
         .center_y()
         .no_window_drag()
+        .children(more)
         .children(status_el)
         .children(find_el.map(|bar| bar.shrink().min_w(0.0)))
         .children(if scope.is_empty() && info.is_some() && !launch { super::session::sources::toggle(s, p) } else { None })
@@ -445,7 +529,7 @@ fn header_in_with_toggle(
     let bar = row()
         .key(header_key(scope))
         .w_full()
-        .h(48.0)
+        .h(session_view::style::HEADER_H)
         .pl(10.0)
         .pr(inset_end)
         .center_y()

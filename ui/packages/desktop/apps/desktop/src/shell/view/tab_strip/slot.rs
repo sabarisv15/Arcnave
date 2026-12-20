@@ -475,7 +475,6 @@ pub(super) fn item<'a>(
                     // Its slot stays, empty (`[data-avatar="hidden"]`'s `visibility: hidden`, `tab-nav.css:466`),
                     // unless Mod is held on a `1..=9` tab so its shortcut keycap appears in place.
                     (false, true) if !(show_hints && shortcut.is_some()) => el().size(16.0, 16.0),
-                    (false, _) if !show_hints => icon(&super::ic::SPEECH_BUBBLE, 15.0).color(p.text),
                     (false, _) => {
                         let name = face.project.map_or_else(|| opencode_kit::path::basename(face.dir), |pr| pr.name.as_str());
                         crate::icons::tab_badge(s, p, face.project, name, shortcut, show_hints)
@@ -500,7 +499,7 @@ pub(super) fn item<'a>(
     }
     item = match av {
         Some(av) => item.avatar(av),
-        None => item.icon(&super::ic::SPEECH_BUBBLE),
+        None => item.icon(&DRAFT_PENCIL),
     };
     if let Some(field) = editing_field {
         item = item.editor(field);

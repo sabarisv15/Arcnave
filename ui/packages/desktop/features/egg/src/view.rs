@@ -36,9 +36,83 @@ fn wordmark_parts(s: &dyn EggHost, p: &Pal, width: f32, top: Option<f32>, dark: 
     let at = [(stage.x - bx) as f32, (stage.y - by) as f32];
     // The egg's parts come and go at once: their motion is the egg's own.
     let mut boxed = el().key("wordmark-box").w(bw as f32).h(bh as f32).instant_changes();
-    boxed = boxed.child(opencode_ui::widgets::arcnave_wordmark(p)
-        .key("wordmark").size(184.0, 42.0)
-        .absolute((bw as f32 - 184.0) * 0.5, (bh as f32 - 42.0) * 0.5)
+    static STAND: rune::Icon = rune::Icon { name: "arc-screen-stand", view: 64.0, body: r#"<path d="M7 53Q32 48 57 53" stroke="currentColor" stroke-linecap="round" stroke-width="3" fill="none"/><circle cx="32" cy="50.5" r="2.8" fill="currentColor"/>"# };
+    let scale = ((width - 64.0) / 248.0).clamp(0.45, 1.0);
+    let unit = scale;
+    let scale = unit * 0.75;
+    let (gx, gy) = if opencode_ui::odometer::reduced_motion() { (0,0) } else { s.egg().gaze };
+    use rune::{Color, Shadow};
+    let teal = rune::color::hex("#39878A").unwrap_or(p.accent);
+    let ink = rune::color::hex("#207678").unwrap_or(p.accent);
+    let edge = rune::color::hex("#345F63").unwrap_or(Color::BLACK);
+    let screen = el().key("arc-screen-lift").absolute(6.0*scale, 9.0*scale)
+        .size(52.0*scale, 34.0*scale).radius(8.0*scale).fill(teal)
+        .box_shadow(Shadow { y: 2.5*scale, blur: 4.0*scale, color: edge.alpha(0.18), ..Shadow::default() })
+        .box_shadow(Shadow { y: 0.8*scale, color: edge, ..Shadow::default() })
+        .child(el().absolute(2.5*scale, 2.5*scale).size(47.0*scale, 29.0*scale)
+            .radius(5.5*scale).fill(Color::WHITE));
+    let mut face = el().size(64.0*scale, 64.0*scale)
+        .child(screen)
+        .child(rune::icon(&STAND, 64.0*scale).color(if dark { teal.mix(Color::WHITE, 0.4) } else { teal }));
+    // Keep both eyes synchronized. The gaze offset stays independent of the blink.
+    const BLINK: &[Beat] = &[
+        Beat::new(0.0), Beat::new(2.35), Beat::new(2.43).scale(0.22), Beat::new(2.54),
+        Beat::new(6.12), Beat::new(6.19).scale(0.22), Beat::new(6.30), Beat::new(8.4),
+    ];
+    const GLANCE: &[Beat] = &[
+        Beat::new(0.0), Beat::new(1.4), Beat::new(1.65).translate(1.1, -0.5),
+        Beat::new(2.25).translate(1.1, -0.5), Beat::new(2.5),
+        Beat::new(5.2), Beat::new(5.45).translate(-1.2, 0.3),
+        Beat::new(6.0).translate(-1.2, 0.3), Beat::new(6.25), Beat::new(8.4),
+    ];
+    let mut eyes = el().size(19.6*scale, 10.0*scale);
+    for x in [0.0, 14.6] {
+        let mut eye = el().size(5.0*scale, 10.0*scale).radius(2.5*scale).fill(ink)
+            .absolute(x*scale, 0.0);
+        if !opencode_ui::odometer::reduced_motion() {
+            eye = eye.looping(LoopSpec::sequence(Sequence::new(BLINK).repeating().fps(30.0)));
+        }
+        eyes = eyes.child(eye);
+    }
+    if !opencode_ui::odometer::reduced_motion() {
+        eyes = eyes.looping(LoopSpec::sequence(Sequence::new(GLANCE).repeating().fps(30.0)));
+    }
+    face = face.child(el().absolute(22.2*scale, 21.0*scale).size(19.6*scale, 10.0*scale)
+        .offset(gx as f32*scale*0.5, gy as f32*scale*0.5)
+        .offset_motion(Anim::new(Curve::tween(0.12, Easing::ENTER))).child(eyes));
+    let font = rune::TextStyle::new(46.0 * unit, 400.0).family(rune::Family::Named("Arcnave Neo"));
+    use rune::{Beat, LoopSpec, Sequence};
+    // Keep the full row measured while the terminal types. All tracks share one clock.
+    const fn typed(at: f64) -> [Beat; 6] {
+        [Beat::new(0.0).opacity(0.0), Beat::new(at).opacity(0.0),
+         Beat::new(at + 0.04), Beat::new(5.3), Beat::new(5.55).opacity(0.0),
+         Beat::new(5.6).opacity(0.0)]
+    }
+    const LETTERS: [[Beat; 6]; 7] = [typed(0.14), typed(0.28), typed(0.42),
+        typed(0.56), typed(0.70), typed(0.84), typed(0.98)];
+    const CARET: &[Beat] = &[
+        Beat::new(0.0), Beat::new(1.32), Beat::new(1.38).opacity(0.0),
+        Beat::new(1.74).opacity(0.0), Beat::new(1.8), Beat::new(2.16),
+        Beat::new(2.22).opacity(0.0), Beat::new(2.58).opacity(0.0),
+        Beat::new(2.64), Beat::new(3.0), Beat::new(3.06).opacity(0.0),
+        Beat::new(5.55).opacity(0.0), Beat::new(5.6),
+    ];
+    let mut name = row().key("arcnave-name");
+    if opencode_ui::odometer::reduced_motion() {
+        name = name.child(text("arcnave").font(font).color(p.text));
+    } else {
+        let track = |beats: &'static [Beat]| LoopSpec::sequence(Sequence::new(beats).repeating().fps(60.0));
+        for (i, letter) in ["a", "r", "c", "n", "a", "v", "e"].into_iter().enumerate() {
+            name = name.child(el().looping(track(&LETTERS[i])).child(text(letter).font(font).color(p.text)));
+        }
+        let end = rune::text::measure("arcnave", &[], font, None).0;
+        name = name.child(el().key("arc-terminal-caret").absolute(end + 3.0 * unit, 0.0)
+            .h_full().w(3.0 * unit).center().looping(track(CARET))
+            .child(el().size(3.0 * unit, 27.0 * unit).fill(p.accent)).a11y_hidden());
+    }
+    boxed = boxed.child(row().center().gap(9.0*unit).child(face).child(name)
+        .key("wordmark").size(248.0*unit, 64.0*scale)
+        .absolute((bw as f32 - 248.0*unit) * 0.5, (bh as f32 - 64.0*scale) * 0.5)
         .opacity(if live.is_none_or(|l| l.page.flat == super::Flat::Page) { 1.0 } else { 0.0 })
         .opacity_motion(Anim::INSTANT));
     if live.is_some() {

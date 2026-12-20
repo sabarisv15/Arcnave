@@ -92,6 +92,8 @@ pub(super) fn home_region(s: &App, p: &Pal, panel_sz: [f32; 2], win_sz: [f32; 2]
 pub(super) fn draft_region(s: &App, p: &Pal, panel_sz: (f32, f32)) -> El {
     let inputs = (
         draft::composer_stamp(s, p),
+        #[cfg(not(target_arch = "wasm32"))]
+        s.kernel.slots.get(&crate::egg::EGG).gaze,
         [panel_sz.0.to_bits(), panel_sz.1.to_bits()],
         crate::plugin_host::ui::slots::slot_surfaces_version(s, opencode_plugin_spec::SlotName::NewSessionComposerAfter),
     );
@@ -138,7 +140,7 @@ pub(super) fn settings_region(s: &App, p: &Pal, settings_sz: (f32, f32)) -> El {
         active_page,
         crate::settings::pages::Page::General | crate::settings::pages::Page::About
     ) || secrets_falls_back_to_general)
-        // Settings › Updates also says how far a check someone waits on is.
+        // Settings â€º Updates also says how far a check someone waits on is.
         .then(|| (crate::updater::revision_untracked(s), crate::updater::progress_revision_untracked(s)));
     let about_others = matches!(active_page, crate::settings::pages::Page::About)
         .then(crate::settings::about_others);

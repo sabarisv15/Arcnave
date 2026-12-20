@@ -220,7 +220,7 @@ pub(super) fn tool_images<S: TimelineHost>(s: &S, p: &Pal, messages: &[Message],
         Some(id) => with_prefixed_key("tool-images-", id, render),
         None => render("tool-images"),
     };
-    gallery.map_or_else(col, |g| g.pt(6.0))
+    gallery.map_or_else(col, |g| g.pt(super::rhythm::S - super::rhythm::LINE_INSET))
 }
 
 // No file probes during layout. Validate the local source on explicit Save As.
@@ -287,6 +287,7 @@ pub(super) fn downloads<'a, S: TimelineHost>(s: &S, p: &Pal, session: &str, body
                 "pptx" | "ppt" | "odp" => ("Presentation", &ic::PHOTO, p.accent, Transition::offset(7.0, 0.0)),
                 "png" | "jpg" | "jpeg" | "webp" | "gif" | "svg" | "mp4" | "mp3" | "wav" => ("Media", &ic::PHOTO, p.info, Transition::scale(0.78)),
                 "zip" | "7z" | "gz" | "tar" => ("Archive", &ic::ARCHIVE, p.muted, Transition::scale(0.88)),
+                "ttf" | "otf" | "woff" | "woff2" => ("Font", &ic::FILE_DOCUMENT, p.info, Transition::scale(0.88)),
                 "txt" | "md" | "json" => ("Text", &ic::FILE_DOCUMENT, p.accent, Transition::offset(-4.0, 3.0)),
                 _ => continue,
             };

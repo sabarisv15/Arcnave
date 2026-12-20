@@ -203,7 +203,7 @@ pub fn view_bars<H: BrowserSurfaceHost + 'static>(s: &H, p: &Pal, tab_id: u64) -
             && !starts_with_ascii_icase(&queued.request.origin, "oc-preview:");
         // Official `site-permissions.ts:116-120` & `prompts.tsx:522-555`:
         // - `Default` profile (non-agent, non-preview, trustworthy): persistent "Never allow" / "Always allow"
-        // - `RemoteServer` (non-agent, non-preview, trustworthy): RAM-only "Block" / "Allow until you quit OpenCode"
+        // - `RemoteServer` (non-agent, non-preview, trustworthy): RAM-only "Block" / "Allow until you quit ArcNave"
         // - Agent, Preview, Artifact, Private, untrustworthy: visit-only "Block" / "Allow this time"
         let keep_profile = !agent && tab.preview.is_none() && tab.context.is_default() && trustworthy;
         let keep_session = !agent

@@ -55,6 +55,7 @@ pub(crate) fn arg(name: &str) -> Option<String> {
 /// The egg, or nothing at all.
 #[derive(Default)]
 pub struct Egg {
+    pub gaze: (i8, i8),
     pub live: Option<Box<Live>>,
     /// The page's geometry from its last build, for the palette's way in before the egg is out.
     pub rest: Cell<Geo>,
@@ -378,7 +379,7 @@ pub fn poll(s: &mut dyn EggHost, now: f64, tx: &mut Tx) -> bool {
 }
 
 thread_local! {
-    /// `--egg-trace`'s cost columns: this frame's poll and the last GPU prepare, in µs.
+    /// `--egg-trace`'s cost columns: this frame's poll and the last GPU prepare, in Âµs.
     pub static COST: Cell<[f64; 2]> = const { Cell::new([0.0; 2]) };
 }
 

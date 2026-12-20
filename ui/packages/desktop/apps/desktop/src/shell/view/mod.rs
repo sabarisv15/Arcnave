@@ -511,7 +511,7 @@ fn shell(s: &App, p: &Pal, cx: &mut Cx<App>, zoom: f32) -> El {
     let surface = |frame: El| {
         let frame = frame.grow(1.0).shrink().min_w(0.0).min_h(0.0).ml(sb.panel_inset_x).mt(chrome().top()).mr(sb.panel_inset_x).mb(sb.panel_mb)
             .fill(p.bg_base);
-        let frame = if p.arcnave_light { frame.box_shadow(rune::Shadow { spread: 1.0, ..Pal::ring_out(p.border) }) } else if !s.settings_open() && matches!(*s.route, Route::Draft(_)) { frame } else { frame.elevate(p.raised) };
+        let frame = if p.lagoon_light { frame.box_shadow(rune::Shadow { spread: 1.0, ..Pal::ring_out(p.border) }) } else if !s.settings_open() && matches!(*s.route, Route::Draft(_)) { frame } else { frame.elevate(p.raised) };
         let frame = if sb.narrow_bleed_x { frame.corners([10.0, 10.0, 0.0, 0.0]) } else { frame.radius(10.0) };
         if sw {
             let frame = frame.motion(Spring::NONE).motion_snaps();

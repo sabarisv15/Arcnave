@@ -25,7 +25,7 @@ fn prompt_enter_key_hint() -> rune::EnterKeyHint {
 /// The room a scroll bar takes from layout where a scroll box reserves it (`scrollbar.css`).
 const SCROLLBAR: f32 = 8.0;
 
-/// Single-line prompt editor height (`16 pt` top + `8 pt` bottom padding around one line).
+/// Single-line prompt editor height (`16 pt` top + `18 pt` bottom padding around one line).
 fn editor_min_h(prompt_font: TextStyle, follow_up: bool) -> f32 {
     prompt_font.line_px() + if follow_up { 11.6 } else { 33.4 }
 }
@@ -52,7 +52,7 @@ fn apply_card_surface_in(
         return box_el;
     }
     // White on white needs the same full outline on the start page and in chat.
-    if p.arcnave_light && !p.forced {
+    if p.lagoon_light && !p.forced {
         let mut elevation = p.raised;
         elevation[0].y = 3.0;
         elevation[0].blur = 12.0;
@@ -137,7 +137,7 @@ fn composer_box_shell(p: &Pal, spec: ComposerBoxSpec<'_>) -> El {
         } else {
             spec.min_editor_h + 51.0
         })
-        // `rounded-xl` (`editor.tsx:254`): the app's `--radius-xl` is 0.625rem (`theme.css:50`).
+        // Keep the editor and its surrounding chrome on the same curve.
         .corners([RADIUS; 4]);
     let box_el = apply_card_surface_in(
         p,
@@ -182,6 +182,7 @@ fn prompt_viewport_face(fade: bool, held: bool) -> El {
 }
 
 struct PromptFieldSpec<'a> {
+    follow_up: bool,
     edit: &'a TextEdit,
     prompt_font: TextStyle,
     min_editor_h: f32,
@@ -218,10 +219,10 @@ fn prompt_field_face(p: &Pal, spec: PromptFieldSpec<'_>) -> El {
         // `ps-4 pt-4 pb-2`, and 12 less the gutter at the end
         // (`editor.tsx:314`, `editor.css:29-34`), on the editor itself,
         // so they follow its own direction and cover the full hit box.
-        .pl(16.0)
+        .pl(18.0)
         .pr(12.0 - SCROLLBAR)
-        .pt(16.0)
-        .pb(8.0)
+        .pt(if spec.follow_up { 15.0 } else { 16.0 })
+        .pb(if spec.follow_up { 0.0 } else { 18.0 })
         .color(p.text)
         // Break inside overlong tokens (`overflow-wrap: anywhere`, matching `dock/question/shared.rs`)
         // so unbroken words don't clip past the vertical-only scroller and hide the caret.
@@ -323,7 +324,7 @@ fn editor_frame(
 }
 
 #[inline(never)]
-fn toolbar_frame(
+fn toolbar_frame(follow_up: bool,
     transition: Transition,
     flight: Option<&str>,
     items: Vec<El>,
@@ -360,9 +361,9 @@ fn toolbar_frame(
     let bar = row()
         .key("toolbar")
         .transition(transition)
-        // `editor.tsx:424-462`: 44 tall, 8 in, the pickers 2 apart.
-        .h(44.0)
-        .px(8.0)
+        // `editor.tsx:424-462`: 54 tall, 8 in, the pickers 2 apart.
+        .h(if follow_up { 50.0 } else { 54.0 })
+        .px(11.0)
         .gap(2.0)
         .center_y()
         .children(items)
@@ -442,6 +443,7 @@ fn prompt_multiline(edit: &TextEdit, scope: &str, min_editor_h: f32) -> bool {
 }
 
 struct PromptPadPrep<'a> {
+    follow_up: bool,
     edit: &'a TextEdit,
     prompt_font: TextStyle,
     min_editor_h: f32,
@@ -470,7 +472,7 @@ fn prep_prompt_pad<'a, S: ComposerHost>(s: &'a S, p: &Pal, scope: &str) -> Promp
     let ghost_color = |kind: &str| if kind == "status" { p.muted } else { p.faint };
     let placeholder = match ghost {
         Some((gt, kind)) if empty => (gt.to_owned(), ghost_color(kind)),
-        _ if empty => (s.composer_placeholder(), p.faint),
+        _ if empty => (s.composer_placeholder(), p.muted.alpha(0.72)),
         _ => (String::new(), p.faint),
     };
     let assistive = s.assistive();
@@ -478,6 +480,7 @@ fn prep_prompt_pad<'a, S: ComposerHost>(s: &'a S, p: &Pal, scope: &str) -> Promp
     let active_option = assistive.then(|| s.composer_active_option()).flatten();
     let substitutions = (!shell).then(rune::spell::system_substitution_prefs).unwrap_or_default();
     PromptPadPrep {
+        follow_up,
         edit,
         prompt_font,
         min_editor_h,
@@ -573,6 +576,7 @@ fn finish_prompt_pad<S: ComposerHost>(s: &S, p: &Pal, prep: PromptPadPrep<'_>) -
     let prompt = prompt_field_face(
         p,
         PromptFieldSpec {
+            follow_up: prep.follow_up,
             edit: prep.edit,
             prompt_font: prep.prompt_font,
             min_editor_h: prep.min_editor_h,
@@ -765,7 +769,7 @@ fn composer_build<S: ComposerHost>(
                 let trailing_items = s.composer_toolbar_trailing(p, scope);
                 let items = s.composer_toolbar_items(p, scope, busy && ready(s));
                 let submit = (!docked).then(|| make_submit(s, p, scope, shell));
-                toolbar_frame(face_tr, flight.as_deref(), items, trailing_items, submit)
+                toolbar_frame(follow_up, face_tr, flight.as_deref(), items, trailing_items, submit)
             });
             let secret = (!shell).then(|| s.composer_secret_editor(p)).flatten();
             let chips = (!shell).then(|| attachments::chips(s, p)).flatten();

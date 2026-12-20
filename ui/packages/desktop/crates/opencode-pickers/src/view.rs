@@ -107,12 +107,33 @@ pub fn model_trigger_badge<S: PickerHost>(s: &S, model_key: &str) -> Option<(Str
 }
 
 #[inline(never)]
+fn trigger_name<'a>(name: &'a str, badge: Option<(&str, bool)>) -> &'a str {
+    if badge.is_some_and(|(label, _)| label.eq_ignore_ascii_case("free")) {
+        for suffix in [" free", " (free)"] {
+            if let Some((base, tag)) = name.split_at_checked(name.len().saturating_sub(suffix.len()))
+                && tag.eq_ignore_ascii_case(suffix) && !base.is_empty() {
+                return base;
+            }
+        }
+    }
+    name
+}
+
 fn trigger_button(p: &Pal, kind: Kind, label: &str, color: Color, chevron: bool, open: bool) -> El {
     let label = text(label.to_owned())
         .font(BUTTON)
         .color(if open { p.text } else { color })
         .truncate_fade();
-    crate::chrome::ghost_with(p, kind.key(), label, chevron, open)
+    let label = if matches!(kind, Kind::Agent) {
+        row().center_y().gap(5.0).shrink().min_w(0.0)
+            .child(icon(&ic::OUTLINE_CODE_BRACKETS,14.0).color(p.text)).child(label)
+    } else { label };
+    let button = crate::chrome::ghost_with(p, kind.key(), label, chevron, open).radius(14.0);
+    if matches!(kind, Kind::Agent) {
+        button.h(31.0).radius(15.5).fill(if p.dark { p.layer2 } else { Color::WHITE }).box_shadow(Pal::ring_in(p.border_muted))
+    } else {
+        button
+    }
 }
 
 /// A toolbar button that opens the `kind` list, labelled with what's picked.
@@ -158,6 +179,7 @@ fn model_trigger_button(knobs: &rune_knobs::Knobs, p: &Pal, parts: ModelTriggerP
     } else {
         NAME
     };
+    let model = trigger_name(model, badge);
     let name = text(model.to_owned())
         .key("model-name")
         .font(font)
@@ -211,7 +233,7 @@ fn model_trigger_button(knobs: &rune_knobs::Knobs, p: &Pal, parts: ModelTriggerP
                 .h(16.0)
                 .px(4.0)
                 .center()
-                .radius(2.0)
+                .radius(6.0)
                 .fill(fill)
                 .border(0.5, border)
                 .child(
@@ -286,7 +308,7 @@ fn model_current_label(
     badge: Option<(&str, bool)>,
 ) -> String {
     let (_, path) = chrome(knobs);
-    let model = model.trim();
+    let model = trigger_name(model.trim(), badge);
     let provider = (path == 0)
         .then_some(provider)
         .flatten()

@@ -261,9 +261,10 @@ pub(super) fn open_session_menu(
     crate::session_menu::hydrate(s);
     let target = Target::on(server, id, Spot::Row);
     let regenerating = s.kernel.slots.get(&crate::session_menu::MENUS).generating(server, id);
+    let subagent = crate::servers::runtime::with_server(s, server, |s| s.session(id).is_some_and(|i| i.parent.is_some())).unwrap_or(false);
     let read = crate::servers::runtime::with_server(s, server, |s| {
         crate::session_menu::lines(s, &target).into_iter().find_map(|line| match line {
-            crate::session_menu::Line::Item(i) if matches!(i.id, "read" | "unread") => Some(Item::new(i.id, i.title)),
+            crate::session_menu::Line::Item(i) if matches!(i.id, "read" | "unread") => Some(crate::session_menu::session_item(i.id, i.title)),
             _ => None,
         })
     })
@@ -271,22 +272,23 @@ pub(super) fn open_session_menu(
     let copy_sub = crate::servers::runtime::with_server(s, server, |s| crate::session_menu::copy::submenu(s, server, id)).flatten();
     let muted = crate::session_menu::preferences::muted(server, id);
     // Rename, Copy and Export first, then everything else.
-    let mut menu = Menu::new(t!("command.category.session")).item(Item::new("rename", t!("common.rename")).enabled(!regenerating));
+    let mut menu = Menu::new(t!("command.category.session")).item(crate::session_menu::session_item("rename", t!("common.rename")).enabled(!regenerating))
+        .item(crate::session_menu::session_item("regenerate-title", t!("common.regenerateTitle")).enabled(!subagent && !regenerating));
     if let Some(crate::session_menu::Line::Sub { id: sid, title, menu: sub }) = copy_sub {
-        menu = menu.submenu(sid, title, sub);
+        menu = crate::session_menu::session_submenu(menu, sid, title, sub);
     }
     menu = menu
-        .item(Item::new("export", format!("{}\u{2026}", t!("common.export"))).enabled(!s.exporting(server, id)))
+        .item(crate::session_menu::session_item("export", format!("{}\u{2026}", t!("common.export"))).enabled(!s.exporting(server, id)))
         .separator()
-        .item(Item::new("pin", if pinned { t!("sidebar.recent.unpin") } else { t!("sidebar.recent.pin") }));
+        .item(crate::session_menu::session_item("pin", if pinned { t!("sidebar.recent.unpin") } else { t!("sidebar.recent.pin") }));
     // Rune-only (`pin_drag.rs`): official Recent's pinned rows offer these (`sidebar.recent.moveUp`).
     if let Some((at, count)) = super::pin_drag::position(s, server, id).filter(|&(_, count)| count > 1) {
         menu = menu
-            .item(Item::new("pin-up", t!("sidebar.recent.moveUp")).enabled(at > 0))
-            .item(Item::new("pin-down", t!("sidebar.recent.moveDown")).enabled(at + 1 < count));
+            .item(crate::session_menu::session_item("pin-up", t!("sidebar.recent.moveUp")).enabled(at > 0))
+            .item(crate::session_menu::session_item("pin-down", t!("sidebar.recent.moveDown")).enabled(at + 1 < count));
     }
     if !pinned && !archived && !id.is_empty() {
-        menu = menu.submenu("sec:add", t!("rune.sections.addTo"), crate::view::sidebar::sections::session_add_to(s, uid));
+        menu = crate::session_menu::session_submenu(menu, "sec:add".into(), t!("rune.sections.addTo").into(), crate::view::sidebar::sections::session_add_to(s, uid));
     }
     menu = menu
         .items(read)
@@ -297,7 +299,14 @@ pub(super) fn open_session_menu(
     if !archived {
         menu = menu.submenu("hide", t!("rune.navigation.rowAction.hide"), hide_menu(t!("rune.navigation.rowAction.hide"), false));
     }
-    menu = menu.item(Item::new("delete", format!("{}\u{2026}", t!("common.delete"))).danger(true));
+    let archive_item = match archive_action {
+        ArchiveAction::None => None,
+        ArchiveAction::Archive => Some(crate::session_menu::session_item("archive", t!("common.archive"))),
+        ArchiveAction::Unarchive | ArchiveAction::ShowAgain => Some(crate::session_menu::session_item("unarchive", t!("sidebar.inbox.unarchive"))),
+    };
+    menu = menu.items(archive_item)
+        .items((!archived).then(|| crate::session_menu::session_item("hide-until-reply", t!("navigation.rowAction.hideUntilReply"))))
+        .item(crate::session_menu::session_item("delete", format!("{}\u{2026}", t!("common.delete"))).danger(true));
     let (srv, sid, suid) = (server.clone(), id.to_owned(), uid.to_owned());
     s.kernel.slots.get_mut(&crate::session_menu::MENUS).on = Some(target.clone());
     tx.instant();
@@ -324,6 +333,27 @@ pub(super) fn open_session_menu(
             "unhide" => super::hide::unhide(s, &srv, &sid),
             hide if apply_hide(s, &srv, &sid, activity, hide, tx) => {}
             section if section.starts_with("sec:") && crate::view::sidebar::sections::run_session_menu(s, &suid, section, tx) => {}
+            "hide-until-reply" => {
+                super::archive::select_next_if_current(s, &suid, tx);
+                let live = live_activity(s, &srv, &sid, activity);
+                crate::session_menu::preferences::hide_until_reply(s, &srv, &sid, live);
+            }
+            "archive" => {
+                if archive_action == ArchiveAction::Archive {
+                    super::archive::select_next_if_current(s, &suid, tx);
+                    crate::servers::runtime::with_server(s, &srv, |s| s.archive_session(&sid, tx));
+                }
+            }
+            "unarchive" => match archive_action {
+                ArchiveAction::Unarchive => {
+                    crate::session_menu::preferences::show_again(s, &srv, &sid);
+                    crate::servers::runtime::with_server(s, &srv, |s| s.unarchive_session(&sid));
+                }
+                ArchiveAction::ShowAgain => {
+                    crate::session_menu::preferences::show_again(s, &srv, &sid);
+                }
+                ArchiveAction::Archive | ArchiveAction::None => {}
+            }
             "delete" => s.ask_delete_on(&srv, &sid),
             other => crate::session_menu::run(s, &target, other, tx),
         }

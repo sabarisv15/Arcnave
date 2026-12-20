@@ -1,14 +1,14 @@
 {
   "id": "./",
-  "name": "ArcNave",
-  "short_name": "ArcNave",
+  "name": "OpenCode",
+  "short_name": "OpenCode",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
   "orientation": "any",
-  "background_color": "#f3f8fc",
-  "theme_color": "#226b72",
+  "background_color": "#fafafa",
+  "theme_color": "#fafafa",
   "user_preferences": {
     "color_scheme_dark": {
       "background_color": "#080808",

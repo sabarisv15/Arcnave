@@ -324,8 +324,7 @@ pub(super) fn session_body(s: &App, p: &Pal, id: &str, page_key: &'static str, w
             .h(session_view::style::HEADER_H)
             .paint_order(1)
             .corners([10.0, 10.0, 0.0, 0.0])
-            .fill(p.bg_base)
-            .child(el().pin(Some(0.0), None, Some(0.0), Some(0.0)).h(1.0).fill(p.border_muted));
+            .fill(p.bg_base);
         if let Some(shown) = displayed {
             wrap = with_prefixed_key("scroll-", shown, |scroll_key| wrap.scroll_bar_hover(scroll_key));
         }
@@ -342,6 +341,8 @@ pub(super) fn session_body(s: &App, p: &Pal, id: &str, page_key: &'static str, w
     // Let the transcript and composer share the toggle's animated layout. Holding the old
     // column until settle sends the text past its destination, then snaps it back.
     let wide = with_header && s.kernel.slots.get(&crate::message_nav::MESSAGE_NAV).sources_wide;
+    // Keep both columns on the same live track as the preview. Fixed padding
+    // would otherwise give the chat all 320 points before the panel even moves.
     let nav_space = s.kernel.slots.get(&crate::message_nav::MESSAGE_NAV);
     let space = nav_space.sources_space.get_or_init(|| rune::Live::new(0.0));
     let gutter = if !s.narrow() { 22.0 } else { 0.0 };
@@ -375,7 +376,7 @@ pub(super) fn session_body(s: &App, p: &Pal, id: &str, page_key: &'static str, w
         .map(|bar| if opening_inert { bar.inert() } else { bar });
     let composer_hash = composer_dock_hash(s, p, composer_surfaces_ver, Some((id, session_chrome_id)));
     // Unconditional `.shrink().min_h(0.0)` keeps the flex spine above `scroll-{id}` definite under
-    // Flexbox §4.5 so Rune's bounded `CommitKind::Remount` validates 100% of timeline scrollports.
+    // Flexbox Â§4.5 so Rune's bounded `CommitKind::Remount` validates 100% of timeline scrollports.
     let page = col()
         .key(page_key)
         .transition(rune::Transition::none())
@@ -395,8 +396,13 @@ pub(super) fn session_body(s: &App, p: &Pal, id: &str, page_key: &'static str, w
                 space.set(if target { 320.0 } else { 0.0 });
             }
             let wide = target && r[2] >= 980.0;
+            // Align the active session with the 720 px answer at the default scale.
             let reserve = if wide { 320.0 } else { 0.0 };
+            // The compact header doesn't use an inset. Avoid invalidating the
+            // entire header and nav slot at every intermediate preview width.
             let inset = if s.side_open() || (target && !wide) { 0 } else {
+                // Use the final chat width while closing. The measured page changes
+                // every frame, especially in windows too small for sources.
                 let width = if available > 0.0 { available } else { r[2] };
                 ((width - reserve - 10.0 - 654.545) * 0.5).round().max(0.0) as u32
             };

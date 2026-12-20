@@ -74,7 +74,7 @@ pub fn view<H: SwitcherPalette>(s: &H, p: &Pal, cx: &Cx<H>) -> [El; 2] {
 
 pub(crate) fn trigger<H: 'static>(cx: &Cx<H>, keys: &[&str], fallback: [f32; 2]) -> [f32; 2] {
     let [zx, zy, _, _] = cx.layout("zoomed").unwrap_or_default();
-    keys.iter().find_map(|key| cx.layout(key)).map(|[x, y, w, h]| [x + w - zx, y + h - zy]).unwrap_or(fallback)
+    keys.iter().find_map(|key| cx.layout(key)).map(|[x,y,w,h]| [x+w-zx,y+h-zy]).unwrap_or(fallback)
 }
 
 pub(crate) fn search_layer(key: &'static str, p: &Pal, win: [f32; 2], anchor: Option<[f32; 2]>, build: impl FnOnce(f32, f32) -> El) -> [El; 2] {
@@ -84,13 +84,13 @@ pub(crate) fn search_layer(key: &'static str, p: &Pal, win: [f32; 2], anchor: Op
     let h = size.height(win[1]).min(if desktop { 336.0 } else { f32::INFINITY });
     let [scrim, card] = dlg::compact_modal_layer(key, p, size, win, build(w, h));
     if desktop {
-        let (x, y) = match anchor {
-            Some([x, y]) if key == "project-switcher-scrim" => (x - w, y + 7.0),
-            Some([x, y]) => (x + 10.0, y - 38.0),
-            None => ((win[0] - w) * 0.5, win[1] * 0.2),
+        let (x,y) = match anchor {
+            Some([x,y]) if key == "project-switcher-scrim" => (x-w, y+7.0),
+            Some([x,y]) => (x+10.0, y-38.0),
+            None => ((win[0]-w)*0.5,win[1]*0.2),
         };
-        let x = x.clamp(12.0, win[0] - w - 12.0);
-        let y = y.clamp(12.0, win[1] - h - 12.0);
+        let x = x.clamp(12.0,win[0]-w-12.0);
+        let y = y.clamp(12.0,win[1]-h-12.0);
         [scrim.fill(rune::Color::TRANSPARENT), card.absolute(x, y).radius(12.0).box_shadow(rune::Shadow { spread: 1.0, ..Pal::ring_out(p.border) })
             .fill(if p.dark { p.layer1 } else { rune::Color::WHITE })]
     } else {
@@ -129,14 +129,14 @@ pub fn dialog<H: SwitcherPalette>(s: &H, p: &Pal, w: f32, max_h: f32) -> El {
     .on_edit(|s: &mut H| &mut s.switcher_mut().search)
     .on_input_change(|s: &mut H, _: &mut Tx| s.switcher_mut().query_changed())
     .on_input_key(|s: &mut H, ev, tx| crate::nav_or_shortcut(s, ev, tx));
-    let search_metrics = dlg::SearchRowMetrics { h: entry_height(false) - 4.0, ..dlg::COMPACT_SEARCH_ROW };
+    let search_metrics = dlg::SearchRowMetrics { h: entry_height(false) + 8.0, pl: 13.0, gap: 8.0, ..dlg::COMPACT_SEARCH_ROW };
     let search = dlg::compact_search_row("switcher-field", search_metrics, dlg::compact_search_icon(p), input, None);
 
-    let mut results = col().key("switcher-results").w_full().px(6.0).pb(6.0);
+    let mut results = col().key("switcher-results").w_full().px(12.0).pb(6.0);
     let mut content_h = 0.0_f32;
-    let window = host.switcher().band.window(max_h - dlg::COMPACT_HEAD_H - entry_height(false) + dlg::COMPACT_ROW_H);
+    let window = host.switcher().band.window(max_h - dlg::COMPACT_HEAD_H - 12.0 - entry_height(false) + dlg::COMPACT_ROW_H);
     let mode = host.switcher().mode;
-    let rows_w = (w - 12.0).max(0.0);
+    let rows_w = (w - 24.0).max(0.0);
     let mut i = 0;
     let mut sec_idx = 0usize;
     while i < rows.len() {
@@ -171,7 +171,7 @@ pub fn dialog<H: SwitcherPalette>(s: &H, p: &Pal, w: f32, max_h: f32) -> El {
     }
     host.switcher().band.built(&window);
     let (results, content_h) = finish_results(host, p, results, rows.is_empty(), content_h);
-    let header = dlg::COMPACT_HEAD_H + entry_height(false) - dlg::COMPACT_ROW_H;
+    let header = dlg::COMPACT_HEAD_H + 12.0 + entry_height(false) - dlg::COMPACT_ROW_H;
     let scroll_h = content_h.min(max_h - header).max(0.0);
     // `MenuScroll`: the thumb shows while the list scrolls (`search-list.tsx:311`).
     let scroll = opencode_ui::scroller::scroller("switcher-scroll")
@@ -262,7 +262,7 @@ fn section_shell(p: &Pal, group: &'static str, bare: bool, last: bool) -> El {
         .pb(if last { 0.0 } else { SECTION_PB })
         .role("group")
         .label(group)
-        .children((!bare).then(|| dlg::compact_group_heading(p, "header", group).w_full().fill(p.bg_base).sticky_top(0.0).a11y_hidden()))
+        .children((!bare).then(|| dlg::compact_group_heading(p, "header", group).w_full().fill(if p.dark { p.layer1 } else { rune::Color::WHITE }).sticky_top(0.0).a11y_hidden()))
 }
 
 fn finish_results(s: &dyn SwitcherHost, p: &Pal, mut results: El, is_empty: bool, mut content_h: f32) -> (El, f32) {

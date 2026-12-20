@@ -12,7 +12,7 @@ use rune_theme_opencode::icons as ic;
 use super::{AutomationsHost, detail, list, parts, source};
 
 const SIDEBAR_TITLE: TextStyle = TextStyle::new(13.0, 530.0).lh(16.0).tracking(-0.04);
-const EMPTY_TITLE: TextStyle = TextStyle::new(13.0, 530.0).lh(20.0).tracking(-0.04);
+const EMPTY_TITLE: TextStyle = TextStyle::new(24.0, 550.0).lh(32.0).tracking(-0.04);
 const EMPTY_DESC: TextStyle = TextStyle::new(13.0, 440.0).lh(20.0).tracking(-0.04);
 
 pub fn page<H: AutomationsHost + 'static>(s: &H, p: &Pal, panel_sz: [f32; 2]) -> El {
@@ -144,7 +144,7 @@ fn empty_state<H: AutomationsHost + 'static>(s: &H, p: &Pal, has_draft: bool) ->
     let glyph = if loading {
         Loader::new().size(16.0).build(&kit(p))
     } else {
-        icon(&super::CLOCK, 16.0).color(p.icon_muted)
+        row().size(64.0,64.0).center().radius(22.0).fill(p.accent.alpha(0.11)).child(icon(&super::CLOCK,32.0).color(p.accent)).transition(rune::Transition::offset(0.0, 9.0).combined(rune::Transition::opacity())).transition_motion(rune::Curve::tween(0.32, rune::Easing::ENTER), rune::Anim::INSTANT).enter_in_instant()
     };
     let mut copy = col()
         .w_full()
@@ -158,15 +158,14 @@ fn empty_state<H: AutomationsHost + 'static>(s: &H, p: &Pal, has_draft: bool) ->
     let mut inner = col()
         .key("automations-empty")
         .w_full()
-        .max_w(440.0)
-        .px(24.0)
+        .max_w(500.0).radius(24.0).fill(p.accent.alpha(0.035)).border(1.0,p.border_muted).py(38.0).px(28.0).transition(rune::Transition::offset(0.0, 9.0).combined(rune::Transition::opacity())).transition_motion(rune::Curve::tween(0.32, rune::Easing::ENTER), rune::Anim::INSTANT).enter_in_instant()
         .gap(16.0)
         .items_center()
-        .child(col().w_full().gap(8.0).items_center().child(glyph).child(copy));
+        .child(col().w_full().gap(18.0).items_center().child(glyph).child(copy));
 
     if has_draft && !loading && !failed {
-        let cta = button(t!("automations.empty.cta"), ButtonVariant::Neutral)
-            .control_size(ControlSize::Small)
+        let cta = button(t!("automations.empty.cta"), ButtonVariant::Contrast)
+            .control_size(ControlSize::Regular)
             .icon(&ic::PLUS)
             .on_press(|s: &mut H, tx: &mut Tx| super::open_new_automation(s, None, tx))
             .build(&kit(p))

@@ -55,7 +55,7 @@ pub fn view<H: ProjectSwitcherHost + 'static>(s: &H, p: &Pal, cx: &Cx<H>) -> [El
         .on_edit(|s: &mut H| &mut s.project_switcher_mut().search)
         .on_input_change(|s: &mut H, tx: &mut Tx| super::branch_search(s, tx))
         .on_input_key(|s: &mut H, ev, tx| super::key_or_shortcut(s, ev, tx));
-    let search = dlg::compact_search_row("project-switcher-field", dlg::COMPACT_SEARCH_ROW, leading, input, None);
+    let search = dlg::compact_search_row("project-switcher-field", dlg::SearchRowMetrics { h: 40.0, pl: 13.0, gap: 8.0, ..dlg::COMPACT_SEARCH_ROW }, leading, input, None);
 
     // `command-palette-results` (`location/dialog.css:51-62`): 6 in at the sides and foot, rows 2
     // apart, 4 above the first row unless a group title starts the group.

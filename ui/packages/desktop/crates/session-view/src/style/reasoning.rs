@@ -63,7 +63,7 @@ pub(crate) struct ThoughtStreamMeta {
 ///
 /// The New timeline's `ThoughtRow` (`timeline-next/tools/thought.tsx`) reads like a row of
 /// activity: while shut, settled thoughts keep their summary heading in `p.muted` beside
-/// "Thought" and omit sub-10 s durations inline (appending a faint `· 14s` once `>= 10 s` and
+/// "Thought" and omit sub-10 s durations inline (appending a faint `Â· 14s` once `>= 10 s` and
 /// keeping exact seconds on the hover tooltip; intentional difference from official's plain
 /// `Thought 4s`), while opening hides the duplicate heading and shows `Thought` plus exact
 /// duration above the thought hung from the nested rail ([`nested`]).
@@ -230,6 +230,15 @@ pub(crate) fn reasoning_in_row<S: TimelineHost>(
             }
         })
         .build();
+    // Nested steps reuse their reasoning key as row key. The parent already has a status icon.
+    let title = if open || row_key == Some(key) {
+        title
+    } else {
+        row().center_y()
+            .child(crate::style::status_face("search", streaming, false, quiet)
+                .key("arc-thinking-face").mr(6.0))
+            .child(title)
+    };
     let heading_el = meta.heading_drum.map(|(secondary, sec_label)| {
         outline::reasoning_heading_drum(p, key, secondary, sec_label, meta.has_details, quiet)
     });
@@ -240,7 +249,7 @@ pub(crate) fn reasoning_in_row<S: TimelineHost>(
         title,
         heading_el,
         meta.tooltip,
-    );
+    ).hover_group();
     let hold = format!("{key}/head");
     let fold_row = row_key
         .map(str::to_owned)

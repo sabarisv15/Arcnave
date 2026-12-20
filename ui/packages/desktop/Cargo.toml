@@ -1,7 +1,7 @@
 [workspace]
 resolver = "3"
 members = [
-    "crates/arcnave-icons",
+    "crates/lagoon-icons",
     "apps/desktop",
     "apps/desktop-library",
     "apps/desktop-thin",
@@ -139,7 +139,7 @@ rune-markdown = { git = "https://github.com/anomalyco/rune", rev = "0e644dd10103
 rune-text = { git = "https://github.com/anomalyco/rune", rev = "0e644dd1010392233fd88222abcb7eefeab5882f", default-features = false, features = ["text-full"] }
 rune-text-raster = { git = "https://github.com/anomalyco/rune", rev = "0e644dd1010392233fd88222abcb7eefeab5882f", default-features = false }
 rune-kit = { package = "rune-kit-core", git = "https://github.com/anomalyco/rune", rev = "0e644dd1010392233fd88222abcb7eefeab5882f" }
-rune-theme-opencode = { package = "arcnave-icons", path = "crates/arcnave-icons" }
+rune-theme-opencode = { package = "lagoon-icons", path = "crates/lagoon-icons" }
 rune-i18n = { git = "https://github.com/anomalyco/rune", rev = "0e644dd1010392233fd88222abcb7eefeab5882f" }
 procwatch = { git = "https://github.com/anomalyco/rune", rev = "0e644dd1010392233fd88222abcb7eefeab5882f" }
 rune-knobs = { git = "https://github.com/anomalyco/rune", rev = "0e644dd1010392233fd88222abcb7eefeab5882f" }
@@ -200,6 +200,24 @@ codegen-units = 32
 
 # `rune` itself is now a thin (~6.3 s) re-export facade after the workspace split and inherits
 # opt-level = 2 from `package."*"` in both `dev` and `dev-fast`.
+# Keep transcript layout and streaming Markdown responsive in desktop dev builds.
+[profile.dev.package.opencode-desktop]
+opt-level = 2
+
+[profile.dev.package.opencode-ui]
+opt-level = 2
+
+[profile.dev.package.opencode-feature-composer-input]
+opt-level = 2
+
+[profile.dev.package.opencode-feature-panels]
+opt-level = 2
+
+[profile.dev.package.opencode-feature-files]
+opt-level = 2
+
+[profile.dev.package.session-view]
+opt-level = 2
 [profile.dev.package.project-icon]
 opt-level = 3
 [profile.dev.package.rune-cpu-boot]
@@ -223,7 +241,10 @@ opt-level = 3
 [profile.dev.package.rune-devtools]
 opt-level = 0
 [profile.dev.package.rune-shell]
-opt-level = 0
+opt-level = 2
+
+[profile.dev.package.opencode-feature-settings]
+opt-level = 2
 
 # External proc-macro and build-script crates: Cargo applies `package."*"` after `build-override`,
 # so list them explicitly at -O0 (`debug = false` via `package."*"`/`build-override`; -O0 avoids

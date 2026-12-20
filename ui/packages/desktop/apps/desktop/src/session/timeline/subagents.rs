@@ -521,10 +521,7 @@ impl App {
     }
 
     pub(crate) fn delivery_prompt(&self, mut prompt: Prompt) -> Prompt {
-        if prompt.command.is_none()
-            && prompt.attachments.is_empty()
-            && prompt.files.is_empty()
-            && crate::servers::runtime::is_local_sidecar(crate::servers::runtime::active(self))
+        if prompt.command.is_none() && crate::servers::runtime::is_local_sidecar(crate::servers::runtime::active(self))
             && !prompt.text.contains(opencode_kit::prompt::EXPORT_TAG)
             && let Some(format) = opencode_kit::prompt::export_format(&prompt.text)
         {

@@ -635,8 +635,7 @@ pub(in crate::shell::view) fn composer_dock_with(
         .transition(Transition::none())
         .w_full()
         .center()
-        .pl(super::super::DOCK_SIDE + 2.0)
-        .pr(super::super::DOCK_SIDE + 12.0)
+        .pl(super::super::DOCK_SIDE + 2.0).pr(super::super::DOCK_SIDE + 12.0)
         .pb(super::super::DOCK_SIDE + 9.0);
     // Child/subagent sessions hide the prompt composer, queue, and free-limit panel, showing
     // only any active question/permission dock (mb-2) above the quiet `SubagentBar`

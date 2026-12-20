@@ -380,14 +380,18 @@ pub fn calls<S: TimelineHost>(
             files: &|| file_runs(s, p, cx, steps, output_after),
             reads: &|calls| crate::tools::cached_reads(s, p, cx, calls, 0.0),
             gallery: &|id, k, files| {
-                let named = if s.transcript_media() && inner::needs_reply_dedupe(s.knobs()) {
-                    s.with_transcript(session, |t| inner::find_turn_media_for_tool(t, id))
-                        .flatten()
-                        .unwrap_or_default()
+                if s.transcript_media() {
+                    let named = if inner::needs_reply_dedupe(s.knobs()) {
+                        s.with_transcript(session, |t| inner::find_turn_media_for_tool(t, id))
+                            .flatten()
+                            .unwrap_or_default()
+                    } else {
+                        Vec::new()
+                    };
+                    crate::media::tools::gallery_for_tool(s, p, k, files, &named)
                 } else {
-                    Vec::new()
-                };
-                crate::media::tools::gallery_for_tool(s, p, k, files, &named)
+                    crate::images::gallery(s, p, k, files, false, 0.0, None)
+                }
             },
             one_body: &|first| crate::tools::view_with(s, p, cx, first, after_changes),
             one_app: &|first| {

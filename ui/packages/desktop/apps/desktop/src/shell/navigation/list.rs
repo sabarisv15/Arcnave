@@ -19,9 +19,10 @@ use super::row::{ROW_GAP, Shown, render_row, render_section_rows};
 use super::view_model::{HiddenMark, ListView, NavLine, Row, Section, SectionHeading, SectionKind};
 use super::DeferredFocus;
 use crate::view::{INSTANT, UI_MED, UI_SMALL};
-use crate::view::sidebar::{GAP_ROOM, INSET_END, INSET_START, section_head};
+use crate::view::sidebar::{GAP_ROOM, INSET_END, INSET_START};
 use crate::{App, Route};
 use section::render_section_header;
+use crate::view::sidebar::section_head;
 
 use rune::TextStyle;
 const SECTION_HEAD: TextStyle = TextStyle::new(11.818, 400.0).lh(16.0);

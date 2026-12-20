@@ -24,32 +24,16 @@ pub const PRESET_SLOTS: usize = 9;
 const EFFORT_ORDER: [&str; 9] = ["off", "none", "thinking", "minimal", "low", "medium", "high", "xhigh", "max"];
 
 /// Rune's Inline speed mark. Keep the same solid silhouette even when the toggle is off.
-pub static BOLT: Icon = Icon {
-    name: "preset-bolt-filled",
-    view: 11.0,
-    body: r#"<path d="M6.4 .4 1 6.6Q.7 7 1.3 7H4L3.2 10.6Q3.1 11 3.6 10.7L9.8 4.3Q10.1 3.9 9.5 3.9H6.2L6.9 .6Q7 .1 6.4 .4Z" fill="currentColor" stroke="none"/>"#,
-};
+pub static BOLT: Icon = Icon { name: "preset-bolt-filled", view: 24.0, body: r#"<path d="M14 2 4 14h7l-1 8 10-12h-7Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>"# };
 
 /// Outline star icon from `packages/ui/src/icons/catalog.ts` (`opencode#69456`).
-pub static STAR: Icon = Icon {
-    name: "star",
-    view: 16.0,
-    body: r#"<path d="M8 1.75L9.9 5.64L14.18 6.26L11.09 9.27L11.82 13.52L8 11.51L4.18 13.52L4.91 9.27L1.82 6.26L6.1 5.64L8 1.75Z" stroke="currentColor" stroke-linejoin="round"/>"#,
-};
+pub static STAR: Icon = Icon { name: "star", view: 24.0, body: r#"<path d="M12 2l3 6.5 7 1-5 5 1.2 7-6.2-3.4-6.2 3.4 1.2-7-5-5 7-1Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>"# };
 
 /// Filled star icon from `packages/ui/src/icons/catalog.ts` (`opencode#69456`).
-pub static STAR_FILLED: Icon = Icon {
-    name: "star-filled",
-    view: 16.0,
-    body: r#"<path d="M8 1.75L9.9 5.64L14.18 6.26L11.09 9.27L11.82 13.52L8 11.51L4.18 13.52L4.91 9.27L1.82 6.26L6.1 5.64L8 1.75Z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/>"#,
-};
+pub static STAR_FILLED: Icon = Icon { name: "star-filled", view: 24.0, body: r#"<path d="M12 2l3 6.5 7 1-5 5 1.2 7-6.2-3.4-6.2 3.4 1.2-7-5-5 7-1Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>"# };
 
 /// Clock icon from `packages/ui/src/icons/catalog.ts` (`opencode#66393`).
-pub static CLOCK: Icon = Icon {
-    name: "clock",
-    view: 16.0,
-    body: r#"<path d="M14.5 8C14.5 11.5899 11.5899 14.5 8 14.5C4.41015 14.5 1.5 11.5899 1.5 8C1.5 4.41015 4.41015 1.5 8 1.5C11.5899 1.5 14.5 4.41015 14.5 8Z" stroke="currentColor"/><path d="M8 4.5V8L10.5 9.75" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>"#,
-};
+pub static CLOCK: Icon = Icon { name: "clock", view: 24.0, body: r#"<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 3h7v7H3z M6.5 10v5a2 2 0 0 0 2 2H14 M14 14h7v7h-7z" />"# };
 
 /// A model with the effort and speed to run it at: one row of the preset menu, switched to in one action.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]

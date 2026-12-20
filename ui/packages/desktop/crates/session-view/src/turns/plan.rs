@@ -17,7 +17,7 @@ use crate::timeline::group_hash::plan::Dependencies;
 use crate::tools::script::ScriptOutputMeta;
 
 pub(super) enum Heading {
-    Activity { activity: activity::Activity, script_failed: bool },
+    Activity { activity: activity::Activity, script_failed: bool, motion: &'static str, failed: bool },
     Notice(NoticeHeading),
     Used(Label),
 }
@@ -29,7 +29,22 @@ impl Heading {
                 Step::Notice(n) => matches!(n.kind, NoticeKind::Job { script: Some(Outcome::Error), .. }),
                 _ => super::call(step).is_some_and(|c| c.script_failed()),
             });
-            return Self::Activity { activity, script_failed };
+            let last = steps.iter().rev().find_map(|step| super::call(step));
+            let failed = script_failed || last.as_ref().is_some_and(|c| *c.status == super::ToolStatus::Error);
+            let motion = match last.as_ref().map(|c| c.name) {
+                Some("grep" | "glob" | "websearch" | "search") => "search",
+                Some("read" | "webfetch" | "list" | "skill") => "read",
+                Some("write" | "create") => "create",
+                Some("edit" | "apply_patch" | "multiedit" | "execute") => "code",
+                Some("bash" | "shell") => "command",
+                _ => match activity.main_clauses.first().map(|c| c.id.as_str()) {
+                    Some("search" | "web-search") => "search",
+                    Some("read") => "read",
+                    Some(id) if id.starts_with("edit") => "code",
+                    _ => "command",
+                },
+            };
+            return Self::Activity { activity, script_failed, motion, failed };
         }
         // A live thought leaves the group and rejoins when it settles. Neither thoughts nor
         // commentary change which notice names the group. Calls and file changes do.
@@ -44,7 +59,7 @@ impl Heading {
 
     pub(super) fn text(&self) -> String {
         match self {
-            Self::Activity { activity, script_failed: true } => format!("{} · {}", activity.text(), crate::activity::script_notice::outcome_label(Outcome::Error)),
+            Self::Activity { activity, script_failed: true, .. } => format!("{} · {}", activity.text(), crate::activity::script_notice::outcome_label(Outcome::Error)),
             Self::Activity { activity, .. } => activity.text(),
             Self::Notice(n) => n.text(),
             Self::Used(l) => l.text(),

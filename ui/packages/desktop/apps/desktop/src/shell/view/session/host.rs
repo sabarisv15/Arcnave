@@ -144,7 +144,7 @@ impl session_view::TimelineHost for App {
         }
     }
     fn local_downloads(&self) -> bool {
-        matches!(rune::Tracked::untracked(&self.source), Source::Live { .. })
+        crate::servers::runtime::is_local_sidecar(crate::servers::runtime::active(self)) || (std::env::var("ARCNAVE_REMOTE_FILES").as_deref() == Ok("1") && matches!(rune::Tracked::untracked(&self.source), Source::Live { .. }))
     }
     fn download_source(&self, raw: &str) -> Option<String> {
         if !crate::servers::runtime::is_local_sidecar(crate::servers::runtime::active(self)) {
@@ -153,6 +153,10 @@ impl session_view::TimelineHost for App {
         browser_policy::verify_local_regular_file(raw).ok().map(|file| file.path)
     }
     fn save_remote_artifact(&mut self, session: &str, source: String, dest: std::path::PathBuf) {
+        if crate::servers::runtime::is_local_sidecar(crate::servers::runtime::active(self)) {
+            self.output_save_failed("File unavailable.".into());
+            return;
+        }
         let server = match rune::Tracked::untracked(&self.source) {
             Source::Live { server, .. } => server.clone(),
             _ => {

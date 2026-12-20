@@ -32,7 +32,11 @@ use source::{BgResult, MutatePhase, Operation, ServerState};
 pub const DELETE_OVERLAY_ID: &str = "automations.delete";
 
 /// clock icon from packages/ui/src/icons/catalog.ts (opencode#66393).
-pub static CLOCK: Icon = Icon { name:"arcnave-orbit", view:24.0, body:r#"<path d="M19.8 7a9 9 0 1 0 1 8M20 3v5h-5M13 6l-5 7h4l-1 5 5-7h-4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>"# };
+pub static CLOCK: Icon = Icon {
+    name: "clock",
+    view: 16.0,
+    body: r#"<path d="M14.5 8C14.5 11.5899 11.5899 14.5 8 14.5C4.41015 14.5 1.5 11.5899 1.5 8C1.5 4.41015 4.41015 1.5 8 1.5C11.5899 1.5 14.5 4.41015 14.5 8Z" stroke="currentColor"/><path d="M8 4.5V8L10.5 9.75" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>"#,
+};
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub enum DeleteModal {

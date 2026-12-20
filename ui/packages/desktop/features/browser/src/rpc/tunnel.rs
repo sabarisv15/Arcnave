@@ -4,7 +4,7 @@
 //!
 //! Invariants:
 //! - Every remote tunnel binds strictly to IP literal `127.0.0.1` (never a hostname) with fresh
-//!   384-bit OS-CSPRNG Basic credentials (`realm = "OpenCode Browser Proxy"`).
+//!   384-bit OS-CSPRNG Basic credentials (`realm = "ArcNave Browser Proxy"`).
 //! - When `attached` advertises `tunnel.ws.v1` (and `OPENCODE_BROWSER_TUNNEL_TRANSPORT != legacy`),
 //!   `TunnelProxy::activate` prewarms one authenticated binary WebSocket [`ClientMux`] and signals
 //!   `WorkerMsg::StreamActivated` / `WorkerMsg::StreamEnded` so the WS owns attachment liveness.

@@ -782,3 +782,16 @@ pub fn interrupted_label(p: &Pal) -> El {
                 .color(p.faint),
         )
 }
+
+/// Follow the enclosing status row's hover state without moving the label.
+pub(crate) fn status_face(tool: &str, live: bool, failed: bool, quiet: bool) -> rune::El {
+    const WIDTH: f32 = 28.0;
+    let face = |still| opencode_ui::motion::status(tool, live, failed, still, WIDTH);
+    if quiet || hover_none() {
+        return face(true);
+    }
+    rune::el().size(WIDTH, WIDTH * 52.0 / 64.0)
+        .child(face(true).group_opacity(1.0, 0.0))
+        .child(face(false).absolute(0.0, 0.0).group_opacity(0.0, 1.0))
+        .a11y_hidden().inert()
+}
