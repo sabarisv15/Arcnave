@@ -230,6 +230,9 @@ pub trait TimelineHost: Sized + 'static {
     fn preview_output(&mut self, _sid: &str, _name: String, _data: Option<std::sync::Arc<str>>, _tx: &mut Tx) {}
     fn local_downloads(&self) -> bool { false }
     fn download_source(&self, _raw: &str) -> Option<String> { None }
+    fn save_remote_artifact(&mut self, _session: &str, _source: String, _dest: std::path::PathBuf) {
+        self.output_save_failed("File unavailable. Ask for a new copy.".into());
+    }
     fn output_save_failed(&mut self, reason: String) { std::io::Write::write_fmt(&mut std::io::stderr(), format_args!("save output: {reason}\n")).ok(); }
     fn output_save_reporter(&mut self) -> Box<dyn FnOnce(String) + Send> { Box::new(|why| { std::io::Write::write_fmt(&mut std::io::stderr(), format_args!("save output: {why}\n")).ok(); }) }
     fn session_title(&self, _session: &str) -> Option<String> {

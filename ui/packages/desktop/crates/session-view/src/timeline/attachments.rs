@@ -247,13 +247,25 @@ pub(super) fn downloads<'a, S: TimelineHost>(s: &S, p: &Pal, session: &str, body
         let prose = line.as_bytes().windows(3).position(|w| {
             w[0].is_ascii_alphabetic() && w[1] == b':' && matches!(w[2], b'/' | b'\\')
         }).map(|i| line[i..].trim_end_matches(['.', ')', '*', '_', '"', '>', ' ', '`']));
-        let paths = line.split('`').skip(1).step_by(2)
-            .chain(line.split("](").skip(1).filter_map(|v| v.rsplit_once(')').map(|v| v.0)))
-            .chain(prose).chain(std::iter::once(line));
-        for raw in paths {
-            let raw = raw.trim_matches([' ', '"', '<', '>']);
+        let paths = line.split('`').skip(1).step_by(2).map(|v| (v, true))
+            .chain(line.split("](").skip(1).filter_map(|v| v.split_once(')').map(|v| (v.0, true))))
+            .chain(prose.into_iter().map(|v| (v, false)))
+            .chain(std::iter::once((line, false)));
+        for (raw, tagged) in paths {
+            let raw = raw.trim_matches([' ', '"', '\'', '<', '>']);
+            if raw.is_empty()
+                || raw.contains("://")
+                || raw.starts_with(r"\\")
+                || raw.starts_with("//")
+                || raw.contains(['`', '\u{202e}'])
+                || raw.split(['/', '\\']).any(|seg| seg == "..")
+            {
+                continue;
+            }
             let path = Path::new(raw);
-            if (export.is_none() && !path.is_absolute()) || raw.starts_with(r"\\") || raw.starts_with("//") || raw.contains(['`', '\u{202e}']) { continue; }
+            let is_abs = path.is_absolute() || raw.starts_with('/');
+            let is_rel_tagged = tagged && !raw.contains(char::is_whitespace);
+            if export.is_none() && !is_abs && !is_rel_tagged { continue; }
             let Some(name) = path.file_name().and_then(|n| n.to_str()) else { continue };
             let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("").to_ascii_lowercase();
             let (kind, glyph, _, _) = match ext.as_str() {
@@ -261,7 +273,7 @@ pub(super) fn downloads<'a, S: TimelineHost>(s: &S, p: &Pal, session: &str, body
                 "pdf" => ("PDF document", &ic::FILE_DOCUMENT, p.danger, Transition::offset(0.0, -6.0)),
                 "xlsx" | "xls" | "csv" | "ods" => ("Spreadsheet", &ic::CODE_LINES, p.success, Transition::offset(-7.0, 0.0)),
                 "pptx" | "ppt" | "odp" => ("Presentation", &ic::PHOTO, p.accent, Transition::offset(7.0, 0.0)),
-                "png" | "jpg" | "jpeg" | "webp" | "gif" | "mp4" | "mp3" | "wav" => ("Media", &ic::PHOTO, p.info, Transition::scale(0.78)),
+                "png" | "jpg" | "jpeg" | "webp" | "gif" | "svg" | "mp4" | "mp3" | "wav" => ("Media", &ic::PHOTO, p.info, Transition::scale(0.78)),
                 "zip" | "7z" | "gz" | "tar" => ("Archive", &ic::ARCHIVE, p.muted, Transition::scale(0.88)),
                 "txt" | "md" | "json" => ("Text", &ic::FILE_DOCUMENT, p.accent, Transition::offset(-4.0, 3.0)),
                 _ => continue,
@@ -342,20 +354,23 @@ pub(super) fn downloads<'a, S: TimelineHost>(s: &S, p: &Pal, session: &str, body
                 .child(text(title).font(UI_MED).color(p.text).w_full().wrap_anywhere().max_lines(2))
                 .child(text(ext.to_ascii_uppercase()).font(UI_SMALL).color(tone))
                 .on_press(move |s:&mut S,tx:&mut Tx|s.preview_output(&sid,target.clone(),preview.clone(),tx));
+            let sid_dl=session.to_owned();
             cards.push(el().key(format!("download-{raw}")).size(124.0,124.0).child(card)
                 .child(action.role("button").focusable(true).label(format!("Download {name}")).help(format!("Download {name}"))
                 .on_press(move |s: &mut S, tx: &mut Tx| {
                     let content = payload.clone();
                     let format = ext.clone();
                     let verified = if content.is_some() { None } else { s.download_source(&source) };
-                    if verified.is_none() && content.is_none() {
-                        s.output_save_failed("File unavailable. Ask for a new copy.".into());
-                        return;
-                    };
+                    let remote_sid = sid_dl.clone();
+                    let remote_source = source.clone();
                     let options = FileDialogOptions { title: "Save As".into(), file_name: Some(filename.clone()), ..Default::default() };
                     tx.save_file(options, move |s: &mut S, answer, _| match answer {
                         Ok(Some(mut dest)) => {
                             if dest.extension().is_none() { dest.set_extension(&format); }
+                            if content.is_none() && verified.is_none() {
+                                s.save_remote_artifact(&remote_sid, remote_source, dest);
+                                return;
+                            }
                             let report = s.output_save_reporter();
                             if let Err(e) = rune::task::spawn("save-artifact", move || {
                                 let result = match (content, verified) {

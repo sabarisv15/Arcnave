@@ -127,15 +127,64 @@ impl session_view::TimelineHost for App {
         } else if let Some(path) = self.download_source(&name) {
             self.open_workspace_file_viewer(sid, &path, false, None, true, tx);
         } else {
-            self.output_save_failed("File unavailable for preview.".into());
+            let dir = self.session_directory(sid).unwrap_or("").trim_end_matches(['/', '\\']);
+            let target = if !dir.is_empty() {
+                name.strip_prefix(dir)
+                    .and_then(|rest| rest.strip_prefix('/').or_else(|| rest.strip_prefix('\\')))
+                    .unwrap_or(&name)
+                    .to_owned()
+            } else {
+                name
+            };
+            self.open_workspace_file_viewer(sid, &target, false, None, true, tx);
         }
     }
     fn local_downloads(&self) -> bool {
-        crate::servers::runtime::is_local_sidecar(crate::servers::runtime::active(self))
+        matches!(rune::Tracked::untracked(&self.source), Source::Live { .. })
     }
     fn download_source(&self, raw: &str) -> Option<String> {
-        if !self.local_downloads() { return None; }
+        if !crate::servers::runtime::is_local_sidecar(crate::servers::runtime::active(self)) {
+            return None;
+        }
         browser_policy::verify_local_regular_file(raw).ok().map(|file| file.path)
+    }
+    fn save_remote_artifact(&mut self, session: &str, source: String, dest: std::path::PathBuf) {
+        let server = match rune::Tracked::untracked(&self.source) {
+            Source::Live { server, .. } => server.clone(),
+            _ => {
+                self.output_save_failed("Not connected to server.".into());
+                return;
+            }
+        };
+        let base_dir = self.session_directory(session).unwrap_or("").to_owned();
+        let report = self.output_save_reporter();
+        if let Err(e) = opencode_kit::async_task::spawn_async("save-remote-artifact", async move {
+            let bytes = if opencode_kit::machine_path::is_machine_path(&source) {
+                server.machine_file(&source).await.map_err(|e| e.kind.to_string())
+            } else {
+                let (dir, rel) = if let Some(rel) = opencode_kit::path::strip_dir(&source, &base_dir) {
+                    (base_dir, rel.replace('\\', "/"))
+                } else if opencode_kit::path::is_absolute(&source) {
+                    let folder = opencode_kit::path::parent(&source);
+                    let loc = if folder.is_empty() { "/" } else { folder };
+                    (loc.to_owned(), opencode_kit::path::basename(&source).to_owned())
+                } else {
+                    (base_dir, source.replace('\\', "/"))
+                };
+                let encoded = crate::review::data::encode_fs_path(&rel);
+                let url = format!(
+                    "/api/fs/read/{encoded}?location%5Bdirectory%5D={}",
+                    crate::switcher::encode(&dir)
+                );
+                server.get_bytes(&url).await.map_err(|e| e.kind.to_string())
+            };
+            let result = bytes.and_then(|data| std::fs::write(&dest, &data).map_err(|e| e.to_string()));
+            if let Err(err) = result {
+                report(err);
+            }
+        }) {
+            self.output_save_failed(e.to_string());
+        }
     }
     fn output_save_failed(&mut self, reason: String) {
         crate::status_toast::fail(self, opencode_i18n::t!("common.requestFailed"), reason);
