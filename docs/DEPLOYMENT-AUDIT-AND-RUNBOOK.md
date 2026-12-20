@@ -33,7 +33,7 @@ All General Harness, Linux server, sandbox, OCR verification, and Windows launch
 | 6 | Critical | `deploy/gcloud/start-muse15.sh` | Missing 7 verified Muse Glimmer 1.5 launch flags (`--image-max-tokens 4096`, `draft-dflash2`, `medium`, sampling) + case-sensitive `*DFlash*` glob. | Fixed (`start-muse15.sh`) |
 | 7 | Critical | `deploy/gcloud/start-arcnave-vm.sh` | Checked wrong port (`8000` vs `8080`), omitted `MUSE_BASE_URL`/`MUSE_API_KEY`, exported wrong env var (`OPENCODE_SANDBOX_ROOT`), skipped `.env` and preflight checks. | Fixed (`start-arcnave-vm.sh`) |
 | 8 | Critical | `harness/specs/requirements-core.txt` | Contained Python 3.13-only exact pins that broke `pip install` on Ubuntu 22.04/24.04. | Fixed (`requirements-core.txt` cross-Python compatible; `rapid-doc-rust==0.1.2` pinned) |
-| 9 | Critical | Offline / Air-Gapped Overrides | `setup-vm.sh` lacked offline binary/model override hooks (`OPENCODE_OFFLINE_BIN`, `RAPID_DOC_OFFLINE_DIR`), `v2.6.4` check, and `/dev/shm` RAM-disk warnings. | Fixed for General hooks (`setup-vm.sh`, `start-muse15.sh`, `preflight-check.sh`); full air-gapped tarball packager deferred |
+| 9 | Critical | Offline / Air-Gapped Overrides | `setup-vm.sh` lacked offline binary/model override hooks (`OPENCODE_OFFLINE_BIN`, `RAPID_DOC_OFFLINE_DIR`), `v2.6.5` check, and `/dev/shm` RAM-disk warnings. | Fixed for General hooks (`setup-vm.sh`, `start-muse15.sh`, `preflight-check.sh`); full air-gapped tarball packager deferred |
 | 10 | Critical | Cybercrime Harness Packaging | 19-skill Cybercrime Harness + 31 MB `legal.db` not yet packaged in this repo. | Deferred (user requested General fixes only) |
 | 11 | High | `harness/windows/wsl-bootstrap.sh` & `install-windows.ps1` | Missing `muse15` env branch in `wsl-bootstrap.sh`; `install-windows.ps1` lacked Muse 1.5 option and downloaded unbranded upstream desktop app. | Fixed (`wsl-bootstrap.sh`, `install-windows.ps1`) |
 | 12 | High | `harness/plugins/session-sandbox/index.ts` | `bwrap` did not mount optional shared Python venv (`/opt/arcnave/venv`) or shared RapidDoc cache (`/opt/arcnave/rapid_doc`). | Fixed (`session-sandbox/index.ts`) |
@@ -66,7 +66,7 @@ Every future deployment MUST match this exact verified stack before being handed
 
 ### 2. Agent Runtime & Sandbox (`127.0.0.1:4096`)
 
-- OpenCode runtime: pinned strictly to `v2.6.4`
+- OpenCode runtime: pinned strictly to `v2.6.5`
 - Bubblewrap: `bwrap >= 0.9.0` (verified with official `0.11.1`) with working `--overlay-src` / `--overlay` Copy-on-Write OverlayFS
 - Required environment variables:
   - `MUSE_BASE_URL=http://127.0.0.1:8080/v1`
@@ -100,7 +100,7 @@ All 12 files MUST exist in `$HOME/.cache/rapid_doc/models/` (for the service use
 Every new server/workstation deployment MUST pass all 8 automated checks before opening the Desktop App:
 
 1. `curl -fsS http://127.0.0.1:8080/health` returns `{"status":"ok"}` and `/v1/models` lists `muse-glimmer-1.5`.
-2. `opencode --version` reports `2.6.4` and `http://127.0.0.1:4096` responds with Basic Auth enforced.
+2. `opencode --version` reports `2.6.5` and `http://127.0.0.1:4096` responds with Basic Auth enforced.
 3. `bwrap --version` is `>= 0.9.0` and a live Copy-on-Write OverlayFS probe (`--overlay-src` + `--overlay`) exits `0` as the service user.
 4. All 12/12 RapidDoc ONNX models exist in `$HOME/.cache/rapid_doc/models/` and pass SHA256 verification.
 5. Running `python3 -c "import rapid_doc_rust, fitz, pdfplumber, openpyxl, docx, pptx, pandas, cv2, onnxruntime"` INSIDE `bwrap` exits `0`.
@@ -127,6 +127,6 @@ To guarantee "deploy once -> open app -> output works" on every future machine a
    - Clean up session-associated uploads in `/tmp/opencode/uploads/` on `session.deleted` (plus startup sweep of orphaned uploads).
    - Mount optional `/opt/arcnave/venv` and shared `/opt/arcnave/rapid_doc` read-only inside `bwrap`, and lock default reasoning variant to verified `medium` (`#think`).
 5. **Package Cybercrime Edition + Air-Gapped Offline Installer Bundle:**
-   - Add the 19-skill Cybercrime Harness + 31 MB `legal.db` alongside the General Harness, plus an offline bundle builder (pinned `opencode v2.6.4`, `llama-server`, wheels, 12 ONNX models, `bwrap 0.11.1`) for zero-internet Police deployments.
+   - Add the 19-skill Cybercrime Harness + 31 MB `legal.db` alongside the General Harness, plus an offline bundle builder (pinned `opencode v2.6.5`, `llama-server`, wheels, 12 ONNX models, `bwrap 0.11.1`) for zero-internet Police deployments.
 6. **Known Future Milestone (Police Production Auth & Case Governance):**
    - Investigator login / RBAC, persistent case database, and immutable audit logging (Milestone 7+, separate from deployment fixes above).

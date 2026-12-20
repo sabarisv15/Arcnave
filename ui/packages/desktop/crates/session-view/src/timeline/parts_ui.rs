@@ -162,7 +162,7 @@ pub(super) fn wrap_bubble_row(
         .self_end()
         .items_end()
         .child(bubble);
-    // Reserve the action row even when transparent so hovering never shifts the reply.
+    // Use the existing space before the reply. The footer must not size the bubble or its row.
     if let Some(footer) = footer.filter(|_| status.is_none() && !moving_fold) {
         lane = lane.child(footer);
     }
@@ -196,6 +196,7 @@ pub(super) fn prompt_footer(
     open: bool,
     compact: bool,
 ) -> Option<El> {
+    use super::super::rhythm;
     if copy.is_none() && actions.is_none() && sent.is_none() {
         return None;
     }
@@ -220,12 +221,14 @@ pub(super) fn prompt_footer(
     } else {
         items.group_opacity(0.0, 1.0)
     };
+    // Center the controls in the existing gap, clipping button fills at the next file card.
+    let room = if compact { rhythm::S } else { rhythm::L };
     Some(
         row()
             .key("prompt-footer")
-            .mt(if compact { 2.0 } else { 4.0 })
-            .h(crate::working::COPY)
-            .self_end()
+            .pin(None, None, Some(0.0), Some(-room))
+            .h(room)
+            .clip_y()
             .center_y()
             .hover_group_shared(hover)
             .hover_motion(INSTANT, INSTANT)
@@ -282,11 +285,11 @@ fn relative_age(at_ms: i64, now_ms: i64) -> String {
 }
 
 thread_local! {
-    static ABS_CACHE: std::cell::RefCell<(i64, String, std::collections::HashMap<i64, String>)> =
-        std::cell::RefCell::new((i64::MIN, String::new(), std::collections::HashMap::new()));
+    static ABS_CACHE: std::cell::RefCell<(i64, String, rustc_hash::FxHashMap<i64, String>)> =
+        std::cell::RefCell::new((i64::MIN, String::new(), rustc_hash::FxHashMap::default()));
     /// [`sent_label`]'s labels by sent minute, for one `now` minute and locale (as `ABS_CACHE`).
-    static SENT_CACHE: std::cell::RefCell<(i64, String, std::collections::HashMap<i64, String>)> =
-        std::cell::RefCell::new((i64::MIN, String::new(), std::collections::HashMap::new()));
+    static SENT_CACHE: std::cell::RefCell<(i64, String, rustc_hash::FxHashMap<i64, String>)> =
+        std::cell::RefCell::new((i64::MIN, String::new(), rustc_hash::FxHashMap::default()));
 }
 
 pub(super) fn rest_trim() {

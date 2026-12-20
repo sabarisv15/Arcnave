@@ -2,7 +2,7 @@
 # One-Time Linux GPU Server Bootstrapper for ArcNave (General Edition)
 # Tested on Ubuntu 22.04, 24.04, and 26.04.
 # Supports offline/air-gapped overrides via:
-#   OPENCODE_OFFLINE_BIN=/path/to/opencode-v2.6.4
+#   OPENCODE_OFFLINE_BIN=/path/to/opencode-v2.6.5
 #   RAPID_DOC_OFFLINE_DIR=/path/to/12-onnx-models
 #   ARCNAVE_SKIP_WEB_BUILD_TOOLS=1   (skip Caddy/Node/Rust/pwsh if Desktop-only)
 set -euo pipefail
@@ -12,7 +12,7 @@ ARCNAAVE_USER="${SUDO_USER:-$USER}"
 ARCNAAVE_HOME="$(eval echo "~$ARCNAAVE_USER")"
 BWRAP_MIN_VERSION="0.9.0"
 BWRAP_TARGET_VERSION="0.11.1"
-OPENCODE_PIN_VERSION="2.6.4"
+OPENCODE_PIN_VERSION="2.6.5"
 
 version_ge() {
   [[ "$(printf '%s\n%s\n' "$2" "$1" | sort -V | head -n 1)" == "$2" ]]

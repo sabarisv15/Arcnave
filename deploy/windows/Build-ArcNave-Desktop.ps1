@@ -30,8 +30,8 @@ Push-Location $DesktopDir
 try {
     $env:OPENCODE_RUNE_WINDOW_TITLE = "ArcNave"
     $env:OPENCODE_RUNE_BUILD_CHANNEL = "stable"
-    $env:OPENCODE_RUNE_VERSION = "2.6.4"
-    $env:OPENCODE_VERSION = "2.6.4"
+    $env:OPENCODE_RUNE_VERSION = "2.6.5"
+    $env:OPENCODE_VERSION = "2.6.5"
     cargo build --locked -p opencode-desktop --bin opencode-desktop --profile release-quick
     if ($LASTEXITCODE -ne 0) { throw "cargo build failed with exit code $LASTEXITCODE" }
 } finally {

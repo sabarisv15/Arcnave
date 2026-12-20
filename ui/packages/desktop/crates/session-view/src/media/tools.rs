@@ -5,6 +5,7 @@
 use std::sync::Arc;
 
 use opencode_kit::model::Attachment;
+use opencode_ui::virtual_key::with_prefixed_key;
 use rune::{El, SurfaceFit, col, el, icon, row, text};
 
 use crate::TimelineHost;
@@ -80,7 +81,7 @@ pub(crate) fn gallery_for_tool<S: TimelineHost>(
                     .hover_motion(HOVER_FADE, HOVER_FADE)
                     .child(tile_ring("border", p.border).group_opacity(1.0, 0.0))
                     .child(tile_ring("hover-border", p.q.border_strong).group_opacity(0.0, 1.0));
-                let held = el().key(format!("{k}-held")).size(w, h);
+                let held = with_prefixed_key(&k, "-held", |hk| el().key(hk)).size(w, h);
                 items = items.child(opens(
                     s,
                     thumb,
@@ -123,8 +124,7 @@ pub(crate) fn gallery_for_tool<S: TimelineHost>(
     }
     if !chips.is_empty() {
         out = out.child(
-            row()
-                .key(format!("{key}-chips"))
+            with_prefixed_key(key, "-chips", |k| row().key(k))
                 .w_full()
                 .gap(6.0)
                 .flex_wrap()

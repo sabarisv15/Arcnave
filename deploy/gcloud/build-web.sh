@@ -11,8 +11,8 @@ DESKTOP_DIR="$REPO_DIR/ui/packages/desktop"
 
 export PATH="$HOME/.cargo/bin:$PATH"
 export OPENCODE_RUNE_WINDOW_TITLE="ArcNave"
-export OPENCODE_RUNE_VERSION="2.6.4"
-export OPENCODE_VERSION="2.6.4"
+export OPENCODE_RUNE_VERSION="2.6.5"
+export OPENCODE_VERSION="2.6.5"
 export OPENCODE_CHANNEL="latest"
 
 if ! command -v pwsh >/dev/null 2>&1; then

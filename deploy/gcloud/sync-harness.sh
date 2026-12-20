@@ -3,7 +3,7 @@
 # Triggered by arcnave-sync.timer (every 2 min) or manually after git push.
 #
 # Reflection behavior:
-#   - harness/skills/*  -> synced into ~/.config/opencode/skills/ (hot-reloaded automatically by v2.6.4)
+#   - harness/skills/*  -> synced into ~/.config/opencode/skills/ (hot-reloaded automatically by v2.6.5)
 #   - harness/config/* or harness/plugins/* -> re-installed + arcnave-server restarted
 #   - ui/packages/desktop/* -> Web UI rebuilt atomically into /var/www/arcnave
 set -euo pipefail
@@ -55,7 +55,7 @@ if [[ "$NEED_SERVER_RESTART" -eq 1 ]]; then
   bash "$REPO_DIR/harness/sandbox/install.sh" --muse15 --skip-opencode
   sudo systemctl restart arcnave-server.service
 elif [[ "$NEED_SKILLS_SYNC" -eq 1 ]]; then
-  echo "[arcnave-sync] Skills changed -> syncing skills (v2.6.4 auto-watches without restart)..."
+  echo "[arcnave-sync] Skills changed -> syncing skills (v2.6.5 auto-watches without restart)..."
   TARGET_SKILLS="${XDG_CONFIG_HOME:-$HOME/.config}/opencode/skills"
   mkdir -p "$TARGET_SKILLS"
   for skill_dir in "$REPO_DIR"/harness/skills/*; do

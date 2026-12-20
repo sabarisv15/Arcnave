@@ -67,10 +67,10 @@ fi
 OC_BIN="$(command -v opencode || true)"
 if [[ -n "$OC_BIN" ]]; then
   OC_VER="$("$OC_BIN" --version 2>/dev/null || echo 'unknown')"
-  if [[ "$OC_VER" == *"2.6.4"* ]]; then
-    ok "OpenCode runtime v2.6.4 verified ($OC_BIN)"
+  if [[ "$OC_VER" == *"2.6.5"* ]]; then
+    ok "OpenCode runtime v2.6.5 verified ($OC_BIN)"
   else
-    warn "OpenCode runtime version is '$OC_VER' (verified baseline is 2.6.4)"
+    warn "OpenCode runtime version is '$OC_VER' (verified baseline is 2.6.5)"
   fi
 else
   fail "OpenCode runtime binary not found in PATH"

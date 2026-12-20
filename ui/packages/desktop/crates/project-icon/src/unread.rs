@@ -84,7 +84,7 @@ impl Icons {
         });
         // Keep the face's usual outer-edge coverage (`Icons::mark` and `Icons::found_view`).
         // The unread mask changes the top-right corner, not the other three corners.
-        let mut tile = el().size(PT, PT).radius(PT * styles::RADIUS).pixels_fit(face, SurfaceFit::Fill);
+        let mut tile = el().size(PT, PT).radius(PT * styles::RADIUS).pixels_fit(face, SurfaceFit::Stretch);
         if src.is_none() {
             let ink = keycap::letter_ink(pal, chosen);
             tile = tile.center().child(rune::icon(&rune_theme_opencode::icons::PROJECT_FOLDER, PT - 4.0).color(ink));

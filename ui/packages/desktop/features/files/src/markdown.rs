@@ -26,7 +26,9 @@ use rune_kit::Markdown;
 use rustc_hash::{FxHashMap, FxHashSet};
 use serde_json::Value;
 
-pub use actions::{file_find_step, scroll_to_heading, set_file_wrap, sync_rendered_find, toggle_rendered};
+pub use actions::{
+    file_find_step, scroll_to_heading, set_file_wrap, sync_rendered_find, toggle_read_width, toggle_rendered,
+};
 pub(crate) use cache::{has_pending_fence_syntax, install_prebuilt_plan, step_pending_fence_syntax};
 pub use cache::{evict_doc, evict_session, has_trimmable_cache, rest_trim_cache};
 pub use index::MIN_VIRTUAL_BLOCKS;
@@ -42,8 +44,69 @@ use cache::PreparedDoc;
 pub(crate) const DIALECT: rune_kit::markdown::Dialect =
     rune_kit::markdown::Dialect::new().autolink_code(true);
 
-/// The rendered column's width: a comfortable line for reading.
-pub const READ_W: f32 = 720.0;
+/// The rendered column's width, for Markdown and HTML alike: a comfortable line for reading
+/// (`artifact-view.css`'s 768 px sheet cap).
+pub const READ_W: f32 = 768.0;
+
+/// Storage key (under [`WRAP_STORAGE_NS`]) for the persisted [`ReadWidth`].
+pub const READ_WIDTH_STORAGE_KEY: &str = "rune.readWidth";
+
+/// How wide rendered Markdown and HTML run, for every file: the reading column, or the whole view
+/// (the toolbar's Full width).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum ReadWidth {
+    #[default]
+    Column,
+    Full,
+}
+
+impl ReadWidth {
+    pub fn toggled(self) -> Self {
+        match self {
+            Self::Column => Self::Full,
+            Self::Full => Self::Column,
+        }
+    }
+
+    /// The reader's last choice, under Rune's own key of the File plugin's store.
+    pub fn load(host: &dyn FilesHost) -> Self {
+        match host.read_json(WRAP_STORAGE_NS, READ_WIDTH_STORAGE_KEY) {
+            Some(Value::String(s)) if s == "full" => Self::Full,
+            _ => Self::Column,
+        }
+    }
+
+    fn save(self, host: &dyn FilesHost) {
+        let v = match self {
+            Self::Column => "column",
+            Self::Full => "full",
+        };
+        host.write_json(WRAP_STORAGE_NS, READ_WIDTH_STORAGE_KEY, &Value::String(v.to_owned()));
+    }
+
+    /// The text's widest line, or `None` to fill the view.
+    pub fn max(self) -> Option<f32> {
+        match self {
+            Self::Column => Some(READ_W),
+            Self::Full => None,
+        }
+    }
+
+    /// Caps `body` at [`Self::max`].
+    pub(crate) fn cap(self, body: El) -> El {
+        match self.max() {
+            Some(w) => body.max_w(w),
+            None => body,
+        }
+    }
+}
+
+/// Where a rendered Markdown file sits (the artifact `page` sheet or the panel) and how wide it runs.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct ReadFrame {
+    pub page: bool,
+    pub width: ReadWidth,
+}
 
 /// Bigger Markdown files open as source by default (`PreviewMode::Auto`), while explicit
 /// `Preview` renders documents of any size with cost-based block virtualization.
@@ -55,6 +118,13 @@ pub const WRAP_STORAGE_NS: &str = "plugin.file";
 pub const WRAP_STORAGE_KEY: &str = "rune.wrap";
 
 pub static READ_ICON: Icon = Icon { name: "files-read-rendered", view: 24.0, body: r#"<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /> <path d="M14 2v4a2 2 0 0 0 2 2h4" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" /></g>"# };
+
+/// The toolbar's Full width: text pushed out to both edges.
+pub static FULL_WIDTH_ICON: Icon = Icon {
+    name: "files-full-width",
+    view: 16.0,
+    body: r#"<path d="M1.5 3V13M14.5 3V13M4.5 8H11.5M6.5 6L4.5 8L6.5 10M9.5 6L11.5 8L9.5 10" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"/>"#,
+};
 
 /// How a previewable file is displayed (`packages/gui-plugins/src/file/artifact-view-machine.ts`
 /// `ArtifactMode`, plus `Auto` for Rune's [`RENDER_LIMIT`] size cap before the user picks a mode).
@@ -333,6 +403,8 @@ pub(super) struct MdSliceOpts<M> {
     /// Distinguishes identical images and diagrams across rows in the same document.
     pub row: usize,
     pub diagram_shown: Option<u64>,
+    /// Full width: the text runs the whole column, past Readability's prose cap too.
+    pub full_width: bool,
 }
 
 thread_local! {
@@ -397,15 +469,19 @@ pub(super) fn configure_markdown_slice<H: FilesHost + 'static>(
     highlights: Vec<(Vec<Range<usize>>, rune_kit::Highlight)>,
     block_keys: Vec<(usize, String)>,
     inherited_dir: Option<Direction>,
+    full_width: bool,
 ) -> Markdown {
     let (sid_link, path_link) = (sid.to_owned(), path.to_owned());
+    let style = markdown_style(p, p.text, read_w).selection(p.selection).table_fade(0.0);
+    // A non-positive width clears the prose cap.
+    let style = if full_width { style.prose_width(0.0) } else { style };
     let mut md = md
         .dialect(DIALECT)
         // Broken or still-loading Markdown images stay plain alt text without a zoom-in cursor.
         .missing_image(rune_kit::markdown::MissingImage::AltText)
         // Outside the timeline, so not its selection colour (`quote-highlight.css`); Files
         // Markdown renders with `scroll_wide == false`, so disable unused horizontal table fade.
-        .style(markdown_style(p, p.text, read_w).selection(p.selection).table_fade(0.0))
+        .style(style)
         .highlights(highlights)
         .block_keys(block_keys)
         .selectable(true)
@@ -460,6 +536,7 @@ pub(super) fn build_markdown_slice<H: FilesHost + 'static>(
         opts.highlights,
         opts.block_keys,
         opts.inherited_dir,
+        opts.full_width,
     );
     let md = match opts.pictures {
         Some(pictures) => {
@@ -546,7 +623,8 @@ pub(super) fn build_markdown_slice<H: FilesHost + 'static>(
 /// resolving against the file's folder. `page` lays it out as Desktop's artifact view does: on
 /// `layer-01`, a raised `document-surface` sheet 20 in (12 in a view 600 wide or narrower) with its 0.5 pt
 /// `border-base` ring and 8 pt corners, the text 64 from its top and 12.5% in, between 24 and
-/// 134 (32 and 24 in a narrow view), at most 768 wide. The sheet stays put and its text scrolls
+/// 134 (32 and 24 in a narrow view), at most [`READ_W`] wide. With the view's [`ReadWidth::Full`]
+/// the text runs the whole view (24 in on a page). The sheet stays put and its text scrolls
 /// inside it, so the text fades under the sheet's top edge while the edge itself stays sharp.
 /// Its images show pictures from `s`'s Markdown picture store, as a reply's do.
 #[allow(clippy::too_many_arguments)]
@@ -561,6 +639,7 @@ pub fn rendered<H: FilesHost + 'static>(
     page: bool,
 ) -> El {
     let shown = view.map_or_else(PropertiesShown::default, |v| v.properties);
+    let frame = ReadFrame { page, width: s.files().read_width };
     let prepared = cache::prepare_doc(sid, path, doc.keys_rev, doc.rev, doc.text());
 
     let (body, virtual_slot) = match prepared {
@@ -571,7 +650,7 @@ pub fn rendered<H: FilesHost + 'static>(
             if slot.doc.math && let Some(m) = s.math_client() {
                 m.hold();
             }
-            let body = virtualize::build_body::<H>(p, sid, path, shown, paths, &slot, page);
+            let body = virtualize::build_body::<H>(p, sid, path, shown, paths, &slot, frame);
             (body, Some(slot))
         }
         PreparedDoc::Eager(eager) => {
@@ -593,6 +672,15 @@ pub fn rendered<H: FilesHost + 'static>(
                 .map(|p| (p.version(), p.viewing_for(sid, path).map(str::to_owned)));
             let diagram_shown = shown_diagram(s, doc.text());
             let a11y_active = opencode_ui::style::a11y_active();
+            let read_w = match frame.width {
+                ReadWidth::Column => READ_W,
+                // No settled-width tracking here as virtualized files have: the scroller's last
+                // laid-out width is close enough to size tables and diagrams.
+                ReadWidth::Full => cache::compute_read_width(
+                    rune::memo::layout_with(&scroll_key(sid, path), |r| r[2]).unwrap_or(0.0),
+                    frame,
+                ),
+            };
             let body = memo(
                 memo_key,
                 (
@@ -607,7 +695,7 @@ pub fn rendered<H: FilesHost + 'static>(
                     paths.map(|c| c.rev),
                     shown,
                     pictures_ver,
-                    (diagram_shown, math_ver, a11y_active),
+                    (diagram_shown, math_ver, a11y_active, (read_w.to_bits(), frame.width)),
                 ),
                 || {
                     let split = crate::frontmatter::split(doc.text());
@@ -635,7 +723,7 @@ pub fn rendered<H: FilesHost + 'static>(
                     let build = || {
                         build_markdown_slice::<H>(
                             p,
-                            if page { 768.0 } else { READ_W },
+                            read_w,
                             sid,
                             path,
                             &base,
@@ -649,6 +737,7 @@ pub fn rendered<H: FilesHost + 'static>(
                                 pictures,
                                 row: 0,
                                 diagram_shown,
+                                full_width: frame.width == ReadWidth::Full,
                             },
                         )
                     };
@@ -677,5 +766,5 @@ pub fn rendered<H: FilesHost + 'static>(
         }
     };
 
-    virtualize::wrap_scroller::<H>(p, sid, path, body, virtual_slot.as_ref(), page)
+    virtualize::wrap_scroller::<H>(p, sid, path, body, virtual_slot.as_ref(), frame)
 }
