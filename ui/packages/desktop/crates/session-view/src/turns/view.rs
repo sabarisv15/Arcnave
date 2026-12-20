@@ -598,11 +598,24 @@ fn step_item<S: TimelineHost>(
         }),
         st if grouped_read(st) => {
             let calls: Vec<crate::tools::Call> = steps.iter().filter_map(call).collect();
+            let files: Vec<_> = steps
+                .iter()
+                .filter_map(Step::tool_ref)
+                .flat_map(|t| t.files.iter().cloned())
+                .collect();
+            let gal = if files.is_empty() {
+                None
+            } else {
+                with_key(format_args!("reads-images-{}", calls[0].id), |k| {
+                    crate::media::tools::gallery_for_tool(s, p, k, &files, &[])
+                })
+            };
             with_key(format_args!("reads-{}", calls[0].id), |k| {
                 col()
                     .key(k)
                     .w_full()
                     .child(crate::tools::cached_reads(s, p, cx, &calls, STEP_INSET))
+                    .children(gal.map(|g| g.pl(STEP_INSET).pt(6.0)))
             })
         }
         st if file_like(st) => file_runs_owned(s, p, cx, steps, output_after),
@@ -621,15 +634,28 @@ fn step_item<S: TimelineHost>(
             let Some(t) = st.tool_ref() else { return col() };
             let c = crate::tools::Call::from_payload(t.id, t.name, t.status, t.payload);
             let after_changes = after_ids.contains(t.id);
+            let gal = if t.files.is_empty()
+                || crate::tools::media::own_media(t.name, t.status, t.payload)
+            {
+                None
+            } else {
+                with_key(format_args!("step-images-{}", t.id), |k| {
+                    crate::media::tools::gallery_for_tool(s, p, k, t.files, &[])
+                })
+            };
             with_key(format_args!("step-{}", t.id), |k| {
-                col().key(k).w_full().child(crate::tools::view_in(
-                    s,
-                    p,
-                    cx,
-                    &c,
-                    after_changes,
-                    STEP_INSET,
-                ))
+                col()
+                    .key(k)
+                    .w_full()
+                    .child(crate::tools::view_in(
+                        s,
+                        p,
+                        cx,
+                        &c,
+                        after_changes,
+                        STEP_INSET,
+                    ))
+                    .children(gal.map(|g| g.pl(STEP_INSET).pt(6.0)))
             })
         }
         Step::Change { .. } => file_runs_owned(s, p, cx, steps, output_after),

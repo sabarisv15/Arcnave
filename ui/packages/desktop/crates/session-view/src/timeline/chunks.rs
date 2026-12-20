@@ -6,7 +6,7 @@ use std::rc::Rc;
 use opencode_kit::model::{self, Message, NoticeKind, Part, Transcript};
 
 use super::super::{
-    GroupLocs, RowContent, RowSpec, TurnRow, TurnRowKind, attachments, interrupted, part_gap,
+    GroupLocs, RowContent, RowSpec, TurnRow, TurnRowKind, interrupted, part_gap,
     parts, rhythm,
 };
 use super::Chunk;
@@ -449,30 +449,16 @@ pub(super) fn phase_rows(
             }),
         };
         match b {
-            Block::Group { key, steps, .. } => {
+            Block::Group { key, .. } => {
                 // An open group's steps arrive whole: as a streaming row, opening one paced its
                 // height at text-reveal speeds (seconds for a long group) and shutting snapped.
+                // Tool-viewed images stay collapsed inside the group (matching Claude Desktop)
+                // and render inside the expanded step rows when opened.
                 out.push(RowSpec {
                     streaming: false,
                     content,
                     key,
                 });
-                // A group shows all of its calls' images once in a single gallery below the group,
-                // open or closed (`context-group.tsx:370-373`, opencode#66430).
-                let tools = attachments::group_tool_image_ids(&steps);
-                if let Some(first) = tools.first() {
-                    let key = format!("ti-{first}");
-                    let content = RowContent::ToolImages {
-                        start: start as u32,
-                        end: end as u32,
-                        tools: tools.into_boxed_slice(),
-                    };
-                    out.push(RowSpec {
-                        key,
-                        content,
-                        streaming: false,
-                    });
-                }
             }
             Block::Text { key, live, .. } => {
                 out.push(RowSpec {

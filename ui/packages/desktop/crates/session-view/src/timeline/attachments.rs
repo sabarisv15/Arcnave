@@ -156,6 +156,7 @@ fn open<S: TimelineHost>(s: &mut S, f: &Attachment, tx: &mut Tx) {
 
 /// Unique source tool call IDs in a folded group whose results carry displayable images, in step
 /// order (`packages/session-ui/src/timeline-next/tools/context-group.tsx:370-373`).
+#[allow(dead_code)]
 pub(super) fn group_tool_image_ids(steps: &[crate::turns::Step<'_>]) -> Vec<String> {
     let mut tools = Vec::new();
     for st in steps {
