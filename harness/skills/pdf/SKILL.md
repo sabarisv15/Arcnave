@@ -258,6 +258,14 @@ squared = Paragraph("x<super>2</super> + y<super>2</super>", styles['Normal'])
 
 For canvas-drawn text (not Paragraph objects), manually adjust font the size and position rather than using Unicode subscripts/superscripts.
 
+**Wrapping Long Unbroken Strings in ReportLab Tables (SHA-256 Hashes, URLs, Reference IDs):**
+Per ReportLab's Platypus documentation, plain strings inside `Table` cells do not wrap. Always pass explicit `colWidths` (at least `270pt` for a 64-char SHA-256 hash at `Courier 6.5pt` so it fits cleanly on one line without orphan characters) and wrap long unbroken tokens in a `Paragraph` with `wordWrap="CJK"` and `splitLongWords=1`:
+```python
+from reportlab.lib.styles import ParagraphStyle
+hash_style = ParagraphStyle("HashCell", fontName="Courier", fontSize=6.5, leading=8.5, wordWrap="CJK", splitLongWords=1)
+cell = Paragraph(sha256_hex, hash_style)
+```
+
 ## Command-Line Tools
 
 ### pdftotext (poppler-utils)
