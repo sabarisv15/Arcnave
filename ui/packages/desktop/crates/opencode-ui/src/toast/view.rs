@@ -15,7 +15,6 @@ use super::{
     ToastHost,
 };
 
-const INSTANT: Anim = Anim::INSTANT;
 const TITLE: TextStyle = TextStyle::new(13.0, 530.0).lh(20.0).tracking(-0.04);
 const DESC: TextStyle = TextStyle::new(13.0, 440.0).lh(20.0).tracking(-0.04);
 const PROGRESS_DESC: TextStyle = DESC.features("\"tnum\"");
@@ -283,7 +282,6 @@ fn close_button_face(p: &Pal) -> El {
         .press(p.pressed)
         .focus_inset(p)
         .hover_group()
-        .hover_motion(INSTANT, INSTANT)
         // `icon-muted` at rest, `icon-base` under the pointer.
         .child(icon(&CLOSE, 16.0).color(p.icon_muted))
         .child(
@@ -569,7 +567,6 @@ fn toast_button_face(p: &Pal, key: String, label: String, secondary: bool) -> El
         .hover(p.hover)
         .press(p.pressed)
         .focus_inset(p)
-        .hover_motion(INSTANT, INSTANT)
         .child(text(label).font(TITLE).color(p.text))
 }
 
