@@ -67,10 +67,12 @@ fi
 OC_BIN="$(command -v opencode || true)"
 if [[ -n "$OC_BIN" ]]; then
   OC_VER="$("$OC_BIN" --version 2>/dev/null || echo 'unknown')"
-  if [[ "$OC_VER" == *"2.6.5"* ]]; then
-    ok "OpenCode runtime v2.6.5 verified ($OC_BIN)"
+  EXPECTED_VER="$(tr -d '[:space:]' < "${SCRIPT_DIR}/../windows/upstream-version.txt" 2>/dev/null | sed 's/^v//' || echo '2.6.6')"
+  [[ -n "$EXPECTED_VER" ]] || EXPECTED_VER="2.6.6"
+  if [[ "$OC_VER" == *"$EXPECTED_VER"* ]]; then
+    ok "OpenCode runtime v${EXPECTED_VER} verified ($OC_BIN)"
   else
-    warn "OpenCode runtime version is '$OC_VER' (verified baseline is 2.6.5)"
+    warn "OpenCode runtime version is '$OC_VER' (verified baseline is ${EXPECTED_VER})"
   fi
 else
   fail "OpenCode runtime binary not found in PATH"

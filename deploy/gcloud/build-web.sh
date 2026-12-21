@@ -11,8 +11,10 @@ DESKTOP_DIR="$REPO_DIR/ui/packages/desktop"
 
 export PATH="$HOME/.cargo/bin:$PATH"
 export OPENCODE_RUNE_WINDOW_TITLE="ArcNave"
-export OPENCODE_RUNE_VERSION="2.6.5"
-export OPENCODE_VERSION="2.6.5"
+UPSTREAM_VER="$(tr -d '[:space:]' < "$REPO_DIR/deploy/windows/upstream-version.txt" 2>/dev/null | sed 's/^v//' || echo '2.6.6')"
+[[ -n "$UPSTREAM_VER" ]] || UPSTREAM_VER="2.6.6"
+export OPENCODE_RUNE_VERSION="$UPSTREAM_VER"
+export OPENCODE_VERSION="$UPSTREAM_VER"
 export OPENCODE_CHANNEL="latest"
 
 if ! command -v pwsh >/dev/null 2>&1; then
