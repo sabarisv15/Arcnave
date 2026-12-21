@@ -44,7 +44,17 @@
  */
 import { Plugin } from "@opencode/plugin"
 import { spawnSync } from "node:child_process"
-import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs"
+import {
+  chmodSync,
+  copyFileSync,
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+} from "node:fs"
 import { homedir } from "node:os"
 import path from "node:path"
 
@@ -400,6 +410,49 @@ interface SessionDirs {
   ovlwork: string
   tmp: string
   home: string
+}
+
+const HOST_UPLOADS_ROOT = "/tmp/opencode/uploads"
+const UPLOAD_REF_RE = /\/tmp\/opencode\/uploads\/(msg_[A-Za-z0-9_-]+)/g
+
+/**
+ * Stage only the exact Desktop/Web UI upload folder(s) (`msg_*`) referenced by
+ * this session's tool call into this session's private `dirs.tmp/opencode/uploads/`.
+ * Keeps host `/tmp/opencode/uploads` hidden from `bwrap` so no session can ever
+ * list or read another session's uploads.
+ */
+function stageReferencedUploads(text: string, dirs: SessionDirs): void {
+  if (!text || !text.includes("/tmp/opencode/uploads/")) return
+  const seen = new Set<string>()
+  let match: RegExpExecArray | null
+  UPLOAD_REF_RE.lastIndex = 0
+  while ((match = UPLOAD_REF_RE.exec(text)) !== null) {
+    const uploadId = match[1]
+    if (!uploadId || seen.has(uploadId)) continue
+    seen.add(uploadId)
+    const hostDir = path.join(HOST_UPLOADS_ROOT, uploadId)
+    if (!existsSync(hostDir)) continue
+    try {
+      const hostStat = lstatSync(hostDir)
+      if (!hostStat.isDirectory() || hostStat.isSymbolicLink()) continue
+      const destDir = path.join(dirs.tmp, "opencode", "uploads", uploadId)
+      mkdirSync(destDir, { recursive: true, mode: 0o700 })
+      for (const name of readdirSync(hostDir)) {
+        if (!name || name === "." || name === ".." || name.includes("/") || name.includes("\\")) {
+          continue
+        }
+        const srcFile = path.join(hostDir, name)
+        const dstFile = path.join(destDir, name)
+        if (existsSync(dstFile)) continue
+        const fstat = lstatSync(srcFile)
+        if (!fstat.isFile() || fstat.isSymbolicLink()) continue
+        copyFileSync(srcFile, dstFile)
+        chmodSync(dstFile, 0o600)
+      }
+    } catch {
+      // Best-effort staging; tool execution reports missing file if unavailable.
+    }
+  }
 }
 
 function ensureSessionDirs(sessionID: string): SessionDirs {
@@ -758,6 +811,7 @@ export default Plugin.define({
       if (toolName === "shell" || toolName === "bash") {
         const cmd = typeof input.command === "string" ? input.command : ""
         assertCommandNotForeignSession(cmd, dirs.id)
+        stageReferencedUploads(cmd, dirs)
 
         let activeProjectDir = locationDir
         let targetCwd = bwrapOverlayAvailable ? locationDir : dirs.work
@@ -819,6 +873,7 @@ export default Plugin.define({
       ) {
         if (typeof input.path === "string" && input.path.trim().length > 0) {
           const p = input.path.trim()
+          stageReferencedUploads(p, dirs)
           if (path.isAbsolute(p)) {
             const resolved = path.resolve(p)
             assertNotForeignSession(resolved, dirs.id)
@@ -878,47 +933,69 @@ export default Plugin.define({
       }
     })
 
-    // 2b. Auto-attach exception visual cross-check images via official OpenCode V2 Tool.FileContent
-    //     Places image content BEFORE text content per Google Gemma 4 & Vision best practices.
+    // 2b. Official OpenCode V2 `execute.after` hook:
+    //     (a) Deterministic truncation / oversized-output verification guard (universal).
+    //     (b) Auto-attach exception visual cross-check images via Tool.FileContent
+    //         (image BEFORE text per Vision best practices).
+    const TRUNCATION_RE =
+      /(?:output\s+truncated|\btruncated\b.*(?:chars|bytes|lines|output)|lines?\s+omitted|full\s+output\s+saved\s+to|showing\s+first\s+\d+\s+(?:of|lines|rows)|\.\.\.\s*\(\d+\s+more\))/i
+    const OVERSIZED_OUTPUT_CHARS = 24_000
+    const VERIFICATION_GUARD_NOTE =
+      "\n[Verification guard: Tool output is truncated or oversized. Do not count rows, subtract totals mentally, or declare zero mismatches from partial output. Compute and print exact mutually exclusive bucket totals summing to 100% of items in Python (or use bundled deterministic scripts such as reconcile_docs.py / verify_ledger.py) before answering.]"
+
     const toolAfterReg = await ctx.tool.hook("execute.after", (event) => {
       if (event.status !== "completed" || !event.sessionID) return
-      if (event.tool !== "shell" && event.tool !== "bash" && event.tool !== "execute") return
+      const isShell = event.tool === "shell" || event.tool === "bash" || event.tool === "execute"
+      const isInspect = isShell || event.tool === "read" || event.tool === "grep" || event.tool === "glob"
+      if (!isInspect) return
       const res = event.result as Record<string, unknown> | undefined
       if (!res || typeof res !== "object") return
-      if (
-        Array.isArray(res.content) &&
-        res.content.some((p) => p && typeof p === "object" && (p as { type?: unknown }).type === "file")
-      ) {
-        return
-      }
 
       const outputText = getShellResultText(res)
       if (!outputText) return
 
-      const dirs = ensureSessionDirs(String(event.sessionID))
-      const { paths: imgPaths, claudeStyle } = extractVisualCheckPaths(outputText, dirs, locationDir)
-      if (imgPaths.length === 0) return
+      const meta =
+        res.metadata && typeof res.metadata === "object"
+          ? (res.metadata as Record<string, unknown>)
+          : undefined
+      const isTruncated =
+        meta?.truncated === true ||
+        meta?.truncation != null ||
+        TRUNCATION_RE.test(outputText) ||
+        outputText.length > OVERSIZED_OUTPUT_CHARS
+
+      const hasFilePart =
+        Array.isArray(res.content) &&
+        res.content.some((p) => p && typeof p === "object" && (p as { type?: unknown }).type === "file")
 
       const imageParts: Array<{ type: "file"; uri: string; mime: string; name: string }> = []
       const attachedNames: string[] = []
-      for (const hostPath of imgPaths) {
-        const mime = imageMimeFromPath(hostPath)
-        if (!mime) continue
-        try {
-          const bytes = readFileSync(hostPath)
-          const name = path.basename(hostPath)
-          imageParts.push({
-            type: "file",
-            uri: `data:${mime};base64,${bytes.toString("base64")}`,
-            mime,
-            name,
-          })
-          attachedNames.push(name)
-        } catch {
-          // Never fail a completed shell command if an image cannot be read.
+      let claudeStyle = false
+
+      if (isShell && !hasFilePart) {
+        const dirs = ensureSessionDirs(String(event.sessionID))
+        const extracted = extractVisualCheckPaths(outputText, dirs, locationDir)
+        claudeStyle = extracted.claudeStyle
+        for (const hostPath of extracted.paths) {
+          const mime = imageMimeFromPath(hostPath)
+          if (!mime) continue
+          try {
+            const bytes = readFileSync(hostPath)
+            const name = path.basename(hostPath)
+            imageParts.push({
+              type: "file",
+              uri: `data:${mime};base64,${bytes.toString("base64")}`,
+              mime,
+              name,
+            })
+            attachedNames.push(name)
+          } catch {
+            // Never fail a completed shell command if an image cannot be read.
+          }
         }
       }
-      if (imageParts.length === 0) return
+
+      if (imageParts.length === 0 && !isTruncated) return
 
       const existingParts: Array<Record<string, unknown>> = []
       if (typeof res.content === "string") {
@@ -933,22 +1010,31 @@ export default Plugin.define({
         existingParts.push({ type: "text", text: outputText })
       }
 
-      const note = claudeStyle
-        ? `\n[Claude-style visual+text auto-attach: ${attachedNames.length} page image(s) attached in exact order (${attachedNames.join(", ")}) BEFORE extracted text — image #1 = ${attachedNames[0]}, ..., image #${attachedNames.length} = ${attachedNames[attachedNames.length - 1]}. Inspect these images directly for visual details (stamps, seals, signatures, pen ticks, logos, layout, and spelling verification); keep reconciled numeric counts/sums from ledger_verified.json as final authority.]`
-        : `\n[Auto-attached visual cross-check image(s): ${attachedNames.join(", ")} — use these images to read printed dates, party names, stamps, and garbled text; keep reconciled numeric counts/sums from ledger_verified.json as final authority.]`
-      const lastTextIdx = existingParts.findLastIndex((p) => p.type === "text" && typeof p.text === "string")
-      if (lastTextIdx >= 0) {
-        existingParts[lastTextIdx] = {
-          ...existingParts[lastTextIdx],
-          text: String(existingParts[lastTextIdx].text) + note,
+      let suffix = ""
+      if (imageParts.length > 0) {
+        suffix += claudeStyle
+          ? `\n[Claude-style visual+text auto-attach: ${attachedNames.length} page image(s) attached in exact order (${attachedNames.join(", ")}) BEFORE extracted text — image #1 = ${attachedNames[0]}, ..., image #${attachedNames.length} = ${attachedNames[attachedNames.length - 1]}. Inspect these images directly for visual details (stamps, seals, signatures, pen ticks, logos, layout, and spelling verification); keep reconciled numeric counts/sums from ledger_verified.json as final authority.]`
+          : `\n[Auto-attached visual cross-check image(s): ${attachedNames.join(", ")} — use these images to read printed dates, party names, stamps, and garbled text; keep reconciled numeric counts/sums from ledger_verified.json as final authority.]`
+      }
+      if (isTruncated && !outputText.includes("[Verification guard:")) {
+        suffix += VERIFICATION_GUARD_NOTE
+      }
+
+      if (suffix) {
+        const lastTextIdx = existingParts.findLastIndex((p) => p.type === "text" && typeof p.text === "string")
+        if (lastTextIdx >= 0) {
+          existingParts[lastTextIdx] = {
+            ...existingParts[lastTextIdx],
+            text: String(existingParts[lastTextIdx].text) + suffix,
+          }
+        } else {
+          existingParts.push({ type: "text", text: suffix.trim() })
         }
-      } else {
-        existingParts.push({ type: "text", text: note.trim() })
       }
 
       event.result = {
         ...res,
-        content: [...imageParts, ...existingParts],
+        content: imageParts.length > 0 ? [...imageParts, ...existingParts] : existingParts,
       }
     })
 
@@ -971,7 +1057,7 @@ export default Plugin.define({
             if (existsSync(stagedUploadsDir)) {
               try {
                 for (const entry of readdirSync(stagedUploadsDir)) {
-                  if (/^msg_[A-Za-z0-9]+$/.test(entry)) {
+                  if (/^msg_[A-Za-z0-9_-]+$/.test(entry)) {
                     safeRemoveDir(path.join("/tmp", "opencode", "uploads", entry))
                   }
                 }

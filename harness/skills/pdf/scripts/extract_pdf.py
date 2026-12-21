@@ -1763,7 +1763,8 @@ def main() -> None:
     tables_path.write_text(json.dumps(tables, indent=2, ensure_ascii=False), encoding="utf-8")
     meta_path.write_text(json.dumps(metadata, indent=2, ensure_ascii=False), encoding="utf-8")
 
-    print(f"PDF: {in_path.name} | pages={num_pages} | mode={mode} | tables={len(tables)} | dir={out_dir}")
+    summary_line = f"PDF: {in_path.name} | pages={num_pages} | mode={mode} | tables={len(tables)} | dir={out_dir}"
+    print(summary_line)
     pages_img_note = f" | pages/ ({len(rendered_pages)} page images for visual cross-check)" if rendered_pages else ""
     print(f"Files: tables.json | document.md ({len(md)} chars) | metadata.json" + (" | pages.db (FTS5)" if pages_db_path is not None else "") + pages_img_note)
 
@@ -1774,12 +1775,15 @@ def main() -> None:
 
     script_dir = Path(__file__).resolve().parent
     search_script = script_dir / "search_pdf.py"
+    reconcile_script = script_dir / "reconcile_docs.py"
     verify_script = script_dir / "verify_ledger.py"
     inspect_script = script_dir / "inspect_tables.py"
     render_script = script_dir / "render_pages.py"
     helpers = []
     if search_script.exists():
         helpers.append(f"lookup: python3 {search_script} lookup {out_dir} <TOKEN...>")
+    if reconcile_script.exists():
+        helpers.append(f"reconcile: python3 {reconcile_script} --ref <ref_dir> --targets <dir1> <dir2>...")
     if inspect_script.exists():
         helpers.append(f"profile: python3 {inspect_script} {tables_path}")
     if verify_script.exists():
@@ -1850,6 +1854,9 @@ def main() -> None:
                     print(f"  tables: {sec_preview}")
             if len(schema_groups) > MAX_GROUPS_PRINT:
                 print(f"... ({len(schema_groups) - MAX_GROUPS_PRINT} more schemas in tables.json; use search_pdf.py sections/lookup)")
+
+    # Repeat compact summary footer so piped `tail` commands still preserve pages/dir metadata.
+    print(summary_line)
 
 
 if __name__ == "__main__":

@@ -28,15 +28,18 @@ python3 <skill_base_dir>/scripts/extract_pdf.py tamil_page.png ./extracted --lan
 ```
 - Outputs clean Markdown (`./extracted/document.md`), structured tables with per-table headings (`./extracted/tables.json`), document metadata & bookmarks (`./extracted/metadata.json`), an automatic SQLite FTS5 full-document exact-word search index (`./extracted/pages.db`), and a compact section & table index.
 - Uses offline PyMuPDF (`import pymupdf`, never legacy `import fitz`), pdfplumber per-table bounding-box heading extraction, RapidDoc ONNX layout/table OCR, and Tesseract (`--lang ta` / `--lang auto`) for Tamil Unicode OCR.
-- **Cross-Document & Multi-PDF Verification (`search_pdf.py`):**
+- **Cross-Document & Multi-PDF Verification (`search_pdf.py` & `reconcile_docs.py`):**
 ```bash
+# Deterministic multi-PDF code/ID & label reconciliation (asserts mutually exclusive buckets sum to 100%)
+python3 <skill_base_dir>/scripts/reconcile_docs.py --ref ./extracted_ref --targets ./extracted_t1 ./extracted_t2 --out reconciliation.json
+
 # Exact full-document token lookup + near-match discovery (SQLite FTS5 + tables.json + difflib)
 python3 <skill_base_dir>/scripts/search_pdf.py lookup ./extracted TOKEN1 TOKEN2 ...
 
 # List tables by heading regex or page range (exact per-table bbox headings)
 python3 <skill_base_dir>/scripts/search_pdf.py sections ./extracted --page-range 1-10
 ```
-  When verifying multiple PDFs against a reference PDF: extract and check **every** target PDF (never skip files by filename prefix), filter headings/Roman numerals with exact boundaries (`\b...\b`, never raw substring `'V' in hdr`), and run `search_pdf.py lookup` on **every** unmatched or extra token across the entire reference PDF before reporting a mismatch, single-character discrepancy, alternate section/elective hit, or internal contradiction.
+  When verifying multiple PDFs against a reference PDF: first verify that every named reference/truth file is actually attached (explicitly flag any missing requested file and never silently substitute an unrelated section/department as truth), extract and check **every** target PDF (never skip files by filename prefix), filter headings/Roman numerals with exact boundaries (`\b...\b`, never raw substring `'V' in hdr`), run `reconcile_docs.py` so exact mutually exclusive per-file and grand-total buckets (`sum == total`) and reference section provenance are printed deterministically without mental counting, and run `search_pdf.py lookup` on any remaining unmatched token before reporting a mismatch, single-character discrepancy, alternate section/level hit, or internal contradiction. Always verify whether a near-match flagged with `SCOPE-DIFF` comes from a different level/semester/section before calling it a mismatch.
 
 ### 1b. Selective Page Image Rendering & Zoom Crop (`render_pages.py`)
 For visual cross-checking (scanned headers, OCR typos, stamps, signatures, logos, or ambiguous rows), pair **Image + Extracted Text** (always read the **page image FIRST**, then cross-check exact codes/amounts against `document.md` / `tables.json`):
@@ -365,6 +368,7 @@ with open("encrypted.pdf", "wb") as output:
 | Command line merge | qpdf | `qpdf --empty --pages ...` |
 | OCR scanned PDFs, Tamil, & images | RapidDoc + Tesseract (`scripts/extract_pdf.py`) | Auto-detects digital/scanned PDFs, supports `--password`, `--lang ta`/`auto`, multi-column & standalone image OCR |
 | Full-document exact & near-match PDF search | `scripts/search_pdf.py` | Exact SQLite FTS5 + table cell lookup, section/heading index, and `difflib` near-match discrepancy detection |
+| Cross-document PDF code/label reconciliation | `scripts/reconcile_docs.py` | Deterministic multi-PDF reconciliation into mutually exclusive buckets (`sum == total`), per-file counts, ref section provenance, and scope-diff near-match review |
 | Profile & normalize ANY PDF tables | `scripts/inspect_tables.py` | Auto-splits banners/headers, forward-fills continuation IDs, profiles column tokens, exports SQLite `tables.db` |
 | Verify bank/ledger statements | `scripts/verify_ledger.py` | Auto-splits multi-bank PDFs; verifies debit/credit counts & sums via running-balance math |
 | Generate Tamil & Unicode PDFs | `scripts/render_tamil_pdf.py` | Renders Markdown/HTML with proper Tamil Unicode shaping via WeasyPrint/Pango + Noto Sans Tamil |
