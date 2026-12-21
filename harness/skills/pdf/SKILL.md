@@ -266,6 +266,9 @@ hash_style = ParagraphStyle("HashCell", fontName="Courier", fontSize=6.5, leadin
 cell = Paragraph(sha256_hex, hash_style)
 ```
 
+**Preventing Orphaned Headings in ReportLab Platypus:**
+Per ReportLab's Platypus documentation, set `keepWithNext=True` on all heading `ParagraphStyle` definitions (`Heading1`/`Heading2`/`Heading3`) so headings never appear orphaned alone at the bottom of a page, and wrap short heading + intro/table groups in `KeepTogether([...])` when they must stay on the same page.
+
 ## Command-Line Tools
 
 ### pdftotext (poppler-utils)
