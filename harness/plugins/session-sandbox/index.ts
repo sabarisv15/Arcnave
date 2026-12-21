@@ -44,17 +44,7 @@
  */
 import { Plugin } from "@opencode/plugin"
 import { spawnSync } from "node:child_process"
-import {
-  chmodSync,
-  copyFileSync,
-  existsSync,
-  lstatSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  statSync,
-} from "node:fs"
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs"
 import { homedir } from "node:os"
 import path from "node:path"
 
@@ -410,49 +400,6 @@ interface SessionDirs {
   ovlwork: string
   tmp: string
   home: string
-}
-
-const HOST_UPLOADS_ROOT = "/tmp/opencode/uploads"
-const UPLOAD_REF_RE = /\/tmp\/opencode\/uploads\/(msg_[A-Za-z0-9_-]+)/g
-
-/**
- * Stage only the exact Desktop/Web UI upload folder(s) (`msg_*`) referenced by
- * this session's tool call into this session's private `dirs.tmp/opencode/uploads/`.
- * Keeps host `/tmp/opencode/uploads` hidden from `bwrap` so no session can ever
- * list or read another session's uploads.
- */
-function stageReferencedUploads(text: string, dirs: SessionDirs): void {
-  if (!text || !text.includes("/tmp/opencode/uploads/")) return
-  const seen = new Set<string>()
-  let match: RegExpExecArray | null
-  UPLOAD_REF_RE.lastIndex = 0
-  while ((match = UPLOAD_REF_RE.exec(text)) !== null) {
-    const uploadId = match[1]
-    if (!uploadId || seen.has(uploadId)) continue
-    seen.add(uploadId)
-    const hostDir = path.join(HOST_UPLOADS_ROOT, uploadId)
-    if (!existsSync(hostDir)) continue
-    try {
-      const hostStat = lstatSync(hostDir)
-      if (!hostStat.isDirectory() || hostStat.isSymbolicLink()) continue
-      const destDir = path.join(dirs.tmp, "opencode", "uploads", uploadId)
-      mkdirSync(destDir, { recursive: true, mode: 0o700 })
-      for (const name of readdirSync(hostDir)) {
-        if (!name || name === "." || name === ".." || name.includes("/") || name.includes("\\")) {
-          continue
-        }
-        const srcFile = path.join(hostDir, name)
-        const dstFile = path.join(destDir, name)
-        if (existsSync(dstFile)) continue
-        const fstat = lstatSync(srcFile)
-        if (!fstat.isFile() || fstat.isSymbolicLink()) continue
-        copyFileSync(srcFile, dstFile)
-        chmodSync(dstFile, 0o600)
-      }
-    } catch {
-      // Best-effort staging; tool execution reports missing file if unavailable.
-    }
-  }
 }
 
 function ensureSessionDirs(sessionID: string): SessionDirs {
@@ -811,7 +758,6 @@ export default Plugin.define({
       if (toolName === "shell" || toolName === "bash") {
         const cmd = typeof input.command === "string" ? input.command : ""
         assertCommandNotForeignSession(cmd, dirs.id)
-        stageReferencedUploads(cmd, dirs)
 
         let activeProjectDir = locationDir
         let targetCwd = bwrapOverlayAvailable ? locationDir : dirs.work
@@ -873,7 +819,6 @@ export default Plugin.define({
       ) {
         if (typeof input.path === "string" && input.path.trim().length > 0) {
           const p = input.path.trim()
-          stageReferencedUploads(p, dirs)
           if (path.isAbsolute(p)) {
             const resolved = path.resolve(p)
             assertNotForeignSession(resolved, dirs.id)
