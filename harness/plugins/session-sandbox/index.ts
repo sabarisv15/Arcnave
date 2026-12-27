@@ -477,10 +477,39 @@ for src, name in rows:
         if srcdir is not None: os.close(srcdir)
 `
 
+const stagedUploadsSig = new Map<string, string>()
+
+function uploadsDirectorySignature(): string | null {
+  const root = "/tmp/opencode/uploads"
+  if (!existsSync(root)) return null
+  try {
+    const entries = readdirSync(root).sort()
+    const parts: string[] = [String(statSync(root).mtimeMs)]
+    for (const entry of entries) {
+      try {
+        const st = statSync(path.join(root, entry))
+        parts.push(`${entry}:${st.mtimeMs}:${st.size}`)
+      } catch {
+        // Ignore transient entries being written/removed concurrently.
+      }
+    }
+    return parts.join("|")
+  } catch {
+    return null
+  }
+}
+
 function stageSessionUploads(dirs: SessionDirs) {
-  if (process.platform !== "linux" || !existsSync("/tmp/opencode/uploads")) return
+  if (process.platform !== "linux") return
+  const sig = uploadsDirectorySignature()
+  if (!sig) return
+  if (stagedUploadsSig.get(dirs.id) === sig) return
   const result = spawnSync("/usr/bin/python3", ["-I", "-c", stageUploads, dirs.id, dirs.tmp], { timeout: 15000 })
-  if (result.status !== 0 || result.stderr?.length) console.warn("session-sandbox: attachment staging failed")
+  if (result.status !== 0 || result.stderr?.length) {
+    console.warn("session-sandbox: attachment staging failed")
+  } else {
+    stagedUploadsSig.set(dirs.id, sig)
+  }
 }
 
 function probeBwrap(): boolean {
@@ -668,14 +697,6 @@ function wrapCommandInBwrap(
   if (existsSync(localLib)) {
     args.push("--ro-bind", localLib, localLib)
   }
-  const rapidDocCache = path.join(homedir(), ".cache", "rapid_doc")
-  if (existsSync(rapidDocCache)) {
-    args.push("--ro-bind", rapidDocCache, rapidDocCache)
-  }
-  const sharedRapidDoc = process.env.RAPID_DOC_CACHE_DIR || "/opt/arcnave/rapid_doc"
-  if (sharedRapidDoc !== rapidDocCache && existsSync(sharedRapidDoc)) {
-    args.push("--ro-bind", sharedRapidDoc, sharedRapidDoc)
-  }
   for (const venvDir of [process.env.VIRTUAL_ENV, "/opt/arcnave/venv"]) {
     if (venvDir && existsSync(venvDir)) {
       args.push("--ro-bind", venvDir, venvDir)
@@ -695,6 +716,19 @@ function wrapCommandInBwrap(
     }
   } else if (isInsideDir(requestedCwd, dirs.work)) {
     chdirTarget = requestedCwd
+  }
+
+  const ocrEnvArgs: string[] = []
+  for (const k of [
+    "CYBERARC_PADDLEOCRVL_SERVICE_URL",
+    "CYBERARC_DISABLE_PADDLEOCRVL",
+    "CYBERARC_VLM_FALLBACK_URL",
+    "CYBERARC_VLM_FALLBACK_KEY",
+    "CYBERARC_VLM_FALLBACK_MODEL",
+  ]) {
+    if (process.env[k]) {
+      ocrEnvArgs.push("--setenv", k, process.env[k]!)
+    }
   }
 
   args.push(
@@ -721,6 +755,7 @@ function wrapCommandInBwrap(
     "--setenv",
     "OPENBLAS_NUM_THREADS",
     process.env.OPENBLAS_NUM_THREADS || "4",
+    ...ocrEnvArgs,
     "/bin/bash",
     "-lc",
     command,
@@ -1011,6 +1046,7 @@ export default Plugin.define({
               }
             }
             safeRemoveDir(target)
+            stagedUploadsSig.delete(safeId)
           }
         }
       } catch {

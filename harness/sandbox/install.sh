@@ -72,6 +72,7 @@ chmod +x \
   "$ROOT_DIR/sandbox/run-chat.sh" \
   "$ROOT_DIR/sandbox/run-server.sh" \
   "$ROOT_DIR/sandbox/install.sh" \
+  "$ROOT_DIR/specs/serve-local-models.sh" \
   "$ROOT_DIR/specs/vllm-gemma4-serving.sh"
 
 if [[ -f "$ROOT_DIR/windows/wsl-bootstrap.sh" ]]; then

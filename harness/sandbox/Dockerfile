@@ -9,6 +9,10 @@ ENV DEBIAN_FRONTEND=noninteractive \
     OPENCODE_LOG_LEVEL=ERROR \
     OPENCODE_SESSION_ROOT=/tmp/opencode-sessions \
     OPENCODE_SESSION_BWRAP=auto \
+    CYBERARC_PADDLEOCRVL_SERVICE_URL=http://127.0.0.1:8119 \
+    CYBERARC_VLM_FALLBACK_URL=http://127.0.0.1:8080/v1 \
+    CYBERARC_VLM_FALLBACK_KEY=arcnave-local \
+    CYBERARC_VLM_FALLBACK_MODEL=muse-glimmer-1.5 \
     HOME=/home/user \
     PATH="/home/user/.opencode/bin:/home/user/.local/bin:/usr/local/bin:/usr/bin:/bin"
 
@@ -37,14 +41,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     qpdf \
     ripgrep \
     sqlite3 \
-    tesseract-ocr \
-    tesseract-ocr-tam \
     unzip \
     && rm -rf /var/lib/apt/lists/*
 
 # 2. Non-root user matching sandbox path layout
 RUN useradd -m -s /bin/bash user \
-    && mkdir -p /home/user/.config/opencode/plugins /home/user/.config/opencode/skills /home/user/.opencode/bin /home/user/.cache/rapid_doc/models /home/user/workspace
+    && mkdir -p /home/user/.config/opencode/plugins /home/user/.config/opencode/skills /home/user/.opencode/bin /home/user/workspace
 
 # 3. Install pinned Python packages
 COPY specs/requirements-core.txt /tmp/requirements-core.txt
@@ -54,16 +56,19 @@ RUN pip3 install --no-cache-dir --break-system-packages -r /tmp/requirements-cor
 # 4. Copy OpenCode General Harness config, plugins, skills, and sandbox launchers
 COPY config/AGENTS.md /home/user/.config/opencode/AGENTS.md
 COPY config/opencode.jsonc /home/user/.config/opencode/opencode.jsonc
+COPY config/opencode.muse15.jsonc /home/user/.config/opencode/opencode.muse15.jsonc
 COPY config/opencode.adaption.example.jsonc /home/user/.config/opencode/opencode.adaption.example.jsonc
 COPY plugins/ /home/user/.config/opencode/plugins/
 COPY skills/ /home/user/.config/opencode/skills/
 COPY sandbox/run-chat.sh /usr/local/bin/opencode-chat
 COPY sandbox/run-server.sh /usr/local/bin/opencode-server
+COPY specs/serve-local-models.sh /usr/local/bin/arcnave-serve-models
 COPY specs/vllm-gemma4-serving.sh /usr/local/bin/vllm-gemma4-serving.sh
 
 RUN chmod +x \
       /usr/local/bin/opencode-chat \
       /usr/local/bin/opencode-server \
+      /usr/local/bin/arcnave-serve-models \
       /usr/local/bin/vllm-gemma4-serving.sh \
     && find /home/user/.config/opencode/skills -type f -name "*.py" -exec chmod +x {} + \
     && chown -R user:user /home/user
