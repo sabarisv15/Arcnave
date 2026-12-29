@@ -1,0 +1,57 @@
+name: Build ArcNave macOS Desktop
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: bash scripts/verify-arcnave.sh
+
+  build-macos:
+    needs: verify
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build ArcNave Desktop (Apple Silicon)
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="$(tr -d '[:space:]' < deploy/windows/upstream-version.txt | sed 's/^v//')"
+          cd ui/packages/desktop
+          OPENCODE_RUNE_WINDOW_TITLE="ArcNave" \
+          OPENCODE_RUNE_BUILD_CHANNEL="stable" \
+          OPENCODE_RUNE_VERSION="$VERSION" \
+          OPENCODE_VERSION="$VERSION" \
+          cargo build -p opencode-desktop --bin opencode-desktop --profile release-quick
+          mkdir -p ../../../dist/ArcNave.app/Contents/MacOS ../../../dist/ArcNave.app/Contents/Resources
+          cp target/release-quick/opencode-desktop ../../../dist/ArcNave.app/Contents/MacOS/ArcNave
+          cp apps/desktop/assets/icon-prod/icon.icns ../../../dist/ArcNave.app/Contents/Resources/ArcNave.icns
+          cat > ../../../dist/ArcNave.app/Contents/Info.plist <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>CFBundleName</key><string>ArcNave</string>
+            <key>CFBundleDisplayName</key><string>ArcNave</string>
+            <key>CFBundleIdentifier</key><string>in.arcnave.desktop</string>
+            <key>CFBundleVersion</key><string>${VERSION}</string>
+            <key>CFBundleShortVersionString</key><string>${VERSION}</string>
+            <key>CFBundleExecutable</key><string>ArcNave</string>
+            <key>CFBundleIconFile</key><string>ArcNave.icns</string>
+            <key>CFBundlePackageType</key><string>APPL</string>
+            <key>NSHighResolutionCapable</key><true/>
+          </dict></plist>
+          EOF
+          hdiutil create -volname "ArcNave" -srcfolder ../../../dist/ArcNave.app -ov -format UDZO "../../../dist/ArcNave-${VERSION}-macOS-arm64.dmg"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ArcNave-macOS-arm64
+          path: dist/*.dmg
+          if-no-files-found: error
+          retention-days: 30

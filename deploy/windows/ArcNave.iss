@@ -21,10 +21,10 @@ CloseApplications=no
 [Files]
 Source: "payload\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs
 [Icons]
-Name: "{group}\ArcNave"; Filename: "{app}\ArcNave.exe"; Parameters: "--color-theme lagoon --scheme light --tab-layout vertical --ui-font ""Curious Sans"""; WorkingDir: "{app}"
-Name: "{autodesktop}\ArcNave"; Filename: "{app}\ArcNave.exe"; Parameters: "--color-theme lagoon --scheme light --tab-layout vertical --ui-font ""Curious Sans"""; WorkingDir: "{app}"
+Name: "{group}\ArcNave"; Filename: "{app}\ArcNave.exe"; Parameters: "--color-theme arcnave --scheme light --tab-layout vertical --ui-font ""Curious Sans"""; WorkingDir: "{app}"
+Name: "{autodesktop}\ArcNave"; Filename: "{app}\ArcNave.exe"; Parameters: "--color-theme arcnave --scheme light --tab-layout vertical --ui-font ""Curious Sans"""; WorkingDir: "{app}"
 Name: "{group}\ArcNave GCloud"; Filename: "{app}\Start-ArcNave-GCloud.bat"; IconFilename: "{app}\ArcNave.ico"; WorkingDir: "{app}"
 Name: "{group}\ArcNave LAN"; Filename: "{app}\Start-ArcNave-LAN.bat"; IconFilename: "{app}\ArcNave.ico"; WorkingDir: "{app}"
 Name: "{group}\Connection guide"; Filename: "{app}\README.txt"
 [Run]
-Filename: "{app}\ArcNave.exe"; Parameters: "--color-theme lagoon --scheme light --tab-layout vertical --ui-font ""Curious Sans"""; Description: "Open ArcNave locally"; Flags: postinstall nowait skipifsilent unchecked
+Filename: "{app}\ArcNave.exe"; Parameters: "--color-theme arcnave --scheme light --tab-layout vertical --ui-font ""Curious Sans"""; Description: "Open ArcNave locally"; Flags: postinstall nowait skipifsilent unchecked

@@ -494,7 +494,9 @@ fn build(theme: usize, generation: u64, dark: bool, raised: bool, readable: bool
         Some(theme) => ThemeSrc::Loaded { theme, fallback: &fallback, dark },
         None => { let mode = usize::from(dark); ThemeSrc::Default { mode, blend_bg: default_oc2::color_at(mode, default_oc2::BLEND_BG_SLOT) } }
     };
-    let lagoon_light = !dark && (theme == 0 || crate::themes::all().get(theme).is_some_and(|i| i.name.eq_ignore_ascii_case("ArcNave")));
+    let lagoon_light = !dark && (theme == 0 || crate::themes::all().get(theme).is_some_and(|i| {
+        i.id == crate::brand::THEME_ID || i.id == crate::brand::LEGACY_THEME_ID
+    }));
     let c = |id: Tok| {
         let color = t.color(id);
         if !lagoon_light { return color; }

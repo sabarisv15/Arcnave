@@ -1,13 +1,19 @@
 name: Build ArcNave Windows Desktop
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['ui/**', 'deploy/windows/**', '.github/workflows/build-windows-desktop.yml']
 permissions:
   contents: read
 jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: bash scripts/verify-arcnave.sh
+
   build-windows:
+    needs: verify
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4

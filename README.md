@@ -115,15 +115,17 @@ Key platform guarantees:
 ## Repository layout
 
 ```text
-ui/                  ArcNave Desktop and Web UI (themes, icons, PWA manifest, runtime)
-harness/             Arc Harness runtime, 14 skills, per-session sandbox plugin, and configs
+ui/                  Offline-first ArcNave Desktop & Web UI (brand module, icons, Glide + Curious fonts, 64 clean locales)
+harness/             Fixed Arc Harness runtime, 14 skills, per-session sandbox plugin, and configs
   config/            Agent instructions (AGENTS.md) and model provider configuration templates
   plugins/           Per-session Bubblewrap isolation and visual PDF auto-attachment plugin
   sandbox/           Installers, per-chat/server launchers, and reproducible Ubuntu Dockerfile
   skills/            14 document intelligence, office authoring, finance, and analytics skills
   windows/           Windows PowerShell bootstrap and Inno Setup installer scripts
+scripts/             Automated product integrity checks (`verify-arcnave.sh`)
 deploy/              Production deployment scripts for Linux/GCloud, Windows, and preflight checks
 docs/                Operational runbooks and deployment reference documentation
+.github/workflows/   Manual Windows/macOS desktop build pipelines and guarded upstream OpenCode merge workflow
 ```
 
 ## License

@@ -1,14 +1,20 @@
-# ArcNave native desktop UI 2.6.4
+# ArcNave Native Desktop UI (v2.6.7)
 
-Base commit a448ad5c1c124f63b3395a2099a9f19269282247.
-Extract separately. This is the complete Rust desktop workspace, including UI-side client changes. Keep your custom backend and merge packages/desktop on a branch. If your desktop already has edits, use the base commit for a three-way merge. Do not overwrite your harness.
+Pinned to upstream OpenCode desktop baseline `v2.6.7` (`deploy/windows/upstream-version.txt`).
+Internal wire identifiers, crate names, and server config keys remain upstream (`opencode`) so the UI connects cleanly to `Arc Harness` and supports 3-way merges with upstream releases. User-facing brand constants live in `crates/opencode-ui/src/brand.rs` and locale brand normalization is automated by `scripts/brand-locales.py`.
 
-## Windows integration
+## Windows Build & Packaging
 
-1. From packages/desktop follow README.md and rust-toolchain.toml for native prerequisites. Use the surrounding repository for any shared build inputs. Fetch Cargo dependencies. Set OPENCODE_RUNE_WINDOW_TITLE to ArcNave and OPENCODE_RUNE_VERSION and OPENCODE_VERSION to 2.6.4 before compiling. Start with cargo build --locked -p opencode-desktop --bin opencode-desktop --profile release-quick. This is a build starting point, not a portable toolchain.
-2. In a separate staging folder put the resulting desktop executable as ArcNave.exe, copy runtime/fonts as fonts alongside it, and place your compatible Windows CLI beside it as ArcNave-CLI.exe. Include any DLLs required by your build. Do not replace your live install while testing.
-3. Launch in normal non-isolated mode with ArcNave.exe --color-theme arcnave --scheme light --tab-layout vertical --ui-font "Curious Sans"
-4. Check apps/desktop/src/workspace/servers/sidecar/cli.rs for CLI lookup and the surrounding sidecar module for launch arguments. Confirm your CLI actually starts. A CLI with different arguments or server APIs needs an adapter. Review crates/opencode-kit/src/client.rs and prompt.rs for session permissions and export handling. Verify session creation, streaming, a follow-up and a document export in a test project. Cancel Save As first and check no file appeared, then save and open the result.
-5. For document conversion review crates/session-view/src/tools/export.py and save.rs for Python and package requirements. Browser engine and preview plugins are separate runtime dependencies.
+1. Install native prerequisites listed in `packages/desktop/README.md` and `packages/desktop/rust-toolchain.toml` (Rust + Visual Studio C++ Build Tools, plus Inno Setup 6 for the installer).
+2. Run `deploy/windows/Build-ArcNave-Desktop.ps1` (or build directly from `packages/desktop` with `OPENCODE_RUNE_WINDOW_TITLE=ArcNave`, `OPENCODE_RUNE_BUILD_CHANNEL=stable`, `OPENCODE_RUNE_VERSION=2.6.7`, `OPENCODE_VERSION=2.6.7`, and `cargo build --locked -p opencode-desktop --bin opencode-desktop --profile release-quick`).
+3. Launch with:
+   `ArcNave.exe --color-theme arcnave --scheme light --tab-layout vertical --ui-font "Curious Sans"`
+   (Legacy `--color-theme lagoon` automatically resolves to `arcnave`.)
+4. After pulling an upstream release, run `python3 scripts/brand-locales.py --apply` followed by `python3 scripts/brand-locales.py --check` to clean user-facing locale strings without touching JSON keys or technical CLI/config tokens.
 
-Source only. No backend executable, installed app, session history, build cache or credentials are required from the original machine. Review font redistribution rights before publishing.
+## Attribution & Licences
+
+- `LICENSE` (MIT — ArcNave)
+- `packages/desktop/LICENSE` (MIT — upstream OpenCode attribution)
+- `packages/desktop/THIRD_PARTY_NOTICES.md`
+- `LICENSE-Lucide.txt`
