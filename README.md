@@ -39,7 +39,9 @@ ArcNave Desktop / Web UI
     |
     +-- Arc Harness Runtime (skills, verification rules, plugins)
     |       |
-    |       +-- Per-Session Bubblewrap Sandbox (isolated workspace + private /tmp)
+    |       +-- Per-Session Sandbox (isolated workspace + private /tmp):
+    |       |     Linux / WSL2 ....... Bubblewrap namespace on the host
+    |       |     Windows / macOS .... ArcSand container (Docker), reached over http://127.0.0.1:8085
     |       +-- 3-Tier Document Pipeline (PyMuPDF -> PaddleOCR-VL-1.8 -> Configured VLM)
     |
     +-- Any OpenAI-Compatible Model Endpoint (llama.cpp, vLLM, Ollama, or Cloud API)
@@ -62,19 +64,54 @@ REM 4. Double-click harness\Stop-ArcNave-UI.bat to stop cleanly
 # Install the Arc Harness runtime, 14 skills, and Bubblewrap sandbox
 bash harness/sandbox/install.sh
 
-# Start the multi-session sandboxed server
+# Start the multi-session sandboxed server (127.0.0.1:4096; override with ARCNAVE_PORT)
 bash harness/sandbox/run-server.sh
 ```
+
+`install.sh` installs the runtime CLI through `harness/sandbox/install-opencode.sh`: a fixed version whose SHA-256 is pinned in `harness/sandbox/opencode-cli.sha256`. Nothing is piped from the network into a shell.
 
 ### Desktop & Web Targets
 
 | Platform | Entry Point | Notes |
 | --- | --- | --- |
-| Windows Unified Installer (`.exe`) | [`deploy/windows/Build-ArcNave-Desktop.ps1`](deploy/windows/Build-ArcNave-Desktop.ps1) | Single installer bundling `ArcNave.exe` + `harness\` + `sandbox\` (`sabarisv15/arcsand`) |
-| macOS Unified Bundle (`.dmg`) | [`.github/workflows/build-macos-desktop.yml`](.github/workflows/build-macos-desktop.yml) | Apple Silicon `.dmg` bundling `ArcNave.app` + `harness/` + `sandbox/` |
+| Windows Unified Installer (`.exe`) | [`deploy/windows/Build-ArcNave-Desktop.ps1`](deploy/windows/Build-ArcNave-Desktop.ps1) | Single installer: `ArcNave.exe` + `ArcNave-CLI.exe` (pinned runtime) + `harness\` + `sandbox\` (`sabarisv15/arcsand` at tag `v1.0.0`) |
+| macOS Unified Bundle (`.dmg`) | [`deploy/macos/build-dmg.sh`](deploy/macos/build-dmg.sh) | Apple Silicon `.dmg`: `ArcNave.app` with the runtime CLI, `harness/` and `sandbox/` inside `Contents/Resources/`, plus `Install-ArcSand.command`. Ad-hoc signed, not notarized. |
 | Windows Quick Launch (WSL2) | `harness/Install-ArcNave-Windows.bat` | Automated WSL2 Ubuntu + Bubblewrap + UI shortcuts |
 | Linux / Cloud Web (`arcnave.in`) | [`deploy/gcloud/README.md`](deploy/gcloud/README.md) | Caddy HTTPS, systemd services, and automatic harness Git sync |
 | Standalone Sandbox Platform | [`sabarisv15/arcsand`](https://github.com/sabarisv15/arcsand) | Separate reusable repo pulled automatically at installer build time |
+
+### How the installed desktop app is wired
+
+The desktop app starts the bundled runtime CLI itself and, when a `harness/` folder ships next to it (`{app}\harness` on Windows, `Contents/Resources/harness` on macOS), passes these to the runtime unless you already set them:
+
+| Variable | Value | Effect |
+| --- | --- | --- |
+| `OPENCODE_CONFIG_DIR` / `OPENCODE_CONFIG` | `<bundle>/harness/config` and its `opencode.jsonc` | The Arc Harness config, the session-sandbox plugin and all 14 skills are loaded without any manual setup. |
+| `ARCNAVE_HARNESS_DIR` | `<bundle>/harness` | Lets plugins find the bundle. |
+| `ARCSAND_URL` | `http://127.0.0.1:8085` (only when `<bundle>/sandbox` exists) | Shell commands run inside an ArcSand container. If ArcSand is not running the command is refused, never run on the host. |
+
+The bundled config still needs a model endpoint (`VLLM_BASE_URL` / `VLLM_API_KEY`, see below). Ports: the harness server uses **4096** everywhere (`ARCNAVE_PORT` or `OPENCODE_PORT` overrides it); ArcSand uses 8085. Details: [`deploy/windows/README.txt`](deploy/windows/README.txt), [`deploy/macos/README.txt`](deploy/macos/README.txt), [`harness/README.md`](harness/README.md).
+
+### Building and verifying
+
+```bash
+# Everything CI checks: static release rules, PowerShell parsing, ui/ fingerprint and cargo check --locked
+bash scripts/verify-arcnave.sh
+
+# Windows (PowerShell, on Windows): unified installer. cargo --locked, pinned CLI digest, ArcSand v1.0.0
+.\deploy\windows\Build-ArcNave-Desktop.ps1
+
+# macOS (Apple Silicon)
+bash deploy/macos/build-dmg.sh
+```
+
+| Guarantee | Where it is enforced |
+| --- | --- |
+| `Cargo.lock` is never rewritten by a build | `--locked` in both build scripts and in the verifier's compile gate |
+| The runtime CLI is a fixed version with a pinned SHA-256 | `deploy/windows/cli-sha256.txt` = `harness/sandbox/opencode-cli.sha256`; refresh with `scripts/update-cli-pins.sh` |
+| ArcSand is bundled from a release tag or full commit SHA, never a branch | `-ArcSandRef` / `ARCSAND_REF` (default `v1.0.0`); a local checkout only with `-ArcSandDir` / `ARCSAND_DIR` |
+| GitHub Actions are pinned to commit SHAs | `.github/workflows/*.yml`, checked by `scripts/verify-deploy.py` |
+| `ui/` is identical in ArcNave and Cyber-Arc | `deploy/ui-tree.sha256`, `scripts/sync-ui.sh`; product identity comes from `ARCNAVE_PRODUCT_ID` / `ARCNAVE_APP_NAME` at build time |
 
 ## Model configuration
 
@@ -100,7 +137,7 @@ ArcNave ships with **14 general skills** under `harness/skills/` and strict runt
 
 Key platform guarantees:
 
-- **Per-Session Sandbox Isolation:** Each session executes inside its own Bubblewrap filesystem jail with cross-session history access disabled by policy.
+- **Per-Session Sandbox Isolation:** Each session executes inside its own Bubblewrap filesystem jail (Linux/WSL2) or its own ArcSand container (Windows/macOS), with cross-session history access disabled by policy.
 - **Deterministic Verification:** Financial totals, running balances, and tabular metrics are computed and verified in Python rather than estimated by the language model.
 - **Unified ArcNave Identity:** Custom light and dark themes (`arcnave.json`), native icons, PWA manifest, and zero-downtime harness sync on cloud deployments.
 
@@ -110,6 +147,7 @@ Key platform guarantees:
 | --- | --- |
 | [Harness & Local Sandbox Setup](harness/README.md) | Windows one-click setup, Linux Bubblewrap isolation, skills overview, and local server commands. |
 | [Windows Unified Installer Guide](deploy/windows/README.txt) | Running the bundled ArcNave UI, Arc Harness, and local ArcSand sandbox on Windows. |
+| [macOS Bundle Guide](deploy/macos/README.txt) | Installing ArcNave.app and the ArcSand sandbox on Apple Silicon. |
 | [Cloud Production Deployment](deploy/gcloud/README.md) | Deploying ArcNave on Linux/GCP with Caddy HTTPS, systemd, and automatic Git harness sync. |
 | [Deployment Audit & Runbook](docs/DEPLOYMENT-AUDIT-AND-RUNBOOK.md) | Operational checklist, preflight verification, and production hardening reference. |
 
@@ -119,12 +157,13 @@ Key platform guarantees:
 ui/                  Offline-first ArcNave Desktop UI (packages/desktop + runtime/fonts + Lucide license)
 harness/             Fixed Arc Harness runtime, 14 skills, per-session sandbox plugin, and configs
   config/            Agent instructions (AGENTS.md) and model provider configuration templates
-  plugins/           Per-session Bubblewrap isolation and visual PDF auto-attachment plugin
+  plugins/           Per-session sandbox plugin (Bubblewrap on Linux/WSL2, ArcSand elsewhere) and visual PDF auto-attachment
   sandbox/           Installers, per-chat/server launchers, and reproducible Ubuntu Dockerfile
   skills/            14 document intelligence, office authoring, finance, and analytics skills
-  windows/           Windows PowerShell bootstrap and Inno Setup installer scripts
-deploy/              Single source of truth for Windows (.exe/.zip), Linux/GCloud, and preflight packaging
-scripts/             Integrity verifier (`verify-arcnave.sh`) and locale brand normalizer (`brand-locales.py`)
+  tests/             End-to-end test of the ArcSand sandbox backend (real runtime CLI + real ArcSand)
+  windows/           Windows PowerShell bootstrap for the WSL2 setup (start/stop scripts)
+deploy/              Single source of truth for Windows (.exe/.zip), macOS (.dmg), Linux/GCloud, and preflight packaging
+scripts/             Integrity verifier (`verify-arcnave.sh` + `verify-deploy.py`), `sync-ui.sh`, `update-cli-pins.sh`, `brand-locales.py`
 docs/                Operational runbooks and deployment reference documentation
 .github/workflows/   Manual Windows/macOS unified builds (bundling sabarisv15/arcsand) and upstream merge check
 ```
