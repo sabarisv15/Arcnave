@@ -164,35 +164,31 @@ pub(crate) fn draft_page(s: &App, p: &Pal, panel_sz: (f32, f32)) -> El {
     });
     let wrap = rune::region_with("draft-composer", (composer_stamp(s, p), show_folder), || {
         let primary = if missing {
-            crate::location_missing::panel(s, p).max_w(612.0)
+            crate::location_missing::panel(s, p).max_w(680.0)
         } else if !egg
             && let Some(slot) = s.kernel.slots.try_untracked(&super::composer::COMPOSER_EDITOR_REGION)
         {
-            composer_retained(s, p, &slot.draft_region, &slot.draft_submit_region).max_w(880.0)
+            composer_retained(s, p, &slot.draft_region, &slot.draft_submit_region).max_w(680.0)
         } else {
-            composer(s, p).max_w(612.0)
+            composer(s, p).max_w(680.0)
         };
         col()
             .key("draft-composer")
             .w_full()
-            .mt(61.0)
+            .mt(24.0)
             .gap(4.0)
             .child(primary)
     });
-    let draft_pills = match &*s.route {
-        Route::Draft(id) => crate::plugin_host::draft_pill_views(s, p, id),
-        _ => Vec::new(),
-    };
     let after = crate::plugin_host::draft_composer_after_slots(s, p);
     let content = col()
         .key("draft-content")
         .w_full()
-        .max_w(612.0)
+        .max_w(680.0)
         .child(crate::egg::view::wordmark(s, p, width, above_h.map(|a| 48.0 + a), p.dark))
-        .child(row().key("welcome").w_full().h(31.0).mt(29.0).center()
+        .child(row().key("welcome").w_full().h(32.0).mt(12.0).center()
             .children((!egg && width > 400.0).then(|| {
                 let title = if opencode_i18n::locale().tag().starts_with("en") { "What do you want to know?" } else { opencode_i18n::t!("command.session.new") };
-                text(title).font(TextStyle::new(16.0, 400.0).lh(24.0).tracking(-0.25)).color(p.muted).truncate()
+                text(title).font(TextStyle::new(22.0, 500.0).lh(28.0).tracking(-0.35)).color(p.text).truncate()
             })))
         .child(wrap)
         .children((!after.is_empty()).then(|| col().key("plugin-draft-composer-after").w_full().mt(12.0).gap(8.0).children(after)));
@@ -212,5 +208,4 @@ pub(crate) fn draft_page(s: &App, p: &Pal, panel_sz: (f32, f32)) -> El {
         .child(above)
         .child(col().key("draft-column").w_full().px(29.0).center().child(content))
         .child(el().key("below").grow(0.7))
-        .children(super::home::tip::new_session(s, p))
 }

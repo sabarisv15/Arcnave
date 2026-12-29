@@ -290,12 +290,11 @@ pub fn status_dot(p: &Pal, status: &str) -> El {
     el().key("mcp-status").size(16.0, 16.0).center().child(dot)
 }
 
-pub fn arcnave_wordmark(p: &crate::palette::Pal) -> rune::El {
+pub fn arcnave_wordmark(_p: &crate::palette::Pal) -> rune::El {
     let reveal = |item: rune::El, dy, duration| item
         .transition(rune::Transition::offset(0.0, dy).combined(rune::Transition::opacity()))
         .transition_motion(rune::Curve::tween(duration, rune::Easing::ENTER), rune::Anim::INSTANT)
         .enter_in_instant();
-    rune::row().center().gap(10.0)
-        .child(reveal(crate::motion::mark("create", false, false, crate::odometer::reduced_motion(), 42.0).key("arc-mark"), 4.0, 0.32))
-        .child(reveal(rune::text("arcnave").key("arc-name").font(rune::TextStyle::new(48.0, 300.0).family(rune::Family::Named("arcnave Glide"))).color(p.text), 6.0, 0.46))
+    rune::row().center()
+        .child(reveal(crate::motion::mark("create", false, false, crate::odometer::reduced_motion(), 30.0).key("arc-mark"), 4.0, 0.30))
 }
