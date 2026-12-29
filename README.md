@@ -70,10 +70,11 @@ bash harness/sandbox/run-server.sh
 
 | Platform | Entry Point | Notes |
 | --- | --- | --- |
-| Windows Desktop (`.exe` installer) | [`ui/START-HERE.md`](ui/START-HERE.md) | Native desktop build & Inno Setup packager in `deploy/windows/` |
+| Windows Unified Installer (`.exe`) | [`deploy/windows/Build-ArcNave-Desktop.ps1`](deploy/windows/Build-ArcNave-Desktop.ps1) | Single installer bundling `ArcNave.exe` + `harness\` + `sandbox\` (`sabarisv15/arcsand`) |
+| macOS Unified Bundle (`.dmg`) | [`.github/workflows/build-macos-desktop.yml`](.github/workflows/build-macos-desktop.yml) | Apple Silicon `.dmg` bundling `ArcNave.app` + `harness/` + `sandbox/` |
 | Windows Quick Launch (WSL2) | `harness/Install-ArcNave-Windows.bat` | Automated WSL2 Ubuntu + Bubblewrap + UI shortcuts |
 | Linux / Cloud Web (`arcnave.in`) | [`deploy/gcloud/README.md`](deploy/gcloud/README.md) | Caddy HTTPS, systemd services, and automatic harness Git sync |
-| Standalone Sandbox API | [`sabarisv15/arcsand`](https://github.com/sabarisv15/arcsand) | Optional HTTP/SSE sandbox platform for macOS, Windows, and Linux |
+| Standalone Sandbox Platform | [`sabarisv15/arcsand`](https://github.com/sabarisv15/arcsand) | Separate reusable repo pulled automatically at installer build time |
 
 ## Model configuration
 
@@ -108,24 +109,24 @@ Key platform guarantees:
 | Guide | What you will learn |
 | --- | --- |
 | [Harness & Local Sandbox Setup](harness/README.md) | Windows one-click setup, Linux Bubblewrap isolation, skills overview, and local server commands. |
-| [Desktop Build Guide](ui/START-HERE.md) | Building the ArcNave Desktop and Web UI from source and packaging Windows installers. |
+| [Windows Unified Installer Guide](deploy/windows/README.txt) | Running the bundled ArcNave UI, Arc Harness, and local ArcSand sandbox on Windows. |
 | [Cloud Production Deployment](deploy/gcloud/README.md) | Deploying ArcNave on Linux/GCP with Caddy HTTPS, systemd, and automatic Git harness sync. |
 | [Deployment Audit & Runbook](docs/DEPLOYMENT-AUDIT-AND-RUNBOOK.md) | Operational checklist, preflight verification, and production hardening reference. |
 
 ## Repository layout
 
 ```text
-ui/                  Offline-first ArcNave Desktop & Web UI (brand module, icons, Glide + Curious fonts, 64 clean locales)
+ui/                  Offline-first ArcNave Desktop UI (packages/desktop + runtime/fonts + Lucide license)
 harness/             Fixed Arc Harness runtime, 14 skills, per-session sandbox plugin, and configs
   config/            Agent instructions (AGENTS.md) and model provider configuration templates
   plugins/           Per-session Bubblewrap isolation and visual PDF auto-attachment plugin
   sandbox/           Installers, per-chat/server launchers, and reproducible Ubuntu Dockerfile
   skills/            14 document intelligence, office authoring, finance, and analytics skills
   windows/           Windows PowerShell bootstrap and Inno Setup installer scripts
-scripts/             Automated product integrity checks (`verify-arcnave.sh`)
-deploy/              Production deployment scripts for Linux/GCloud, Windows, and preflight checks
+deploy/              Single source of truth for Windows (.exe/.zip), Linux/GCloud, and preflight packaging
+scripts/             Integrity verifier (`verify-arcnave.sh`) and locale brand normalizer (`brand-locales.py`)
 docs/                Operational runbooks and deployment reference documentation
-.github/workflows/   Manual Windows/macOS desktop build pipelines and guarded upstream OpenCode merge workflow
+.github/workflows/   Manual Windows/macOS unified builds (bundling sabarisv15/arcsand) and upstream merge check
 ```
 
 ## License

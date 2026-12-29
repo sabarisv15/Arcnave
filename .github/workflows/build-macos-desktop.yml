@@ -1,6 +1,12 @@
 name: Build ArcNave macOS Desktop
 on:
   workflow_dispatch:
+    inputs:
+      arcsand_ref:
+        description: "ArcSand branch or tag to bundle into the macOS DMG"
+        required: false
+        default: "main"
+        type: string
 permissions:
   contents: read
 jobs:
@@ -19,21 +25,34 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Build ArcNave Desktop (Apple Silicon)
+      - name: Checkout ArcSand sandbox runtime
+        uses: actions/checkout@v4
+        with:
+          repository: sabarisv15/arcsand
+          ref: ${{ inputs.arcsand_ref || 'main' }}
+          path: dist/arcsand
+          persist-credentials: false
+      - name: Build ArcNave Unified macOS DMG (UI + Harness + ArcSand)
         shell: bash
         run: |
           set -euo pipefail
           VERSION="$(tr -d '[:space:]' < deploy/windows/upstream-version.txt | sed 's/^v//')"
-          cd ui/packages/desktop
-          OPENCODE_RUNE_WINDOW_TITLE="ArcNave" \
-          OPENCODE_RUNE_BUILD_CHANNEL="stable" \
-          OPENCODE_RUNE_VERSION="$VERSION" \
-          OPENCODE_VERSION="$VERSION" \
-          cargo build -p opencode-desktop --bin opencode-desktop --profile release-quick
-          mkdir -p ../../../dist/ArcNave.app/Contents/MacOS ../../../dist/ArcNave.app/Contents/Resources
-          cp target/release-quick/opencode-desktop ../../../dist/ArcNave.app/Contents/MacOS/ArcNave
-          cp apps/desktop/assets/icon-prod/icon.icns ../../../dist/ArcNave.app/Contents/Resources/ArcNave.icns
-          cat > ../../../dist/ArcNave.app/Contents/Info.plist <<EOF
+          STAGE="dist/macos-dmg"
+          rm -rf "$STAGE"
+          mkdir -p "$STAGE/ArcNave.app/Contents/MacOS" "$STAGE/ArcNave.app/Contents/Resources"
+
+          (
+            cd ui/packages/desktop
+            OPENCODE_RUNE_WINDOW_TITLE="ArcNave" \
+            OPENCODE_RUNE_BUILD_CHANNEL="stable" \
+            OPENCODE_RUNE_VERSION="$VERSION" \
+            OPENCODE_VERSION="$VERSION" \
+            cargo build -p opencode-desktop --bin opencode-desktop --profile release-quick
+          )
+
+          cp ui/packages/desktop/target/release-quick/opencode-desktop "$STAGE/ArcNave.app/Contents/MacOS/ArcNave"
+          cp ui/packages/desktop/apps/desktop/assets/icon-prod/icon.icns "$STAGE/ArcNave.app/Contents/Resources/ArcNave.icns"
+          cat > "$STAGE/ArcNave.app/Contents/Info.plist" <<EOF
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0"><dict>
@@ -48,7 +67,18 @@ jobs:
             <key>NSHighResolutionCapable</key><true/>
           </dict></plist>
           EOF
-          hdiutil create -volname "ArcNave" -srcfolder ../../../dist/ArcNave.app -ov -format UDZO "../../../dist/ArcNave-${VERSION}-macOS-arm64.dmg"
+
+          # Bundle fixed Arc Harness + ArcSand sandbox runtime alongside ArcNave.app
+          cp -R harness "$STAGE/harness"
+          mkdir -p "$STAGE/sandbox"
+          for item in src templates installers scripts docker-compose.yml docker-compose.offline.yml Dockerfile.api pyproject.toml .env.example LICENSE THIRD-PARTY-LICENSES.md README.md; do
+            if [ -e "dist/arcsand/$item" ]; then
+              cp -R "dist/arcsand/$item" "$STAGE/sandbox/$item"
+            fi
+          done
+          ln -s /Applications "$STAGE/Applications"
+
+          hdiutil create -volname "ArcNave" -srcfolder "$STAGE" -ov -format UDZO "dist/ArcNave-${VERSION}-macOS-arm64.dmg"
       - uses: actions/upload-artifact@v4
         with:
           name: ArcNave-macOS-arm64

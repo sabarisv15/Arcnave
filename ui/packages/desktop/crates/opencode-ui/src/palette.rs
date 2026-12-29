@@ -502,13 +502,13 @@ fn build(theme: usize, generation: u64, dark: bool, raised: bool, readable: bool
         if !lagoon_light { return color; }
         match id.1 {
             "background-bg-base" => hex_or("#ffffffff", color),
-            "background-bg-deep" => hex_or("#f3f8fcff", color),
+            "background-bg-deep" => hex_or("#fbfbfbff", color),
             "background-bg-layer-01" => hex_or("#ffffffff", color),
-            "overlay-simple-overlay-hover" => hex_or("#14628c0e", color),
-            "overlay-simple-overlay-pressed" => hex_or("#14628c19", color),
-            "border-border-muted" => hex_or("#dfe7edff", color),
-            "border-border-base" => hex_or("#cbd9e3ff", color),
-            "icon-icon-muted" => hex_or("#405a66ff", color),
+            "overlay-simple-overlay-hover" => hex_or("#1818180a", color),
+            "overlay-simple-overlay-pressed" => hex_or("#18181814", color),
+            "border-border-muted" => hex_or("#efefefee", color),
+            "border-border-base" => hex_or("#e5e5e5ff", color),
+            "icon-icon-muted" => hex_or("#666666ff", color),
             _ => color,
         }
     };

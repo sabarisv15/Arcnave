@@ -26,7 +26,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DESKTOP = ROOT / "packages" / "desktop"
+DESKTOP = ROOT / "ui" / "packages" / "desktop"
 
 LOCALE_GLOBS = [
     str(DESKTOP / "crates" / "opencode-i18n" / "locales" / "**" / "*.json"),

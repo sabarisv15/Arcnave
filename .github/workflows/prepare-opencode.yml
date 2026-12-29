@@ -41,7 +41,7 @@ jobs:
           git read-tree --prefix=ui/packages/desktop/ "$tree"
           git checkout-index -a -f -- ui/packages/desktop
           # Re-run ArcNave locale normalization and full product integrity verifier
-          python3 ui/scripts/brand-locales.py
+          python3 scripts/brand-locales.py --apply
           bash scripts/verify-arcnave.sh
           echo "$new" > deploy/windows/upstream-version.txt
           git add ui/packages/desktop deploy/windows/upstream-version.txt
