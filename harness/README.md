@@ -26,6 +26,7 @@ Evaluated on `frontier-harness-eval-lite@v1.0.0` (25 tasks × 4 attempts = 100 t
 | Pi (`1.4.0`) | 73.0% (73/100) | 19% | 82.0% | $0.079 | 1078s |
 | OpenCode v2 (`2.2.7`) | 73.0% (73/100) | 16% | 86.2% | $0.052 | 948s |
 
+- **Public Harbor Hub Job:** [`hub.harborframework.com/jobs/1a6af7c5-9212-4236-8952-f904f77c443c`](https://hub.harborframework.com/jobs/1a6af7c5-9212-4236-8952-f904f77c443c)
 - **Pass@2 / Pass@4:** **87.3% / 96.0%** (24 / 25 tasks solved at least once; 13 / 25 at `4/4`, total cost `$2.33`).
 - **Speed & Cost:** Lowest cost per pass and fastest average completion time across all 22 core public harnesses on [FrontierHarness Arena Lite](https://arena.frontierharness.org/). See the root [`README.md`](../README.md#benchmarks) for full details.
 
