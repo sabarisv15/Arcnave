@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-184785?style=flat-square" /></a>
-  <img alt="Runtime: Arc Harness v2.6.7" src="https://img.shields.io/badge/Harness-Arc%20Harness%20v2.6.7-2496EB?style=flat-square" />
+  <img alt="Runtime: Arc Harness v2.7.0" src="https://img.shields.io/badge/Harness-Arc%20Harness%20v2.7.0-2496EB?style=flat-square" />
   <img alt="Models: OpenAI-Compatible" src="https://img.shields.io/badge/Models-Any%20OpenAI--Compatible-0F172A?style=flat-square" />
 </p>
 
@@ -74,7 +74,7 @@ bash harness/sandbox/run-server.sh
 
 | Platform | Entry Point | Notes |
 | --- | --- | --- |
-| Windows Unified Installer (`.exe`) | [`deploy/windows/Build-ArcNave-Desktop.ps1`](deploy/windows/Build-ArcNave-Desktop.ps1) | Single installer: `ArcNave.exe` + `ArcNave-CLI.exe` (pinned runtime) + `harness\` + `sandbox\` (`sabarisv15/arcsand` at tag `v1.0.0`) |
+| Windows Unified Installer (`.exe`) | [`deploy/windows/Build-ArcNave-Desktop.ps1`](deploy/windows/Build-ArcNave-Desktop.ps1) | Single installer: `ArcNave.exe` + `ArcNave-CLI.exe` (pinned runtime) + `harness\` + `sandbox\` (`sabarisv15/arcsand` at tag `v1.1.0`) |
 | macOS Unified Bundle (`.dmg`) | [`deploy/macos/build-dmg.sh`](deploy/macos/build-dmg.sh) | Apple Silicon `.dmg`: `ArcNave.app` with the runtime CLI, `harness/` and `sandbox/` inside `Contents/Resources/`, plus `Install-ArcSand.command`. Ad-hoc signed, not notarized. |
 | Windows Quick Launch (WSL2) | `harness/Install-ArcNave-Windows.bat` | Automated WSL2 Ubuntu + Bubblewrap + UI shortcuts |
 | Linux / Cloud Web (`arcnave.in`) | [`deploy/gcloud/README.md`](deploy/gcloud/README.md) | Caddy HTTPS, systemd services, and automatic harness Git sync |
@@ -98,7 +98,7 @@ The bundled config still needs a model endpoint (`VLLM_BASE_URL` / `VLLM_API_KEY
 # Everything CI checks: static release rules, PowerShell parsing, ui/ fingerprint and cargo check --locked
 bash scripts/verify-arcnave.sh
 
-# Windows (PowerShell, on Windows): unified installer. cargo --locked, pinned CLI digest, ArcSand v1.0.0
+# Windows (PowerShell, on Windows): unified installer. cargo --locked, pinned CLI digest, ArcSand v1.1.0
 .\deploy\windows\Build-ArcNave-Desktop.ps1
 
 # macOS (Apple Silicon)
@@ -109,7 +109,7 @@ bash deploy/macos/build-dmg.sh
 | --- | --- |
 | `Cargo.lock` is never rewritten by a build | `--locked` in both build scripts and in the verifier's compile gate |
 | The runtime CLI is a fixed version with a pinned SHA-256 | `deploy/windows/cli-sha256.txt` = `harness/sandbox/opencode-cli.sha256`; refresh with `scripts/update-cli-pins.sh` |
-| ArcSand is bundled from a release tag or full commit SHA, never a branch | `-ArcSandRef` / `ARCSAND_REF` (default `v1.0.0`); a local checkout only with `-ArcSandDir` / `ARCSAND_DIR` |
+| ArcSand is bundled from a release tag or full commit SHA, never a branch | `-ArcSandRef` / `ARCSAND_REF` (default `v1.1.0`); a local checkout only with `-ArcSandDir` / `ARCSAND_DIR` |
 | GitHub Actions are pinned to commit SHAs | `.github/workflows/*.yml`, checked by `scripts/verify-deploy.py` |
 | `ui/` is identical in ArcNave and Cyber-Arc | `deploy/ui-tree.sha256`, `scripts/sync-ui.sh`; product identity comes from `ARCNAVE_PRODUCT_ID` / `ARCNAVE_APP_NAME` at build time |
 
