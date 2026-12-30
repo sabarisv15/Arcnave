@@ -4,7 +4,7 @@ ArcNave Unified Bundle for Windows (x64)
 Included in your installation folder:
   - ArcNave.exe          Offline-first native desktop UI
   - ArcNave-CLI.exe      Bundled runtime (OpenCode CLI, version in opencode-cli.version)
-  - harness\              Arc Harness: config, plugins and 14 skills (under harness\config\)
+  - harness\              arc harness 1.0.0: config, plugins and 14 skills (under harness\config\)
   - sandbox\              ArcSand isolated sandbox runtime and installers
 
 How the parts are connected

@@ -1,4 +1,4 @@
-# ArcNave GCloud Deployment Guide (`https://arcnave.in`)
+# arcnave GCloud Deployment Guide (`https://arcnave.in`)
 
 This folder connects all four layers cleanly on a single GCloud GPU VM (`arcnave-gpu`):
 
@@ -6,7 +6,7 @@ This folder connects all four layers cleanly on a single GCloud GPU VM (`arcnave
 Browser (https://arcnave.in)
    │  HTTPS (Caddy + automatic Let's Encrypt TLS, ports 80/443 only)
    ├── /*     ──► /var/www/arcnave (ArcNave Web UI — Wasm/WebGPU + Brotli-11)
-   └── /api/* ──► 127.0.0.1:4096   (ArcNave General Harness + per-session Bubblewrap sandbox, Basic Auth)
+   └── /api/* ──► 127.0.0.1:4096   (arc harness 1.0.0 + per-session Bubblewrap sandbox, Basic Auth)
                         │
                         └──► 127.0.0.1:8080 (Meta Muse Glimmer 1.5 30B Q8_0 via llama-server)
 ```
@@ -17,7 +17,7 @@ Browser (https://arcnave.in)
    - Point an `A` record for `arcnave.in` to your GCloud VM's external IP (reserve a static IP in GCloud VPC so it stays fixed across restarts).
    - Open GCloud VPC firewall rules for TCP `80` and `443` ONLY. Keep `4096` and `8080` closed to the public internet.
 
-2. **Clone this private repo on the VM:**
+2. **Clone this repository on the VM:**
    ```bash
    sudo mkdir -p /opt/arcnave && sudo chown "$USER:$USER" /opt/arcnave
    git clone https://github.com/sabarisv15/arcnave.git /opt/arcnave/repo

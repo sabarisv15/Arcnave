@@ -12,7 +12,7 @@ ArcNave for macOS (Apple Silicon)
 What is inside ArcNave.app
   Contents/MacOS/ArcNave                desktop UI
   Contents/Resources/ArcNave-CLI        bundled runtime (OpenCode CLI)
-  Contents/Resources/harness/          Arc Harness: config, plugins, 14 skills
+  Contents/Resources/harness/          arc harness 1.0.0: config, plugins, 14 skills
   Contents/Resources/sandbox/          ArcSand runtime (read-only copy)
 
 ArcNave starts the bundled runtime with the bundled harness automatically and

@@ -1,3 +1,11 @@
+<p align="center">
+  <picture>
+    <source srcset="../.github/assets/logo-dark.png" media="(prefers-color-scheme: dark)">
+    <source srcset="../.github/assets/logo-light.png" media="(prefers-color-scheme: light)">
+    <img src="../.github/assets/logo-light.png" alt="arcnave — arc harness" width="380">
+  </picture>
+</p>
+
 # arc harness 1.0.0 & Per-Session Sandbox
 
 Clean, portable **arc harness 1.0.0** (part of **arcnave**) for terminal engineering, document intelligence, PDF/OCR/tabular verification, office authoring, and data analysis, with **strict per-session sandbox isolation** so chats never share files or access each other's history.
@@ -6,9 +14,20 @@ Clean, portable **arc harness 1.0.0** (part of **arcnave**) for terminal enginee
 
 Evaluated on `frontier-harness-eval-lite@v1.0.0` (25 tasks × 4 attempts = 100 trials, effort `max`, `131,072` max output tokens):
 
-- **Pass@1:** **75.0% (75 / 100)** — `#9 / 23` among core public harnesses (ahead of Claude Code `74%`, Pi `73%`, and OpenCode v2 `73%`)
-- **Pass@2 / Pass@4:** **87.3% / 96.0%** (24 / 25 tasks solved at least once; 13 / 25 at `4/4`)
-- **Cost & Speed:** **$0.031 / pass** ($2.33 total), **431s avg duration**, **90.3% prompt cache hit**, **12% timeout** (lowest cost per pass and fastest average time across all 22 core public harnesses). See the root [`README.md`](../README.md#benchmarks) for the full leaderboard comparison table.
+| Harness | Pass Rate (100 trials) | Timeout Rate | Prompt Cache Hit | Cost / Pass | Avg Duration |
+| --- | :---: | :---: | :---: | :---: | :---: |
+| Hermes Agent (`0.22.5`) | 81.0% (81/100) | 9% | 66.3% | $0.101 | 1136s |
+| Alma (`0.4.212`) | 80.0% (80/100) | 12% | 69.4% | $0.092 | 1022s |
+| ZCode (`0.17.0`) | 77.0% (77/100) | 10% | 69.9% | $0.085 | 959s |
+| Codex CLI (`0.164.0`) | 76.0% (76/100) | 10% | 67.0% | $0.073 | 1188s |
+| **arc harness (`1.0.0`)** | **75.0% (75/100)** | **12%** | **90.3%** | **$0.031** | **431s** |
+| OpenCode v1 (`1.19.4`) | 75.0% (75/100) | 14% | 80.3% | $0.096 | 1036s |
+| Claude Code (`2.1.308`) | 74.0% (74/100) | 22% | 73.7% | $0.106 | 1302s |
+| Pi (`1.4.0`) | 73.0% (73/100) | 19% | 82.0% | $0.079 | 1078s |
+| OpenCode v2 (`2.2.7`) | 73.0% (73/100) | 16% | 86.2% | $0.052 | 948s |
+
+- **Pass@2 / Pass@4:** **87.3% / 96.0%** (24 / 25 tasks solved at least once; 13 / 25 at `4/4`, total cost `$2.33`).
+- **Speed & Cost:** Lowest cost per pass and fastest average completion time across all 22 core public harnesses on [FrontierHarness Arena Lite](https://arena.frontierharness.org/). See the root [`README.md`](../README.md#benchmarks) for full details.
 
 ---
 
