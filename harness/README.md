@@ -1,6 +1,14 @@
-# ArcNave General Harness & Per-Session Sandbox
+# arc harness 1.0.0 & Per-Session Sandbox
 
-Clean, portable **ArcNave** harness for document intelligence, PDF/OCR/tabular verification, office authoring, and data analysis, with **strict per-session sandbox isolation** so chats never share files or access each other's history.
+Clean, portable **arc harness 1.0.0** (part of **arcnave**) for terminal engineering, document intelligence, PDF/OCR/tabular verification, office authoring, and data analysis, with **strict per-session sandbox isolation** so chats never share files or access each other's history.
+
+## FrontierHarness Arena Lite Benchmark (`GLM-5.3-Flash`)
+
+Evaluated on `frontier-harness-eval-lite@v1.0.0` (25 tasks × 4 attempts = 100 trials, effort `max`, `131,072` max output tokens):
+
+- **Pass@1:** **75.0% (75 / 100)** — `#9 / 23` among core public harnesses (ahead of Claude Code `74%`, Pi `73%`, and OpenCode v2 `73%`)
+- **Pass@2 / Pass@4:** **87.3% / 96.0%** (24 / 25 tasks solved at least once; 13 / 25 at `4/4`)
+- **Cost & Speed:** **$0.031 / pass** ($2.33 total), **431s avg duration**, **90.3% prompt cache hit**, **12% timeout** (lowest cost per pass and fastest average time across all 22 core public harnesses). See the root [`README.md`](../README.md#benchmarks) for the full leaderboard comparison table.
 
 ---
 
