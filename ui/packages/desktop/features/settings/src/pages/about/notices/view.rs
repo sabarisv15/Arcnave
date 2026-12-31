@@ -7,11 +7,11 @@ use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 use std::ops::Range;
 
-use opencode_i18n::t;
-use opencode_ui::palette::{Elevate as _, Pal};
-use opencode_ui::scroller::scroller;
-use opencode_ui::virtual_key::{format_u64, with_stack_key_parts, with_u64_key};
-use opencode_ui::widgets::{self, DialogSize, Fit, dialog_window};
+use arcnave_i18n::t;
+use arcnave_ui::palette::{Elevate as _, Pal};
+use arcnave_ui::scroller::scroller;
+use arcnave_ui::virtual_key::{format_u64, with_stack_key_parts, with_u64_key};
+use arcnave_ui::widgets::{self, DialogSize, Fit, dialog_window};
 use rune::{Color, Cx, El, TextStyle, Tx, col, row, rule, text};
 
 use super::{
@@ -143,8 +143,8 @@ pub(super) mod web {
     }
 
     fn spawn_fetch() {
-        let started = opencode_kit::async_task::spawn_async("about-notices", async {
-            let fetched = opencode_kit::client::Server::anonymous("")
+        let started = arcnave_kit::async_task::spawn_async("about-notices", async {
+            let fetched = arcnave_kit::client::Server::anonymous("")
                 .get_bytes_with_limit(URL, MAX_BYTES)
                 .await
                 .ok()
@@ -232,7 +232,7 @@ fn pal_stamp(p: &Pal) -> u64 {
         color_bits(p.muted),
         color_bits(p.faint),
         color_bits(p.layer2),
-        color_bits(opencode_ui::focus::color(p)),
+        color_bits(arcnave_ui::focus::color(p)),
     )
         .hash(&mut h);
     h.finish()
@@ -303,8 +303,8 @@ fn dialog_inner(s: &dyn SettingsHost, ops: &dyn NoticesOps, p: &Pal, host_type: 
         font_epoch: rune::text::font_epoch(),
         metrics_stamp: rune::text::metrics_stamp(),
         system_fonts: rune::text::system_fonts_enabled(),
-        locale: (opencode_i18n::locale().id(), opencode_i18n::I18N.locale_revision()),
-        direction: opencode_i18n::direction() as u8,
+        locale: (arcnave_i18n::locale().id(), arcnave_i18n::I18N.locale_revision()),
+        direction: arcnave_i18n::direction() as u8,
         width_bits: if win[0].is_finite() { win[0].round().to_bits() } else { 0 },
     };
     let list = col().key("settings-notices").w_full().px(20.0).pb(20.0).gap(20.0);

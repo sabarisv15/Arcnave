@@ -157,7 +157,7 @@ pub(crate) fn set_chrome(insets: ChromeInsets, zoom: f32, scale: f32, layout: Ta
         } else {
             0.0
         };
-    opencode_ui::style::set_dialog_top_inset(dialog_top);
+    arcnave_ui::style::set_dialog_top_inset(dialog_top);
 }
 
 impl std::hash::Hash for WindowChrome {

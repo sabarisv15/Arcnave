@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 use rune::{Cx, El, Image, Spring, SpringPair, Transition, Tx, el};
 
-use opencode_kit::model::Attachment;
+use arcnave_kit::model::Attachment;
 
 use super::Dragged;
 use crate::TimelineHost;
@@ -317,7 +317,7 @@ fn push_media_images(
         {
             out.push(GalleryItem::Markdown {
                 id: crate::media::gallery::tile_id(gkey, path),
-                name: opencode_kit::path::basename(path).to_owned(),
+                name: arcnave_kit::path::basename(path).to_owned(),
                 directory: directory.map(str::to_owned),
                 src: resolved_src,
             });
@@ -350,17 +350,17 @@ fn push_attachments<'a>(
 }
 
 fn find_tool_files<'a>(
-    messages: &'a [opencode_kit::model::Message],
+    messages: &'a [arcnave_kit::model::Message],
     tool_id: &str,
 ) -> Option<&'a [Attachment]> {
     messages.iter().find_map(|m| {
         let step = match m {
-            opencode_kit::model::Message::Assistant(a) => Some(a),
-            opencode_kit::model::Message::Note { step, .. } => Some(&**step),
+            arcnave_kit::model::Message::Assistant(a) => Some(a),
+            arcnave_kit::model::Message::Note { step, .. } => Some(&**step),
             _ => None,
         };
         step?.parts.iter().find_map(|part| match part {
-            opencode_kit::model::Part::Tool(t) if &*t.id == tool_id => Some(t.files()),
+            arcnave_kit::model::Part::Tool(t) if &*t.id == tool_id => Some(t.files()),
             _ => None,
         })
     })
@@ -394,7 +394,7 @@ fn markdown_images(scope: &str, directory: Option<&str>, body: &str, out: &mut V
                     };
                     let id = format!("md-image:{place}:{nth}");
                     let name = if alt.is_empty() {
-                        opencode_i18n::t!("ui.imagePreview.alt").to_owned()
+                        arcnave_i18n::t!("ui.imagePreview.alt").to_owned()
                     } else {
                         alt
                     };
@@ -542,7 +542,7 @@ mod view_ops {
                 .label(a.name)
                 .icons(&rune_theme_opencode::icons::MINUS, &rune_theme_opencode::icons::PLUS)
                 .labels(zoom_out, fit, zoom_in, close)
-                .format_level(|n| opencode_i18n::percent(f64::from(n) / 100.0))
+                .format_level(|n| arcnave_i18n::percent(f64::from(n) / 100.0))
                 .controls_transition(Transition::opacity().springs(a.fade))
                 // A zoomed image keeps the arrow: official's grab and grabbing there
                 // (`packages/ui/src/components/image-preview.css:134,139`) are reset to the default
@@ -624,10 +624,10 @@ fn viewer_inner(
         .child(picture);
     let landing = ops::landing(s, &v.id, window_layout);
     let labels = [
-        opencode_i18n::t!("ui.imagePreview.zoomOut"),
-        opencode_i18n::t!("ui.imagePreview.zoomToFit"),
-        opencode_i18n::t!("ui.imagePreview.zoomIn"),
-        opencode_i18n::t!("ui.common.close"),
+        arcnave_i18n::t!("ui.imagePreview.zoomOut"),
+        arcnave_i18n::t!("ui.imagePreview.zoomToFit"),
+        arcnave_i18n::t!("ui.imagePreview.zoomIn"),
+        arcnave_i18n::t!("ui.common.close"),
     ];
     let preview = vops.build_preview(
         p,
@@ -674,7 +674,7 @@ pub use split_bridge::{finish_pending_open, install_split_hooks};
 mod split_bridge {
     use std::any::Any;
     use std::cell::Cell;
-    use opencode_kit::model::Attachment;
+    use arcnave_kit::model::Attachment;
     use rune::{Cx, El, Image, Tx};
     use super::{GalleryStrip, Strip, Viewing, build_attachment_viewing, open, ops, reply_strip, viewer_inner};
     use crate::TimelineHost;

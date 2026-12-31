@@ -1,10 +1,10 @@
 //! Wire formatting, response parsing, and off-thread HTTP execution for background shell requests.
 
-use opencode_kit::async_task::BoxFuture;
-use opencode_kit::client::{JobEndpoint, Server};
-use opencode_kit::json::lenient::{KeyStr, StrictIgnored, StrictLenientString, StrictLenientU64, strict_map};
-use opencode_kit::model::{JobInfo, JobListScope};
-use opencode_kit::wire_error::{WireError, WireKind};
+use arcnave_kit::async_task::BoxFuture;
+use arcnave_kit::client::{JobEndpoint, Server};
+use arcnave_kit::json::lenient::{KeyStr, StrictIgnored, StrictLenientString, StrictLenientU64, strict_map};
+use arcnave_kit::model::{JobInfo, JobListScope};
+use arcnave_kit::wire_error::{WireError, WireKind};
 use serde_json::Value;
 
 use crate::activity::{EndInfo, EndStatus};
@@ -234,7 +234,7 @@ fn encode_component(s: &str) -> String {
 
 // Reserved sentinel honored by `serde_json::Value` when the workspace's `raw_value` feature is
 // enabled (at any nesting depth, including ignored/unknown objects; mirrors
-// `opencode-storage/src/native/search/index.rs`). Every byte is printable ASCII with no short JSON
+// `arcnave-storage/src/native/search/index.rs`). Every byte is printable ASCII with no short JSON
 // escape, so any matching key contains the literal token or a `\u00XX` escape.
 const RAW_VALUE_TOKEN: &str = "$serde_json::private::RawValue";
 
@@ -284,11 +284,11 @@ strict_map!('de, WirePage, WirePage::default(), |map| {
 #[cold]
 #[inline(never)]
 fn parse_page_value_cold(bytes: &[u8]) -> Result<WirePage, String> {
-    opencode_kit::json::from_slice::<Value>(bytes).map(|v| WirePage(page_of(&v))).map_err(|e| e.to_string())
+    arcnave_kit::json::from_slice::<Value>(bytes).map(|v| WirePage(page_of(&v))).map_err(|e| e.to_string())
 }
 
 /// Streams `GET /api/shell/:id/output` JSON directly into a [`Page`] without an intermediate
-/// `serde_json::Value` DOM, preserving `opencode_kit::json::from_slice::<Value>` + [`page_of`]
+/// `serde_json::Value` DOM, preserving `arcnave_kit::json::from_slice::<Value>` + [`page_of`]
 /// parity (lone-surrogate sanitization, strict validation, `data` precedence over flat fields even
 /// when `data` is `null` or non-object, last-key-wins duplicate keys, and cold `Value` fallback).
 #[cfg_attr(target_arch = "wasm32", inline(never))]
@@ -299,7 +299,7 @@ fn parse_page_bytes(bytes: &[u8]) -> Result<WirePage, String> {
     if text.contains(RAW_VALUE_TOKEN) || text.contains("\\u00") {
         return parse_page_value_cold(bytes);
     }
-    opencode_kit::json::from_str::<WirePage>(text).map_err(|e| e.to_string())
+    arcnave_kit::json::from_str::<WirePage>(text).map_err(|e| e.to_string())
 }
 
 fn page_of(v: &Value) -> Page {

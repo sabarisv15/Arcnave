@@ -3,7 +3,7 @@
 
 use std::borrow::Cow;
 
-use opencode_ui::keymap::sequence;
+use arcnave_ui::keymap::sequence;
 use rune::{Chord, ChordMod, KeySequence, TextEdit};
 
 use super::cache::InstanceId;

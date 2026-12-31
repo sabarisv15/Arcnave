@@ -15,7 +15,7 @@ use std::hash::{Hash, Hasher};
 #[cfg(feature = "perf-monitor")]
 use std::sync::Arc;
 
-use opencode_kit::model::SharedStr;
+use arcnave_kit::model::SharedStr;
 use rune_psychoscript::Data;
 use rustc_hash::FxHashSet;
 
@@ -77,7 +77,7 @@ fn arc_str_bytes(s: &Arc<str>, seen_bytes: &mut HashSet<usize>) -> usize {
 }
 
 struct ServerSweepEntry {
-    server: opencode_kit::servers::ServerKey,
+    server: arcnave_kit::servers::ServerKey,
     inputs: SessionInputs,
     /// `(fx_hash64(session_id), row_version)` aligned 1:1 with `app.sessions`.
     rows: Vec<(u64, u64)>,
@@ -174,7 +174,7 @@ impl CachedSessionSweep {
 /// as well as version: checking out a server swaps its cells into the window.
 #[derive(Clone, PartialEq, Eq)]
 pub(crate) struct SessionInputs {
-    server: opencode_kit::servers::ServerKey,
+    server: arcnave_kit::servers::ServerKey,
     shared: [Stamp; 10],
     sandboxes_ver: u64,
     session_signal: (u64, u64),
@@ -201,7 +201,7 @@ impl SessionInputs {
                 Stamp(slots.cell_id(&crate::permission::PERMISSION_SENT), slots.version(&crate::permission::PERMISSION_SENT)),
                 Stamp(slots.cell_id(&crate::new_worktree::NEW_WORKTREE), slots.version(&crate::new_worktree::NEW_WORKTREE)),
             ],
-            sandboxes_ver: opencode_kit::model::project_sandboxes_version(),
+            sandboxes_ver: arcnave_kit::model::project_sandboxes_version(),
             session_signal: app.transcript_edits.session_signal_version(transcript.0, transcript.1),
             transcript,
         }
@@ -255,7 +255,7 @@ enum RouteDetail {
     Session(bool, (u64, u64), Stamp, u64),
 }
 #[derive(PartialEq, Eq)]
-struct RouteStamp { route: Stamp, server: opencode_kit::servers::ServerKey, detail: RouteDetail }
+struct RouteStamp { route: Stamp, server: arcnave_kit::servers::ServerKey, detail: RouteDetail }
 struct CachedRoute { stamp: RouteStamp, hash: Option<u64>, payload: Option<Data> }
 
 fn route_stamp(app: &App) -> RouteStamp {
@@ -265,7 +265,7 @@ fn route_stamp(app: &App) -> RouteStamp {
     } else {
         match &*app.route {
             crate::Route::Automations => RouteDetail::Automations,
-            crate::Route::Home => RouteDetail::Home(slots.try_tracked(&crate::projects::HOME_STATE).map(Stamp::of), Stamp::of(&app.projects), Stamp::of(&app.project_state.used), Stamp(slots.cell_id(&crate::new_worktree::NEW_WORKTREE), slots.version(&crate::new_worktree::NEW_WORKTREE)), opencode_kit::model::project_sandboxes_version()),
+            crate::Route::Home => RouteDetail::Home(slots.try_tracked(&crate::projects::HOME_STATE).map(Stamp::of), Stamp::of(&app.projects), Stamp::of(&app.project_state.used), Stamp(slots.cell_id(&crate::new_worktree::NEW_WORKTREE), slots.version(&crate::new_worktree::NEW_WORKTREE)), arcnave_kit::model::project_sandboxes_version()),
             crate::Route::Draft(_) => RouteDetail::Draft(app.live(), Stamp::of(&app.tabs), Stamp::of(&app.default_dir), crate::servers::runtime::version()),
             crate::Route::Session { .. } => RouteDetail::Session(app.live(), crate::session_cost::sessions_lineage_version(app), Stamp::of(&app.tabs), crate::servers::runtime::version()),
         }
@@ -323,7 +323,7 @@ pub(super) fn with_scoped_key<R>(prefix: &str, a: &str, sep: char, b: &str, f: i
 
 fn with_record_key<R>(app: &App, plugin: &str, f: impl FnOnce(&str) -> R) -> R {
     match app.plugins.list.iter().find(|p| p.manifest.id == plugin).and_then(|p| p.half.server.as_deref()).filter(|s| !s.is_empty()) {
-        Some(srv) => f(opencode_plugin_runtime::sources::secret_owner(plugin, Some(srv)).as_ref()), None => f(plugin),
+        Some(srv) => f(arcnave_plugin_runtime::sources::secret_owner(plugin, Some(srv)).as_ref()), None => f(plugin),
     }
 }
 
@@ -409,7 +409,7 @@ fn observe_version(app: &App, plugin: &str, name: &str) -> Option<u64> {
             let p = crate::palette::pal(app.plugins.dark.get());
             Some(hash((p.theme, p.generation, p.dark)))
         }
-        "I18n.Changed" | "App.LocaleChanged" => Some(hash(opencode_i18n::locale().id())),
+        "I18n.Changed" | "App.LocaleChanged" => Some(hash(arcnave_i18n::locale().id())),
         "App.ReducedMotionChanged" => Some(u64::from(*app.appearance_state.reduced_motion)),
         "App.VisibilityChanged" => Some(u64::from(super::app_meta::window_visible(app))),
         "App.RouteChanged" => Some(route_changed_version(app)),
@@ -477,7 +477,7 @@ fn observe_payload(
             let p = crate::palette::pal(app.plugins.dark.get());
             map([("scheme", Data::String(if p.dark { "dark" } else { "light" }.into()))])
         }
-        "I18n.Changed" | "App.LocaleChanged" => Data::String(opencode_i18n::locale().id().to_owned()),
+        "I18n.Changed" | "App.LocaleChanged" => Data::String(arcnave_i18n::locale().id().to_owned()),
         "App.ReducedMotionChanged" => Data::Bool(*app.appearance_state.reduced_motion),
         "App.VisibilityChanged" => Data::Bool(super::app_meta::window_visible(app)),
         "App.RouteChanged" => route_changed_payload(app),
@@ -523,13 +523,13 @@ pub(super) fn sessions_dep_hash(app: &App) -> u64 {
 
 struct SweepRows<'a>(
     std::iter::Zip<
-        std::slice::Iter<'a, opencode_kit::model::SessionInfo>,
+        std::slice::Iter<'a, arcnave_kit::model::SessionInfo>,
         std::slice::Iter<'a, (u64, u64)>,
     >,
 );
 
 impl<'a> Iterator for SweepRows<'a> {
-    type Item = (&'a opencode_kit::model::SharedStr, &'a u64);
+    type Item = (&'a arcnave_kit::model::SharedStr, &'a u64);
 
     #[inline]
     fn next(&mut self) -> Option<Self::Item> {
@@ -582,7 +582,7 @@ fn ensure_sweep<'s>(
 }
 
 struct SweepScratch<'a> {
-    sessions: &'a [opencode_kit::model::SessionInfo],
+    sessions: &'a [arcnave_kit::model::SessionInfo],
     session_ids: Option<FxHashSet<&'a str>>,
     running: Option<HashSet<&'a str>>,
     cache_running: bool,
@@ -717,7 +717,7 @@ fn rebuild_sweep_entry<'a>(entry: &mut ServerSweepEntry, app: &'a App, inputs: &
     let transcripts = rune::Tracked::untracked(&app.transcripts);
     let cw = rune::Tracked::untracked(&app.context_windows);
     let srv = inputs.server.as_str();
-    let mut compute = |s: &'a opencode_kit::model::SessionInfo| {
+    let mut compute = |s: &'a arcnave_kit::model::SessionInfo| {
         let fields = index.fields(app, s, transcripts.get(s.id.as_str()));
         super::session::session_version_with(app, s, &fields)
     };
@@ -765,7 +765,7 @@ fn rebuild_sweep_entry<'a>(entry: &mut ServerSweepEntry, app: &'a App, inputs: &
     entry.list_hash = list_hash;
 }
 
-fn session_data_for(app: &App, info: &opencode_kit::model::SessionInfo, busy: bool, version: u64) -> Data {
+fn session_data_for(app: &App, info: &arcnave_kit::model::SessionInfo, busy: bool, version: u64) -> Data {
     let id = info.id.as_str();
     let t = rune::Tracked::untracked(&app.transcripts).get(id);
     let status = super::session::session_status_for(app, info, busy, super::session::has_assistant_failure(t));

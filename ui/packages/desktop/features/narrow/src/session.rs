@@ -3,11 +3,11 @@
 //! own bar under it (the timeline's header hides), then the conversation, or the view a tab or
 //! the More drawer picked.
 
-use opencode_i18n::t;
+use arcnave_i18n::t;
 use rune::{El, TextStyle, Tx, col, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
-use opencode_ui::palette::{Elevate as _, Pal, kit};
-use opencode_ui::virtual_key::{with_prefixed_key, with_stack_key_parts};
+use arcnave_ui::palette::{Elevate as _, Pal, kit};
+use arcnave_ui::virtual_key::{with_prefixed_key, with_stack_key_parts};
 
 use crate::host::{NarrowChrome, NarrowHost};
 use crate::machine::{CONVERSATION, MoreEvent};
@@ -89,7 +89,7 @@ pub fn page<H: NarrowHost + 'static>(s: &H, p: &Pal, id: &str, conversation: imp
     let chrome = s.chrome();
     let all = views(s);
     let (above, below) = if chrome.bottom
-        && (opencode_ui::style::keyboard_inset() > 0.0 || opencode_ui::style::keyboard_resizes_viewport())
+        && (arcnave_ui::style::keyboard_inset() > 0.0 || arcnave_ui::style::keyboard_resizes_viewport())
     {
         (None, None)
     } else {
@@ -145,10 +145,10 @@ fn tabs_memo<H: NarrowHost + 'static>(
         has_more,
         chrome.hairline.to_bits(),
         chrome.bottom,
-        opencode_ui::style::touch_controls(),
-        opencode_ui::scroller::device_scale().to_bits(),
-        (p.theme, p.generation, p.dark, p.forced, p.readable, opencode_ui::readability::stamp()),
-        opencode_i18n::locale().id(),
+        arcnave_ui::style::touch_controls(),
+        arcnave_ui::scroller::device_scale().to_bits(),
+        (p.theme, p.generation, p.dark, p.forced, p.readable, arcnave_ui::readability::stamp()),
+        arcnave_i18n::locale().id(),
     )
         .hash(&mut h);
     for v in all.iter().filter(|v| v.kind == Kind::Tab) {
@@ -163,11 +163,11 @@ fn location_bar_memo(host: &dyn NarrowHost, p: &Pal, id: &str, hairline: f32) ->
     };
     let key = (
         stamp,
-        (p.theme, p.generation, p.dark, p.forced, p.readable, opencode_ui::readability::stamp()),
+        (p.theme, p.generation, p.dark, p.forced, p.readable, arcnave_ui::readability::stamp()),
         hairline.to_bits(),
-        opencode_ui::style::touch_controls(),
-        opencode_ui::scroller::device_scale().to_bits(),
-        opencode_i18n::locale().id(),
+        arcnave_ui::style::touch_controls(),
+        arcnave_ui::scroller::device_scale().to_bits(),
+        arcnave_i18n::locale().id(),
     );
     rune::memo("narrow-location", key, || location_bar(host, p, id, hairline))
 }
@@ -178,7 +178,7 @@ fn location_bar_memo(host: &dyn NarrowHost, p: &Pal, id: &str, hairline: f32) ->
 fn tabs<H: NarrowHost + 'static>(s: &H, p: &Pal, id: &str, shown: &str, chrome: NarrowChrome, all: &[NarrowView]) -> El {
     let more_open = s.narrow_state().more.is_open();
     let picked = if shown == CONVERSATION || all.iter().any(|v| v.kind == Kind::Tab && v.id == shown) { shown } else { "more" };
-    let h = if opencode_ui::style::touch_controls() { 44.0 } else { 36.0 };
+    let h = if arcnave_ui::style::touch_controls() { 44.0 } else { 36.0 };
     let mut bar = row()
         .key("narrow-view-tabs")
         .role("tablist")
@@ -240,7 +240,7 @@ fn tab<H: NarrowHost + 'static>(p: &Pal, key: &str, label: &str, selected: bool,
 /// `touch_controls()`), `px-2`, a 1 px `border-base` rule along its foot, the session's
 /// location (compact for a subagent's).
 fn location_bar(host: &dyn NarrowHost, p: &Pal, id: &str, hairline: f32) -> El {
-    let touch = opencode_ui::style::touch_controls();
+    let touch = arcnave_ui::style::touch_controls();
     let h = if touch { 44.0 } else { 36.0 };
     let trigger = host.location_trigger(p, id).map(|t| if touch { t.h(44.0) } else { t });
     row()
@@ -323,12 +323,12 @@ fn more_for_height_inner(s: &dyn NarrowHost, p: &Pal, win_h: f32, ops: &dyn More
             return el();
         };
         let nested = s.narrow_state().more.nested();
-        let touch = opencode_ui::style::touch_controls();
+        let touch = arcnave_ui::style::touch_controls();
         // A nested view the panel opened (`mobile-panel-drawer.tsx`): a ghost Back button named
         // after the panel's view (`mb-2 !justify-start`), then what the panel draws for it.
         let back = nested.map(|_| {
             let title = all.iter().find(|v| v.id == view).map(|v| v.title.clone()).unwrap_or_default();
-            let mut button = opencode_ui::widgets::button(title, rune_kit::ButtonVariant::Ghost).icon(&ic::ARROW_LEFT).build(&kit(p));
+            let mut button = arcnave_ui::widgets::button(title, rune_kit::ButtonVariant::Ghost).icon(&ic::ARROW_LEFT).build(&kit(p));
             if touch {
                 button = button.h(BACK_H_TOUCH);
             }
@@ -337,7 +337,7 @@ fn more_for_height_inner(s: &dyn NarrowHost, p: &Pal, win_h: f32, ops: &dyn More
             )
         });
         let back_h = if touch { BACK_H_TOUCH } else { BACK_H_POINTER } + BACK_MB;
-        let sticky_back = nested.is_none() || opencode_ui::sheet::content_max_h(win_h) >= back_h + MIN_MORE_PANEL_H;
+        let sticky_back = nested.is_none() || arcnave_ui::sheet::content_max_h(win_h) >= back_h + MIN_MORE_PANEL_H;
         let body_key = format!("narrow-more-{view}-body");
         let content_key = format!("narrow-more-{view}-content");
         let build = |scroll_key: &str| {
@@ -363,7 +363,7 @@ fn more_for_height_inner(s: &dyn NarrowHost, p: &Pal, win_h: f32, ops: &dyn More
                 .child(panel(s, p, id, view, &all, height));
             let viewport = col().w_full().shrink().min_h(0.0);
             // No bar, matching the narrow tabs drawer (`no-scrollbar`).
-            let scroller = opencode_ui::scroller::scroller(scroll_key);
+            let scroller = arcnave_ui::scroller::scroller(scroll_key);
             match back {
                 Some(back_el) if !sticky_back => {
                     // On ultra-short viewports (such as an open keyboard), scroll Back and the
@@ -419,5 +419,5 @@ fn more_for_height_inner(s: &dyn NarrowHost, p: &Pal, win_h: f32, ops: &dyn More
         .radius(6.0)
         .fill(if p.dark { p.layer1 } else { p.bg_base })
         .elevate(p.raised)
-        .child(opencode_ui::scroller::scroller("narrow-more-options").hidden(viewport, list))
+        .child(arcnave_ui::scroller::scroller("narrow-more-options").hidden(viewport, list))
 }

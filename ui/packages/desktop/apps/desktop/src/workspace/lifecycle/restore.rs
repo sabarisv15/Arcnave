@@ -1,4 +1,4 @@
-//! Desktop host adapter for `opencode-feature-restore` (`features/restore`).
+//! Desktop host adapter for `arcnave-feature-restore` (`features/restore`).
 
 // `deny` instead of `forbid`: `split` expands `#[rune::split]` with `#[allow(unsafe_code)]` under
 // `all(target_arch = "wasm32", rune_wasm_split)`.
@@ -7,14 +7,14 @@
 mod split;
 
 #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]
-pub use opencode_feature_restore::*;
+pub use arcnave_feature_restore::*;
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
-pub use opencode_feature_restore::{
+pub use arcnave_feature_restore::{
     DraftPromotion, DraftText, Parked, ParkedFile, Restore, composer_holds, hydrate_draft_files,
     promote_draft_state, prune_promoted_sessions, read_window, resolve_promoted_draft,
 };
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
-use opencode_feature_restore::{
+use arcnave_feature_restore::{
     ColdTranscript, ContextFile, OrganizeState, RestoreHost, RestoreRoute, RestoreTab,
     RestoreVersions, StorageNotice, draft_document_of, draft_has_content, drop_shown_draft, host,
     hydrate_restore, land_inline, land_place, land_upload, park_draft, park_shown_draft, persist,
@@ -31,15 +31,15 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use opencode_feature_panels::persist::SideSnapshot;
-use opencode_kernel::{Feature, KernelBuilder, Slot};
-use opencode_kit::client::PathAttachment;
-use opencode_kit::model::{Attachment, PromptComment, Transcript};
-use opencode_kit::servers::{ServerKey, TabKey};
-use opencode_runtime::composer_mode::Mode;
-use opencode_servers::tabs::{ClosedTab, WindowDoc};
-use opencode_storage::{FlushReason, Lookup, Storage};
-use opencode_ui::scroller::Place;
+use arcnave_feature_panels::persist::SideSnapshot;
+use arcnave_kernel::{Feature, KernelBuilder, Slot};
+use arcnave_kit::client::PathAttachment;
+use arcnave_kit::model::{Attachment, PromptComment, Transcript};
+use arcnave_kit::servers::{ServerKey, TabKey};
+use arcnave_runtime::composer_mode::Mode;
+use arcnave_servers::tabs::{ClosedTab, WindowDoc};
+use arcnave_storage::{FlushReason, Lookup, Storage};
+use arcnave_ui::scroller::Place;
 use rune::Tx;
 use serde_json::{Map, Value};
 
@@ -246,7 +246,7 @@ impl RestoreHost for App {
         fn park_queue_edit(&mut self, session: &str);
         fn resume_queue_edit(&mut self, session: &str);
         fn leave_queue_edits(&mut self);
-        fn active_queue_edit_stash(&self, session: &str) -> Option<(opencode_runtime::SavedDraft, Vec<ContextFile>, Mode)>;
+        fn active_queue_edit_stash(&self, session: &str) -> Option<(arcnave_runtime::SavedDraft, Vec<ContextFile>, Mode)>;
         fn has_parked_queue_drafts(&self) -> bool;
         fn parked_queue_drafts(&self, out: &mut Vec<(ServerKey, String, String, Mode, Parked)>);
         fn suggest_drop(&mut self);
@@ -576,7 +576,7 @@ impl persist::RestoreSideHost for App {
         let stamp = side.stamp_hash_keys(hot_ids);
         let track = &self.kernel.slots.untracked(&SIDE_PERSIST).hot;
         if !sync && !track.is_aborted() && track.stamp.get() == Some(stamp) { return false; }
-        let ns = opencode_storage::window_namespace(&self.window.id);
+        let ns = arcnave_storage::window_namespace(&self.window.id);
         // Browser builds have no OS worker threads and `pagehide` cannot drain JSPI fibers, so
         // keep dirty writes synchronous on `wasm32` while unchanged ticks still short-circuit above.
         if sync || cfg!(target_arch = "wasm32") {
@@ -595,7 +595,7 @@ impl persist::RestoreSideHost for App {
         let stamp = side.stamp_hash_keys(&selected);
         let track = &self.kernel.slots.untracked(&SIDE_PERSIST).rest;
         if !sync && !track.is_aborted() && track.stamp.get() == Some(stamp) { return (Some(stamp), false); }
-        let ns = opencode_storage::window_namespace(&self.window.id);
+        let ns = arcnave_storage::window_namespace(&self.window.id);
         if sync || cfg!(target_arch = "wasm32") {
             let value = side.to_json_sorted_keys(&selected);
             track.write_sync(&ns, "side.rest", &value);
@@ -630,7 +630,7 @@ impl App {
     /// the exact ranking tiers of `bound_side_rest`, with zero `serde_json::Value` DOM builds.
     fn select_side_rest_keys<'a>(
         &self,
-        side: &'a opencode_feature_panels::SideState,
+        side: &'a arcnave_feature_panels::SideState,
         is_rest: &dyn Fn(&str) -> bool,
     ) -> Vec<&'a str> {
         let max = persist::SIDE_REST_MAX_SESSIONS;

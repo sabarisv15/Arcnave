@@ -9,12 +9,12 @@ use std::path::Path;
 use std::path::PathBuf;
 use std::sync::{Arc, Weak};
 
-use opencode_i18n::t;
-use opencode_kit::model::SessionInfo;
-use opencode_kit::servers::{Route, ServerKey};
-use opencode_kit::wire_error::WireError;
+use arcnave_i18n::t;
+use arcnave_kit::model::SessionInfo;
+use arcnave_kit::servers::{Route, ServerKey};
+use arcnave_kit::wire_error::WireError;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_servers::health::is_unauthorized;
+use arcnave_servers::health::is_unauthorized;
 use rune::machine::{Attempt, Effects, Seq};
 use rune::{FileDialogOptions, Tx};
 #[cfg(not(target_arch = "wasm32"))]

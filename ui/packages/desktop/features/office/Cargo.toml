@@ -1,5 +1,5 @@
 [package]
-name = "opencode-feature-office"
+name = "arcnave-feature-office"
 version = "0.0.1"
 description = "Word, Excel and PowerPoint previews for Rune apps: lazy-downloaded office-engine sidecar, WGPU bitmap compositor, page viewer and interactive spreadsheet grid"
 edition.workspace = true
@@ -11,9 +11,9 @@ browser-policy = { path = "../../crates/browser-policy" }
 harness-log = { path = "../../crates/harness-log" }
 net-trust = { path = "../../crates/net-trust" }
 office-protocol = { path = "../../crates/office-protocol", default-features = false, features = ["host"] }
-opencode-i18n = { path = "../../crates/opencode-i18n" }
-opencode-kernel = { path = "../../crates/opencode-kernel" }
-opencode-ui = { path = "../../crates/opencode-ui" }
+arcnave-i18n = { path = "../../crates/arcnave-i18n" }
+arcnave-kernel = { path = "../../crates/arcnave-kernel" }
+arcnave-ui = { path = "../../crates/arcnave-ui" }
 rune.workspace = true
 rune-sha.workspace = true
 rune-theme-opencode.workspace = true

@@ -8,7 +8,7 @@ use std::sync::Arc;
 use std::sync::mpsc::Sender;
 use std::time::Duration;
 
-use opencode_kit::model::{Transcript, WireMessagePage};
+use arcnave_kit::model::{Transcript, WireMessagePage};
 use rune::Waker;
 use rune::time::Instant;
 
@@ -216,7 +216,7 @@ pub(super) fn pump_web(shared: &Shared, io: &WorkerIo) {
             let guard = DrainGuard { pool_id, fg_only };
             let shared = shared.clone();
             let io = io.clone();
-            opencode_kit::async_task::spawn_async("session-pages", async move {
+            arcnave_kit::async_task::spawn_async("session-pages", async move {
                 let mut stopped = false;
                 loop {
                     let next = take_now(&shared, true)
@@ -430,11 +430,11 @@ pub(super) async fn read(q: &Shared, fetch: &Fetch, out: &Sender<DeliveredPage>,
                     }
                 }
                 match &error.kind {
-                    opencode_kit::wire_error::WireKind::TooLarge { limit: cap, length } => {
+                    arcnave_kit::wire_error::WireKind::TooLarge { limit: cap, length } => {
                         if !job.one && effective_limit > 1 { effective_limit = shrink_limit(effective_limit, *cap, *length); continue; }
                         if explicit_open && !single_large { single_large = true; continue; }
                     }
-                    opencode_kit::wire_error::WireKind::PartialOutput { .. } if !job.one && effective_limit > 1 => {
+                    arcnave_kit::wire_error::WireKind::PartialOutput { .. } if !job.one && effective_limit > 1 => {
                         effective_limit = (effective_limit / 2).max(1);
                         continue;
                     }
@@ -752,7 +752,7 @@ async fn pause(q: &Shared, total: Duration, epoch: u64, active_id: Option<&str>)
     };
     if total.is_zero() { return Pause::Waited; }
     let mut reg = PauseRegistration::new(pool_id);
-    let mut sleep = std::pin::pin!(opencode_kit::async_task::sleep_async(total));
+    let mut sleep = std::pin::pin!(arcnave_kit::async_task::sleep_async(total));
     std::future::poll_fn(|cx| {
         let (_, status) = check();
         if !matches!(status, Pause::Waited) { return Poll::Ready(status); }

@@ -11,10 +11,10 @@ use std::rc::Rc;
 use super::*;
 use super::super::project_head;
 use super::super::section_head;
-use opencode_kit::servers::ServerKey;
+use arcnave_kit::servers::ServerKey;
 use crate::tabs::sections::{self as sec, Drop, FIELD, LIVE, SECTIONS, Section, naming};
-use opencode_i18n::t;
-use opencode_ui::virtual_key::with_prefixed_key;
+use arcnave_i18n::t;
+use arcnave_ui::virtual_key::with_prefixed_key;
 use rune::{Drag, Key};
 use rune_kit::shell::TabItemStatus;
 
@@ -188,9 +188,9 @@ fn group_avatar(s: &App, p: &Pal, section: &Section, project: Option<&model::Pro
 
 fn hash_env(p: &Pal, h: &mut DefaultHasher) {
     (
-        (p.theme, p.generation, p.dark, p.forced, p.readable, opencode_ui::readability::stamp()),
-        opencode_i18n::locale().id(),
-        opencode_ui::scroller::device_scale().to_bits(),
+        (p.theme, p.generation, p.dark, p.forced, p.readable, arcnave_ui::readability::stamp()),
+        arcnave_i18n::locale().id(),
+        arcnave_ui::scroller::device_scale().to_bits(),
         session_view::style::hover_none(),
         session_view::style::settled_software(),
     )

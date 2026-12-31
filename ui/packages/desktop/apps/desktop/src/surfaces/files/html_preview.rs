@@ -8,8 +8,8 @@
 
 use std::collections::HashMap;
 
-use opencode_kernel::Slot;
-use opencode_ui::palette::Pal;
+use arcnave_kernel::Slot;
+use arcnave_ui::palette::Pal;
 use rune::{El, Tx};
 #[cfg(not(target_arch = "wasm32"))]
 use rune::col;

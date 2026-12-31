@@ -17,7 +17,7 @@ use super::{Disclosure, Disclosures};
 use crate::TimelineHost;
 use crate::diagram::DetailsSplitBridge;
 
-/// Matches `opencode_desktop::surfaces::split::MAX_PENDING_ACTIONS`.
+/// Matches `arcnave_desktop::surfaces::split::MAX_PENDING_ACTIONS`.
 const MAX_PENDING: usize = 32;
 /// Hard cap on total owned string bytes retained across buffered pre-load disclosure entries.
 const MAX_PENDING_BYTES: usize = 16 * 1024;

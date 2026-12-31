@@ -4,11 +4,11 @@
 //! available free models (if any) above a card grid of popular providers (OpenCode, OpenAI,
 //! Anthropic, Google, GitHub Copilot) and a link to view all providers in the Connect dialog.
 
-use opencode_i18n::t;
-use opencode_kit::model::Model;
-use opencode_ui::dialog::DialogSize;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::{Elevate as _, Pal};
+use arcnave_i18n::t;
+use arcnave_kit::model::Model;
+use arcnave_ui::dialog::DialogSize;
+use arcnave_ui::focus::FocusExt;
+use arcnave_ui::palette::{Elevate as _, Pal};
 use rune::{
     Color, Cx, El, Key, KeyEvent, Spring, TextStyle, Transition, Tx, col, el, icon, row,
     spacer, text,
@@ -177,7 +177,7 @@ fn key_inner(host: &mut dyn ConnectHost, ev: &KeyEvent, tx: &mut Tx) -> KeyOutco
     } else if !list.is_empty()
         && !tx.key_modifier_state().hyper()
         && !tx.key_modifier_state().xkb_meta()
-        && let Some(step) = opencode_ui::popover::nav_step_tx(ev, false, tx)
+        && let Some(step) = arcnave_ui::popover::nav_step_tx(ev, false, tx)
     {
         let n = list.len();
         let focused = tx.focused();
@@ -532,7 +532,7 @@ fn dialog_inner(s: &dyn ConnectHost, p: &Pal, win: [f32; 2], hooks: &DialogHooks
         let down = below >= 310.0 || below >= y;
         let height = (if down { below } else { y - 18.0 }).min(368.0);
         let top = if down { y + h + 6.0 } else { y - height - 6.0 };
-        let mut layers = opencode_ui::widgets::modal("unpaid-models", p, surface.w(width).max_h(height), Some(top));
+        let mut layers = arcnave_ui::widgets::modal("unpaid-models", p, surface.w(width).max_h(height), Some(top));
         layers[0] = std::mem::replace(&mut layers[0], el()).fill(Color::TRANSPARENT);
         layers[1] = std::mem::replace(&mut layers[1], el()).w(width).absolute(left, top);
         return layers;
@@ -571,7 +571,7 @@ pub fn dialog_with<H: ConnectHost + 'static>(
     };
     let more_btn = |btn: El| btn.on_press(move |s: &mut H, tx: &mut Tx| open_connect(s, None, tx));
     let scroll = |outer: El, inner: El| {
-        opencode_ui::scroller::scroller("unpaid-models-scroll").build::<H>(p, outer, inner)
+        arcnave_ui::scroller::scroller("unpaid-models-scroll").build::<H>(p, outer, inner)
     };
     let modal = |surface: El| surface.modal_tx(true, |s: &mut H, tx: &mut Tx| close(s, tx));
     dialog_inner(

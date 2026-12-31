@@ -12,7 +12,7 @@
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::rc::Rc;
 
-use opencode_ui::virtual_key::with_prefixed_key;
+use arcnave_ui::virtual_key::with_prefixed_key;
 use rune::{El, col};
 use rune_kit::markdown::StreamSourceKey;
 
@@ -733,8 +733,8 @@ fn try_render_split_inner(s: &dyn ops::SplitOps, p: &Pal, a: TrySplitArgs<'_>) -
     let prefix_ver = {
         let mut h = DefaultHasher::new();
         (
-            (p.theme, p.generation, p.dark, p.forced, p.readable, opencode_ui::readability::stamp()),
-            opencode_i18n::locale().id(), crate::scroller::device_scale().to_bits(),
+            (p.theme, p.generation, p.dark, p.forced, p.readable, arcnave_ui::readability::stamp()),
+            arcnave_i18n::locale().id(), crate::scroller::device_scale().to_bits(),
             (crate::style::hover_none(), animate, windowed),
             (row_max_w.to_bits(), row_pl.to_bits(), bool_code_ov, crate::style::content_w().to_bits(), overflow_frame.as_deref()),
             (prompt, message, session, row_key, tips, s.reply_link_help_version(), heading_offset),

@@ -4,10 +4,10 @@
 
 use std::rc::Rc;
 
-use opencode_i18n::{key, t};
-use opencode_ui::palette::Pal;
-use opencode_ui::popup::PopupHost;
-use opencode_ui::terminal_font::{
+use arcnave_i18n::{key, t};
+use arcnave_ui::palette::Pal;
+use arcnave_ui::popup::PopupHost;
+use arcnave_ui::terminal_font::{
     ResolveMode, TERMINAL_FALLBACK, is_live_resolvable, resolve_custom,
 };
 use rune::{ColorSpan, El, Family, Link, LinkPaint, TextEdit, TextStyle, Tx, col, el, text};
@@ -326,7 +326,7 @@ pub fn view<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal) -> El {
 fn view_inner(s: &dyn SettingsHost, ops: &dyn AppearanceOps, p: &Pal) -> El {
     let st = s.settings();
     let f = &s.settings_pages().fonts;
-    let themes = opencode_ui::themes::all();
+    let themes = arcnave_ui::themes::all();
     let desc = t!("settings.general.row.theme.description");
     let more = t!("common.learnMore");
     let theme_text = format!("{desc} {more}");
@@ -345,18 +345,18 @@ fn view_inner(s: &dyn SettingsHost, ops: &dyn AppearanceOps, p: &Pal) -> El {
     let zoom_pct = st.zoom_percent(current_zoom);
     let mut levels: Vec<(String, String)> = ZOOM_LEVELS
         .iter()
-        .map(|l| (format!("{}", (l * 100.0).round() as i32), opencode_i18n::percent(f64::from(*l))))
+        .map(|l| (format!("{}", (l * 100.0).round() as i32), arcnave_i18n::percent(f64::from(*l))))
         .collect();
     if !levels.iter().any(|(id, _)| *id == zoom_pct) {
         // Round in f32 like `zoom_percent` and `save_zoom` so halfway values (e.g. 1.1 * 1.05)
         // never pair a "116" option id with a "115%" label.
         let rounded = f64::from((current_zoom * 100.0).round()) / 100.0;
-        levels.push((zoom_pct.clone(), opencode_i18n::percent(rounded)));
+        levels.push((zoom_pct.clone(), arcnave_i18n::percent(rounded)));
         levels.sort_by_key(|(id, _)| id.parse::<i32>().unwrap_or(0));
     }
     let (current_theme, current_theme_name) = themes
-        .get(opencode_ui::themes::index(&st.theme))
-        .map_or((opencode_ui::themes::DEFAULT, "ArcNave"), |t| (t.id.as_str(), t.name.as_str()));
+        .get(arcnave_ui::themes::index(&st.theme))
+        .map_or((arcnave_ui::themes::DEFAULT, "ArcNave"), |t| (t.id.as_str(), t.name.as_str()));
     let face = |family: Family| {
         let mut t = TextStyle::new(13.0, 440.0).lh(16.0).tracking(-0.04);
         t.family = family;
@@ -548,9 +548,9 @@ fn renderer_restart_button<H: SettingsHost + 'static>(s: &H, p: &Pal) -> Option<
         return None;
     }
     Some(
-        opencode_ui::widgets::button(t!("rune.renderer.restart"), rune_kit::ButtonVariant::Neutral)
+        arcnave_ui::widgets::button(t!("rune.renderer.restart"), rune_kit::ButtonVariant::Neutral)
             .on_press(|s: &mut H, tx: &mut Tx| restart_to_apply(s, tx))
-            .build(&opencode_ui::palette::kit(p))
+            .build(&arcnave_ui::palette::kit(p))
             .key("settings-renderer-restart"),
     )
 }

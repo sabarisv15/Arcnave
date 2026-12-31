@@ -7,12 +7,12 @@ use std::sync::Arc;
 
 use browser_pane::{ContextKind, PermissionStore, PreviewSpec, TabDriver};
 use browser_policy::{AppSchemeSource, Refusal};
-use opencode_kit::client::Server;
-use opencode_kit::model::{NoteComment, SessionInfo};
-use opencode_kit::servers::ServerKey;
-use opencode_storage::StateClaim;
-use opencode_ui::compact_comment::{FollowUp, PathSearch};
-use opencode_ui::popup::Menu;
+use arcnave_kit::client::Server;
+use arcnave_kit::model::{NoteComment, SessionInfo};
+use arcnave_kit::servers::ServerKey;
+use arcnave_storage::StateClaim;
+use arcnave_ui::compact_comment::{FollowUp, PathSearch};
+use arcnave_ui::popup::Menu;
 use rune::{FileDialogOptions, Tx, Waker};
 use rustc_hash::FxHashMap;
 

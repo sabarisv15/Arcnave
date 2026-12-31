@@ -3,12 +3,12 @@
 //! `restore_copies` WebAssembly chunk (`copies.rs` offline transcript cache and `undo.rs` 10 s
 //! debounced draft undo persistence).
 //!
-//! Compiled strictly under `target_arch = "wasm32"` because `opencode-feature-restore` has no
+//! Compiled strictly under `target_arch = "wasm32"` because `arcnave-feature-restore` has no
 //! `build.rs` check-cfg for split web builds. Native builds bypass this module completely via
 //! `copies_ops` / `undo_ops` aliases in `crate`. Unsplit web builds call [`install_core_for`] and
 //! [`install_for`] synchronously before Frame 0; split web builds call [`install_core_for`] inside
 //! `restore_snapshots` (keeping `<App as RestoreHost>`, `preview::{payload_sig, stamp}`, and
-//! `opencode_kit::model::preview` encode/decode helpers out of `shared.wasm`) and [`install_for`]
+//! `arcnave_kit::model::preview` encode/decode helpers out of `shared.wasm`) and [`install_for`]
 //! exclusively from the `restore_copies` split loader with `H: 'static` only.
 
 #![forbid(unsafe_code)]
@@ -18,9 +18,9 @@ use std::cell::{Cell, RefCell};
 use std::collections::VecDeque;
 use std::sync::Arc;
 
-use opencode_kit::model::Message;
-use opencode_kit::servers::{ServerKey, TabKey};
-use opencode_storage::Lookup;
+use arcnave_kit::model::Message;
+use arcnave_kit::servers::{ServerKey, TabKey};
+use arcnave_storage::Lookup;
 use rune::{TextEdit, Tx};
 
 pub(crate) use crate::copies::encode_slice;
@@ -38,7 +38,7 @@ const RETRY_BASE_SECS: f64 = 15.0;
 const RETRY_MAX_SECS: f64 = 60.0;
 const MAX_RETRY_ATTEMPTS: u32 = 4;
 
-/// Load lifecycle mirrored from `opencode-desktop`'s `restore_copies` split driver.
+/// Load lifecycle mirrored from `arcnave-desktop`'s `restore_copies` split driver.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum LoadState { #[default] Idle, Loading, Ready, Failed { stale: bool } }
 
@@ -144,7 +144,7 @@ thread_local! {
 
 mod core_cold {
     use std::any::{Any, TypeId};
-    use opencode_kit::model::{Message, preview};
+    use arcnave_kit::model::{Message, preview};
     use super::CopiesCoreOps;
     use crate::RestoreHost;
 

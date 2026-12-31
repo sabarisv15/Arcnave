@@ -15,12 +15,12 @@ use std::collections::HashMap;
 use std::rc::Rc;
 use std::time::Duration;
 
-use opencode_kernel::{EscapeLayer, Feature, KernelBuilder, OverlayKind, OverlayRegistration, Slot};
+use arcnave_kernel::{EscapeLayer, Feature, KernelBuilder, OverlayKind, OverlayRegistration, Slot};
 use rune::{KeyEvent, Live as RuneLive, ScrollPos, Tx};
 use rustc_hash::{FxHashMap, FxHashSet};
 
 pub use model::{Doc, Drop, Entry, Laid, Section};
-pub use opencode_runtime::sections::{drag, model, naming, select};
+pub use arcnave_runtime::sections::{drag, model, naming, select};
 pub use ops::{
     clear_selection, close_tabs, closed_membership, delete, header_drag, header_press,
     move_to, on_tab_closed, press, put_back, remove_section, reopen_tab_index,
@@ -428,7 +428,7 @@ fn lay_in(s: &App, shown: &[(usize, String)]) -> Laid {
 pub(crate) fn project_group(s: &App, tab: &Tab) -> (String, String) {
     match crate::view::tab_strip::project_of(s, tab) {
         Some(pr) => (format!("{}{}\0{}", model::GROUP, tab.server.as_str(), pr.id), pr.name.clone()),
-        None => (model::GROUP.to_owned(), opencode_i18n::t!("navigation.section.noProject").to_owned()),
+        None => (model::GROUP.to_owned(), arcnave_i18n::t!("navigation.section.noProject").to_owned()),
     }
 }
 
@@ -504,7 +504,7 @@ pub(crate) fn listed_uids(s: &App) -> Vec<String> {
 /// (`old_groups`). Pre-`v: 2` rows are upgraded in place without hoisting sections above loose
 /// tabs. Another window's drafts stay in their sections: this one only lists its own.
 pub fn restore(s: &mut App) {
-    let ns = opencode_storage::window_namespace(&s.window.id);
+    let ns = arcnave_storage::window_namespace(&s.window.id);
     let own = crate::storage::json(&ns, ROW);
     let shared = crate::storage::json(GLOBAL, ROW);
     let adopted = shared.is_none() && own.as_ref().is_some_and(|v| v["sections"].is_array());

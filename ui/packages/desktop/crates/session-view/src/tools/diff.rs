@@ -93,7 +93,7 @@ fn pal_stamp(p: &Pal, theme: &SyntaxTheme, ch: f32, numbers: f32) -> u64 {
         p.forced,
         p.readable,
         p.generation,
-        opencode_ui::readability::stamp(),
+        arcnave_ui::readability::stamp(),
         rune::text::font_epoch(),
         ch.to_bits(),
         numbers.to_bits(),
@@ -139,9 +139,9 @@ struct Look {
 fn line_a11y_label(kind: LineKind, plain_add: bool, number: Option<u32>, code: &str) -> String {
     let (line, code) = (number.unwrap_or(0), code.trim());
     match kind {
-        LineKind::Added if !plain_add => opencode_i18n::t!("rune.a11y.diff.added", line = line, code = code),
-        LineKind::Removed => opencode_i18n::t!("rune.a11y.diff.removed", line = line, code = code),
-        _ => opencode_i18n::t!("rune.a11y.diff.line", line = line, code = code),
+        LineKind::Added if !plain_add => arcnave_i18n::t!("rune.a11y.diff.added", line = line, code = code),
+        LineKind::Removed => arcnave_i18n::t!("rune.a11y.diff.removed", line = line, code = code),
+        _ => arcnave_i18n::t!("rune.a11y.diff.line", line = line, code = code),
     }
 }
 
@@ -287,7 +287,7 @@ impl Look {
             } else {
                 Cow::Owned(format!("… {hidden} unchanged lines"))
             };
-            (text(s), Cow::Owned(opencode_i18n::t!("rune.diff.showHidden", count = hidden)), &EXPAND_GAP)
+            (text(s), Cow::Owned(arcnave_i18n::t!("rune.diff.showHidden", count = hidden)), &EXPAND_GAP)
         };
         let btn = row()
             .w_full()
@@ -457,7 +457,7 @@ fn virtual_view<S: TimelineHost>(a: render::VirtualViewArgs) -> El {
     let render::VirtualViewArgs { look, fd, rows, entries, max_cols, gap_prefix, scope, bottom_r, out } = a;
     let count = entries.len();
     let patch_hash = rows.prepared.rows_version();
-    let a11y_locale = look.assistive.then(|| opencode_i18n::locale().id());
+    let a11y_locale = look.assistive.then(|| arcnave_i18n::locale().id());
     let version = (patch_hash, scope, rows.expand_stamp, look.assistive, a11y_locale, max_cols, bottom_r.to_bits());
     let cfg = render::VirtualRowCfg {
         last_idx: count.saturating_sub(1),

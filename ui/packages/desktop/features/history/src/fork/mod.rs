@@ -12,17 +12,17 @@ pub mod machine;
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 
-use opencode_kit::client::{Ticket, TicketKind, Write};
+use arcnave_kit::client::{Ticket, TicketKind, Write};
 
-use opencode_kit::model::{
+use arcnave_kit::model::{
     CompactionStatus, Message, OptParentId, OptTimestamp, SessionCold, SessionInfo, SessionOutcome,
     SharedStr, Transcript, intern_parent,
 };
-use opencode_kit::wire_error::WireError;
-use opencode_runtime::machines::fork::TargetRef;
-use opencode_search::query::cycle;
-use opencode_ui::dialog as dlg;
-use opencode_ui::widgets::{DialogSize, dialog_window};
+use arcnave_kit::wire_error::WireError;
+use arcnave_runtime::machines::fork::TargetRef;
+use arcnave_search::query::cycle;
+use arcnave_ui::dialog as dlg;
+use arcnave_ui::widgets::{DialogSize, dialog_window};
 use rune::machine::Attempt;
 use rune::{Cx, El, Key, KeyEvent, TextEdit, Tx, WakeKey, row, text};
 use rune_theme_opencode::icons as ic;
@@ -34,7 +34,7 @@ use crate::rewind::{SavedDraft, draft_from_message_with};
 use history::cached_filtered;
 use machine::{Boundary, Effect, Event, Surface, Target};
 
-/// Overlay stack identifier for the `"Fork from message"` dialog (`opencode_kernel::OverlayStack`).
+/// Overlay stack identifier for the `"Fork from message"` dialog (`arcnave_kernel::OverlayStack`).
 pub const FORK_OVERLAY_ID: &str = "dialog.fork";
 
 /// Row key for the `"Full session"` option above the prompts (`FULL_SESSION_KEY`,
@@ -179,7 +179,7 @@ impl ForkState {
 }
 
 /// Object-safe host boundary for forking a session from a user message and the `"Fork from message"` dialog.
-pub trait ForkHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback + opencode_kernel::AppOverlays {
+pub trait ForkHost: arcnave_kernel::AppEnv + arcnave_kernel::AppFeedback + arcnave_kernel::AppOverlays {
     fn fork(&self) -> &ForkState;
     fn fork_mut(&mut self) -> &mut ForkState;
 
@@ -245,7 +245,7 @@ pub trait ForkHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback + ope
     /// Whether the first transcript page finished loading and no older pages remain above it.
     fn all_pages_loaded(&self, _session: &str) -> bool { true }
     /// Active server key the window is currently checked out on (scopes off-thread history loads).
-    fn active_server(&self) -> opencode_kit::servers::ServerKey { opencode_kit::servers::ServerKey::sidecar() }
+    fn active_server(&self) -> arcnave_kit::servers::ServerKey { arcnave_kit::servers::ServerKey::sidecar() }
     /// Spawns off-thread older-prompt loading and delivers [`history::HistoryReply`] via [`history::apply_reply`].
     fn spawn_history_load(&mut self, _request: history::HistoryRequest) -> bool { false }
 
@@ -361,7 +361,7 @@ fn step_fork(host: &mut dyn ForkHost, event: Event, tx: &mut Tx) -> bool {
             Effect::CloseDialog => close(host, false),
             Effect::Fail { why } => {
                 let why = why.split_once(": ").map_or(why.as_str(), |(_, why)| why).to_owned();
-                host.toast_fail(opencode_i18n::t!("common.requestFailed").to_owned(), why);
+                host.toast_fail(arcnave_i18n::t!("common.requestFailed").to_owned(), why);
             }
         }
     }
@@ -503,14 +503,14 @@ pub fn messages(host: &dyn ForkHost) -> Vec<ForkableMessage> {
     let transcript = host.transcript(session);
     let shown = transcript.map_or(0, |t| t.visible_len(revert));
     let (fetched, complete) = history::snapshot_for(host.fork(), session);
-    history::merged_messages(transcript, shown, revert, fetched, complete, opencode_i18n::system_locale())
+    history::merged_messages(transcript, shown, revert, fetched, complete, arcnave_i18n::system_locale())
 }
 
 /// `"Full session"` above the prompts, newest first, so a bare Enter forks the whole session
 /// (`packages/app/src/session/commands/fork-dialog.tsx:99-110`, `opencode#67731`).
 pub fn options(host: &dyn ForkHost) -> Vec<ForkableMessage> {
     let allow_full = host.active_session_id().is_some_and(|s| host.more_above(s) || history::allow_full(host.fork(), s));
-    history::prepend_full(messages(host), opencode_i18n::t!("dialog.fork.full"), allow_full)
+    history::prepend_full(messages(host), arcnave_i18n::t!("dialog.fork.full"), allow_full)
 }
 
 /// Filtered fork options matching `fork.search`.
@@ -526,7 +526,7 @@ pub fn key(host: &mut dyn ForkHost, ev: &KeyEvent, tx: &mut Tx) -> bool {
         close_tx(host, true, tx);
         return true;
     }
-    if let Some(step) = opencode_ui::popover::nav_step_tx(ev, false, tx) {
+    if let Some(step) = arcnave_ui::popover::nav_step_tx(ev, false, tx) {
         if host.fork().is_pending() {
             return true;
         }
@@ -680,8 +680,8 @@ fn on_row_press(host: &mut dyn ForkHost, sid: &str, key: &str, tx: &mut Tx) {
 fn row_shell(p: &Pal, item: &ForkableMessage, is_active: bool, is_pending: bool, slow: bool) -> El {
     let trailing = if is_pending {
         // Past `SLOW` the wait says what it waits for (Desktop's loader says nothing).
-        let words = slow.then(|| text(opencode_i18n::t!("rune.fork.slow")).key("slow").font(UI).color(p.muted));
-        Some(row().key("pending").gap(6.0).center_y().children(words).child(opencode_ui::widgets::loader().size(12.0).build(&opencode_ui::palette::kit(p))))
+        let words = slow.then(|| text(arcnave_i18n::t!("rune.fork.slow")).key("slow").font(UI).color(p.muted));
+        Some(row().key("pending").gap(6.0).center_y().children(words).child(arcnave_ui::widgets::loader().size(12.0).build(&arcnave_ui::palette::kit(p))))
     } else {
         (!item.time.is_empty()).then(|| text(item.time.clone()).key("time").font(dlg::COMPACT_TIME_STYLE).color(p.muted))
     };
@@ -706,7 +706,7 @@ pub fn view<H: ForkHost + 'static>(s: &H, p: &Pal, cx: &Cx<H>) -> [El; 2] {
     let session = host.active_session_id().unwrap_or_default().to_owned();
     let typed = !host.fork().search.text.is_empty();
 
-    let search_input = dlg::combobox_field(dlg::compact_search_field(&host.fork().search, p, "fork-input", opencode_i18n::t!("common.search.placeholder")).label_static(opencode_i18n::t!("command.session.fork")), active.map(|id| format!("fork-row-{id}")))
+    let search_input = dlg::combobox_field(dlg::compact_search_field(&host.fork().search, p, "fork-input", arcnave_i18n::t!("common.search.placeholder")).label_static(arcnave_i18n::t!("command.session.fork")), active.map(|id| format!("fork-row-{id}")))
         .spellcheck(host.spellcheck())
         .on_edit(|s: &mut H| &mut s.fork_mut().search)
         .on_input_change(|s: &mut H, tx: &mut Tx| on_query_change(s, tx))
@@ -717,7 +717,7 @@ pub fn view<H: ForkHost + 'static>(s: &H, p: &Pal, cx: &Cx<H>) -> [El; 2] {
 
     let max_scroll_h = (max_h - dlg::COMPACT_HEAD_H - dlg::COMPACT_SECTION_H).max(0.0);
     let (list, scroll_h, windowed) = if list_items.is_empty() {
-        let empty = if any { opencode_i18n::t!("dialog.fork.search.empty") } else { opencode_i18n::t!("dialog.fork.empty") };
+        let empty = if any { arcnave_i18n::t!("dialog.fork.search.empty") } else { arcnave_i18n::t!("dialog.fork.empty") };
         (dlg::compact_empty_results(p, "fork-results", "fork-empty", empty), dlg::COMPACT_EMPTY_H.min(max_scroll_h), false)
     } else {
         let content_h = dlg::compact_rows_height(list_items.len());
@@ -745,9 +745,9 @@ pub fn view<H: ForkHost + 'static>(s: &H, p: &Pal, cx: &Cx<H>) -> [El; 2] {
         flush_compact_gap(&mut children, &mut skipped, "fork-gap");
         (dlg::compact_results_col("fork-results").children(children), scroll_h, window.is_some())
     };
-    let scroll = compact_listbox_scroll::<H>("fork-scroll", opencode_i18n::t!("command.session.fork"), p, scroll_h, list, windowed);
+    let scroll = compact_listbox_scroll::<H>("fork-scroll", arcnave_i18n::t!("command.session.fork"), p, scroll_h, list, windowed);
     let section = dlg::compact_section_bar(p, "fork-desc", history::section_note(host.fork(), &session), None);
-    let card = dlg::CompactCard { dialog: "fork-dialog", label: opencode_i18n::t!("command.session.fork"), search: "fork-search", divider: "fork-divider" };
+    let card = dlg::CompactCard { dialog: "fork-dialog", label: arcnave_i18n::t!("command.session.fork"), search: "fork-search", divider: "fork-divider" };
     let dialog = dlg::compact_dialog_card(p, card, [w, dlg::COMPACT_HEAD_H + dlg::COMPACT_SECTION_H + scroll_h], search, Some(section), scroll)
         .modal_tx(true, |s: &mut H, tx: &mut Tx| close_tx(s, true, tx));
     let [scrim, card] = dlg::compact_modal_layer("fork-scrim", p, size, win, dialog);

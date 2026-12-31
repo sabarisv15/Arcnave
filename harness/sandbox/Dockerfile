@@ -77,12 +77,12 @@ USER user
 WORKDIR /home/user/workspace
 
 # 5. Install the runtime CLI: version-pinned release archive, SHA-256 verified against
-#    sandbox/opencode-cli.sha256 (never a script piped from the network).
+#    sandbox/runtime-cli.sha256 (never a script piped from the network).
 #    Air-gapped builds: --build-arg OPENCODE_INSTALL_MODE=offline with the binary pre-copied to
 #    /home/user/.opencode/bin/opencode in a derived image.
-COPY --chown=user:user sandbox/install-opencode.sh sandbox/opencode-cli.sha256 /tmp/opencode-install/
+COPY --chown=user:user sandbox/install-runtime.sh sandbox/runtime-cli.sha256 /tmp/opencode-install/
 RUN if [ "$OPENCODE_INSTALL_MODE" = "online" ]; then \
-      bash /tmp/opencode-install/install-opencode.sh --dir /home/user/.opencode/bin \
+      bash /tmp/opencode-install/install-runtime.sh --dir /home/user/.opencode/bin \
       && /home/user/.opencode/bin/opencode --version; \
     else \
       test -x /home/user/.opencode/bin/opencode || (echo "ERROR: Place offline opencode binary at /home/user/.opencode/bin/opencode" >&2 && exit 1); \

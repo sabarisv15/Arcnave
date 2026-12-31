@@ -4,10 +4,10 @@
 //! `&mut dyn AutomationsHost`. Thin generic `H: AutomationsHost + 'static` bounds appear only at
 //! `rune::El`, `Cx<H>`, and `Tx` callback edges.
 
-use opencode_kernel::{AppEnv, AppFeedback, AppOverlays};
-use opencode_kit::client::Server;
-use opencode_kit::model::{Project, SessionInfo};
-use opencode_kit::servers::ServerKey;
+use arcnave_kernel::{AppEnv, AppFeedback, AppOverlays};
+use arcnave_kit::client::Server;
+use arcnave_kit::model::{Project, SessionInfo};
+use arcnave_kit::servers::ServerKey;
 use rune::{El, TextEdit, Tx, Waker};
 
 use super::State;

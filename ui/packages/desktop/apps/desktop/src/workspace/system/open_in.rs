@@ -1,14 +1,14 @@
-//! Desktop host adapter for `opencode-feature-open-in` (`features/open-in`).
+//! Desktop host adapter for `arcnave-feature-open-in` (`features/open-in`).
 //!
 //! Opening files or folders in local editors/terminals is native-only (`can_open` is always
 //! `false` on `wasm32`); on `wasm32` the feature crate is omitted while `open_external`,
 //! Copy path (`context` and `pick`), and `App::open_in_path` remain active.
 
 #[cfg(not(target_arch = "wasm32"))]
-pub use opencode_feature_open_in::*;
+pub use arcnave_feature_open_in::*;
 
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_kernel::{Feature, KernelBuilder, Slot};
+use arcnave_kernel::{Feature, KernelBuilder, Slot};
 #[cfg(not(target_arch = "wasm32"))]
 use rune::{Align, el, icon, row};
 use rune::{El, PointerPress, Tx};
@@ -54,13 +54,13 @@ pub fn pick(s: &mut App, rel: &str, id: &str, _: bool, tx: &mut Tx) {
     let Some(p) = s
         .active_session_id()
         .and_then(|sid| s.session_untracked(sid))
-        .map(|info| opencode_kit::path::join(info.directory.as_str(), rel))
+        .map(|info| arcnave_kit::path::join(info.directory.as_str(), rel))
         .filter(|p| !p.is_empty())
     else {
         return;
     };
     tx.copy(p.clone());
-    crate::status_toast::succeed(s, opencode_i18n::t!("common.copied"), p);
+    crate::status_toast::succeed(s, arcnave_i18n::t!("common.copied"), p);
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -100,7 +100,7 @@ impl OpenInHost for App {
         // still pin the verified physical destination once per process so a retargeted local
         // symlink/junction can never redirect later clicks.
         let home = (!self.home.is_empty()).then_some(self.home.as_str());
-        opencode_feature_open_in::pinned_open_in_root(dir, home)
+        arcnave_feature_open_in::pinned_open_in_root(dir, home)
     }
 
     fn read_json(&self, ns: &str, key: &str) -> Option<Value> {
@@ -118,7 +118,7 @@ impl OpenInHost for App {
 pub(crate) fn native_icon_el(s: &App, p: &Pal, id: &str) -> Option<El> {
     #[cfg(not(target_arch = "wasm32"))]
     {
-        let scale = opencode_ui::scroller::device_scale();
+        let scale = arcnave_ui::scroller::device_scale();
         if let Some(img) = s.kernel.slots.get(&OPEN_IN).native_icon(id, scale) {
             return Some(el().size(16.0, 16.0).pixels_fit(img.pixels(), rune::SurfaceFit::Fit).a11y_hidden());
         }
@@ -224,7 +224,7 @@ impl App {
             if !self.can_reveal_outside() || raw_dir.is_empty() {
                 return Some(browser_policy::LocalWorkspaceRoot::Unsafe);
             }
-            opencode_feature_open_in::cached_pinned_local_root_status(raw_dir)
+            arcnave_feature_open_in::cached_pinned_local_root_status(raw_dir)
         }
         #[cfg(target_arch = "wasm32")]
         {
@@ -261,7 +261,7 @@ impl App {
                 return browser_policy::LocalWorkspaceRoot::Unsafe;
             }
             let home = (!self.home.is_empty()).then_some(self.home.as_str());
-            opencode_feature_open_in::pinned_local_root_status(raw_dir, home)
+            arcnave_feature_open_in::pinned_local_root_status(raw_dir, home)
         }
         #[cfg(target_arch = "wasm32")]
         {
@@ -288,7 +288,7 @@ impl App {
     #[cfg(not(target_arch = "wasm32"))]
     pub(crate) fn broad_workspace_refusal_for(
         &self,
-        owner: Option<&opencode_kit::servers::ServerKey>,
+        owner: Option<&arcnave_kit::servers::ServerKey>,
         sid: Option<&str>,
         fallback_dir: Option<&str>,
     ) -> Option<browser_policy::Refusal> {
@@ -317,7 +317,7 @@ impl App {
     #[cfg(not(target_arch = "wasm32"))]
     pub(crate) fn broad_workspace_refusal_for_path(
         &self,
-        owner: Option<&opencode_kit::servers::ServerKey>,
+        owner: Option<&arcnave_kit::servers::ServerKey>,
         sid: Option<&str>,
         fallback_dir: Option<&str>,
         target: &str,
@@ -395,23 +395,23 @@ impl App {
 /// checked, from the toolbar), then Copy path. When local opening is unavailable (remote servers
 /// or `wasm32`), only Copy path is shown so no local app scan or empty group appears.
 fn menu(s: &App, with_current: bool) -> Menu {
-    let copy = Item::new("copy", opencode_i18n::t!("plugin.file.open.copyPath")).weak_icon(&ic::COPY);
+    let copy = Item::new("copy", arcnave_i18n::t!("plugin.file.open.copyPath")).weak_icon(&ic::COPY);
     // menu-v2 content is at least 160 pt wide (`menu.css`).
     #[cfg(not(target_arch = "wasm32"))]
     if s.can_open_in() {
         let apps = menu_options(s, with_current)
             .into_iter()
             .map(|opt| Item::new(opt.item_id, opt.label).app_icon(opt.icon).checked(opt.checked));
-        return Menu::new(opencode_i18n::t!("plugin.file.open.in"))
+        return Menu::new(arcnave_i18n::t!("plugin.file.open.in"))
             .min_width(160.0)
-            .group(opencode_i18n::t!("plugin.file.open.in"))
+            .group(arcnave_i18n::t!("plugin.file.open.in"))
             .items(apps)
             .separator()
             .item(copy);
     }
     #[cfg(target_arch = "wasm32")]
     let _ = (s, with_current);
-    Menu::new(opencode_i18n::t!("plugin.file.view.actions"))
+    Menu::new(arcnave_i18n::t!("plugin.file.view.actions"))
         .min_width(160.0)
         .item(copy)
 }
@@ -458,7 +458,7 @@ pub fn button(s: &App, p: &Pal, key: &'static str, rel: &str) -> Option<El> {
     let anchor = chevron_key.clone();
     let icon_id = icon_of(s.kernel.slots.get(&OPEN_IN).current());
     let mark = match rune_theme_opencode::app_icons::named(icon_id, p.dark) {
-        _ if busy => opencode_ui::widgets::loader().size(14.0).build(&kit(p)),
+        _ if busy => arcnave_ui::widgets::loader().size(14.0).build(&kit(p)),
         Some(glyph) => icon(glyph, 16.0),
         None => native_icon_el(s, p, icon_id).unwrap_or_else(|| el().size(16.0, 16.0)),
     };
@@ -469,15 +469,15 @@ pub fn button(s: &App, p: &Pal, key: &'static str, rel: &str) -> Option<El> {
         .hover(p.hover)
         .press(p.pressed)
         .role("button")
-        .label(opencode_i18n::t!("plugin.file.open.ariaLabel", app = label))
-        .help(opencode_i18n::t!("plugin.file.open.ariaLabel", app = label))
+        .label(arcnave_i18n::t!("plugin.file.open.ariaLabel", app = label))
+        .help(arcnave_i18n::t!("plugin.file.open.ariaLabel", app = label))
         .layer_opacity(if busy { 0.5 } else { 1.0 })
         .on_press(move |s: &mut App, tx: &mut Tx| {
             tx.instant();
             open_current(s, &rel_main, false, false);
         })
         .child(mark);
-    let main = opencode_ui::focus::split_half(main, p, 6.0, false);
+    let main = arcnave_ui::focus::split_half(main, p, 6.0, false);
     let open = s.popup.open_at(&chevron_key);
     let menu_anchor = chevron_key.clone();
     let chev = el()
@@ -488,7 +488,7 @@ pub fn button(s: &App, p: &Pal, key: &'static str, rel: &str) -> Option<El> {
         .hover(if open { rune::Color::TRANSPARENT } else { p.hover })
         .press(if open { rune::Color::TRANSPARENT } else { p.pressed })
         .role("button")
-        .label_static(opencode_i18n::t!("plugin.file.open.menu"))
+        .label_static(arcnave_i18n::t!("plugin.file.open.menu"))
         .expanded(open)
         .layer_opacity(if busy { 0.5 } else { 1.0 })
         .menu_button(menu_anchor, move |s: &mut App, tx: &mut Tx| {
@@ -505,8 +505,8 @@ pub fn button(s: &App, p: &Pal, key: &'static str, rel: &str) -> Option<El> {
             });
         })
         .child(icon(&ic::CHEVRON_DOWN, 14.0).color(p.icon));
-    let chev = if open { chev } else { chev.help(opencode_i18n::t!("plugin.file.open.menu")) };
-    let chev = opencode_ui::focus::split_half(chev, p, 6.0, true);
+    let chev = if open { chev } else { chev.help(arcnave_i18n::t!("plugin.file.open.menu")) };
+    let chev = arcnave_ui::focus::split_half(chev, p, 6.0, true);
     // Outer corners are rounded directly on `main` ([6, 0, 0, 6]) and `chev` ([0, 6, 6, 0]) via
     // `split_half` (mirrored automatically by Rune in RTL), avoiding a container `clip_rounded` layer.
     Some(

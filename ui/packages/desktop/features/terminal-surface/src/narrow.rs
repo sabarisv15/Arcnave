@@ -7,14 +7,14 @@ use std::any::Any;
 #[cfg(target_arch = "wasm32")]
 use std::marker::PhantomData;
 
-use opencode_i18n::t;
-use opencode_ui::keymap::TERMINAL_NEW;
+use arcnave_i18n::t;
+use arcnave_ui::keymap::TERMINAL_NEW;
 use rune::{Color, El, Tx, col, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
-use opencode_ui::palette::Pal;
-use opencode_ui::style::UI;
-use opencode_ui::tab::TabExt;
-use opencode_ui::virtual_key::with_prefixed_key;
+use arcnave_ui::palette::Pal;
+use arcnave_ui::style::UI;
+use arcnave_ui::tab::TabExt;
+use arcnave_ui::virtual_key::with_prefixed_key;
 
 #[cfg(not(target_arch = "wasm32"))]
 use crate::side_ops;
@@ -73,7 +73,7 @@ pub(crate) fn render_pane_core<H: TerminalSurfaceHost + 'static>(
         wk,
         Some(id),
         size,
-        opencode_ui::scroller::device_scale(),
+        arcnave_ui::scroller::device_scale(),
         !s.is_composer_focused(),
         true,
     );
@@ -232,14 +232,14 @@ fn view_from_state(p: &Pal, state: NarrowState, ops: &dyn NarrowTerminalOps) -> 
             .center()
             .child(text(t!("plugin.terminal.loading")).font(UI).color(p.muted)),
     };
-    let touch_bar = (opencode_ui::style::touch_controls() && !has_failure)
+    let touch_bar = (arcnave_ui::style::touch_controls() && !has_failure)
         .then(|| state.active.as_deref().map(|id| ops.touch_bar(p, &state.wk, id)))
         .flatten();
     frame_shell(p, bar_shell(p, tabs, add), body, touch_bar)
 }
 
 fn tab_shell(p: &Pal, id: &str, title: String, on: bool, close_btn: El) -> El {
-    let h = if opencode_ui::style::touch_controls() { 36.0 } else { 28.0 };
+    let h = if arcnave_ui::style::touch_controls() { 36.0 } else { 28.0 };
     with_prefixed_key("narrow-terminal-tab-", id, |k| row().key(k))
         .role("tab")
         .label(title.clone())
@@ -257,7 +257,7 @@ fn tab_shell(p: &Pal, id: &str, title: String, on: bool, close_btn: El) -> El {
 }
 
 fn close_button_shell(p: &Pal) -> El {
-    let sz = if opencode_ui::style::touch_controls() { 32.0 } else { 20.0 };
+    let sz = if arcnave_ui::style::touch_controls() { 32.0 } else { 20.0 };
     row()
         .key("close")
         .role("button")
@@ -270,7 +270,7 @@ fn close_button_shell(p: &Pal) -> El {
 }
 
 fn add_button_shell(p: &Pal) -> El {
-    let sz = if opencode_ui::style::touch_controls() { 40.0 } else { 28.0 };
+    let sz = if arcnave_ui::style::touch_controls() { 40.0 } else { 28.0 };
     row()
         .key("narrow-terminal-new")
         .role("button")

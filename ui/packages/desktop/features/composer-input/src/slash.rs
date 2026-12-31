@@ -10,10 +10,10 @@ use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use opencode_kit::async_task::AsyncLatest;
-use opencode_kit::client::Server;
-use opencode_kit::integration::location_query;
-use opencode_kit::servers::ServerKey;
+use arcnave_kit::async_task::AsyncLatest;
+use arcnave_kit::client::Server;
+use arcnave_kit::integration::location_query;
+use arcnave_kit::servers::ServerKey;
 use rune::machine::{Attempt, Seq};
 use rune::{Chord, Mark, MarkRange, TextEdit, Tx, Waker};
 
@@ -54,7 +54,7 @@ pub struct BuiltinSlashCommand {
     /// `/name ` instead of running immediately.
     pub args: bool,
     /// What its argument completes as in the composer (Desktop's `slashComplete`).
-    pub complete: Option<opencode_kernel::SlashComplete>,
+    pub complete: Option<arcnave_kernel::SlashComplete>,
 }
 
 /// One row of the popover: a server command, or an app command (`builtin`, its id).
@@ -233,7 +233,7 @@ struct Projection {
     #[cfg(target_arch = "wasm32")] unicode_ready: bool,
     #[cfg(target_arch = "wasm32")] non_ascii: bool,
     list: Rc<[Item]>,
-    arena: opencode_search::SearchArena,
+    arena: arcnave_search::SearchArena,
     last_query: Option<(String, Rc<[usize]>)>,
 }
 
@@ -495,10 +495,10 @@ pub fn slash_list(host: &dyn SlashHost) -> Vec<Item> {
 
 fn ensure_projection(host: &dyn SlashHost) {
     let stamp = host.builtin_slash_stamp();
-    let locale = opencode_i18n::locale().id();
-    let overrides = opencode_ui::keymap::overrides::version();
+    let locale = arcnave_i18n::locale().id();
+    let overrides = arcnave_ui::keymap::overrides::version();
     #[cfg(target_arch = "wasm32")]
-    let unicode_ready = opencode_search::has_unicode_ops();
+    let unicode_ready = arcnave_search::has_unicode_ops();
     if stamp != 0 && host.slash().projection.borrow().as_ref().is_some_and(|p| {
         #[cfg(target_arch = "wasm32")]
         if p.unicode_ready != unicode_ready { return false; }
@@ -518,13 +518,13 @@ fn ensure_projection(host: &dyn SlashHost) {
     // Each key on its own row (`3 * i` the name, then its alias and its title), so a fuzzy match never
     // runs from one into the other (`co` isn't in "mcp" then "Toggle MCPs"), and a command
     // ranks by its better key, as fuzzysort's `keys` do.
-    let mut arena = opencode_search::SearchArena::default();
+    let mut arena = arcnave_search::SearchArena::default();
     #[cfg(target_arch = "wasm32")]
     let mut non_ascii = false;
     for row in &mut list {
         row.row_key = format!("command-{}", row.id);
         row.label = format!("/{}", row.name);
-        row.keycaps = opencode_ui::keymap::sequence::caps(&row.keys);
+        row.keycaps = arcnave_ui::keymap::sequence::caps(&row.keys);
         #[cfg(target_arch = "wasm32")]
         if !non_ascii { non_ascii = !row.name.is_ascii() || !row.title.is_ascii(); }
         arena.push(&row.name);
@@ -539,7 +539,7 @@ fn ensure_projection(host: &dyn SlashHost) {
     });
 }
 
-fn matched_indices(query: &str, list: &[Item], arena: &opencode_search::SearchArena) -> Vec<usize> {
+fn matched_indices(query: &str, list: &[Item], arena: &arcnave_search::SearchArena) -> Vec<usize> {
     let mut seen = vec![false; list.len()];
     arena
         .query(query, list.len() * 3)

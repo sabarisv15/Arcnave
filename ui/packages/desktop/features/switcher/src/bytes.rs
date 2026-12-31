@@ -7,9 +7,9 @@
 use std::collections::HashSet;
 use std::sync::Arc;
 
-use opencode_kit::model::{Project, SessionInfo};
-use opencode_kit::servers::ServerKey;
-use opencode_search::query::Highlight;
+use arcnave_kit::model::{Project, SessionInfo};
+use arcnave_kit::servers::ServerKey;
+use arcnave_search::query::Highlight;
 
 use crate::{Restore, Switcher, order, shown};
 

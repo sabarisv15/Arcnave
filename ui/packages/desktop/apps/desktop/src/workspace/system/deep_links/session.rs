@@ -10,11 +10,11 @@ use std::sync::mpsc::{self, Receiver, TryRecvError};
 use std::time::Duration;
 
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_kit::client::Server;
+use arcnave_kit::client::Server;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_kit::model::{SessionInfo, parse_session};
+use arcnave_kit::model::{SessionInfo, parse_session};
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_kit::servers::ServerKey;
+use arcnave_kit::servers::ServerKey;
 #[cfg(not(target_arch = "wasm32"))]
 use rune::Tx;
 #[cfg(not(target_arch = "wasm32"))]
@@ -120,7 +120,7 @@ enum LookupOutcome {
     NotFound,
 }
 
-pub(crate) static LOOKUPS: opencode_kernel::Slot<SessionLookups> = opencode_kernel::Slot::new();
+pub(crate) static LOOKUPS: arcnave_kernel::Slot<SessionLookups> = arcnave_kernel::Slot::new();
 
 /// Resolves `session_id` across servers (own server first, then listed servers, queried in
 /// parallel with a 15-second overall timeout) and opens it (under its root session tab for
@@ -129,7 +129,7 @@ pub(crate) static LOOKUPS: opencode_kernel::Slot<SessionLookups> = opencode_kern
 pub(super) fn open_session(s: &mut App, session_id: String, tx: &mut Tx) -> bool {
     if !s.live() {
         let Some(key) = crate::servers::runtime::session_server_key(s, &session_id) else {
-            crate::status_toast::say(s, opencode_i18n::t!("session.error.notFound"), "");
+            crate::status_toast::say(s, arcnave_i18n::t!("session.error.notFound"), "");
             return true;
         };
         s.close_settings();
@@ -163,7 +163,7 @@ fn fetch_session_info(server: &Server, id: &str, timeout: Duration) -> Option<Se
     if timeout.is_zero() {
         return None;
     }
-    let v = opencode_kit::async_task::block_on_fast(server.get_timeout(&format!("/api/session/{id}"), timeout)).ok()?;
+    let v = arcnave_kit::async_task::block_on_fast(server.get_timeout(&format!("/api/session/{id}"), timeout)).ok()?;
     let info = parse_session(v.get("data").unwrap_or(&v));
     (!info.id.is_empty()).then_some(info)
 }
@@ -333,7 +333,7 @@ pub(super) fn poll_session_lookups(s: &mut App, tx: &mut Tx) -> bool {
                     .any(|l| crate::servers::runtime::same_peer_key(&l.key, &server) && !l.signed_out)
                     || (server.is_sidecar() && crate::servers::runtime::own_server().is_some()));
             if !available {
-                crate::status_toast::say(s, opencode_i18n::t!("session.error.notFound"), "");
+                crate::status_toast::say(s, arcnave_i18n::t!("session.error.notFound"), "");
                 return true;
             }
             s.close_settings();
@@ -374,7 +374,7 @@ pub(super) fn poll_session_lookups(s: &mut App, tx: &mut Tx) -> bool {
             true
         }
         LookupOutcome::NotFound => {
-            crate::status_toast::say(s, opencode_i18n::t!("session.error.notFound"), "");
+            crate::status_toast::say(s, arcnave_i18n::t!("session.error.notFound"), "");
             true
         }
     }

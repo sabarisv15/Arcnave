@@ -41,7 +41,7 @@ fn next_scan_attempt() -> u64 {
     NEXT_SCAN_ATTEMPT.fetch_add(1, Ordering::Relaxed)
 }
 
-use opencode_i18n::t;
+use arcnave_i18n::t;
 use rune::{SecretInput, TextEdit, Tx};
 
 use self::camera::{CAMERA_PROBE_TIMEOUT_MS, CameraState, CameraSupport, ScanError, ScanState};
@@ -320,7 +320,7 @@ impl Drop for ConnectScreen {
     }
 }
 
-pub(crate) static CONNECT_SCREEN: opencode_kernel::Slot<ConnectScreen> = opencode_kernel::Slot::new();
+pub(crate) static CONNECT_SCREEN: arcnave_kernel::Slot<ConnectScreen> = arcnave_kernel::Slot::new();
 
 #[inline]
 pub(crate) fn is_open_direct(s: &App) -> bool {
@@ -361,7 +361,7 @@ fn sync_stamp(s: &App) -> SyncStamp {
         super::runtime::version(),
         super::runtime::sidecar_stamp(),
         super::local_server_version(),
-        opencode_kit::servers::probe::intercepted_version(),
+        arcnave_kit::servers::probe::intercepted_version(),
     )
 }
 
@@ -392,13 +392,13 @@ fn needs_screen(s: &App) -> Option<Option<String>> {
     // Match official `routes.tsx:125-130`: only HTTP servers (and the explicit page/remote
     // sidecar) fall back to `ConnectServerScreen`; never hijack a lone plugin server's recovery UI.
     let url = match &only.conn {
-        opencode_servers::ServerConn::Http { http, .. }
-        | opencode_servers::ServerConn::Sidecar { http, .. } => http.url.clone(),
-        opencode_servers::ServerConn::Plugin { .. } => return None,
+        arcnave_servers::ServerConn::Http { http, .. }
+        | arcnave_servers::ServerConn::Sidecar { http, .. } => http.url.clone(),
+        arcnave_servers::ServerConn::Plugin { .. } => return None,
     };
     // Leave SSO/reverse-proxy interceptions on the session/server "Sign in / Reload" recovery UI
     // instead of dropping the user onto the password/pairing Connect screen.
-    (super::runtime::signed_out(&only.key()) && !opencode_kit::servers::probe::is_intercepted(&url))
+    (super::runtime::signed_out(&only.key()) && !arcnave_kit::servers::probe::is_intercepted(&url))
         .then_some(Some(url))
 }
 

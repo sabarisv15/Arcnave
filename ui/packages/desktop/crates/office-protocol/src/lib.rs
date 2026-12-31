@@ -1,5 +1,5 @@
-//! Versioned binary-framed stdio protocol shared between `opencode-feature-office` and the
-//! standalone `opencode-office-engine` sidecar process.
+//! Versioned binary-framed stdio protocol shared between `arcnave-feature-office` and the
+//! standalone `arcnave-office-engine` sidecar process.
 //!
 //! Because all values cross an explicit JSON + raw-bytes framing boundary instead of a Rust ABI,
 //! the installed office engine survives across desktop updates unless `PROTOCOL_VERSION` or
@@ -236,7 +236,7 @@ macro_rules! define_type_tagged_enum {
 define_type_tagged_enum! {
     ser = "host",
     de = "engine",
-    /// Requests sent from desktop (`features/office`) to `opencode-office-engine`.
+    /// Requests sent from desktop (`features/office`) to `arcnave-office-engine`.
     #[derive(Clone, Debug)]
     pub enum Request {
         /// Open a document. Its raw OOXML bytes follow in the frame's binary payload.
@@ -274,7 +274,7 @@ define_type_tagged_enum! {
 define_type_tagged_enum! {
     ser = "engine",
     de = "host",
-    /// Responses sent from `opencode-office-engine` to desktop (`features/office`).
+    /// Responses sent from `arcnave-office-engine` to desktop (`features/office`).
     #[derive(Clone, Debug)]
     pub enum Response {
         /// Sent once immediately after startup so the host verifies protocol compatibility.

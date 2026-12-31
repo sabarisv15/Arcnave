@@ -6,14 +6,14 @@
 
 #![deny(unsafe_code)]
 
-/// Split-safe facade for `opencode_feature_session_menu::unread`.
+/// Split-safe facade for `arcnave_feature_session_menu::unread`.
 pub mod unread {
     #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
-    use opencode_feature_session_menu::unread::{ReadOp, StoreOp};
-    pub use opencode_feature_session_menu::unread::current_generation;
+    use arcnave_feature_session_menu::unread::{ReadOp, StoreOp};
+    pub use arcnave_feature_session_menu::unread::current_generation;
     #[cfg(feature = "perf-monitor")]
-    pub use opencode_feature_session_menu::unread::estimated_bytes;
-    use opencode_kit::servers::ServerKey;
+    pub use arcnave_feature_session_menu::unread::estimated_bytes;
+    use arcnave_kit::servers::ServerKey;
 
     use crate::App;
     #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
@@ -36,13 +36,13 @@ pub mod unread {
 
     pub fn poll(s: &mut App) -> bool {
         #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]
-        { opencode_feature_session_menu::unread::poll(s) }
+        { arcnave_feature_session_menu::unread::poll(s) }
         #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
         {
             let storage_ready = crate::storage::is_ready();
             let boot_readable = storage_ready || crate::storage::boot_packet().is_some();
             let mut generation = s.kernel.slots.get(&MENUS).unread_generation();
-            if !opencode_feature_session_menu::unread::poll_with(
+            if !arcnave_feature_session_menu::unread::poll_with(
                 &mut generation,
                 storage_ready,
                 boot_readable,
@@ -50,7 +50,7 @@ pub mod unread {
             ) {
                 return false;
             }
-            opencode_feature_session_menu::unread::set_generation(
+            arcnave_feature_session_menu::unread::set_generation(
                 s.kernel.slots.get_mut(&MENUS),
                 generation,
             );
@@ -60,24 +60,24 @@ pub mod unread {
 
     pub fn ready(s: &App) -> bool {
         #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]
-        { opencode_feature_session_menu::unread::ready(s) }
+        { arcnave_feature_session_menu::unread::ready(s) }
         #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
         { s.kernel.slots.get(&MENUS).unread_generation() != 0 }
     }
 
     pub fn manual(s: &App, server: &ServerKey, id: &str) -> bool {
         #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]
-        { opencode_feature_session_menu::unread::manual(s, server, id) }
+        { arcnave_feature_session_menu::unread::manual(s, server, id) }
         #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
         { unloaded::manual_unread(s, server, id) }
     }
 
     pub fn set(s: &mut App, server: &ServerKey, root: &str, on: bool) {
         #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]
-        { opencode_feature_session_menu::unread::set(s, server, root, on); }
+        { arcnave_feature_session_menu::unread::set(s, server, root, on); }
         #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
         {
-            opencode_feature_session_menu::unread::set_with(
+            arcnave_feature_session_menu::unread::set_with(
                 server,
                 root,
                 on,
@@ -88,12 +88,12 @@ pub mod unread {
 
     pub fn read(s: &mut App, id: &str) {
         #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]
-        { opencode_feature_session_menu::unread::read(s, id); }
+        { arcnave_feature_session_menu::unread::read(s, id); }
         #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
         {
             let root = App::root_of(s, id).to_owned();
             let server = crate::servers::runtime::active(s).clone();
-            opencode_feature_session_menu::unread::read_with(&server, &root, &mut |op| match op {
+            arcnave_feature_session_menu::unread::read_with(&server, &root, &mut |op| match op {
                 ReadOp::Store(store) => dispatch_store(s, store),
                 ReadOp::MarkViewed(root_id) => crate::session_viewed::mark(s, root_id),
             });
@@ -101,17 +101,17 @@ pub mod unread {
     }
 }
 
-/// Split-safe facade for `opencode_feature_session_menu::preferences`.
+/// Split-safe facade for `arcnave_feature_session_menu::preferences`.
 pub mod preferences {
     #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
-    use opencode_feature_session_menu::preferences::StoreOp;
+    use arcnave_feature_session_menu::preferences::StoreOp;
     #[cfg(feature = "perf-monitor")]
-    pub use opencode_feature_session_menu::preferences::estimated_bytes;
-    pub use opencode_feature_session_menu::preferences::{
+    pub use arcnave_feature_session_menu::preferences::estimated_bytes;
+    pub use arcnave_feature_session_menu::preferences::{
         Kind, current_generation, has_hidden, has_hidden_until_reply, hidden, hidden_at,
         hidden_until, muted, timed_hide_due,
     };
-    use opencode_kit::servers::ServerKey;
+    use arcnave_kit::servers::ServerKey;
 
     use crate::App;
     #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
@@ -132,13 +132,13 @@ pub mod preferences {
 
     pub fn poll(s: &mut App) -> bool {
         #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]
-        { opencode_feature_session_menu::preferences::poll(s) }
+        { arcnave_feature_session_menu::preferences::poll(s) }
         #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
         {
             let storage_ready = crate::storage::is_ready();
             let boot_readable = storage_ready || crate::storage::boot_packet().is_some();
             let mut generation = s.kernel.slots.get(&MENUS).preferences_generation();
-            if !opencode_feature_session_menu::preferences::poll_with(
+            if !arcnave_feature_session_menu::preferences::poll_with(
                 &mut generation,
                 storage_ready,
                 boot_readable,
@@ -146,7 +146,7 @@ pub mod preferences {
             ) {
                 return false;
             }
-            opencode_feature_session_menu::preferences::set_generation(
+            arcnave_feature_session_menu::preferences::set_generation(
                 s.kernel.slots.get_mut(&MENUS),
                 generation,
             );
@@ -156,17 +156,17 @@ pub mod preferences {
 
     pub fn silenced(s: &App, server: &ServerKey, id: &str) -> bool {
         #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]
-        { opencode_feature_session_menu::preferences::silenced(s, server, id) }
+        { arcnave_feature_session_menu::preferences::silenced(s, server, id) }
         #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
         { muted(server, id) || muted(server, App::root_of(s, id)) }
     }
 
     pub fn update(s: &mut App, kind: Kind, server: &ServerKey, id: &str, on: bool) {
         #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]
-        { opencode_feature_session_menu::preferences::update(s, kind, server, id, on); }
+        { arcnave_feature_session_menu::preferences::update(s, kind, server, id, on); }
         #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
         {
-            opencode_feature_session_menu::preferences::update_with(
+            arcnave_feature_session_menu::preferences::update_with(
                 kind,
                 server,
                 id,
@@ -178,10 +178,10 @@ pub mod preferences {
 
     pub fn hide_until_reply(s: &mut App, server: &ServerKey, id: &str, active_ms: i64) {
         #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]
-        { opencode_feature_session_menu::preferences::hide_until_reply(s, server, id, active_ms); }
+        { arcnave_feature_session_menu::preferences::hide_until_reply(s, server, id, active_ms); }
         #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
         {
-            opencode_feature_session_menu::preferences::hide_until_reply_with(
+            arcnave_feature_session_menu::preferences::hide_until_reply_with(
                 server,
                 id,
                 active_ms,
@@ -192,10 +192,10 @@ pub mod preferences {
 
     pub fn hide_until(s: &mut App, server: &ServerKey, id: &str, until_ms: i64) {
         #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]
-        { opencode_feature_session_menu::preferences::hide_until(s, server, id, until_ms); }
+        { arcnave_feature_session_menu::preferences::hide_until(s, server, id, until_ms); }
         #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
         {
-            opencode_feature_session_menu::preferences::hide_until_with(
+            arcnave_feature_session_menu::preferences::hide_until_with(
                 server,
                 id,
                 until_ms,
@@ -206,10 +206,10 @@ pub mod preferences {
 
     pub fn show_again(s: &mut App, server: &ServerKey, id: &str) {
         #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]
-        { opencode_feature_session_menu::preferences::show_again(s, server, id); }
+        { arcnave_feature_session_menu::preferences::show_again(s, server, id); }
         #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
         {
-            opencode_feature_session_menu::preferences::show_again_with(
+            arcnave_feature_session_menu::preferences::show_again_with(
                 server,
                 id,
                 &mut |op| dispatch_store(s, op),
@@ -219,10 +219,10 @@ pub mod preferences {
 
     pub fn show_expired(s: &mut App, now_ms: i64) -> bool {
         #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]
-        { opencode_feature_session_menu::preferences::show_expired(s, now_ms) }
+        { arcnave_feature_session_menu::preferences::show_expired(s, now_ms) }
         #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
         {
-            opencode_feature_session_menu::preferences::show_expired_with(
+            arcnave_feature_session_menu::preferences::show_expired_with(
                 now_ms,
                 &mut |op| dispatch_store(s, op),
             )
@@ -231,10 +231,10 @@ pub mod preferences {
 
     pub fn forget(s: &mut App, server: &ServerKey, id: &str) {
         #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]
-        { opencode_feature_session_menu::preferences::forget(s, server, id); }
+        { arcnave_feature_session_menu::preferences::forget(s, server, id); }
         #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
         {
-            opencode_feature_session_menu::preferences::forget_with(
+            arcnave_feature_session_menu::preferences::forget_with(
                 server,
                 id,
                 &mut |op| dispatch_store(s, op),
@@ -243,10 +243,10 @@ pub mod preferences {
     }
 }
 
-/// Split-safe facade for `opencode_feature_session_menu::copy`.
+/// Split-safe facade for `arcnave_feature_session_menu::copy`.
 pub mod copy {
-    use opencode_feature_session_menu::Line;
-    use opencode_kit::servers::ServerKey;
+    use arcnave_feature_session_menu::Line;
+    use arcnave_kit::servers::ServerKey;
 
     use crate::App;
 
@@ -255,25 +255,25 @@ pub mod copy {
     }
 }
 
-/// Split-safe facade for `opencode_feature_session_menu::export`: the two-item submenu is built
+/// Split-safe facade for `arcnave_feature_session_menu::export`: the two-item submenu is built
 /// locally so the export implementation (Markdown rendering and export I/O) stays behind the
 /// `session_menu` split chunk on split `wasm32`.
 pub mod export {
-    use opencode_feature_session_menu::Line;
-    use opencode_ui::popup::{self, Menu};
+    use arcnave_feature_session_menu::Line;
+    use arcnave_ui::popup::{self, Menu};
 
     pub fn submenu(enabled: bool) -> Line {
-        let sub = Menu::new(opencode_i18n::t!("common.export"))
+        let sub = Menu::new(arcnave_i18n::t!("common.export"))
             .min_width(164.0)
-            .item(popup::Item::new("export:json", opencode_i18n::t!("rune.session.exportJson")).enabled(enabled))
-            .item(popup::Item::new("export:markdown", opencode_i18n::t!("rune.session.exportMarkdown")).enabled(enabled));
-        Line::Sub { id: "export-menu".into(), title: opencode_i18n::t!("common.export").into(), enabled, menu: sub }
+            .item(popup::Item::new("export:json", arcnave_i18n::t!("rune.session.exportJson")).enabled(enabled))
+            .item(popup::Item::new("export:markdown", arcnave_i18n::t!("rune.session.exportMarkdown")).enabled(enabled));
+        Line::Sub { id: "export-menu".into(), title: arcnave_i18n::t!("common.export").into(), enabled, menu: sub }
     }
 }
 
-/// Split-safe facade for `opencode_feature_session_menu::generate_title`.
+/// Split-safe facade for `arcnave_feature_session_menu::generate_title`.
 pub mod generate_title {
-    use opencode_kit::servers::ServerKey;
+    use arcnave_kit::servers::ServerKey;
 
     use crate::App;
 
@@ -282,9 +282,9 @@ pub mod generate_title {
     }
 }
 
-/// Split-safe facade for `opencode_feature_session_menu::rename_dialog`.
+/// Split-safe facade for `arcnave_feature_session_menu::rename_dialog`.
 pub mod rename_dialog {
-    use opencode_feature_session_menu::Target;
+    use arcnave_feature_session_menu::Target;
 
     use crate::App;
 
@@ -293,11 +293,11 @@ pub mod rename_dialog {
     }
 }
 
-/// Split-safe facade for `opencode_feature_session_menu::view` (re-exported as `session_menu_view`).
+/// Split-safe facade for `arcnave_feature_session_menu::view` (re-exported as `session_menu_view`).
 pub mod view {
     #[cfg(all(not(target_arch = "wasm32"), feature = "stories"))]
-    use opencode_feature_session_menu::Line;
-    use opencode_feature_session_menu::Target;
+    use arcnave_feature_session_menu::Line;
+    use arcnave_feature_session_menu::Target;
     use rune::{El, TextStyle};
     use session_view::palette::Pal;
 

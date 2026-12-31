@@ -3,7 +3,7 @@
 
 use std::rc::Rc;
 
-use opencode_ui::virtual_key::format_u64;
+use arcnave_ui::virtual_key::format_u64;
 use rune::TextStyle;
 
 use super::cache::{
@@ -18,7 +18,7 @@ use crate::style::UI;
 /// `gap(4.0)` + arrow `ml(2.0)` + arrow `w(16.0)`.
 pub(super) const TRIGGER_CHEVRON_W: f32 = 22.0;
 
-// Compile-time constants independent of `opencode_ui::readability::stamp()` and `device_scale()`
+// Compile-time constants independent of `arcnave_ui::readability::stamp()` and `device_scale()`
 // (`rune::text::measure` shapes at fixed `scale = 1.0`), so `rune::text::metrics_stamp()` is the
 // sole font/metrics invalidation input for cached label widths (bypassed when `None`).
 const BADGE_PAD: f32 = 2.0 * crate::activity::BADGE_PX;

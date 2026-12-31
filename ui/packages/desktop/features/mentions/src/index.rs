@@ -12,9 +12,9 @@ use std::collections::HashSet;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::rc::Rc;
 
-use opencode_kit::servers::ServerKey;
-use opencode_search::case_fold::lower_query;
-use opencode_search::file_rank::file_tab_path;
+use arcnave_kit::servers::ServerKey;
+use arcnave_search::case_fold::lower_query;
+use arcnave_search::file_rank::file_tab_path;
 
 use crate::fuzzysort::{self, Target};
 use crate::{FILE_LIMIT, Item, Kind, MentionsHost, Reference, search};

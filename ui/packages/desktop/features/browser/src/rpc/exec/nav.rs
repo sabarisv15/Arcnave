@@ -8,7 +8,7 @@ use std::time::Duration;
 use browser_pane::PreviewSpec;
 use browser_pane::policy::local_file_path;
 use browser_pane::policy::preview::relative_to_root;
-use opencode_kit::browser_rpc::{Command, Outcome, Tab, failure_code};
+use arcnave_kit::browser_rpc::{Command, Outcome, Tab, failure_code};
 use rune::Tx;
 use rune::time::Instant;
 use serde_json::Value;
@@ -347,7 +347,7 @@ fn start_tabs_open(
 /// while the strip is on the page for another session of its family (the person reads the parent,
 /// or a sibling subagent): Desktop shows for the routed session only (`presentation.onScreen`,
 /// `packages/gui-plugins/src/browser/model.ts`), and the strip is the whole family's here.
-pub(super) fn shows_on_request(app: &dyn BrowserRpcHost, server: &opencode_kit::servers::ServerKey, sid: &str) -> bool {
+pub(super) fn shows_on_request(app: &dyn BrowserRpcHost, server: &arcnave_kit::servers::ServerKey, sid: &str) -> bool {
     *server == *app.active_server() && (app.routed_session().is_some_and(|(r, id)| r == server && id == sid) || !app.browser_panel_shows(server, sid))
 }
 
@@ -730,7 +730,7 @@ fn resolve_workspace_preview(
         rel_in_roots(&local)?
     } else {
         let clean = trimmed.split(['?', '#']).next().unwrap_or(trimmed);
-        if opencode_kit::path::is_absolute(clean) {
+        if arcnave_kit::path::is_absolute(clean) {
             rel_in_roots(&clean.replace('\\', "/"))?
         } else {
             clean.to_owned()

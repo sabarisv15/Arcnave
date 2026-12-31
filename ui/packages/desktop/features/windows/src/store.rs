@@ -6,13 +6,13 @@
 
 #![forbid(unsafe_code)]
 
-use opencode_kit::json::lenient::StrictIgnored;
+use arcnave_kit::json::lenient::StrictIgnored;
 use serde_json::Value;
 
 use super::host;
 
 #[cfg(not(target_arch = "wasm32"))]
-pub use opencode_storage::WindowFrame as Frame;
+pub use arcnave_storage::WindowFrame as Frame;
 
 /// The window ids saved at the last quit, in the order they opened; none when no list was
 /// ever saved (a fresh profile).
@@ -26,7 +26,7 @@ pub fn save_ids(ids: &[String]) {
 
 /// A new window's id (Desktop's `randomUUID`).
 pub fn new_id() -> String {
-    let id = opencode_kit::client::session_id();
+    let id = arcnave_kit::client::session_id();
     id.strip_prefix("ses_").unwrap_or(&id).to_owned()
 }
 
@@ -84,7 +84,7 @@ impl serde::Serialize for LiveTabClaim {
 
 #[cfg(target_arch = "wasm32")]
 fn read_live_tabs(live_key: &str, now: i64) -> std::collections::BTreeMap<String, LiveTabClaim> {
-    use opencode_kit::json::lenient::{KeyStr, StrictLenientI64, StrictLenientString, strict_map};
+    use arcnave_kit::json::lenient::{KeyStr, StrictLenientI64, StrictLenientString, strict_map};
     use std::collections::BTreeMap;
     struct ClaimEntry(Option<LiveTabClaim>);
     strict_map!('de, ClaimEntry, ClaimEntry(None), |map| {
@@ -180,7 +180,7 @@ impl serde::Serialize for HistoryItem {
 
 #[cfg(target_arch = "wasm32")]
 fn parse_web_tab_history(raw: &str) -> Vec<HistoryItem> {
-    use opencode_kit::json::lenient::{KeyStr, StrictLenientI64, StrictLenientString, strict_drain_seq};
+    use arcnave_kit::json::lenient::{KeyStr, StrictLenientI64, StrictLenientString, strict_drain_seq};
     use serde::de::{self, Deserialize, Deserializer, MapAccess, SeqAccess, Visitor};
     struct Entry(Option<HistoryItem>);
     impl<'de> Deserialize<'de> for Entry {
@@ -222,7 +222,7 @@ fn copy_window_rows(dst_id: &str, rows: std::collections::BTreeMap<String, std::
     if rows.is_empty() {
         return;
     }
-    let dst_ns = opencode_storage::window_namespace(dst_id);
+    let dst_ns = arcnave_storage::window_namespace(dst_id);
     for (k, v) in rows {
         host::storage_set(&dst_ns, &k, v.to_string());
     }
@@ -364,7 +364,7 @@ pub fn launch_ids() -> (Vec<String>, bool) {
             rune::marks::mark("window.adopted");
         }
         if !left.is_empty() {
-            super::reopen_impl::keep_orphans(left.into_iter().map(|(id, _)| id).collect(), opencode_platform::wall_ms());
+            super::reopen_impl::keep_orphans(left.into_iter().map(|(id, _)| id).collect(), arcnave_platform::wall_ms());
         }
     }
     if ids.is_empty() {
@@ -444,7 +444,7 @@ pub fn save(id: &str, key: &str, value: &Value) {
     if id.is_empty() {
         return;
     }
-    let ns = opencode_storage::window_namespace(id);
+    let ns = arcnave_storage::window_namespace(id);
     match value {
         Value::Null => host::storage_delete(&ns, key),
         v => host::storage_set_json_owned(&ns, key, v.clone()),
@@ -456,7 +456,7 @@ pub fn save_owned(id: &str, key: &str, value: Value) {
     if id.is_empty() {
         return;
     }
-    let ns = opencode_storage::window_namespace(id);
+    let ns = arcnave_storage::window_namespace(id);
     match value {
         Value::Null => host::storage_delete(&ns, key),
         v => host::storage_set_json_owned(&ns, key, v),
@@ -479,7 +479,7 @@ fn logical_frame_slot(id: &str) -> (String, &'static str) {
     if id == super::registry::SETTINGS_WINDOW_ID {
         ("opencode.settings".to_owned(), SETTINGS_LOGICAL_FRAME_KEY)
     } else {
-        (opencode_storage::window_namespace(id), LOGICAL_FRAME_KEY)
+        (arcnave_storage::window_namespace(id), LOGICAL_FRAME_KEY)
     }
 }
 
@@ -524,13 +524,13 @@ pub fn load_layout(id: &str) -> Option<rune::LayoutSeed> {
     if id.is_empty() || rune::env::var("OPENCODE_RUNE_LAYOUT_SEED").is_some_and(|v| v == "off") {
         return None;
     }
-    let raw = host::storage_text(&opencode_storage::window_namespace(id), LAYOUT)?;
+    let raw = host::storage_text(&arcnave_storage::window_namespace(id), LAYOUT)?;
     parse_layout_seed(&raw)
 }
 
 #[cfg(not(target_arch = "wasm32"))]
 fn parse_layout_seed(raw: &str) -> Option<rune::LayoutSeed> {
-    use opencode_kit::json::lenient::{
+    use arcnave_kit::json::lenient::{
         KeyStr, StrictLenientF64, lenient_arms, strict_drain_map, strict_drain_seq,
     };
     use serde::de::{self, Deserialize, Deserializer, MapAccess, SeqAccess, Visitor};
@@ -712,7 +712,7 @@ pub fn save_layout(id: &str, seed: &rune::LayoutSeed) {
         rects: &seed.rects,
     };
     if let Ok(text) = serde_json::to_string(&row) {
-        host::storage_set(&opencode_storage::window_namespace(id), LAYOUT, text);
+        host::storage_set(&arcnave_storage::window_namespace(id), LAYOUT, text);
     }
 }
 
@@ -741,7 +741,7 @@ pub fn load_appearance() -> Option<rune::Appearance> {
 
 #[cfg(target_os = "linux")]
 fn parse_appearance(raw: &str) -> Option<rune::Appearance> {
-    use opencode_kit::json::lenient::{KeyStr, StrictLenientBool, lenient_arms, strict_drain_seq};
+    use arcnave_kit::json::lenient::{KeyStr, StrictLenientBool, lenient_arms, strict_drain_seq};
     use serde::de::{Deserializer, MapAccess, SeqAccess, Visitor};
 
     struct RootV;

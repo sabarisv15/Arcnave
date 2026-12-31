@@ -4,7 +4,7 @@
 use std::rc::Rc;
 
 use base64::Engine as _;
-use opencode_kit::model::{ToolPayload, ToolStatus};
+use arcnave_kit::model::{ToolPayload, ToolStatus};
 use serde_json::{Map, Value, json};
 
 /// Protocol version OpenCode speaks to MCP App views (extension stable spec).
@@ -188,9 +188,9 @@ pub fn extract_views(name: &str, status: &ToolStatus, payload: &ToolPayload) -> 
         return Vec::new();
     }
     // `raw_metadata()` matches `ToolPayload::metadata()` for `mcpApp` and `toolCalls` while
-    // skipping re-attachment of spliced-out `output` / `opencode-kit.*` fields.
+    // skipping re-attachment of spliced-out `output` / `arcnave-kit.*` fields.
     let Ok(Value::Object(mut meta)) =
-        opencode_kit::json::from_str::<Value>(&payload.raw_metadata())
+        arcnave_kit::json::from_str::<Value>(&payload.raw_metadata())
     else {
         return Vec::new();
     };

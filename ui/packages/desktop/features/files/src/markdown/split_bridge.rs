@@ -2,9 +2,9 @@
 //! `workspace_markdown` WebAssembly chunk (`actions`, `blocks`, `cache`, `index`, `quote`,
 //! `render`, `tables`, `virtualize`, and `crate::frontmatter::split`).
 //!
-//! Compiled strictly under `target_arch = "wasm32"` because `opencode-feature-files` has no
+//! Compiled strictly under `target_arch = "wasm32"` because `arcnave-feature-files` has no
 //! `build.rs` check-cfg for split web builds. Native builds bypass this module completely.
-//! `opencode-desktop` calls [`install_for`] synchronously before Frame 0 on unsplit `wasm32`
+//! `arcnave-desktop` calls [`install_for`] synchronously before Frame 0 on unsplit `wasm32`
 //! builds and exclusively from its `workspace_markdown` split loader on split builds.
 
 #![forbid(unsafe_code)]
@@ -19,12 +19,12 @@ use std::ops::Range;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use opencode_code_view::CodeDocState;
-use opencode_i18n::t;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::{Elevate as _, Pal};
-use opencode_ui::style::{UI, UI_MED};
-use opencode_ui::virtual_key::with_stack_key_parts;
+use arcnave_code_view::CodeDocState;
+use arcnave_i18n::t;
+use arcnave_ui::focus::FocusExt;
+use arcnave_ui::palette::{Elevate as _, Pal};
+use arcnave_ui::style::{UI, UI_MED};
+use arcnave_ui::virtual_key::with_stack_key_parts;
 use rune::{El, Tracked, Tx, col, el, row, text};
 use rune_kit::Markdown;
 
@@ -57,7 +57,7 @@ pub type MarkdownFindFn =
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
 enum FindState { #[default] Idle, Requested, Ready, Failed { stale: bool } }
 
-/// Load lifecycle mirrored from `opencode-desktop`'s `workspace_markdown` split driver.
+/// Load lifecycle mirrored from `arcnave-desktop`'s `workspace_markdown` split driver.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum LoadState { #[default] Idle, Loading, Ready, Failed { stale: bool } }
 
@@ -520,7 +520,7 @@ pub(super) fn rendered<H: FilesHost + 'static>(s: &H, p: &Pal, args: RenderedCal
     let (state, width, page) = (LOAD_STATE.get(), s.files().read_width, args.page);
     let inputs = (
         p.theme, p.generation, p.dark,
-        opencode_i18n::locale().id(), opencode_i18n::direction() as u8,
+        arcnave_i18n::locale().id(), arcnave_i18n::direction() as u8,
         width, page, state,
     );
     with_stack_key_parts(&["md-split-", args.sid, ":", args.path], |key| {
@@ -589,7 +589,7 @@ mod cold {
     use std::ops::Range;
     use std::rc::Rc;
 
-    use opencode_ui::palette::Pal;
+    use arcnave_ui::palette::Pal;
     use rune::{El, Tx, col};
     use rune_kit::Markdown;
 

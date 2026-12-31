@@ -9,8 +9,8 @@
 
 use std::borrow::Cow;
 
-use opencode_kit::model::{Message, Notice, NoticeKind, Outcome, Part, ToolPayload, ToolStatus, Transcript};
-use opencode_ui::virtual_key::with_prefixed_key;
+use arcnave_kit::model::{Message, Notice, NoticeKind, Outcome, Part, ToolPayload, ToolStatus, Transcript};
+use arcnave_ui::virtual_key::with_prefixed_key;
 use rune::{El, Transition, col, el, row, text};
 
 use super::event_row::{self, Mark};
@@ -27,9 +27,9 @@ struct ScriptSummary {
 
 pub(crate) fn outcome_label(outcome: Outcome) -> String {
     match outcome {
-        Outcome::Error => opencode_i18n::t!("ui.sessionTimeline.notice.failed", actor = "Script"),
-        Outcome::Cancelled => opencode_i18n::t!("ui.sessionTimeline.notice.cancelled", actor = "Script"),
-        Outcome::Completed => opencode_i18n::t!("ui.sessionTimeline.notice.finished", actor = "Script"),
+        Outcome::Error => arcnave_i18n::t!("ui.sessionTimeline.notice.failed", actor = "Script"),
+        Outcome::Cancelled => arcnave_i18n::t!("ui.sessionTimeline.notice.cancelled", actor = "Script"),
+        Outcome::Completed => arcnave_i18n::t!("ui.sessionTimeline.notice.finished", actor = "Script"),
     }
 }
 
@@ -104,7 +104,7 @@ fn with_script_call<R>(
 }
 
 mod ops {
-    use opencode_kit::model::{Inbox, Transcript};
+    use arcnave_kit::model::{Inbox, Transcript};
 
     use crate::TimelineHost;
 
@@ -280,7 +280,7 @@ pub(super) fn disclosure_arrow(p: &Pal, open: bool, h: f32) -> El {
 fn disclosure_arrow_slot(p: &Pal, open: bool, expandable: bool, h: f32) -> El {
     let a = disclosure_arrow(p, open, h)
         .opacity(if expandable { 1.0 } else { 0.0 })
-        .opacity_motion(opencode_ui::roll::SLIDE);
+        .opacity_motion(arcnave_ui::roll::SLIDE);
     if expandable { a } else { a.inert().a11y_hidden() }
 }
 
@@ -381,7 +381,7 @@ fn build_notice_head(
                 (command_line(p, c, expandable, UI), words)
             } else {
                 let fallback = if pres.inline_verb.is_some() || pres.right_word.is_some() {
-                    opencode_i18n::t!("ui.timeline.script.title")
+                    arcnave_i18n::t!("ui.timeline.script.title")
                 } else {
                     full_label.as_str()
                 };

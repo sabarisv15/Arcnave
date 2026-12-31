@@ -2,11 +2,11 @@
 
 use std::cell::Cell;
 
-use opencode_kit::async_task::AsyncLatest;
-use opencode_kit::client::Server;
-use opencode_kit::servers::ServerKey;
-use opencode_search::case_fold::LowerQuery;
-use opencode_search::query::percent_encode;
+use arcnave_kit::async_task::AsyncLatest;
+use arcnave_kit::client::Server;
+use arcnave_kit::servers::ServerKey;
+use arcnave_search::case_fold::LowerQuery;
+use arcnave_search::query::percent_encode;
 use rune::{Tx, WakeKey, Waker};
 
 use crate::list::upsert_sessions;
@@ -352,7 +352,7 @@ fn run_search(host: &mut dyn MentionsHost, effects: &mut dyn Iterator<Item = sea
                     }
                     search::FileRoot::Workspace => {
                         host.mentions_mut().files_fetch.request(query, move |query| async move {
-                            let found = opencode_kit::servers::fs::find_paths(&server, &directory, &query, false, None).await.ok();
+                            let found = arcnave_kit::servers::fs::find_paths(&server, &directory, &query, false, None).await.ok();
                             (server_key, directory, attempt, found)
                         });
                     }
@@ -608,7 +608,7 @@ pub fn poll(host: &mut dyn MentionsHost, tx: &mut Tx) -> bool {
                 if let Some(list) = list
                     && matches!(&m.search, search::Search::Active { sessions: search::Sessions::Loading { attempt: current, .. }, .. } if *current == attempt)
                 {
-                    let fresh_ids: std::collections::HashSet<opencode_kit::model::SharedStr> =
+                    let fresh_ids: std::collections::HashSet<arcnave_kit::model::SharedStr> =
                         list.iter().map(|s| s.id.clone()).collect();
                     let target = sessions_target.unwrap_or_else(|| active_server.clone());
                     let found = &mut m.by_server.entry(target).or_default().found;
@@ -643,7 +643,7 @@ pub fn poll(host: &mut dyn MentionsHost, tx: &mut Tx) -> bool {
 /// POSIX filenames containing `\` are never split or collapsed as path separators.
 fn resolve_listed_path(base: &str, raw: &str, windows: bool) -> String {
     if windows {
-        return opencode_kit::servers::fs::absolute_path(raw, base);
+        return arcnave_kit::servers::fs::absolute_path(raw, base);
     }
     let mut stack: Vec<&str> = Vec::new();
     if !raw.starts_with('/') {
@@ -688,8 +688,8 @@ fn direct_reference_child<'a>(
 ) -> Option<(&'a str, &'a str)> {
     let (direct, rel) = if windows {
         (
-            opencode_kit::path::strip_dir(absolute, current_dir)?,
-            opencode_kit::path::strip_dir(absolute, reference_path)?,
+            arcnave_kit::path::strip_dir(absolute, current_dir)?,
+            arcnave_kit::path::strip_dir(absolute, reference_path)?,
         )
     } else {
         (strip_posix_dir(absolute, current_dir)?, strip_posix_dir(absolute, reference_path)?)
@@ -719,8 +719,8 @@ async fn list_reference_entries(
     sub: &str,
 ) -> Option<Vec<String>> {
     let (raw_subdir, leaf) = sub.rsplit_once('/').unwrap_or(("", sub));
-    let windows = opencode_kit::path::windows(reference_path);
-    let is_abs = if windows { opencode_kit::path::is_absolute(raw_subdir) } else { raw_subdir.starts_with('/') };
+    let windows = arcnave_kit::path::windows(reference_path);
+    let is_abs = if windows { arcnave_kit::path::is_absolute(raw_subdir) } else { raw_subdir.starts_with('/') };
     let escaped = if windows {
         raw_subdir.split(['/', '\\']).any(|seg| seg == "..")
     } else {
@@ -736,7 +736,7 @@ async fn list_reference_entries(
     };
 
     let mut current_dir = reference_path.to_owned();
-    let mut entries = opencode_kit::servers::fs::list_entries(server, directory, &current_dir).await.ok()??;
+    let mut entries = arcnave_kit::servers::fs::list_entries(server, directory, &current_dir).await.ok()??;
 
     for segment in &segments {
         let next = entries.iter().find_map(|(raw, is_dir)| {
@@ -751,7 +751,7 @@ async fn list_reference_entries(
             return Some(Vec::new());
         };
         current_dir = next_dir;
-        entries = match opencode_kit::servers::fs::list_entries(server, directory, &current_dir).await {
+        entries = match arcnave_kit::servers::fs::list_entries(server, directory, &current_dir).await {
             Ok(Some(listed)) => listed,
             _ => return Some(Vec::new()),
         };

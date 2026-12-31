@@ -15,9 +15,9 @@ use std::cell::Cell;
 use std::collections::HashSet;
 use std::sync::Arc;
 
-use opencode_kernel::Slot;
-use opencode_kit::client_mcp::McpCall;
-use opencode_plugin_runtime::machines::LiveVm;
+use arcnave_kernel::Slot;
+use arcnave_kit::client_mcp::McpCall;
+use arcnave_plugin_runtime::machines::LiveVm;
 use rune::lazy::LazyError;
 use rune::split::{SplitError, SplitSlot, slot};
 use rune::{Cx, El, KeyEvent, Tx, Waker};
@@ -109,7 +109,7 @@ pub(crate) struct PollVmsArgs {
     pub(crate) proc_limit: Option<usize>,
     pub(crate) events: Vec<(String, String, Arc<serde_json::Value>)>,
     pub(crate) video_changes: Vec<(String, u32)>,
-    pub(crate) audio_levels: Vec<opencode_plugin_runtime::audio::CaptureLevel>,
+    pub(crate) audio_levels: Vec<arcnave_plugin_runtime::audio::CaptureLevel>,
     pub(crate) embed_messages: Vec<(std::rc::Rc<str>, Option<u64>, String, Data)>,
 }
 
@@ -137,8 +137,8 @@ pub(crate) struct EngineSplit {
 impl Default for EngineSplit {
     fn default() -> Self {
         #[cfg(all(target_arch = "wasm32", not(rune_wasm_split)))]
-        opencode_plugin_runtime::icons::register_theme_icon_lookup(
-            opencode_plugin_runtime::icons::lookup_all_theme_icons,
+        arcnave_plugin_runtime::icons::register_theme_icon_lookup(
+            arcnave_plugin_runtime::icons::lookup_all_theme_icons,
         );
         Self {
             slot: slot(load_psychoscript_engine),
@@ -201,7 +201,7 @@ pub(crate) struct PsychoscriptEngine {
     pub(crate) stop_vm: fn(&mut App, usize, Box<dyn LiveVm>, bool),
     pub(crate) reload_plugin: fn(&mut App, usize, Option<Box<dyn Any>>),
     #[cfg(not(target_arch = "wasm32"))]
-    pub(crate) dispose_window_vm: fn(&mut App, usize, opencode_plugin_spec::DisposeReason),
+    pub(crate) dispose_window_vm: fn(&mut App, usize, arcnave_plugin_spec::DisposeReason),
     pub(crate) stop_app_half: fn(&str),
     #[cfg(not(target_arch = "wasm32"))]
     pub(crate) app_half_before_quit: fn(Option<&App>),
@@ -215,7 +215,7 @@ pub(crate) struct PsychoscriptEngine {
     pub(crate) fire_named: fn(&App, usize, &str, Data) -> bool,
     pub(crate) sync_editor_watches: fn(&App, usize, usize),
     pub(crate) eval_fn: fn(&dyn LiveVm, &JsFn, &[Data]) -> Option<Data>,
-    pub(crate) eval_composer_pill: fn(&dyn LiveVm, &JsFn, &str, &str, bool) -> Option<(opencode_plugin_spec::ComposerPillView, Vec<Option<JsFn>>)>,
+    pub(crate) eval_composer_pill: fn(&dyn LiveVm, &JsFn, &str, &str, bool) -> Option<(arcnave_plugin_spec::ComposerPillView, Vec<Option<JsFn>>)>,
     pub(crate) spawn_fn: fn(&dyn LiveVm, &JsFn, &[Data], Option<&mut Tx>),
     pub(crate) run_command_fn: fn(&mut App, usize, &JsFn, Option<&str>, &mut Tx) -> bool,
     #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
@@ -235,7 +235,7 @@ pub(crate) struct PsychoscriptEngine {
     pub(crate) markdown_code_block_in: MarkdownCodeBlockFn,
     pub(crate) window_overlay_slots: fn(&App, &Pal, [f32; 2]) -> Vec<El>,
     pub(crate) popover_view: fn(&App, &Pal) -> Vec<El>,
-    pub(crate) dialog_view_in: fn(&App, &Pal, &Cx<App>, opencode_plugin_spec::DialogLayer) -> Vec<El>,
+    pub(crate) dialog_view_in: fn(&App, &Pal, &Cx<App>, arcnave_plugin_spec::DialogLayer) -> Vec<El>,
     pub(crate) tooltip_overlay: fn(&App, &Pal) -> Vec<El>,
     pub(crate) tooltip_on_key: fn(&mut App, &KeyEvent, &mut Tx) -> bool,
     pub(crate) tooltip_poll: fn(&mut App, &mut Tx) -> bool,
@@ -262,7 +262,7 @@ pub(crate) struct PsychoscriptEngine {
     pub(crate) dormant_poll_active_sleep: fn(&mut App, &Tx) -> bool,
     #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
     pub(crate) dormant_build_started_record:
-        fn(&App, usize) -> Option<(String, opencode_plugin_runtime::dormant::Record)>,
+        fn(&App, usize) -> Option<(String, arcnave_plugin_runtime::dormant::Record)>,
     #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
     pub(crate) dormant_write_records: fn(String, bool),
     #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
@@ -275,10 +275,10 @@ pub(crate) struct PsychoscriptEngine {
     pub(crate) dormant_has_visible_titlebar_item: fn(&App, usize, &str) -> bool,
     #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
     pub(crate) dormant_has_visible_composer_pill:
-        fn(&App, usize, &str, &str, &opencode_plugin_runtime::dormant::Record) -> bool,
+        fn(&App, usize, &str, &str, &arcnave_plugin_runtime::dormant::Record) -> bool,
     #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
     pub(crate) dormant_app_half_entries:
-        fn(&App, &str) -> Vec<opencode_feature_plugin_dormancy::dormant::host::AppHalfFlags>,
+        fn(&App, &str) -> Vec<arcnave_feature_plugin_dormancy::dormant::host::AppHalfFlags>,
     #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
     pub(crate) dormant_evict_app_half_compiled: fn(&dyn Fn(&str) -> bool) -> usize,
     #[cfg(feature = "perf-monitor")]
@@ -355,7 +355,7 @@ pub(crate) async fn load_psychoscript_engine() -> PsychoscriptEngine {
         console_eval: console::eval_impl,
         i18n_clear_vm: |vm| {
             if let Some(s) = as_script(vm) {
-                opencode_plugin_runtime::i18n::clear_vm(s);
+                arcnave_plugin_runtime::i18n::clear_vm(s);
             }
         },
         collect_garbage: memory::collect_garbage_impl,
@@ -399,7 +399,7 @@ pub(crate) async fn load_psychoscript_engine() -> PsychoscriptEngine {
         #[cfg(feature = "perf-monitor")]
         boot_image_bytes: rune_psychoscript::boot_image_retained_bytes_dedup,
         #[cfg(feature = "perf-monitor")]
-        compiled_chunks_bytes: opencode_plugin_runtime::chunk::estimated_bytes_dedup,
+        compiled_chunks_bytes: arcnave_plugin_runtime::chunk::estimated_bytes_dedup,
         #[cfg(feature = "perf-monitor")]
         key_pool_bytes: rune_psychoscript::key_pool_retained_bytes,
         #[cfg(not(target_arch = "wasm32"))]

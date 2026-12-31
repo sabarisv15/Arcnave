@@ -9,10 +9,10 @@ use std::hash::{Hash, Hasher};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
-use opencode_kit::client_mcp::{McpCall, McpTool};
-use opencode_plugin_runtime::contribs::Contrib;
-use opencode_plugin_spec::McpToolSpec;
-use opencode_ui::virtual_key::with_prefixed_key;
+use arcnave_kit::client_mcp::{McpCall, McpTool};
+use arcnave_plugin_runtime::contribs::Contrib;
+use arcnave_plugin_spec::McpToolSpec;
+use arcnave_ui::virtual_key::with_prefixed_key;
 use rune::{El, Tx, icon, row};
 use rustc_hash::FxHasher;
 
@@ -68,15 +68,15 @@ fn ensure_theme_resolver(_theme_n: usize) -> bool {
 #[cfg(all(target_arch = "wasm32", not(rune_wasm_split)))]
 fn ensure_theme_resolver(theme_n: usize) -> bool {
     if theme_n > 0 {
-        opencode_plugin_runtime::theme::install_resolve_hook();
+        arcnave_plugin_runtime::theme::install_resolve_hook();
     }
     true
 }
 
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
 fn ensure_theme_resolver(theme_n: usize) -> bool {
-    if theme_n > 0 && !opencode_plugin_runtime::theme::is_resolve_ready() {
-        opencode_ui::themes::request_chunk();
+    if theme_n > 0 && !arcnave_plugin_runtime::theme::is_resolve_ready() {
+        arcnave_ui::themes::request_chunk();
         return false;
     }
     true
@@ -173,12 +173,12 @@ pub fn sync(app: &App) {
         for (_, p) in plugins.listed() {
             for c in &p.half.contribs.borrow().themes {
                 let id = format!("{}:{}", p.manifest.id, c.spec.id);
-                let light = opencode_plugin_runtime::theme::resolve_theme_variant(&c.spec.light, false);
-                let dark = opencode_plugin_runtime::theme::resolve_theme_variant(&c.spec.dark, true);
+                let light = arcnave_plugin_runtime::theme::resolve_theme_variant(&c.spec.light, false);
+                let dark = arcnave_plugin_runtime::theme::resolve_theme_variant(&c.spec.dark, true);
                 plugin_themes.push((id, c.spec.name.clone(), [light, dark]));
             }
         }
-        opencode_ui::themes::sync_plugin_themes(plugin_themes);
+        arcnave_ui::themes::sync_plugin_themes(plugin_themes);
         LAST_THEMES_FP.set(Some(theme_fp));
     }
     if LAST_MCP_TOOLS_FP.get() != Some(mcp_fp) {

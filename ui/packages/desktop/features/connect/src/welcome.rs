@@ -1,6 +1,6 @@
 //! ChatGPT plan welcome dialog — removed in offline-first ArcNave.
 
-use opencode_ui::palette::Pal;
+use arcnave_ui::palette::Pal;
 use rune::{Cx, El, KeyEvent, Tx};
 
 use crate::ConnectHost;

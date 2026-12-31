@@ -211,7 +211,7 @@ fn cached_panel_width(slot: usize, locale: &'static str, rev: u64, measure: impl
     let key = (stamp, locale, rev);
     if let Some(w) = PANEL_TIME_W.try_with(Cell::get).ok().flatten().and_then(|(k, ws)| if k == key { ws[slot] } else { None }) { return w; }
     let w = measure();
-    if !w.is_nan() && rune::text::metrics_stamp() == Some(stamp) && opencode_i18n::locale().id() == locale && opencode_i18n::I18N.locale_revision() == rev {
+    if !w.is_nan() && rune::text::metrics_stamp() == Some(stamp) && arcnave_i18n::locale().id() == locale && arcnave_i18n::I18N.locale_revision() == rev {
         PANEL_TIME_W.try_with(|c| {
             let mut ws = match c.get() { Some((k, prev)) if k == key => prev, _ => [None; TIME_MASKS.len() + 1] };
             ws[slot] = Some(w);
@@ -222,13 +222,13 @@ fn cached_panel_width(slot: usize, locale: &'static str, rev: u64, measure: impl
 }
 
 fn time_mask_w(idx: usize) -> f32 {
-    let (locale, rev) = (opencode_i18n::locale().id(), opencode_i18n::I18N.locale_revision());
+    let (locale, rev) = (arcnave_i18n::locale().id(), arcnave_i18n::I18N.locale_revision());
     cached_panel_width(idx, locale, rev, || rune::text::measure(TIME_MASKS[idx], &[], ELAPSED, None).0).ceil()
 }
 
 /// The Stop pill's width: its widest word, "Stop?", 6 in each side (at least the 20 pt loader).
 fn stop_w() -> f32 {
-    let (locale, rev, stop) = (opencode_i18n::locale().id(), opencode_i18n::I18N.locale_revision(), opencode_i18n::t!("session.activity.shell.stop"));
+    let (locale, rev, stop) = (arcnave_i18n::locale().id(), arcnave_i18n::I18N.locale_revision(), arcnave_i18n::t!("session.activity.shell.stop"));
     let raw = cached_panel_width(TIME_MASKS.len(), locale, rev, || with_prefixed_key(stop, "?", |w| rune::text::measure(w, &[], STOP, None).0));
     (raw + 12.0).ceil().max(20.0)
 }
@@ -393,12 +393,12 @@ fn panel_inner(host: &dyn SubagentsHost, p: &Pal, id: &str, ops: &dyn ShellPanel
             started: sc.started,
             completed,
             body: (!body.trim().is_empty()).then_some(body),
-            empty_label: opencode_i18n::t!("ui.tool.execute.running"),
+            empty_label: arcnave_i18n::t!("ui.tool.execute.running"),
         };
         let scroller_key = ["script-output-", id, "-", sc.id.as_str()].concat();
         let (header, output_box, output_inner) = build_detail_sections(host, p, content, back, status, 0.0);
         let output = ops.scroll_output(scroller_key, p, output_box, output_inner, false);
-        let label = opencode_i18n::t!("ui.timeline.script.title");
+        let label = arcnave_i18n::t!("ui.timeline.script.title");
         return Some(ops.swallow_press(build_panel_frame(host.knobs(), p, id, label, header, output)));
     }
     let (sh, phase, read, back_lit) = host.shells().activity.shown()?;
@@ -418,7 +418,7 @@ fn panel_inner(host: &dyn SubagentsHost, p: &Pal, id: &str, ops: &dyn ShellPanel
     let header = col().w_full().child(header).child(command);
     // `session-activity-shell-output`: a plain `overflow-y: auto` box's bar (`activity-chips.css:207-212`).
     let output = ops.scroll_output(["shell-output-", id].concat(), p, output_box, output_inner, true);
-    let label = opencode_i18n::t!("session.activity.section.shells");
+    let label = arcnave_i18n::t!("session.activity.section.shells");
     Some(ops.swallow_press(build_panel_frame(host.knobs(), p, id, label, header, output)))
 }
 
@@ -483,11 +483,11 @@ pub fn one_line(command: &str) -> String {
 /// "Stop?" that a second press confirms. While the stop is out, the loader.
 fn build_stop_button_shell(p: &Pal, kind: Kind, stopping: bool, armed: bool) -> El {
     let label = match kind {
-        Kind::Subagent => opencode_i18n::t!("session.running.stop.subagent"),
-        Kind::Script => opencode_i18n::t!("session.running.stop.script"),
-        Kind::Image => opencode_i18n::t!("session.running.stop.image"),
-        Kind::Video => opencode_i18n::t!("session.running.stop.video"),
-        Kind::Shell => opencode_i18n::t!("session.running.stop.shell"),
+        Kind::Subagent => arcnave_i18n::t!("session.running.stop.subagent"),
+        Kind::Script => arcnave_i18n::t!("session.running.stop.script"),
+        Kind::Image => arcnave_i18n::t!("session.running.stop.image"),
+        Kind::Video => arcnave_i18n::t!("session.running.stop.video"),
+        Kind::Shell => arcnave_i18n::t!("session.running.stop.shell"),
     };
     // Do not set `hover_alone()`: `build_end_layout` reveals this button via the row's
     // `group_opacity(0.0, 1.0)`, so shadowing the row's hover would hide the button as soon as
@@ -496,7 +496,7 @@ fn build_stop_button_shell(p: &Pal, kind: Kind, stopping: bool, armed: bool) -> 
     if stopping {
         return b.w(20.0).child(rune_kit::Loader::new().essential(true).size(14.0).build(&kit(p))).disabled(true).busy(true);
     }
-    let word = opencode_i18n::t!("session.activity.shell.stop");
+    let word = arcnave_i18n::t!("session.activity.shell.stop");
     let (word_el, ink, fill, hover) = if armed {
         (with_prefixed_key(word, "?", |w| text(w).key("stop-word")), p.danger, p.danger.alpha(0.14), p.danger.alpha(0.2))
     } else {
@@ -545,7 +545,7 @@ fn build_back_button_shell(p: &Pal, back_lit: bool) -> El {
     row()
         .key("back")
         .role("button")
-        .label_static(opencode_i18n::t!("session.activity.shell.back"))
+        .label_static(arcnave_i18n::t!("session.activity.shell.back"))
         .size(28.0, 28.0)
         .center()
         .radius(ROW_RADIUS)
@@ -559,25 +559,25 @@ fn build_back_button_shell(p: &Pal, back_lit: bool) -> El {
 
 fn build_ended_status(p: &Pal, e: End) -> El {
     let (words, failed) = match (e.status, e.exit) {
-        (EndStatus::Timeout, _) => (opencode_i18n::t!("session.activity.shell.timeout").to_owned(), true),
-        (EndStatus::Killed, _) => (opencode_i18n::t!("session.activity.shell.killed").to_owned(), false),
-        (EndStatus::Exited, None) => (opencode_i18n::t!("session.activity.shell.exited").to_owned(), false),
-        (EndStatus::Exited, Some(code)) => (opencode_i18n::t!("session.activity.shell.exitCode", code = code.to_string()).to_string(), code != 0),
+        (EndStatus::Timeout, _) => (arcnave_i18n::t!("session.activity.shell.timeout").to_owned(), true),
+        (EndStatus::Killed, _) => (arcnave_i18n::t!("session.activity.shell.killed").to_owned(), false),
+        (EndStatus::Exited, None) => (arcnave_i18n::t!("session.activity.shell.exited").to_owned(), false),
+        (EndStatus::Exited, Some(code)) => (arcnave_i18n::t!("session.activity.shell.exitCode", code = code.to_string()).to_string(), code != 0),
     };
     text(words).key("status").role("status").font(UI).color(if failed { p.danger } else { p.muted }).px(6.0)
 }
 
 fn build_script_ended_status(p: &Pal, e: ScriptEnd) -> El {
     let (words, failed) = match e.status {
-        ScriptEndStatus::Completed => (opencode_i18n::t!("ui.tool.execute.completed"), false),
-        ScriptEndStatus::Stopped => (opencode_i18n::t!("session.activity.shell.killed"), false),
-        ScriptEndStatus::Failed => (opencode_i18n::t!("session.child.status.failed"), true),
+        ScriptEndStatus::Completed => (arcnave_i18n::t!("ui.tool.execute.completed"), false),
+        ScriptEndStatus::Stopped => (arcnave_i18n::t!("session.activity.shell.killed"), false),
+        ScriptEndStatus::Failed => (arcnave_i18n::t!("session.child.status.failed"), true),
     };
     text(words).key("status").role("status").font(UI).color(if failed { p.danger } else { p.muted }).px(6.0)
 }
 
 fn build_panel_stop_shell(p: &Pal, stopping: bool, disabled: bool) -> El {
-    let words = if stopping { opencode_i18n::t!("session.activity.shell.stopping") } else { opencode_i18n::t!("session.activity.shell.stop") };
+    let words = if stopping { arcnave_i18n::t!("session.activity.shell.stopping") } else { arcnave_i18n::t!("session.activity.shell.stop") };
     let stop = row()
         .key("shell-stop")
         .role("button")
@@ -624,7 +624,7 @@ fn command_version(host_type: TypeId, p: &Pal, id: &str, locale: (&'static str, 
     let mut h = DefaultHasher::new();
     (host_type, p.theme, p.generation, p.dark, p.forced, p.readable, color_bits(p.text), color_bits(p.border_muted), color_bits(p.q.border_strong)).hash(&mut h);
     (session_view::themes::raised_contrast(), rune::theme::blends_srgb(), f32_bits(session_view::scroller::device_scale()), rune::system_scroller_jumps()).hash(&mut h);
-    (locale, opencode_i18n::direction() as u8, key, height_bits, id).hash(&mut h);
+    (locale, arcnave_i18n::direction() as u8, key, height_bits, id).hash(&mut h);
     h.finish()
 }
 
@@ -632,7 +632,7 @@ fn command_version(host_type: TypeId, p: &Pal, id: &str, locale: (&'static str, 
 /// and scroll from the top, independently of the output following its tail.
 /// Keep the gutter outside the text so reaching the fourth line doesn't rewrap the first three.
 fn command_view<H: 'static>(p: &Pal, sh: &Shell) -> (El, f32) {
-    let (width, locale) = (code_width(), (opencode_i18n::locale().id(), opencode_i18n::I18N.locale_revision()));
+    let (width, locale) = (code_width(), (arcnave_i18n::locale().id(), arcnave_i18n::I18N.locale_revision()));
     let build = |height: f32| {
         let command = text(sh.command.clone()).key("command").dir(rune::Direction::Ltr).font(COMMAND).color(p.text).wrap_anywhere().w_full();
         let viewport = col().w_full().h(height).instant_changes();
@@ -653,7 +653,7 @@ fn command_view<H: 'static>(p: &Pal, sh: &Shell) -> (El, f32) {
 
 fn shell_content(sh: &Shell, phase: Phase, read: &tail::Text) -> DetailContent<'static> {
     let completed = match phase { Phase::Ended(e) => Some(e.completed), _ => None };
-    DetailContent { title: opencode_i18n::t!("ui.tool.shell"), started: sh.started, completed, body: tail_output(&read.output), empty_label: opencode_i18n::t!("session.activity.shell.empty") }
+    DetailContent { title: arcnave_i18n::t!("ui.tool.shell"), started: sh.started, completed, body: tail_output(&read.output), empty_label: arcnave_i18n::t!("session.activity.shell.empty") }
 }
 
 fn build_detail_sections(host: &dyn SubagentsHost, p: &Pal, content: DetailContent<'_>, back: El, status: El, command_h: f32) -> (El, El, El) {

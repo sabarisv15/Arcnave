@@ -14,13 +14,13 @@ use crate::palette::{Elevate as _, Pal};
 use crate::user_parts::composer_pill_style;
 
 fn prompt_enter_key_hint() -> rune::EnterKeyHint {
-    if opencode_ui::style::touch_controls() {
+    if arcnave_ui::style::touch_controls() {
         return rune::EnterKeyHint::Enter;
     }
     let enter = rune::KeyEvent { key: rune::Key::Enter, mods: rune::Mods::default() };
-    let submits = opencode_ui::keymap::Bind::PROMPT
+    let submits = arcnave_ui::keymap::Bind::PROMPT
         .into_iter()
-        .any(|b| b != opencode_ui::keymap::Bind::Newline && b.keybind().matches(&enter));
+        .any(|b| b != arcnave_ui::keymap::Bind::Newline && b.keybind().matches(&enter));
     if submits { rune::EnterKeyHint::Send } else { rune::EnterKeyHint::Enter }
 }
 
@@ -83,9 +83,9 @@ fn submit_button_face(p: &Pal, stop: bool, shell: bool, live: bool) -> El {
         (false, false) => icon(&ic::ARROW_UP, 16.0).key("send-glyph"),
     };
     let label = if stop {
-        opencode_i18n::t!("ui.promptInput.stop")
+        arcnave_i18n::t!("ui.promptInput.stop")
     } else {
-        opencode_i18n::t!("ui.promptInput.send")
+        arcnave_i18n::t!("ui.promptInput.send")
     };
     let b = submit_button(p, live).label_static(label).child(
         glyph
@@ -97,7 +97,7 @@ fn submit_button_face(p: &Pal, stop: bool, shell: bool, live: bool) -> El {
     if live {
         let mut b = if shell { b.tab_index(-1) } else { b }.help(label);
         if !stop {
-            let keys = opencode_ui::keymap::Bind::Submit.keycaps();
+            let keys = arcnave_ui::keymap::Bind::Submit.keycaps();
             if !keys.is_empty() {
                 b = b.help_keys(keys);
             }
@@ -131,7 +131,7 @@ fn composer_box_shell(p: &Pal, spec: ComposerBoxSpec<'_>) -> El {
         .key(key)
         // Named via zero-alloc `label_static` so ARIA and Windows UIA expose this as a Form landmark.
         .role("form")
-        .label_static(opencode_i18n::t!("ui.promptInput.label"))
+        .label_static(arcnave_i18n::t!("ui.promptInput.label"))
         .w_full()
         .max_w(crate::style::dock_w())
         .min_h(if spec.docked && spec.shell {
@@ -153,7 +153,7 @@ fn composer_box_shell(p: &Pal, spec: ComposerBoxSpec<'_>) -> El {
             .matched(f.to_owned())
             .matched_crop()
             .matched_in_place()
-            .matched_motion(opencode_ui::roll::SLIDE),
+            .matched_motion(arcnave_ui::roll::SLIDE),
         None => box_el,
     };
     match spec.held {
@@ -200,7 +200,7 @@ struct PromptFieldSpec<'a> {
 fn prompt_field_face(p: &Pal, spec: PromptFieldSpec<'_>) -> El {
     let mut prompt = prompt_dir(crate::style::field(spec.edit, spec.prompt_font), spec.shell)
         .key("prompt")
-        .label_static(opencode_i18n::t!("ui.promptInput.label"))
+        .label_static(arcnave_i18n::t!("ui.promptInput.label"))
         .landmark_entry();
     if spec.assistive {
         if !spec.shell && let Some(listbox) = spec.active_popup {
@@ -318,7 +318,7 @@ fn editor_frame(
             .matched(format!("{f}/editor"))
             .matched_crop()
             .matched_in_place()
-            .matched_motion(opencode_ui::roll::SLIDE),
+            .matched_motion(arcnave_ui::roll::SLIDE),
         None => editor,
     }
 }
@@ -337,7 +337,7 @@ fn toolbar_frame(follow_up: bool,
             Some(f) => s
                 .matched(format!("{f}/submit"))
                 .matched_in_place()
-                .matched_motion(opencode_ui::roll::SLIDE),
+                .matched_motion(arcnave_ui::roll::SLIDE),
             None => s,
         }
     });
@@ -354,7 +354,7 @@ fn toolbar_frame(follow_up: bool,
                 .matched(format!("{f}/trailing"))
                 .matched_crop()
                 .matched_in_place()
-                .matched_motion(opencode_ui::roll::SLIDE),
+                .matched_motion(arcnave_ui::roll::SLIDE),
             None => cluster,
         }
     });
@@ -376,7 +376,7 @@ fn toolbar_frame(follow_up: bool,
             .matched(format!("{f}/toolbar"))
             .matched_crop()
             .matched_in_place()
-            .matched_motion(opencode_ui::roll::SLIDE),
+            .matched_motion(arcnave_ui::roll::SLIDE),
         None => bar,
     }
 }
@@ -423,7 +423,7 @@ pub fn request_dock<S: ComposerHost>(s: &S, p: &Pal) -> Option<El> {
     let box_el = col()
         .key("composer")
         .role("form")
-        .label_static(opencode_i18n::t!("ui.promptInput.label"))
+        .label_static(arcnave_i18n::t!("ui.promptInput.label"))
         .w_full()
         .max_w(crate::style::dock_w())
         .corners([RADIUS; 4]);

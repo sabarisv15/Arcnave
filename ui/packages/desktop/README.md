@@ -27,7 +27,7 @@ bash scripts/verify-arcnave.sh
 
 # Local desktop run against a running arc harness server (default http://127.0.0.1:4096)
 cd ui/packages/desktop
-cargo run -p opencode-desktop -- --live
+cargo run -p arcnave-desktop -- --live
 ```
 
 For Windows (`.exe`) and macOS Apple Silicon (`.dmg`) unified builds, see the root [`README.md`](../../../README.md).

@@ -4,7 +4,7 @@
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::mem::{Discriminant, discriminant};
 
-use opencode_kit::model::{Message, NoticeKind, Part, ToolStatus, Transcript};
+use arcnave_kit::model::{Message, NoticeKind, Part, ToolStatus, Transcript};
 use rune::{El, col, el, row};
 
 use super::super::blocks::with_key;
@@ -48,7 +48,7 @@ pub(super) fn group_trigger_face(p: &Pal, words_text: String, open: bool, animat
             .transition_motion(rune::Curve::tween(0.22, rune::Easing::ENTER), rune::Anim::INSTANT)
             .animate_layout()
             .animated_changes()
-            .motion(opencode_ui::roll::SLIDE);
+            .motion(arcnave_ui::roll::SLIDE);
     }
     trigger
 }

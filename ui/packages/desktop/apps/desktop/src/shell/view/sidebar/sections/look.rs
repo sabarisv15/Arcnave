@@ -102,7 +102,7 @@ pub(super) fn tab_slot(
     // moved within the list (into or out of a section) has no partner to fly from: it fades out
     // where it was and in where it lands (`row_motion`).
     let slot = if !place.moved {
-        opencode_ui::virtual_key::with_stack_key_parts(&[crate::view::tab_strip::MATCHED, "-", uid], |k| slot.matched(k))
+        arcnave_ui::virtual_key::with_stack_key_parts(&[crate::view::tab_strip::MATCHED, "-", uid], |k| slot.matched(k))
     } else {
         slot
     };

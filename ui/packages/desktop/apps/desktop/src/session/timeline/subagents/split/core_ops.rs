@@ -6,9 +6,9 @@
 
 #![deny(unsafe_code)]
 
-use opencode_feature_subagents::shells::PollChange;
-use opencode_feature_subagents::{Running, jobs, marks, reply, shells};
-use opencode_kit::model::Message;
+use arcnave_feature_subagents::shells::PollChange;
+use arcnave_feature_subagents::{Running, jobs, marks, reply, shells};
+use arcnave_kit::model::Message;
 use rune::{El, Tx};
 use serde_json::Value;
 use session_view::activity::events::SubagentTarget;
@@ -47,7 +47,7 @@ pub(in super::super) struct SubagentsModule {
 }
 
 fn resolve_target_impl<'a>(s: &'a App, parent: &str, target: SubagentTarget<'a>) -> Option<&'a str> {
-    opencode_feature_subagents::resolve_target(s, parent, target)
+    arcnave_feature_subagents::resolve_target(s, parent, target)
 }
 
 #[inline(never)]
@@ -55,14 +55,14 @@ pub(super) fn build_module() -> SubagentsModule {
     #[cfg(target_arch = "wasm32")]
     shells::split_bridge::install_core_for::<App>();
     SubagentsModule {
-        running_subagents: |s, id| opencode_feature_subagents::running_subagents(s, id),
+        running_subagents: |s, id| arcnave_feature_subagents::running_subagents(s, id),
         resolve_target: resolve_target_impl,
         #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
-        toggle_activity: |s, tx| opencode_feature_subagents::toggle_activity(s, tx),
-        has_capsule: |s, id| opencode_feature_subagents::has_capsule(s, id),
-        counts: |s, id| opencode_feature_subagents::counts(s, id),
-        capsule: opencode_feature_subagents::capsule::<App>,
-        panel: opencode_feature_subagents::panel::<App>,
+        toggle_activity: |s, tx| arcnave_feature_subagents::toggle_activity(s, tx),
+        has_capsule: |s, id| arcnave_feature_subagents::has_capsule(s, id),
+        counts: |s, id| arcnave_feature_subagents::counts(s, id),
+        capsule: arcnave_feature_subagents::capsule::<App>,
+        panel: arcnave_feature_subagents::panel::<App>,
         shells_set_open: |s, open| shells::set_open(s, open),
         shells_list: |s, dir| shells::list(s, dir),
         shells_forget_lists: |s| shells::forget_lists(s),
@@ -71,7 +71,7 @@ pub(super) fn build_module() -> SubagentsModule {
         shells_sync_capsule: |s, active| shells::sync_capsule(s, active),
         jobs_list_all: |s| jobs::list_all(s),
         #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
-        jobs_seed_all: |s, value| jobs::seed_all(s, opencode_kit::model::parse_jobs(value)),
+        jobs_seed_all: |s, value| jobs::seed_all(s, arcnave_kit::model::parse_jobs(value)),
         jobs_list: |s, sid| jobs::list(s, sid),
         jobs_reset: |s| jobs::reset(s),
         jobs_event: |s, ty, data| jobs::event(s, ty, data),

@@ -1,7 +1,7 @@
 //! Visible themed `LazyView` loading skeletons and Retry/Reload failure cards for the server
 //! modals (`dialog`, `remove`) and full-window `connect_screen` while the `connect_servers` Wasm chunk loads.
 
-use opencode_i18n::t;
+use arcnave_i18n::t;
 use rune::lazy::{LazyError, LazyView};
 use rune::split::{SplitError, SplitSlot};
 use rune::{Cx, El, Tx, col, el, row, text};

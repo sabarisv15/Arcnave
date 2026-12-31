@@ -3,8 +3,8 @@
 
 use browser_pane::{ContextKind, PickedElement, PreviewSpec, TabDriver};
 use browser_policy::AppSchemeSource;
-use opencode_kit::client::Server;
-use opencode_kit::servers::ServerKey;
+use arcnave_kit::client::Server;
+use arcnave_kit::servers::ServerKey;
 use rune::Tx;
 use rune::time::Instant;
 use rune_psychoscript::Completer;

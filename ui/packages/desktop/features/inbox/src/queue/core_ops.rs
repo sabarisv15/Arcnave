@@ -1,7 +1,7 @@
 //! Safe `Copy` function-pointer table and single-source-of-truth dispatch wrappers separating the
 //! lazy `inbox_rewrite` WebAssembly chunk from `inbox`-owned core queue and `send_failed` helpers.
 //!
-//! `opencode-feature-inbox` has no `build.rs` check-cfg for split web builds, so `CoreQueueHooks`
+//! `arcnave-feature-inbox` has no `build.rs` check-cfg for split web builds, so `CoreQueueHooks`
 //! is gated strictly on `#[cfg(target_arch = "wasm32")]`. Native builds call each underlying
 //! `inbox` helper directly; `wasm32` builds dispatch through `CORE_HOOKS` registered once by
 //! `inbox` (and eagerly before Frame 0 on unsplit web builds), returning a safe no-op, `None`, or
@@ -9,7 +9,7 @@
 
 #![forbid(unsafe_code)]
 
-use opencode_kit::model::{Delivery, InboxItem, InboxRead};
+use arcnave_kit::model::{Delivery, InboxItem, InboxRead};
 use rune::machine::Attempt;
 
 use super::QueueHost;
@@ -290,7 +290,7 @@ pub(crate) mod wasm {
     use std::any::Any;
     use std::cell::Cell;
 
-    use opencode_kit::model::{Delivery, InboxItem, InboxRead};
+    use arcnave_kit::model::{Delivery, InboxItem, InboxRead};
     use rune::machine::Attempt;
 
     use super::{

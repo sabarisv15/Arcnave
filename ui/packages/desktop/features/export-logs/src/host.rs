@@ -12,9 +12,9 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
 use browser_pane::BrowserHost;
-use opencode_plugin_spec::ConsoleLine;
-use opencode_servers::ServerConn;
-use opencode_servers::health::Health;
+use arcnave_plugin_spec::ConsoleLine;
+use arcnave_servers::ServerConn;
+use arcnave_servers::health::Health;
 #[cfg(feature = "perf-monitor")]
 use rune::present::PoseTelemetry;
 use rune::{Waker, WindowHandle};

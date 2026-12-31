@@ -9,7 +9,7 @@ use std::borrow::Cow;
 use std::cell::{OnceCell, RefCell};
 use std::rc::Rc;
 
-use opencode_i18n::t;
+use arcnave_i18n::t;
 
 use super::super::narrow::{self, Agent};
 use super::super::*;
@@ -113,12 +113,12 @@ impl ToolbarModelMeta {
             let provider = if self.presets {
                 None
             } else {
-                opencode_pickers::presets::view::composer_provider(&s.composer_ext.pickers, model).map(str::to_owned)
+                arcnave_pickers::presets::view::composer_provider(&s.composer_ext.pickers, model).map(str::to_owned)
             };
             let model_w = if self.presets {
-                opencode_pickers::presets::view::trigger_label_w(s, |w| narrow::text_w(w, UI))
+                arcnave_pickers::presets::view::trigger_label_w(s, |w| narrow::text_w(w, UI))
             } else {
-                opencode_pickers::view::model_label_w(
+                arcnave_pickers::view::model_label_w(
                     &s.diag.knobs,
                     model,
                     provider.as_deref(),
@@ -129,7 +129,7 @@ impl ToolbarModelMeta {
             let badge = resolve_badge(s, model, self.badge_stamp);
             let agent_w = agent.as_deref().map(|name| narrow::text_w(name, UI));
             let badge_w = badge.as_ref().map_or(0.0, |(b, _)| {
-                4.0 + 8.0 + narrow::text_w(b, opencode_pickers::view::TRIGGER_BADGE)
+                4.0 + 8.0 + narrow::text_w(b, arcnave_pickers::view::TRIGGER_BADGE)
             });
             ToolbarMeasured {
                 default_effort,
@@ -166,12 +166,12 @@ pub(super) fn items(s: &App, p: &Pal, scope: &str, queues: bool) -> Vec<El> {
         );
     let toolbar_slots_ver = crate::plugin_host::ui::slots::slot_surfaces_version(
         s,
-        opencode_plugin_spec::SlotName::ComposerToolbar,
+        arcnave_plugin_spec::SlotName::ComposerToolbar,
     );
     let key = super::super::header::scoped(scope, "composer-toolbar-items");
     let inputs = (
-        (p.theme, p.generation, p.dark, p.forced, p.readable, opencode_ui::readability::stamp()),
-        opencode_i18n::locale().id(),
+        (p.theme, p.generation, p.dark, p.forced, p.readable, arcnave_ui::readability::stamp()),
+        arcnave_i18n::locale().id(),
         session_view::style::dock_w().to_bits(),
         session_view::scroller::device_scale().to_bits(),
         (session_view::style::hover_none(), session_view::style::touch_controls()),
@@ -222,8 +222,8 @@ pub(super) fn trailing(s: &App, p: &Pal, scope: &str) -> Vec<El> {
     });
     let key = super::super::header::scoped(scope, "composer-toolbar-trailing");
     let inputs = (
-        (p.theme, p.generation, p.dark, p.forced, p.readable, opencode_ui::readability::stamp()),
-        opencode_i18n::locale().id(),
+        (p.theme, p.generation, p.dark, p.forced, p.readable, arcnave_ui::readability::stamp()),
+        arcnave_i18n::locale().id(),
         session_view::style::dock_w().to_bits(),
         session_view::scroller::device_scale().to_bits(),
         (session_view::style::hover_none(), session_view::style::touch_controls()),
@@ -251,13 +251,13 @@ pub(super) fn trailing(s: &App, p: &Pal, scope: &str) -> Vec<El> {
 
 fn resolve_badge(
     s: &App,
-    model: &opencode_kit::model::ModelRef,
+    model: &arcnave_kit::model::ModelRef,
     badge_stamp: Option<(bool, Option<u64>)>,
 ) -> Option<(String, bool)> {
     match badge_stamp {
         Some((true, _)) => Some((t!("model.tag.free").into(), false)),
         Some((false, Some(_))) => super::super::header::plugins::with_colon_key(&model.provider, &model.id, |key| {
-            opencode_pickers::view::model_trigger_badge(s, key)
+            arcnave_pickers::view::model_trigger_badge(s, key)
         }),
         _ => None,
     }
@@ -293,10 +293,10 @@ fn items_inner(
     out.extend(agent.map(hidden));
     let model_index = out.len();
     if meta.presets {
-        out.push(hidden(opencode_pickers::presets::view::trigger(s, p, fold.chevrons).shrink().min_w(0.0)));
+        out.push(hidden(arcnave_pickers::presets::view::trigger(s, p, fold.chevrons).shrink().min_w(0.0)));
     } else {
         out.push(hidden(
-            opencode_pickers::view::model_trigger(
+            arcnave_pickers::view::model_trigger(
                 s,
                 p,
                 model,
@@ -309,9 +309,9 @@ fn items_inner(
             .min_w(0.0),
         ));
         if effort_shows {
-            out.push(hidden(opencode_pickers::view::effort_trigger(s, p, &model.variant, fold.chevrons)));
+            out.push(hidden(arcnave_pickers::view::effort_trigger(s, p, &model.variant, fold.chevrons)));
         }
-        if let Some(sp) = opencode_pickers::view::speed_trigger(s, p, fold.chevrons) {
+        if let Some(sp) = arcnave_pickers::view::speed_trigger(s, p, fold.chevrons) {
             out.push(hidden(sp));
         }
     }
@@ -398,5 +398,5 @@ fn folds(
 }
 
 fn agent_icon(s: &App, p: &Pal, name: &str) -> El {
-    opencode_pickers::view::agent_icon(s, p, name)
+    arcnave_pickers::view::agent_icon(s, p, name)
 }

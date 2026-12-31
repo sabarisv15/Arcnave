@@ -60,7 +60,7 @@
 param(
     [string] $Target = '',
     [string] $Cargo = 'cargo',
-    [string] $Package = 'opencode-desktop',
+    [string] $Package = 'arcnave-desktop',
     [string] $Features = '',
     [ValidateSet('release', 'release-thin', 'release-quick')] [string] $Profile = 'release',
     [switch] $StaleProfileOk,
@@ -583,7 +583,7 @@ try {
     }
     $parts = $Cargo -split ' '
     $targetArgs = @('--target', $triple)
-    if ($Package -eq 'opencode-desktop') {
+    if ($Package -eq 'arcnave-desktop') {
         # Omit the default `stories` feature (storybook UI) from shipped release builds while
         # keeping every other default feature and any caller-supplied `-Features` (for example
         # `alloc-sites`, `frame-profile`, or opting back into `stories`).
@@ -593,8 +593,8 @@ try {
         }
         $featureArgs = @('--no-default-features', '--features', ($merged -join ','))
     } else {
-        # `opencode-desktop-library` declares no `[features]` of its own; its `Cargo.toml`
-        # already selects `opencode-desktop` without `stories`.
+        # `arcnave-desktop-library` declares no `[features]` of its own; its `Cargo.toml`
+        # already selects `arcnave-desktop` without `stories`.
         $featureArgs = if ($Features) { @('--features', $Features) } else { @() }
     }
     [string[]]$profileArgs = @(if ($Profile -eq 'release') { '--release' } else { '--profile', $Profile })

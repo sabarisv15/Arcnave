@@ -1,5 +1,5 @@
 //! Lazy WebAssembly code-splitting boundary (`#[rune::split("narrow")]`) for
-//! `opencode-feature-narrow` and `<App as NarrowHost>`.
+//! `arcnave-feature-narrow` and `<App as NarrowHost>`.
 //!
 //! Compiled strictly under `all(target_arch = "wasm32", rune_wasm_split)`. Desktop-width browser
 //! tabs never allocate [`NARROW_SPLIT`], schedule wakes, or download the `narrow` chunk. Once the
@@ -17,10 +17,10 @@ mod wake;
 use std::cell::Cell;
 use std::sync::Arc;
 
-use opencode_feature_narrow::{CONVERSATION, MoreEvent, TabsEvent};
-use opencode_i18n::t;
-use opencode_kernel::Slot;
-use opencode_ui::focus::FocusExt;
+use arcnave_feature_narrow::{CONVERSATION, MoreEvent, TabsEvent};
+use arcnave_i18n::t;
+use arcnave_kernel::Slot;
+use arcnave_ui::focus::FocusExt;
 use rune::split::{SplitSlot, slot};
 use rune::{Cx, El, Key, KeyEvent, Tracked, Tx, Waker, col, el, row, text};
 use rune_kit::ButtonVariant;
@@ -712,7 +712,7 @@ pub(super) fn render_tabs_trigger(s: &App, p: &Pal) -> El {
         };
         let on_press: fn(&mut App, &mut Tx) = if is_stale { reload_or_toast } else { retry_load };
         return base.label_static(action).on_press(on_press)
-            .child(text(msg).font(opencode_ui::style::UI).color(p.muted).truncate().grow(1.0).shrink().min_w(0.0))
+            .child(text(msg).font(arcnave_ui::style::UI).color(p.muted).truncate().grow(1.0).shrink().min_w(0.0))
             .child(text(action).key(key).font(widgets::LABEL).color(p.text));
     }
     base.label_static(t!("titlebar.tabs"))
@@ -722,7 +722,7 @@ pub(super) fn render_tabs_trigger(s: &App, p: &Pal) -> El {
 }
 
 fn session_switcher_placeholder(p: &Pal, bottom: bool, stale: Option<bool>) -> El {
-    let h = if opencode_ui::style::touch_controls() { 44.0 } else { 36.0 };
+    let h = if arcnave_ui::style::touch_controls() { 44.0 } else { 36.0 };
     let rule = el().key("rule")
         .pin(Some(0.0), bottom.then_some(0.0), Some(0.0), (!bottom).then_some(0.0))
         .h(1.0).fill(p.border);
@@ -736,7 +736,7 @@ fn session_switcher_placeholder(p: &Pal, bottom: bool, stale: Option<bool>) -> E
         let on_press: fn(&mut App, &mut Tx) = if is_stale { reload_or_toast } else { retry_load };
         let btn = widgets::button(label, ButtonVariant::Neutral).on_press(on_press).build(&kit(p)).key(key);
         return bar
-            .child(text(msg).font(opencode_ui::style::UI).color(p.muted).truncate().grow(1.0).shrink().min_w(0.0))
+            .child(text(msg).font(arcnave_ui::style::UI).color(p.muted).truncate().grow(1.0).shrink().min_w(0.0))
             .child(btn);
     }
     bar.child(skeleton_bar(p, 56.0, 10.0, 0.55)).child(skeleton_bar(p, 56.0, 10.0, 0.35))
@@ -747,7 +747,7 @@ pub(super) fn render_session_page(s: &App, p: &Pal, conversation: impl FnOnce() 
     if super::is_narrow_untracked(s) { request_from_slot(s, split); }
     let chrome = crate::view::chrome();
     let hide_bottom = chrome.bottom
-        && (opencode_ui::style::keyboard_inset() > 0.0 || opencode_ui::style::keyboard_resizes_viewport());
+        && (arcnave_ui::style::keyboard_inset() > 0.0 || arcnave_ui::style::keyboard_resizes_viewport());
     let switcher = (!hide_bottom).then(|| session_switcher_placeholder(p, chrome.bottom, failure_stale(split)));
     let (above, below) = if chrome.bottom { (None, switcher) } else { (switcher, None) };
     col().key("session").grow(1.0).w_full().min_h(0.0)

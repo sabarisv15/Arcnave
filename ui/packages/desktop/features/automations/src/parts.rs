@@ -7,10 +7,10 @@ use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 use std::rc::Rc;
 
-use opencode_i18n::t;
-use opencode_kit::servers::ServerKey;
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::virtual_key::with_stack_key_parts;
+use arcnave_i18n::t;
+use arcnave_kit::servers::ServerKey;
+use arcnave_ui::palette::{Pal, kit};
+use arcnave_ui::virtual_key::with_stack_key_parts;
 use rune::{Color, Direction, El, TextStyle, Tx, col, el, icon, row, text};
 use rune_kit::syntax::{Highlighter, SyntaxTheme};
 use rune_theme_opencode::icons as ic;
@@ -193,8 +193,8 @@ fn content_hasher(host_type: TypeId, p: &Pal, metrics: (u64, u64), spec: BodySpe
     let width_bits = if spec.width.is_nan() { f32::NAN.to_bits() } else { spec.width.to_bits() };
     let body: &str = spec.body;
     (host_type, p.theme, p.generation, p.dark, p.forced, p.readable).hash(&mut h);
-    (opencode_ui::themes::raised_contrast(), opencode_ui::readability::stamp(), opencode_ui::style::settled_software()).hash(&mut h);
-    (rune::theme::blends_srgb(), opencode_i18n::locale().id(), opencode_i18n::I18N.locale_revision(), opencode_i18n::direction() as u8).hash(&mut h);
+    (arcnave_ui::themes::raised_contrast(), arcnave_ui::readability::stamp(), arcnave_ui::style::settled_software()).hash(&mut h);
+    (rune::theme::blends_srgb(), arcnave_i18n::locale().id(), arcnave_i18n::I18N.locale_revision(), arcnave_i18n::direction() as u8).hash(&mut h);
     (metrics, rune::text::font_epoch(), rune::text::system_fonts_enabled(), rune_kit::syntax::web_ready_generation()).hash(&mut h);
     (spec.id, spec.slot, spec.kind as u8, width_bits, spec.open, body).hash(&mut h);
     h

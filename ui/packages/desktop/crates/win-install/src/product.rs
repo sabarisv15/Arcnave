@@ -19,9 +19,9 @@ use rune_update::win_install::ProductSpec;
 use rune_update::win_install::folder_of;
 
 /// The app's executable in the install root.
-pub const EXE: &str = "opencode-desktop.exe";
+pub const EXE: &str = "arcnave-desktop.exe";
 /// The app's packaged library beside [`EXE`] (`apps/desktop-thin` + `apps/desktop-library`).
-pub const DLL: &str = "opencode-desktop.dll";
+pub const DLL: &str = "arcnave-desktop.dll";
 /// Display publisher name shown in Apps & features and PE `CompanyName`.
 pub const PUBLISHER: &str = "ArcNave";
 pub const HOMEPAGE: &str = "https://arcnave.in";

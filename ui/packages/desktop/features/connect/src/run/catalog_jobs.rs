@@ -8,8 +8,8 @@
 
 use std::time::Duration;
 
-use opencode_kit::client::Server;
-use opencode_kit::servers::ServerKey;
+use arcnave_kit::client::Server;
+use arcnave_kit::servers::ServerKey;
 use rune::Tx;
 use rune::machine::Attempt;
 use serde_json::Value;
@@ -183,7 +183,7 @@ pub(super) fn finish_refresh_connection(
     tx: &mut Tx,
 ) {
     if provider == CONSOLE && !ok {
-        let error = opencode_i18n::t!("provider.connect.console.refreshFailed").into();
+        let error = arcnave_i18n::t!("provider.connect.console.refreshFailed").into();
         crate::connect_event(
             host,
             Event::Result { session, provider, event: Answer::RefreshFailed { attempt, error }, catalog: None },

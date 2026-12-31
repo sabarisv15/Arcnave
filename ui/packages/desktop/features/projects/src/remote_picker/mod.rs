@@ -14,10 +14,10 @@ pub mod view;
 use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
 
-use opencode_kit::client::Server;
-use opencode_kit::model::{Project, parse_project, project_git};
-use opencode_kit::servers::ServerKey;
-use opencode_kit::servers::fs::{Kind, canonical, list_server_dir};
+use arcnave_kit::client::Server;
+use arcnave_kit::model::{Project, parse_project, project_git};
+use arcnave_kit::servers::ServerKey;
+use arcnave_kit::servers::fs::{Kind, canonical, list_server_dir};
 use rune::machine::{Attempt, Seq};
 use rune::{FileDialogOptions, Key, KeyEvent, TextEdit, Tx};
 
@@ -159,7 +159,7 @@ fn install_open(host: &mut dyn ProjectsHost, open: Open, was_open: bool, return_
 
 fn step_index(current: Option<usize>, len: usize, ev: &KeyEvent, home_end: bool, tx: &Tx) -> Option<usize> {
     if len == 0 { return None; }
-    Some(match opencode_ui::popover::nav_step_tx(ev, false, tx) {
+    Some(match arcnave_ui::popover::nav_step_tx(ev, false, tx) {
         Some(step) if step > 0 => current.map_or(0, |i| (i + 1) % len),
         Some(_) => current.map_or(len - 1, |i| (i + len - 1) % len),
         None if home_end && ev.key == Key::Home => 0,
@@ -278,7 +278,7 @@ pub fn pick_settling(host: &mut dyn ProjectsHost, server: &ServerKey, title: Str
     let local = !cfg!(target_arch = "wasm32")
         && (!host.is_live()
             || entry.as_ref().map_or_else(
-                || server.is_sidecar() && own.as_deref().is_none_or(|url| url.is_empty() || opencode_kit::servers::loopback_origin(url).is_some()),
+                || server.is_sidecar() && own.as_deref().is_none_or(|url| url.is_empty() || arcnave_kit::servers::loopback_origin(url).is_some()),
                 |e| e.conn.local(own.as_deref()),
             ));
     tx.instant();
@@ -297,9 +297,9 @@ pub fn pick_settling(host: &mut dyn ProjectsHost, server: &ServerKey, title: Str
                     if open_dialog(h, &fallback_server, fallback_title, true, tx, on_pick, on_cancel.clone()) {
                         return;
                     }
-                    h.toast_fail(opencode_i18n::t!("rune.status.folderPickerFailed"), &e);
+                    h.toast_fail(arcnave_i18n::t!("rune.status.folderPickerFailed"), &e);
                 }
-                Err(e) => h.toast_fail(opencode_i18n::t!("rune.status.folderPickerFailed"), &e),
+                Err(e) => h.toast_fail(arcnave_i18n::t!("rune.status.folderPickerFailed"), &e),
             }
             run_cancel(on_cancel.as_ref(), h, tx);
         }));
@@ -333,7 +333,7 @@ pub fn open_preview(host: &mut dyn ProjectsHost) {
     let dirs = recent.iter().map(|p| Dir { name: p.name.clone(), absolute: p.directory.clone() }).collect();
     let mut open = Open {
         server: host.active_server(), conn: Some(Server::anonymous("http://localhost")),
-        title: opencode_i18n::t!("command.project.open").into(), subtitle: "Development server".into(),
+        title: arcnave_i18n::t!("command.project.open").into(), subtitle: "Development server".into(),
         home: root.clone(), location: Some(root.clone()), tree: Tree::browsing(root.clone(), Node::Loaded(dirs)),
         recent, input: TextEdit::new(""), suggest: Suggest::Closed, git: BTreeSet::new(), seq: Seq::default(),
         on_pick: Rc::new(|h, dir, _| h.set_draft_dir(dir)), on_cancel: None, poll_fn: poll,
@@ -458,7 +458,7 @@ pub(crate) fn read_local_dirs(dir: &str) -> Option<Vec<Dir>> {
             continue;
         }
         let absolute = canonical(&entry.path().to_string_lossy());
-        let name = opencode_kit::path::basename(&absolute).to_owned();
+        let name = arcnave_kit::path::basename(&absolute).to_owned();
         if !name.is_empty() {
             dirs.push(Dir { name, absolute });
         }
@@ -540,7 +540,7 @@ pub fn key(host: &mut dyn ProjectsHost, ev: &KeyEvent, tx: &mut Tx) -> bool {
     let action = {
         let Some(o) = host.remote_picker_mut().open_mut() else { return false };
         if o.input.is_composing() { return false; }
-        let is_nav = opencode_ui::popover::nav_step_tx(ev, false, tx).is_some();
+        let is_nav = arcnave_ui::popover::nav_step_tx(ev, false, tx).is_some();
         match (&mut o.suggest, &ev.key) {
             (Suggest::Shown { items, active }, _) if is_nav => {
                 if let Some(next) = step_index(*active, items.len(), ev, false, tx) {
@@ -745,7 +745,7 @@ impl Open {
             return Some(tree_dir.to_owned());
         }
         let resolved = canonical(&resolve(typed, &self.home, tree_dir));
-        opencode_kit::path::same(opencode_kit::path::trim(&resolved), opencode_kit::path::trim(tree_dir))
+        arcnave_kit::path::same(arcnave_kit::path::trim(&resolved), arcnave_kit::path::trim(tree_dir))
             .then(|| tree_dir.to_owned())
     }
 

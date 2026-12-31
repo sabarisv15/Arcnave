@@ -66,7 +66,7 @@ Every future deployment MUST match this exact verified stack before being handed
 
 ### 2. Agent Runtime & Sandbox (`127.0.0.1:4096`)
 
-- OpenCode runtime: pinned to the version in `deploy/windows/upstream-version.txt` (currently `v2.7.0`); `harness/sandbox/install-opencode.sh` verifies the download against the SHA-256 in `harness/sandbox/opencode-cli.sha256`
+- OpenCode runtime: pinned to the version in `deploy/windows/upstream-version.txt` (currently `v2.7.0`); `harness/sandbox/install-runtime.sh` verifies the download against the SHA-256 in `harness/sandbox/runtime-cli.sha256`
 - Bubblewrap: `bwrap >= 0.9.0` (verified with official `0.11.1`) with working `--overlay-src` / `--overlay` Copy-on-Write OverlayFS
 - Required environment variables:
   - `MUSE_BASE_URL=http://127.0.0.1:8080/v1`

@@ -14,9 +14,9 @@
 //!   the new car unrolls from `delay = 0.0` behind a `14 pt` linear edge locked to the gliding
 //!   neighbour's left edge — zero gap, zero doubling, zero renames.
 
-use opencode_ui::inline::InlineSwap;
-use opencode_ui::roll::SLIDE;
-use opencode_ui::virtual_key::{with_prefixed_key, with_stack_key_parts};
+use arcnave_ui::inline::InlineSwap;
+use arcnave_ui::roll::SLIDE;
+use arcnave_ui::virtual_key::{with_prefixed_key, with_stack_key_parts};
 use rune::{Edge, Effect, El, Reveal, SpringPair, Transition, row, text};
 
 use super::Step;
@@ -28,7 +28,7 @@ pub(crate) use cache::{fit_cache_bytes, rest_trim_fit_cache};
 
 use crate::activity::label::{self as activity, Clause};
 use crate::palette::Pal;
-use opencode_ui::style::UI_MED as UI;
+use arcnave_ui::style::UI_MED as UI;
 use fit::{
     CarSlice, OverflowTail, TRIGGER_CHEVRON_W, TrackFit, fit_track_for_avail, measure_track,
     track_width_upper,
@@ -382,7 +382,7 @@ impl Label {
 
     /// `ui.messagePart.tools.used` for `count` and `title`, cut where its count and title stand.
     fn used(count: usize, title: String) -> Label {
-        let text = opencode_i18n::plural!("ui.messagePart.tools.used", count, tools = title);
+        let text = arcnave_i18n::plural!("ui.messagePart.tools.used", count, tools = title);
         let at = text.find(&title).unwrap_or(text.len());
         let before = text[..at].trim();
         let after: Box<str> = text.get(at + title.len()..).unwrap_or("").trim().into();
@@ -443,7 +443,7 @@ pub fn label(steps: &[Step]) -> Label {
     if notices > 0 {
         return Label::counted(
             notices,
-            opencode_i18n::plural!("ui.messagePart.context.notice", notices),
+            arcnave_i18n::plural!("ui.messagePart.context.notice", notices),
         );
     }
     let is_thought = |s: &Step| matches!(s, Step::Thought { .. });
@@ -455,10 +455,10 @@ pub fn label(steps: &[Step]) -> Label {
     if thoughts > 0 {
         return Label::used(
             thoughts,
-            opencode_i18n::plural!("ui.messagePart.context.thought", thoughts),
+            arcnave_i18n::plural!("ui.messagePart.context.thought", thoughts),
         );
     }
-    let updates = opencode_i18n::t!("ui.messagePart.context.updates");
+    let updates = arcnave_i18n::t!("ui.messagePart.context.updates");
     Label {
         count: None,
         title: Box::default(),

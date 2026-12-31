@@ -2,8 +2,8 @@
 
 use std::ops::Range;
 
-use opencode_kit::client::Request;
-use opencode_kit::model::{Inbox, InboxItem, ModelRef, ToolStatus, Transcript};
+use arcnave_kit::client::Request;
+use arcnave_kit::model::{Inbox, InboxItem, ModelRef, ToolStatus, Transcript};
 use rune::{El, SelectionChange, TextHighlight, Tx};
 use rune_knobs::Knobs;
 
@@ -114,7 +114,7 @@ pub trait TimelineHost: Sized + 'static {
         let Some(raw) = tools::raw_output(self, session, id) else { return };
         #[cfg(not(target_arch = "wasm32"))]
         {
-            let options = rune::FileDialogOptions { title: opencode_i18n::t!("rune.scale.save").into(), file_name: Some("output.txt".into()), ..Default::default() };
+            let options = rune::FileDialogOptions { title: arcnave_i18n::t!("rune.scale.save").into(), file_name: Some("output.txt".into()), ..Default::default() };
             tx.save_file(options, move |s: &mut Self, answer, _| match answer {
                 Ok(Some(path)) => {
                     let report = s.output_save_reporter();
@@ -131,7 +131,7 @@ pub trait TimelineHost: Sized + 'static {
         #[cfg(target_arch = "wasm32")]
         {
             let _ = tx;
-            if let Err(e) = opencode_kit::client::save_download("output.txt", &raw) { self.output_save_failed(e); }
+            if let Err(e) = arcnave_kit::client::save_download("output.txt", &raw) { self.output_save_failed(e); }
         }
     }
 
@@ -147,7 +147,7 @@ pub trait TimelineHost: Sized + 'static {
         None
     }
     /// Hosts with a local outbox can exclude undelivered bubbles from run status.
-    fn timeline_busy(&self, transcript: &opencode_kit::model::Transcript) -> bool { transcript.busy() }
+    fn timeline_busy(&self, transcript: &arcnave_kit::model::Transcript) -> bool { transcript.busy() }
 
     fn is_session_live(&self, session: &str) -> bool {
         Self::with_transcript(self, session, Transcript::busy).unwrap_or(false)
@@ -321,8 +321,8 @@ pub trait TimelineHost: Sized + 'static {
     fn shell_output(&self, _shell: &str) -> Option<&str> { None }
     /// Changes whenever any [`TimelineHost::shell_output`] does, so the rows showing them build again.
     fn shell_output_version(&self) -> u64 { 0 }
-    /// Live background [`opencode_kit::model::JobInfo`] for `job_id`, when still running.
-    fn running_job(&self, _job_id: &str) -> Option<opencode_kit::model::JobInfo> { None }
+    /// Live background [`arcnave_kit::model::JobInfo`] for `job_id`, when still running.
+    fn running_job(&self, _job_id: &str) -> Option<arcnave_kit::model::JobInfo> { None }
     fn reply_link_help(_url: &str) -> Option<String> {
         None
     }

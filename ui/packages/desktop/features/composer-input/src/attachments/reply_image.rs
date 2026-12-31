@@ -4,7 +4,7 @@
 #[cfg(not(target_arch = "wasm32"))]
 use std::sync::{Arc, OnceLock};
 
-use opencode_kit::model::{
+use arcnave_kit::model::{
     Assistant, Attachment, Message, Part, ToolPayload, ToolStatus, Transcript,
 };
 use serde_json::json;

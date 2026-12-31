@@ -20,22 +20,22 @@ use std::collections::VecDeque;
 
 use self::pending::PendingExec;
 
-use opencode_ui::focus::FocusExt;
-use opencode_ui::virtual_key::with_prefixed_key;
+use arcnave_ui::focus::FocusExt;
+use arcnave_ui::virtual_key::with_prefixed_key;
 use rustc_hash::FxHashMap;
 
 use rune::{Color, El, Key, KeyEvent, Tx, col, el, icon, row, spacer, text};
 use rune_theme_opencode::icons;
 use session_view::composer::mode::{self, Effect, Event, Mode};
 
-use opencode_kit::client::{Prompt, Write};
-use opencode_kit::model::Delivery;
+use arcnave_kit::client::{Prompt, Write};
+use arcnave_kit::model::Delivery;
 
 use crate::palette::{Elevate, Pal};
 use crate::view::UI;
 use crate::slash::Slash;
 use crate::{App, Route, Source};
-use opencode_i18n::t;
+use arcnave_i18n::t;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Item {
@@ -152,7 +152,7 @@ pub struct AddMenu {
     pub slash: Slash,
 }
 
-pub(crate) static ADD_MENU: opencode_kernel::Slot<AddMenu> = opencode_kernel::Slot::new();
+pub(crate) static ADD_MENU: arcnave_kernel::Slot<AddMenu> = arcnave_kernel::Slot::new();
 
 impl AddMenu {
     pub fn open(&self) -> bool {
@@ -416,7 +416,7 @@ impl App {
     }
 
     fn send_command_impl(&mut self, mut prompt: Prompt, alternate: bool, tx: &mut Tx) {
-        let req_id = prompt.id.get_or_insert_with(opencode_kit::client::message_id).clone();
+        let req_id = prompt.id.get_or_insert_with(arcnave_kit::client::message_id).clone();
         let target = crate::restore::draft_key(&self.route).unwrap_or_default();
         let draft = crate::prompt_history::Entry::of(&self.composer);
         match (*self.route).clone() {
@@ -430,7 +430,7 @@ impl App {
                     prompt.delivery = Some(if queue { Delivery::Queue } else { Delivery::Steer });
                 }
                 let switched = (prompt.delivery != Some(Delivery::Queue)).then(|| prompt.model.clone()).flatten();
-                let staged = self.session(&id).is_some_and(opencode_kit::model::SessionInfo::has_revert);
+                let staged = self.session(&id).is_some_and(arcnave_kit::model::SessionInfo::has_revert);
                 let w = if staged {
                     Write::SendFromRevert { session: id.clone(), prompt }
                 } else {
@@ -459,7 +459,7 @@ impl App {
         }
         if session_view::TimelineHost::smooth_timeline(self) {
             tx.animated();
-            tx.motion(opencode_ui::roll::SLIDE);
+            tx.motion(arcnave_ui::roll::SLIDE);
             tx.follow_edge();
         } else {
             tx.instant();
@@ -506,14 +506,14 @@ impl App {
             crate::status_toast::say(self, t!("rune.composer.shell.needsServer"), t!("rune.composer.needServer.description"));
             return;
         }
-        let req_id = opencode_kit::client::message_id();
+        let req_id = arcnave_kit::client::message_id();
         let draft = crate::prompt_history::Entry::of(&self.composer);
         let target = id.clone();
         let w = Write::Shell { session: id, id: Some(req_id.clone()), command };
         if self.write(w) {
             if session_view::TimelineHost::smooth_timeline(self) {
                 tx.animated();
-                tx.motion(opencode_ui::roll::SLIDE);
+                tx.motion(arcnave_ui::roll::SLIDE);
                 tx.follow_edge();
             } else {
                 tx.instant();
@@ -613,7 +613,7 @@ pub fn exit_shell_button(p: &Pal, wide: bool) -> El {
             }
         })
         .child(word)
-        .children(wide.then(|| opencode_ui::keycap::chord(p, [t!("common.key.esc")], opencode_ui::keycap::Size::Sm, opencode_ui::keycap::Tone::Row)))
+        .children(wide.then(|| arcnave_ui::keycap::chord(p, [t!("common.key.esc")], arcnave_ui::keycap::Size::Sm, arcnave_ui::keycap::Tone::Row)))
 }
 
 /// The menu over the + button, and the scrim that closes it as siblings so the anchored menu
@@ -659,8 +659,8 @@ fn menu_impl(s: &App, p: &Pal) -> Option<[El; 2]> {
                 .on_press(move |s: &mut App, tx: &mut Tx| s.choose_add(item, tx))
                 .child(text(item.label()).font(UI).color(p.text)).child(spacer())
                 .child({
-                    let tone = if active { opencode_ui::keycap::Tone::Selected } else { opencode_ui::keycap::Tone::Row };
-                    opencode_ui::keycap::chord(p, item.keycaps(), opencode_ui::keycap::Size::Md, tone).key("shortcut")
+                    let tone = if active { arcnave_ui::keycap::Tone::Selected } else { arcnave_ui::keycap::Tone::Row };
+                    arcnave_ui::keycap::chord(p, item.keycaps(), arcnave_ui::keycap::Size::Md, tone).key("shortcut")
                 }),
         );
     }

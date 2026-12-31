@@ -4,13 +4,13 @@ use std::borrow::Cow;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::sync::Arc;
 
-use opencode_kit::model::SessionInfo;
-use opencode_kit::servers::ServerKey;
-use opencode_search::SearchFold;
-use opencode_search::case_fold::lower_query;
-use opencode_search::file_rank::{file_tab_path, parse_path_and_line};
-use opencode_search::query::{Highlight, cycle};
-use opencode_ui::keymap::Bind;
+use arcnave_kit::model::SessionInfo;
+use arcnave_kit::servers::ServerKey;
+use arcnave_search::SearchFold;
+use arcnave_search::case_fold::lower_query;
+use arcnave_search::file_rank::{file_tab_path, parse_path_and_line};
+use arcnave_search::query::{Highlight, cycle};
+use arcnave_ui::keymap::Bind;
 use rune::{Chord, Key, KeyEvent, Tx};
 use rustc_hash::FxHashMap;
 
@@ -138,7 +138,7 @@ fn matches_stamp(host: &dyn SwitcherHost) -> Option<MatchesStamp> {
         mode: sw.mode,
         is_home: host.is_home(),
         unified: host.unified_search(),
-        locale: opencode_i18n::locale().id(),
+        locale: arcnave_i18n::locale().id(),
         sessions_ver: host.sessions_version(),
         projects_ver: host.projects_version(),
         search_ver: host.session_search().version(),
@@ -236,7 +236,7 @@ impl<'a> FoldQuery<'a> {
             return true;
         }
         if hay.is_ascii() {
-            return self.ascii && opencode_search::case_fold::contains_fold(hay, &self.folded);
+            return self.ascii && arcnave_search::case_fold::contains_fold(hay, &self.folded);
         }
         self.fold.fold(hay).contains(&*self.folded)
     }
@@ -273,7 +273,7 @@ pub(crate) fn contains_fold(hay: &str, needle_lower: &str) -> bool {
         return true;
     }
     if hay.is_ascii() && needle_lower.is_ascii() {
-        return opencode_search::case_fold::contains_fold(hay, needle_lower);
+        return arcnave_search::case_fold::contains_fold(hay, needle_lower);
     }
     let (hay, needle) = folded_pair(hay, needle_lower);
     hay.contains(needle.as_str())
@@ -341,7 +341,7 @@ pub fn rank(entries: Vec<Entry>, q: &str) -> Vec<Entry> {
 /// `searchListMove`: arrows (and macOS Ctrl+N/P via `nav_step_tx`) step and wrap, ⌘ or ⌥ with
 /// arrows jump sections, Home and End go to the ends. Other Shift and Ctrl keys stay with the field.
 pub fn move_for(ev: &KeyEvent, tx: &Tx) -> Option<Move> {
-    if let Some(step) = opencode_ui::popover::nav_step_tx(ev, false, tx) {
+    if let Some(step) = arcnave_ui::popover::nav_step_tx(ev, false, tx) {
         return Some(if step > 0 { Move::Next } else { Move::Previous });
     }
     let mac = tx.key_platform() == rune::KeyPlatform::Mac;
@@ -547,7 +547,7 @@ pub(crate) fn matches_for(host: &dyn SwitcherHost, q: &str) -> Vec<Entry> {
     }
     let sw = host.switcher();
     let all = host.palette_commands_arc();
-    let commands_group = opencode_i18n::t!("palette.group.commands");
+    let commands_group = arcnave_i18n::t!("palette.group.commands");
     let command = |c: &PaletteCommand| Entry {
         hint: c.hint,
         chord: c.chord,
@@ -569,17 +569,17 @@ pub(crate) fn matches_for(host: &dyn SwitcherHost, q: &str) -> Vec<Entry> {
         return quick_open::projects(host, q);
     }
     if sw.mode == SwitcherMode::Sessions && host.unified_search() {
-        let active_group = if q.is_empty() { opencode_i18n::t!("palette.group.recentSessions") } else { opencode_i18n::t!("home.sessions.search.sessions") };
-        let archived_group = opencode_i18n::t!("sidebar.inbox.section.archived");
+        let active_group = if q.is_empty() { arcnave_i18n::t!("palette.group.recentSessions") } else { arcnave_i18n::t!("home.sessions.search.sessions") };
+        let archived_group = arcnave_i18n::t!("sidebar.inbox.section.archived");
         let active = searched_sessions(host, q, active_group, Listed::Active, session_index::session_matches(host, q, active_group, Listed::Active));
         let archived = searched_sessions(host, q, archived_group, Listed::Archived, session_index::session_matches(host, q, archived_group, Listed::Archived));
         return crate::scope::new_session(host, q, active_group).into_iter().chain(active).chain(archived).collect();
     }
     let archived = sw.mode == SwitcherMode::Archived;
     let group = match () {
-        _ if archived => opencode_i18n::t!("sidebar.inbox.section.archived"),
-        _ if q.is_empty() => opencode_i18n::t!("palette.group.recentSessions"),
-        _ => opencode_i18n::t!("command.category.session"),
+        _ if archived => arcnave_i18n::t!("sidebar.inbox.section.archived"),
+        _ if q.is_empty() => arcnave_i18n::t!("palette.group.recentSessions"),
+        _ => arcnave_i18n::t!("command.category.session"),
     };
     let listed = Listed::of(sw.mode, q);
     // A project's tasks live in its inbox.
@@ -674,7 +674,7 @@ pub(crate) fn recent_limit(host: &dyn SwitcherHost) -> usize {
 fn archived_entry(host: &dyn SwitcherHost) -> Option<Entry> {
     let all = host.palette_commands_arc();
     let c = all.iter().find(|c| c.id == ARCHIVED_SEARCH_ID)?;
-    let group = opencode_i18n::t!("sidebar.inbox.section.archived");
+    let group = arcnave_i18n::t!("sidebar.inbox.section.archived");
     Some(Entry { hint: c.hint, chord: c.chord, ..row(format!("command:{}", c.id), Action::Command(c.id), c.title.clone(), String::new(), group) })
 }
 
@@ -700,7 +700,7 @@ fn settings_entries(host: &dyn SwitcherHost, q: &str, value: &str) -> Vec<Entry>
         .chain(other.into_iter().take(need))
         .map(|e| {
             let description = if e.where_ == e.title { String::new() } else { e.where_ };
-            row(format!("setting:{}", e.id), Action::Setting(e.id), e.title, description, opencode_i18n::t!("palette.group.settings"))
+            row(format!("setting:{}", e.id), Action::Setting(e.id), e.title, description, arcnave_i18n::t!("palette.group.settings"))
         })
         .collect()
 }
@@ -740,7 +740,7 @@ fn found_files(host: &dyn SwitcherHost, q: &str) -> Vec<Entry> {
 }
 
 fn file_entry(path: String) -> Entry {
-    row(format!("file:{path}"), Action::File(path.clone()), path, String::new(), opencode_i18n::t!("palette.group.files"))
+    row(format!("file:{path}"), Action::File(path.clone()), path, String::new(), arcnave_i18n::t!("palette.group.files"))
 }
 
 /// A row with no project, chord or time that isn't an open or archived session.

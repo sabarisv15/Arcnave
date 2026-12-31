@@ -12,7 +12,7 @@ use std::cell::Cell;
 use std::collections::BTreeSet;
 
 use browser_pane::ContextKind;
-use opencode_kit::servers::ServerKey;
+use arcnave_kit::servers::ServerKey;
 use rune::Tx;
 use rustc_hash::{FxHashMap, FxHashSet};
 
@@ -387,7 +387,7 @@ fn reap_session_tabs(
     }
 
     if closed > 0 {
-        opencode_kernel::diag_eprintln!("agent pages closed: {closed} page(s) after the agent finished");
+        arcnave_kernel::diag_eprintln!("agent pages closed: {closed} page(s) after the agent finished");
         let wake = {
             let st = app.rpc_mut();
             if st.sessions.contains_key(&key) {

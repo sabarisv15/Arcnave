@@ -1,11 +1,11 @@
 //! Settings › Experimental (`settings/experimental/experimental.tsx`): Rune's own Readability, Styled menus (macOS) and Snooze tabs; then the host's Developer section (Rewind).
 
-use opencode_i18n::{key, t};
-use opencode_ui::palette::Pal;
-use opencode_ui::popup::PopupHost;
+use arcnave_i18n::{key, t};
+use arcnave_ui::palette::Pal;
+use arcnave_ui::popup::PopupHost;
 use rune::{El, col};
 
-use opencode_kit::servers::ServerKey;
+use arcnave_kit::servers::ServerKey;
 
 use super::{header, page};
 use crate::host::SettingsHost;
@@ -83,8 +83,8 @@ fn toggle_mcp_apps(host: &mut dyn SettingsHost) {
 const fn exp_switch(
     target: &'static str,
     control: &'static str,
-    title: opencode_i18n::Key,
-    description: opencode_i18n::Key,
+    title: arcnave_i18n::Key,
+    description: arcnave_i18n::Key,
     get: fn(&Settings) -> bool,
     write: fn(&mut Settings, bool),
     keywords: &'static str,

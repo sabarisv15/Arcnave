@@ -13,11 +13,11 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Weak};
 use std::time::Duration;
 
-use opencode_kit::client::Server;
-use opencode_kit::mention;
-use opencode_kit::model::{Message, ProseText, SessionInfo, Transcript, parse_message};
-use opencode_kit::servers::ServerKey;
-use opencode_search::query::percent_encode;
+use arcnave_kit::client::Server;
+use arcnave_kit::mention;
+use arcnave_kit::model::{Message, ProseText, SessionInfo, Transcript, parse_message};
+use arcnave_kit::servers::ServerKey;
+use arcnave_search::query::percent_encode;
 use rune::LocalTime;
 use serde_json::Value;
 
@@ -470,14 +470,14 @@ pub(super) fn section_note(fork: &ForkState, session: &str) -> &'static str {
     match &fork.modal {
         ForkModal::Open { history, .. } if history.session == session => {
             if history.loading {
-                opencode_i18n::t!("dialog.jump.loading")
+                arcnave_i18n::t!("dialog.jump.loading")
             } else if history.failed || !history.complete {
-                opencode_i18n::t!("dialog.jump.failed")
+                arcnave_i18n::t!("dialog.jump.failed")
             } else {
-                opencode_i18n::t!("dialog.fork.description")
+                arcnave_i18n::t!("dialog.fork.description")
             }
         }
-        ForkModal::Open { .. } | ForkModal::Closed => opencode_i18n::t!("dialog.fork.description"),
+        ForkModal::Open { .. } | ForkModal::Closed => arcnave_i18n::t!("dialog.fork.description"),
     }
 }
 
@@ -498,7 +498,7 @@ fn stamp(fork: &ForkState, session: &str) -> (u64, u64, usize, bool, bool) {
 }
 
 fn created_opt(id: &str) -> Option<i64> {
-    opencode_kit::model::user_created(id)
+    arcnave_kit::model::user_created(id)
         .or_else(|| mention::user_created(id))
         .or_else(|| {
             let hex = id.strip_prefix("msg_")?.get(..12)?;
@@ -511,7 +511,7 @@ fn created_opt(id: &str) -> Option<i64> {
 fn short_time(id: &str, sys_locale: usize) -> String {
     let moment = |ms| session_view::turn_errors::moment(LocalTime::at(ms));
     created_opt(id)
-        .map(|ms| opencode_i18n::date::format_in(sys_locale, opencode_i18n::date::Style::Time, moment(ms)))
+        .map(|ms| arcnave_i18n::date::format_in(sys_locale, arcnave_i18n::date::Style::Time, moment(ms)))
         .unwrap_or_default()
 }
 
@@ -633,7 +633,7 @@ pub(super) fn cached_filtered(host: &dyn ForkHost) -> (bool, Rc<[ForkableMessage
     }
     let shown = transcript.map_or(0, |t| t.visible_len(revert));
     let (locale_tag, full_label, sys_locale) =
-        (opencode_i18n::locale().tag(), opencode_i18n::t!("dialog.fork.full"), opencode_i18n::system_locale());
+        (arcnave_i18n::locale().tag(), arcnave_i18n::t!("dialog.fork.full"), arcnave_i18n::system_locale());
     let t_stamp = match transcript {
         Some(t) => host.transcript_summary_version(session).map(|sv| Some(transcript_stamp(t, sv))),
         None => Some(None),

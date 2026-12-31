@@ -11,10 +11,10 @@ use std::sync::Arc;
 #[cfg(feature = "perf-monitor")]
 use std::sync::OnceLock;
 
-use opencode_kernel::Slot;
+use arcnave_kernel::Slot;
 #[cfg(feature = "perf-monitor")]
-use opencode_kit::client_mcp::McpTool;
-use opencode_kit::servers::ServerKey;
+use arcnave_kit::client_mcp::McpTool;
+use arcnave_kit::servers::ServerKey;
 use rune::split::{SplitSlot, slot};
 use rune::{Tracked, Tx, WakeKey, Waker};
 
@@ -77,7 +77,7 @@ fn build_module() -> RuneMcpModule {
         on_rest: on_rest_impl,
         on_active: on_active_impl,
         #[cfg(feature = "perf-monitor")]
-        tools_catalog: opencode_feature_workspace_tools::rune_mcp::tools::catalog,
+        tools_catalog: arcnave_feature_workspace_tools::rune_mcp::tools::catalog,
     }
 }
 
@@ -672,7 +672,7 @@ fn poll_unloaded(s: &mut App, tx: &mut Tx) -> bool {
                 } else {
                     "rune_mcp: split chunk failed to load; client MCP paused until next session"
                 };
-                opencode_kernel::diag_eprintln!("{msg}");
+                arcnave_kernel::diag_eprintln!("{msg}");
             }
             let expired = expire_unloaded_plugin_calls(s, tx);
             changed || expired

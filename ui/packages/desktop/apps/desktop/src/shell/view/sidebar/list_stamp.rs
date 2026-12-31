@@ -10,7 +10,7 @@ use std::cell::{Cell, RefCell};
 use std::cmp::Ordering;
 use std::hash::{Hash, Hasher};
 
-use opencode_kit::model::{OptTimestamp, Pending, SessionInfo, SessionOutcome};
+use arcnave_kit::model::{OptTimestamp, Pending, SessionInfo, SessionOutcome};
 use rune::Tracked;
 use rustc_hash::{FxHashMap, FxHasher};
 

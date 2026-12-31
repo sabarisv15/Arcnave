@@ -18,12 +18,12 @@ use std::collections::{HashMap, HashSet};
 use std::ops::Range;
 use std::time::Duration;
 
-use opencode_kit::client::{PathAttachment, Ticket, TicketKind, Write};
-use opencode_kit::mention::{self, MentionKind};
-use opencode_kit::model::{self, Attachment, Inbox, Message, PromptComment, SessionInfo, Transcript};
-use opencode_kit::wire_error::WireError;
-use opencode_runtime::{ContextFile, DehydratedFile};
-use opencode_ui::popup::{Align, Item, Menu};
+use arcnave_kit::client::{PathAttachment, Ticket, TicketKind, Write};
+use arcnave_kit::mention::{self, MentionKind};
+use arcnave_kit::model::{self, Attachment, Inbox, Message, PromptComment, SessionInfo, Transcript};
+use arcnave_kit::wire_error::WireError;
+use arcnave_runtime::{ContextFile, DehydratedFile};
+use arcnave_ui::popup::{Align, Item, Menu};
 use rune::machine::Attempt;
 use rune::{El, Tx, icon};
 use rune_theme_opencode::icons as ic;
@@ -110,7 +110,7 @@ impl RewindState {
 
 /// Object-safe host boundary for session timeline Rewind (`/undo`, `/redo`, `"Reverted"` toast,
 /// staged revert commits, and user/assistant message actions menus).
-pub trait RewindHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback {
+pub trait RewindHost: arcnave_kernel::AppEnv + arcnave_kernel::AppFeedback {
     fn rewind(&self) -> &RewindState;
     fn rewind_mut(&mut self) -> &mut RewindState;
     fn session(&self, session: &str) -> Option<&SessionInfo>;
@@ -336,7 +336,7 @@ pub fn undo_rewind(host: &mut dyn RewindHost, undo: UndoRewind, _tx: &mut Tx) {
     .is_some();
     if !ran {
         host.rewind_mut().sessions.remove(&(server, session));
-        host.toast_fail(opencode_i18n::t!("common.requestFailed").to_owned(), opencode_i18n::t!("rune.send.disconnected").to_owned());
+        host.toast_fail(arcnave_i18n::t!("common.requestFailed").to_owned(), arcnave_i18n::t!("rune.send.disconnected").to_owned());
     }
 }
 
@@ -383,7 +383,7 @@ fn revert_effect(host: &mut dyn RewindHost, session: &str, effect: Effect) {
                 }
             }
             let why = why.split_once(": ").map_or(why.as_str(), |(_, why)| why).to_owned();
-            host.toast_fail(opencode_i18n::t!("common.requestFailed").to_owned(), why);
+            host.toast_fail(arcnave_i18n::t!("common.requestFailed").to_owned(), why);
         }
         // `revert.ts` `restore`: the withdrawn prompt replaces the draft.
         Effect::RestoreMessage { message, draft } => {
@@ -559,11 +559,11 @@ pub fn user_actions<H: RewindHost + 'static>(host: &H, p: &Pal, session: &str, i
             b.on_press(move |s: &mut H, tx: &mut Tx| run_message_item(s, &sid, &mid, item, tx))
         }
     };
-    let fork = button("fork", opencode_i18n::t!("ui.message.forkMessage"), &ic::FORK, "fork");
+    let fork = button("fork", arcnave_i18n::t!("ui.message.forkMessage"), &ic::FORK, "fork");
     let revert = if latest {
-        button("revert", opencode_i18n::t!("ui.message.undoMessage"), &ic::OUTLINE_UNDO, "revert")
+        button("revert", arcnave_i18n::t!("ui.message.undoMessage"), &ic::OUTLINE_UNDO, "revert")
     } else {
-        button("revert", opencode_i18n::t!("ui.message.revertMessage"), &ic::RESET, "revert")
+        button("revert", arcnave_i18n::t!("ui.message.revertMessage"), &ic::RESET, "revert")
     };
     Some(rune::row().key(menu_key(id)).gap(4.0).center_y().child(fork).child(revert))
 }
@@ -632,7 +632,7 @@ fn is_latest_user(host: &dyn RewindHost, session: &str, id: &str) -> bool { with
 
 /// Message `mid`'s menu from its footer: [`message_items`] in a menu of their own.
 fn message_menu(host: &dyn RewindHost, session: &str, mid: &str) -> Option<Menu> {
-    let menu = Menu::new(opencode_i18n::t!("ui.message.moreActions")).above().align(Align::End).min_width(160.0);
+    let menu = Menu::new(arcnave_i18n::t!("ui.message.moreActions")).above().align(Align::End).min_width(160.0);
     message_items(host, session, mid, menu)
 }
 
@@ -647,34 +647,34 @@ pub fn message_items(host: &dyn RewindHost, session: &str, mid: &str, mut menu: 
         if let Some(when) = sent_label(mid, now_ms) {
             menu = menu.group(when).separator();
         }
-        return Some(menu.item(Item::new("copy", opencode_i18n::t!("ui.message.copyMessage")).icon(&ic::OUTLINE_COPY).enabled(!reply.trim().is_empty())));
+        return Some(menu.item(Item::new("copy", arcnave_i18n::t!("ui.message.copyMessage")).icon(&ic::OUTLINE_COPY).enabled(!reply.trim().is_empty())));
     }
     let delivered = message_body(host, session, mid);
     let pending = delivered.is_none();
     let body = delivered.or_else(|| pending_body(host, session, mid))?;
     let root = can_rewind_session(host, session);
     let busy = host.rewind().busy_on(host.rewind_server(), session);
-    let when = if pending { opencode_i18n::t!("ui.message.pending").to_owned() } else { sent_label(mid, now_ms).unwrap_or_default() };
+    let when = if pending { arcnave_i18n::t!("ui.message.pending").to_owned() } else { sent_label(mid, now_ms).unwrap_or_default() };
     if !when.is_empty() {
         menu = menu.group(when).separator();
     }
     if root && pending {
-        menu = menu.item(Item::new("queue", opencode_i18n::t!("ui.message.moveToQueue")).icon(&ic::BULLET_LIST).enabled(!busy));
+        menu = menu.item(Item::new("queue", arcnave_i18n::t!("ui.message.moveToQueue")).icon(&ic::BULLET_LIST).enabled(!busy));
     }
-    menu = menu.item(Item::new("copy", opencode_i18n::t!("ui.message.copyMessage")).icon(&ic::OUTLINE_COPY).enabled(!body.trim().is_empty()));
+    menu = menu.item(Item::new("copy", arcnave_i18n::t!("ui.message.copyMessage")).icon(&ic::OUTLINE_COPY).enabled(!body.trim().is_empty()));
     if !root {
         // Official `timeline-actions.ts:36-45`: child sessions omit fork, revert, and pending actions.
         return Some(menu);
     }
     if pending {
-        return Some(menu.separator().item(Item::new("delete", opencode_i18n::t!("ui.message.deletePending")).icon(&ic::OUTLINE_TRASH).danger(true).enabled(!busy)));
+        return Some(menu.separator().item(Item::new("delete", arcnave_i18n::t!("ui.message.deletePending")).icon(&ic::OUTLINE_TRASH).danger(true).enabled(!busy)));
     }
-    menu = menu.item(Item::new("fork", opencode_i18n::t!("ui.message.forkMessage")).icon(&ic::FORK).enabled(!busy));
+    menu = menu.item(Item::new("fork", arcnave_i18n::t!("ui.message.forkMessage")).icon(&ic::FORK).enabled(!busy));
     let latest = is_latest_user(host, session, mid);
     let revert = if latest {
-        Item::new("revert", opencode_i18n::t!("ui.message.undoMessage")).icon(&ic::OUTLINE_UNDO).enabled(!busy)
+        Item::new("revert", arcnave_i18n::t!("ui.message.undoMessage")).icon(&ic::OUTLINE_UNDO).enabled(!busy)
     } else {
-        Item::new("revert", opencode_i18n::t!("ui.message.revertMessage")).icon(&ic::RESET).enabled(!busy)
+        Item::new("revert", arcnave_i18n::t!("ui.message.revertMessage")).icon(&ic::RESET).enabled(!busy)
     };
     Some(menu.separator().item(revert))
 }

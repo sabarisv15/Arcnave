@@ -1,4 +1,4 @@
-// Measures desktop binary sizes (`opencode-desktop.exe` + companion `opencode-desktop.dll` on
+// Measures desktop binary sizes (`arcnave-desktop.exe` + companion `arcnave-desktop.dll` on
 // Windows, `.app` Mach-O binary on macOS, ELF binary on Linux), `.text` section size, and
 // optional WebAssembly bundle sizes (`app_bg.wasm` / `app_bg.wasm.br`).
 //

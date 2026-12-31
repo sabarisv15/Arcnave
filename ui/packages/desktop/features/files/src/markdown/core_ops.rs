@@ -3,7 +3,7 @@
 //! edges into `workspace_code`-owned helpers (`links`, `link_tip`, `frontmatter::view`,
 //! `mermaid::preview`, `FilePictures::new`, and `split_bridge::replay_pending`).
 //!
-//! Compiled strictly under `target_arch = "wasm32"` because `opencode-feature-files` has no
+//! Compiled strictly under `target_arch = "wasm32"` because `arcnave-feature-files` has no
 //! `build.rs` check-cfg for split web builds. Only [`build_core_ops`] and [`install_core_for`]
 //! reference the concrete `workspace_code` implementations; every reader loads the
 //! zero-initialized thread-local `Cell` and returns a safe no-op, `None`, or empty fallback
@@ -15,7 +15,7 @@ use std::any::Any;
 use std::cell::Cell;
 use std::rc::Rc;
 
-use opencode_ui::palette::Pal;
+use arcnave_ui::palette::Pal;
 use rune::{El, Tx, el};
 use rune_kit::MarkdownStyle;
 

@@ -1,3 +1,3 @@
-//! Desktop re-export of `opencode_ui::widgets` (`crates/opencode-ui`).
+//! Desktop re-export of `arcnave_ui::widgets` (`crates/arcnave-ui`).
 
-pub use opencode_ui::widgets::*;
+pub use arcnave_ui::widgets::*;

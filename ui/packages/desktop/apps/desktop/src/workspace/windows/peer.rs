@@ -25,8 +25,8 @@ use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::rc::Rc;
 
-use opencode_kit::client::{EventHub, EventReceiver, Incoming};
-use opencode_kit::model::{Inbox, Pending, Project, SessionInfo, Transcript};
+use arcnave_kit::client::{EventHub, EventReceiver, Incoming};
+use arcnave_kit::model::{Inbox, Pending, Project, SessionInfo, Transcript};
 use rune::Tracked;
 
 #[cfg(not(target_arch = "wasm32"))]

@@ -1,0 +1,20 @@
+[package]
+name = "arcnave-code-view"
+version = "0.0.1"
+description = "Shared virtualized code and diff rendering primitives and data models for ArcNave"
+edition = "2024"
+license.workspace = true
+publish = false
+
+[dependencies]
+arcnave-i18n = { path = "../arcnave-i18n" }
+arcnave-kit = { path = "../arcnave-kit" }
+arcnave-search = { path = "../arcnave-search" }
+arcnave-ui = { path = "../arcnave-ui" }
+rune.workspace = true
+rune-kit.workspace = true
+rune-theme-opencode.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

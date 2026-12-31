@@ -24,7 +24,7 @@
 #![forbid(unsafe_code)]
 
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_runtime::window::life;
+use arcnave_runtime::window::life;
 
 pub mod close;
 pub mod host;

@@ -6,7 +6,7 @@ use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{self, TryRecvError};
 
-use opencode_i18n::t;
+use arcnave_i18n::t;
 
 use super::archive::{ExportInputs, write_archive};
 use super::diagnostics;

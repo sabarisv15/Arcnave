@@ -6,15 +6,15 @@
 
 use std::time::Duration;
 
-use opencode_feature_connect::{
+use arcnave_feature_connect::{
     CatalogReply, CatalogRequest, ConnectJob, ConnectReply, apply_reply_on as connect_apply_reply_on,
     execute_request as connect_execute_request, run,
 };
 #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]
-use opencode_feature_mcp::execute_request as mcp_execute_request;
-use opencode_feature_mcp::{McpJob, McpReply, McpRequest, execute_list_request};
-use opencode_kit::client::Server;
-use opencode_kit::servers::ServerKey;
+use arcnave_feature_mcp::execute_request as mcp_execute_request;
+use arcnave_feature_mcp::{McpJob, McpReply, McpRequest, execute_list_request};
+use arcnave_kit::client::Server;
+use arcnave_kit::servers::ServerKey;
 use rune::Tx;
 
 use super::pending::{PendingConnectAction, capture_server_token};
@@ -120,7 +120,7 @@ fn mcp_job_needs_module(job: &McpJob) -> bool {
 fn start_loaded_mcp(
     srv: &Server,
     request: McpRequest,
-) -> Result<opencode_kit::async_task::BoxFuture<'_, McpReply>, McpRequest> {
+) -> Result<arcnave_kit::async_task::BoxFuture<'_, McpReply>, McpRequest> {
     match split::aux_loaded_module() {
         Some(m) => Ok((m.execute_mcp_request)(srv, request)),
         None => Err(request),

@@ -12,13 +12,13 @@
 use std::path::PathBuf;
 use std::rc::Rc;
 
-use opencode_kit::async_task::BoxFuture;
-use opencode_kit::client::Server;
-use opencode_kit::model::ModelRef;
-use opencode_plugin_runtime::capabilities::{self, CapabilitySet};
-use opencode_plugin_runtime::js::{Completer, JsError, JsResult};
-use opencode_plugin_runtime::sources::Tier;
-use opencode_plugin_spec as spec;
+use arcnave_kit::async_task::BoxFuture;
+use arcnave_kit::client::Server;
+use arcnave_kit::model::ModelRef;
+use arcnave_plugin_runtime::capabilities::{self, CapabilitySet};
+use arcnave_plugin_runtime::js::{Completer, JsError, JsResult};
+use arcnave_plugin_runtime::sources::Tier;
+use arcnave_plugin_spec as spec;
 use rune::{FileDialogOptions, Waker};
 
 /// Deferred UI-thread mutation scheduled onto the owning [`PluginFsNetHost`].

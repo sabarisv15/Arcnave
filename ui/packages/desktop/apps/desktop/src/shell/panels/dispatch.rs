@@ -1,7 +1,7 @@
 //! Panel provider dispatch combining Psychoscript plugin panels with native Rust panel providers
 //! (`"mcp-app"` and the pre-boot `"browser"` fallback on desktop).
 
-use opencode_feature_panels::{
+use arcnave_feature_panels::{
     ClosedTabInfo, PanelLauncherDesc, PanelRegistration, PanelSessionCtx, PanelTabDesc,
     PanelViewCtx, SessionPane,
 };

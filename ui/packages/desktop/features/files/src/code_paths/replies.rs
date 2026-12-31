@@ -12,7 +12,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::time::Duration;
 
-use opencode_kit::client::Server;
+use arcnave_kit::client::Server;
 use rune::Waker;
 use rune::time::Instant;
 use rustc_hash::FxHashMap;
@@ -272,7 +272,7 @@ fn expand_tilde<'a>(norm: &'a str, home: &str) -> Option<Cow<'a, str>> {
         || expanded.starts_with('~')
         || expanded.starts_with("//")
         || browser_policy::is_raw_unc_href(&expanded)
-        || (!is_absolute_link(&expanded) && opencode_kit::path::is_absolute(&expanded))
+        || (!is_absolute_link(&expanded) && arcnave_kit::path::is_absolute(&expanded))
     {
         return None;
     }
@@ -290,12 +290,12 @@ fn code_may_match_created(code: &str, created: &CreatedPath<'_>, directory: &str
         let Some(target) = expand_tilde(norm, home) else {
             return false;
         };
-        if opencode_kit::path::is_absolute(created.file) {
-            return opencode_kit::path::contains(&target, created.file);
+        if arcnave_kit::path::is_absolute(created.file) {
+            return arcnave_kit::path::contains(&target, created.file);
         }
-        if opencode_kit::path::is_absolute(directory) {
-            let abs = opencode_kit::path::absolute(directory, created.rel);
-            return opencode_kit::path::contains(&target, &abs);
+        if arcnave_kit::path::is_absolute(directory) {
+            let abs = arcnave_kit::path::absolute(directory, created.rel);
+            return arcnave_kit::path::contains(&target, &abs);
         }
         return false;
     }
@@ -369,8 +369,8 @@ impl Replies {
             }
             if let Some(target) = dir
                 && (paths.directory.is_empty()
-                    || !(opencode_kit::path::contains(&paths.directory, target)
-                        && opencode_kit::path::contains(target, &paths.directory)))
+                    || !(arcnave_kit::path::contains(&paths.directory, target)
+                        && arcnave_kit::path::contains(target, &paths.directory)))
             {
                 continue;
             }
@@ -409,7 +409,7 @@ impl Replies {
             if rel == ".git" || rel.starts_with(".git/") {
                 continue;
             }
-            let fold = opencode_kit::path::windows(&paths.directory);
+            let fold = arcnave_kit::path::windows(&paths.directory);
             let rel_cmp: Cow<'_, str> =
                 if fold { Cow::Owned(rel.to_ascii_lowercase()) } else { Cow::Borrowed(&rel) };
             let created = CreatedPath { rel_cmp: &rel_cmp, rel: &rel, file, fold };

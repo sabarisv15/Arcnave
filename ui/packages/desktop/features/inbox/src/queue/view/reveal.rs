@@ -4,7 +4,7 @@ use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
-use opencode_kit::model::Inbox;
+use arcnave_kit::model::Inbox;
 use rune::{Anim, Curve, Easing, Live};
 
 use super::super::machine::Queue;

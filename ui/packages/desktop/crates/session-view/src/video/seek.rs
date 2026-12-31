@@ -4,7 +4,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::{cell::Cell, rc::Rc};
 use rune::{Align, Color, Direction, Drag, El, Key, Live, LiveText, Phase, Player, SurfaceFit, Tx, WakeKey, el, text};
 
-use opencode_ui::video_overlay;
+use arcnave_ui::video_overlay;
 use super::Clip;
 use crate::media::{format_clock, toggle_player};
 use crate::palette::Pal;
@@ -342,7 +342,7 @@ fn view_inner(p: &Pal, c: &Rc<Clip>, name: &str, wire: &dyn ops::SeekOps) -> El 
     // pointer, so never add that row motion to its live rects.
     let progress = video_overlay::progress(p, &c.player);
     let mut slider = el().key("seek").w_full().h(if c.player.is_audio() { 24.0 } else { 44.0 }).instant_changes().role("slider").dir(Direction::Ltr).focusable(true)
-        .label(format!("{}: {name}", opencode_i18n::t!("rune.video.seek")))
+        .label(format!("{}: {name}", arcnave_i18n::t!("rune.video.seek")))
         .range_value(t.position(&c.player), 0.0, c.player.duration().unwrap_or_default()).range_step(1.0)
         .focus_ring(1.0, -3.0, p.v2.border_focus)
         .child(line("rail", p.q.border_strong, &t.rail, 2.0))

@@ -5,7 +5,7 @@
 
 use std::sync::Arc;
 
-use opencode_kit::model::{Notice, NoticeKind, Outcome, ShellFinished, ToolStatus};
+use arcnave_kit::model::{Notice, NoticeKind, Outcome, ShellFinished, ToolStatus};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Kind {
@@ -135,7 +135,7 @@ pub fn tool_event_summary(
     id: &str,
     name: &str,
     status: &ToolStatus,
-    summary: &opencode_kit::model::ToolSummary,
+    summary: &arcnave_kit::model::ToolSummary,
 ) -> Option<Event> {
     let kind = if super::rules::current_name(name) == "shell" { Kind::Shell } else { Kind::Subagent };
     if *status == ToolStatus::Pending {
@@ -152,7 +152,7 @@ pub fn tool_event_summary(
         (None, Some(id)) => Some(EventSession::Confirmed(id)),
         (None, None) if failed => summary
             .error()
-            .and_then(|err| opencode_kit::mention::find_session_ids(err).into_iter().next())
+            .and_then(|err| arcnave_kit::mention::find_session_ids(err).into_iter().next())
             .map(|(_, id)| EventSession::Unconfirmed(id.to_owned())),
         (None, None) => None,
     };
@@ -250,7 +250,7 @@ pub fn summarize_shells(events: &[Event]) -> (Vec<Bucket>, usize) {
 
 /// "Started", "Ran", "Finished", "Stopped" (`verbKeys`).
 pub fn verb_word(v: Verb) -> &'static str {
-    use opencode_i18n::t;
+    use arcnave_i18n::t;
     match v {
         Verb::Started => t!("ui.timeline.event.started"),
         Verb::Ran => t!("ui.timeline.activity.ran"),
@@ -263,7 +263,7 @@ pub fn verb_word(v: Verb) -> &'static str {
 /// What a subagent row says happened, after its task (`TimelineEventItem`'s `status`): Failed,
 /// Updated, Completed, Started or Stopped.
 pub fn subagent_status(e: &Event) -> &'static str {
-    use opencode_i18n::t;
+    use arcnave_i18n::t;
     match e.verb {
         _ if e.failed => t!("ui.toolErrorCard.failed"),
         Verb::Ran | Verb::Finished => t!("ui.timeline.subagent.completed"),
@@ -276,13 +276,13 @@ pub fn subagent_status(e: &Event) -> &'static str {
 /// "General Agent" (`ui.timeline.subagent.name`, `timeline-next/event-row.tsx`); Kit's call
 /// is the bare name, and only for specialised agents.
 pub fn agent_name(agent: Option<&str>) -> Option<String> {
-    agent.map(str::trim).filter(|a| !a.is_empty() && !a.eq_ignore_ascii_case("general")).map(opencode_kit::model::capitalize)
+    agent.map(str::trim).filter(|a| !a.is_empty() && !a.eq_ignore_ascii_case("general")).map(arcnave_kit::model::capitalize)
 }
 
 /// How a group's label counts background shells beside its other calls: "started 1 shell"
 /// (`launchKeys`).
 pub fn launch_count(verb: Verb, n: usize) -> String {
-    use opencode_i18n::plural;
+    use arcnave_i18n::plural;
     match verb {
         Verb::Started | Verb::Updated => plural!("ui.timeline.activity.startedShells", n),
         Verb::Ran => plural!("ui.timeline.activity.commands", n),

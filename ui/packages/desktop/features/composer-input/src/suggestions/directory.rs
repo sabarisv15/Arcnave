@@ -4,7 +4,7 @@
 
 use std::borrow::Cow;
 
-use opencode_ui::popover::{
+use arcnave_ui::popover::{
     ComposerPopupRowRef, ComposerPopupSpec, ComposerPopupStyle, ComposerRowTrailRef,
     composer_popup_with,
 };
@@ -29,8 +29,8 @@ pub fn view<H: SuggestionsHost + 'static>(s: &H, p: &Pal, cx: &Cx<H>) -> Option<
     let paths_ref = paths.as_slice();
     let spec = ComposerPopupSpec {
         key: "directory",
-        label: opencode_i18n::t!("rune.composer.directories"),
-        empty: opencode_i18n::t!("ui.promptInput.noMatchingItems"),
+        label: arcnave_i18n::t!("rune.composer.directories"),
+        empty: arcnave_i18n::t!("ui.promptInput.noMatchingItems"),
         width,
         boundary: boundary(cx),
         search: None,

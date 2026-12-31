@@ -10,10 +10,10 @@ publish = false
 browser-policy = { path = "../browser-policy" }
 harness-log = { path = "../harness-log" }
 memchr = "2"
-opencode-i18n = { path = "../opencode-i18n" }
-opencode-kit = { path = "../opencode-kit" }
-opencode-runtime = { path = "../opencode-runtime" }
-opencode-ui = { path = "../opencode-ui" }
+arcnave-i18n = { path = "../arcnave-i18n" }
+arcnave-kit = { path = "../arcnave-kit" }
+arcnave-runtime = { path = "../arcnave-runtime" }
+arcnave-ui = { path = "../arcnave-ui" }
 rune.workspace = true
 rune-kit = { workspace = true, features = ["markdown", "mermaid", "math"] }
 rune-knobs.workspace = true

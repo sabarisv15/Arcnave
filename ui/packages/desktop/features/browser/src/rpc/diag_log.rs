@@ -21,7 +21,7 @@ use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 
 use browser_pane::PageDiagnostic;
-use opencode_kit::browser_rpc::{TunnelDiag, TunnelDiagSink, TunnelUpgradeFailureKind};
+use arcnave_kit::browser_rpc::{TunnelDiag, TunnelDiagSink, TunnelUpgradeFailureKind};
 use rune::time::{Instant, SystemTime, UNIX_EPOCH};
 use serde_json::{Value, json};
 
@@ -229,7 +229,7 @@ pub fn log_page_diagnostics(persists: bool, records: Vec<PageDiagnostic>) {
             "data": rec.fields,
         })
         .to_string();
-        opencode_kernel::diag_eprintln!("browser-page: {line}");
+        arcnave_kernel::diag_eprintln!("browser-page: {line}");
         enqueue(persists, LogFile::Page, None, line);
     }
 }
@@ -244,7 +244,7 @@ pub fn log_page_event(persists: bool, level: &'static str, event: &'static str, 
         "data": data,
     })
     .to_string();
-    opencode_kernel::diag_eprintln!("browser-page: {line}");
+    arcnave_kernel::diag_eprintln!("browser-page: {line}");
     enqueue(persists, LogFile::Page, None, line);
 }
 
@@ -265,7 +265,7 @@ pub fn log_tunnel_lifecycle(
         "data": data,
     })
     .to_string();
-    opencode_kernel::diag_eprintln!("browser-tunnel: {line}");
+    arcnave_kernel::diag_eprintln!("browser-tunnel: {line}");
     enqueue(persists, LogFile::Tunnel, None, line);
 }
 
@@ -282,7 +282,7 @@ pub fn tunnel_sink(persists: bool, server_label: String) -> TunnelDiagSink {
             "data": data,
         })
         .to_string();
-        opencode_kernel::diag_eprintln!("browser-tunnel: {line}");
+        arcnave_kernel::diag_eprintln!("browser-tunnel: {line}");
         enqueue(persists, LogFile::Tunnel, dedupe_key, line);
     })
 }

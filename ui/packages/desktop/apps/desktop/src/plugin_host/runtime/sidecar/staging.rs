@@ -6,9 +6,9 @@
 
 use std::collections::BTreeMap;
 
-use opencode_kit::servers::ServerKey;
-use opencode_plugin_runtime::sidecar_gui::SidecarGuiState;
-use opencode_plugin_runtime::sources::Origin;
+use arcnave_kit::servers::ServerKey;
+use arcnave_plugin_runtime::sidecar_gui::SidecarGuiState;
+use arcnave_plugin_runtime::sources::Origin;
 
 use super::fetch::{CachedBundle, FetchedPackage};
 

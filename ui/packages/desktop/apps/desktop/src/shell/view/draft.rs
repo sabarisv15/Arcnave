@@ -43,7 +43,7 @@ pub(super) fn composer_stamp(s: &App, p: &Pal) -> u64 {
             missing,
             retained,
             super::draft_location::used_state(),
-            s.draft_project().is_some_and(|proj| opencode_kit::model::project_git(&proj.id)),
+            s.draft_project().is_some_and(|proj| arcnave_kit::model::project_git(&proj.id)),
         ),
         super::composer::selected_model_badge(s),
         (
@@ -78,7 +78,7 @@ pub(crate) fn draft_handoff(s: &App, panel: El) -> El {
 }
 
 fn draft_heading() -> El {
-    let label = opencode_i18n::t!("command.session.new");
+    let label = arcnave_i18n::t!("command.session.new");
     el().key("draft-heading")
         .absolute(0.0, 0.0)
         .w(1.0)
@@ -141,7 +141,7 @@ pub(crate) fn draft_page(s: &App, p: &Pal, panel_sz: (f32, f32)) -> El {
         super::project_servers_stamp(),
         s.kernel.slots.version(&crate::new_worktree::NEW_WORKTREE),
         super::draft_location::used_state(),
-        s.draft_project().is_some_and(|proj| opencode_kit::model::project_git(&proj.id)),
+        s.draft_project().is_some_and(|proj| arcnave_kit::model::project_git(&proj.id)),
         show_folder,
     );
     // Sibling region keeps `has_retained` from propagating onto the location bar; the inner
@@ -174,10 +174,10 @@ pub(crate) fn draft_page(s: &App, p: &Pal, panel_sz: (f32, f32)) -> El {
         .w_full()
         .max_w(680.0)
         // ArcNave new-session wordmark (`arcnave-mark.png` + `arcnave Glide`).
-        .child(row().key("wordmark-row").w_full().justify_center().child(opencode_ui::widgets::arcnave_wordmark(p)))
+        .child(row().key("wordmark-row").w_full().justify_center().child(arcnave_ui::widgets::arcnave_wordmark(p)))
         .child(row().key("welcome").w_full().h(32.0).mt(12.0).center()
             .children((width > 400.0).then(|| {
-                let title = opencode_i18n::t!("rune.draft.heading");
+                let title = arcnave_i18n::t!("rune.draft.heading");
                 text(title).font(TextStyle::new(22.0, 500.0).lh(28.0).tracking(-0.35)).color(p.text).truncate()
             })))
         .child(wrap)

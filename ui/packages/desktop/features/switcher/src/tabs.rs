@@ -1,6 +1,6 @@
 //! The search dialog's type tabs: each one a mode, searching the query already typed.
 
-use opencode_i18n::t;
+use arcnave_i18n::t;
 use rune::{Direction, Key, KeyEvent, Mods, Tx};
 
 use crate::{SwitcherHost, SwitcherMode, open_file_search, open_with_tx, scope, ui_direction};

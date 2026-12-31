@@ -207,12 +207,12 @@ impl TabRefs {
     }
 
     pub fn frame_of(&self, raw: &str) -> Option<String> {
-        let norm = opencode_kit::browser_rpc::normalize_ref(raw)?;
+        let norm = arcnave_kit::browser_rpc::normalize_ref(raw)?;
         self.ref_frames.get(norm.as_str()).map(Arc::as_ref).map(str::to_owned)
     }
 
     pub fn resolve(&self, raw: &str) -> Option<(i64, Option<String>)> {
-        let norm = opencode_kit::browser_rpc::normalize_ref(raw)?;
+        let norm = arcnave_kit::browser_rpc::normalize_ref(raw)?;
         let (id, sid) = self.ref_to_target.get(norm.as_str())?;
         Some((*id, sid.as_deref().map(str::to_owned)))
     }

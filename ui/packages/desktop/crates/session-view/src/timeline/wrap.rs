@@ -89,7 +89,7 @@ fn reply_heading_el() -> El {
         "reply-heading",
         3,
         false,
-        std::borrow::Cow::Borrowed(opencode_i18n::t!("ui.sessionTurn.summary.response")),
+        std::borrow::Cow::Borrowed(arcnave_i18n::t!("ui.sessionTurn.summary.response")),
     )
 }
 
@@ -124,7 +124,7 @@ fn check_settling_layout(rect: [f32; 4], drawn: &rune::Live<[f32; 4]>, target: &
 }
 
 mod ops {
-    use opencode_kit::model::{ToolPayload, ToolStatus};
+    use arcnave_kit::model::{ToolPayload, ToolStatus};
     use rune::{El, Live, Tx};
 
     use super::{Detail, Disclosures, TimelineHost, check_settling_layout};
@@ -267,7 +267,7 @@ fn wrap_row_settled(spec: &RowSpec, cx: &WrapContext<'_>, row: El) -> El {
         // `th-` thoughts) for as long as its live thinking body is open or shutting.
         match cx.tail_fold.unwrap_or(super::tail::TailFold::Actions) {
             super::tail::TailFold::Landing => {
-                row.fold_glide(opencode_ui::roll::SLIDE).fold_feather(0.0)
+                row.fold_glide(arcnave_ui::roll::SLIDE).fold_feather(0.0)
             }
             super::tail::TailFold::Actions => {
                 let spring = if smooth {
@@ -301,10 +301,10 @@ fn wrap_row_settled(spec: &RowSpec, cx: &WrapContext<'_>, row: El) -> El {
         // Enter holds opacity at 0 while `presence < 0.45` so the first rising steer bubble
         // clears the footer band before "Pending" eases in, keeps opacity at 1.0 while mounted
         // across subsequent steers, and fades smoothly out on delivery unmount.
-        let row = row.fold_glide(opencode_ui::roll::SLIDE).fold_feather(12.0);
+        let row = row.fold_glide(arcnave_ui::roll::SLIDE).fold_feather(12.0);
         if smooth && !cx.reduced_motion {
             let mut tr = rune::Transition::opacity().springs(rune::SpringPair::new(
-                opencode_ui::roll::SLIDE,
+                arcnave_ui::roll::SLIDE,
                 rune::Spring::new(0.16, 0.0),
             ));
             tr.insertion.opacity_window = (0.45, 1.0);
@@ -318,10 +318,10 @@ fn wrap_row_settled(spec: &RowSpec, cx: &WrapContext<'_>, row: El) -> El {
     ) {
         // A prompt rising in the timeline instead of above it needs a soft
         // reveal at the growth edge. The feather disappears at rest.
-        row.fold_glide(opencode_ui::roll::SLIDE).fold_feather(12.0)
+        row.fold_glide(arcnave_ui::roll::SLIDE).fold_feather(12.0)
     } else if matches!(spec.content, RowContent::TurnFooter { .. }) {
         // Sealed footers grow their bottom room without feathering Copy/meta.
-        row.fold_glide(opencode_ui::roll::SLIDE).fold_feather(0.0)
+        row.fold_glide(arcnave_ui::roll::SLIDE).fold_feather(0.0)
     } else if spec.folds() {
         // Interactive open/close glides on the quick disclosure fold spring (`0.20 s`).
         // Shutting, what it showed hangs below the header until it unmounts, and Rune clips a
@@ -622,7 +622,7 @@ impl RowSpec {
 
     #[inline]
     pub(super) fn wrap_question<S: TimelineHost>(
-        &self, s: &S, id: &str, status: &opencode_kit::model::ToolStatus, payload: &opencode_kit::model::ToolPayload, el: El,
+        &self, s: &S, id: &str, status: &arcnave_kit::model::ToolStatus, payload: &arcnave_kit::model::ToolPayload, el: El,
     ) -> El {
         self.wrap_question_ops(s, id, status, payload, el)
     }
@@ -680,7 +680,7 @@ impl RowSpec {
 
     #[inline(never)]
     fn wrap_question_ops(
-        &self, s: &dyn ops::WrapOps, id: &str, status: &opencode_kit::model::ToolStatus, payload: &opencode_kit::model::ToolPayload, el: El,
+        &self, s: &dyn ops::WrapOps, id: &str, status: &arcnave_kit::model::ToolStatus, payload: &arcnave_kit::model::ToolPayload, el: El,
     ) -> El {
         let open = s.question_open(id, status, payload);
         self.wrap_row_ops(s, None, el, WrapOpts { body_open: Some(open), ..WrapOpts::new(self.streaming) })

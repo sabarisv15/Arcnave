@@ -1,12 +1,12 @@
 use std::rc::Rc;
 
-use opencode_i18n::{plural, t};
-use opencode_kit::model::Project;
-use opencode_kit::servers::ServerKey;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::Pal;
-use opencode_ui::popup::{self, Item, Menu};
-use opencode_ui::virtual_key::with_prefixed_key;
+use arcnave_i18n::{plural, t};
+use arcnave_kit::model::Project;
+use arcnave_kit::servers::ServerKey;
+use arcnave_ui::focus::FocusExt;
+use arcnave_ui::palette::Pal;
+use arcnave_ui::popup::{self, Item, Menu};
+use arcnave_ui::virtual_key::with_prefixed_key;
 use rune::{El, Tx, el, icon, row, spacer, text};
 use rune_kit::shell::TabItemStatus;
 use rune_theme_opencode::icons as ic;
@@ -81,9 +81,9 @@ pub(super) fn render_section_header(s: &App, p: &Pal, sec: &Section, options: bo
         }
         let mut h = DefaultHasher::new();
         (
-            (p.theme, p.generation, p.dark, p.forced, p.readable, opencode_ui::readability::stamp()),
-            opencode_i18n::locale().id(),
-            opencode_ui::scroller::device_scale().to_bits(),
+            (p.theme, p.generation, p.dark, p.forced, p.readable, arcnave_ui::readability::stamp()),
+            arcnave_i18n::locale().id(),
+            arcnave_ui::scroller::device_scale().to_bits(),
             icons_ver,
             (sec.id.as_str(), sec.collapsible, sec.collapsed, sec.running, sec.hidden_mark.map(|m| m as u8)),
             (sec.hidden_sessions.len(), sec.rows.len()),

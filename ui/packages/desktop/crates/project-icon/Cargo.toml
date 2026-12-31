@@ -7,7 +7,7 @@ license.workspace = true
 
 [dependencies]
 rune-theme-opencode.workspace = true
-opencode-kit = { path = "../opencode-kit" }
+arcnave-kit = { path = "../arcnave-kit" }
 rune.workspace = true
 serde_json.workspace = true
 

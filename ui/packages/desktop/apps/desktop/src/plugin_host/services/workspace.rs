@@ -10,10 +10,10 @@ use std::sync::atomic::{AtomicU64, Ordering};
 #[cfg(not(target_arch = "wasm32"))]
 use std::time::UNIX_EPOCH;
 
-use opencode_plugin_runtime::bindings::{EncodeData, HostHandle, TypedCompleter};
-use opencode_plugin_runtime::js::{HostCtx, JsError, JsFn, JsResult};
-use opencode_plugin_runtime::watcher::Watchers;
-use opencode_plugin_spec as spec;
+use arcnave_plugin_runtime::bindings::{EncodeData, HostHandle, TypedCompleter};
+use arcnave_plugin_runtime::js::{HostCtx, JsError, JsFn, JsResult};
+use arcnave_plugin_runtime::watcher::Watchers;
+use arcnave_plugin_spec as spec;
 
 pub(super) use super::fs_net_adapter::raw_workspace_dir;
 pub use super::fs_net_adapter::{
@@ -84,7 +84,7 @@ fn run_confined<T: EncodeData + Send + 'static>(
         return;
     };
     #[cfg(not(target_arch = "wasm32"))]
-    opencode_plugin_runtime::tasks::run(move || done.resolve(work(root)));
+    arcnave_plugin_runtime::tasks::run(move || done.resolve(work(root)));
     #[cfg(target_arch = "wasm32")]
     {
         let _ = root;
@@ -111,7 +111,7 @@ pub(super) fn write_file(
         }
     };
     #[cfg(not(target_arch = "wasm32"))]
-    opencode_plugin_runtime::tasks::run(move || {
+    arcnave_plugin_runtime::tasks::run(move || {
         done.resolve(match write_confined_atomic(&root, &path, &bytes, create_dirs) {
             Ok(()) => spec::WriteFileResult { ok: true, error: None },
             Err(e) => write_err(e),
@@ -139,9 +139,9 @@ fn resolve_symlink_hop(
     };
     #[cfg(not(windows))]
     let strip = |p: &Path| p.to_path_buf();
-    let lex_root = opencode_plugin_runtime::watcher::normalize_lexical(&strip(canon_root))?;
+    let lex_root = arcnave_plugin_runtime::watcher::normalize_lexical(&strip(canon_root))?;
     let joined = if link.is_absolute() { link.to_path_buf() } else { strip(canon_parent).join(link) };
-    let norm = opencode_plugin_runtime::watcher::normalize_lexical(&joined)?;
+    let norm = arcnave_plugin_runtime::watcher::normalize_lexical(&joined)?;
     #[cfg(windows)]
     let inside = {
         let mut pc = norm.components();
@@ -268,7 +268,7 @@ fn resolve_write_target(
                 Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
                     let link_target = std::fs::read_link(&candidate).map_err(|e| io_fail("cannot read symlink target", &e))?;
                     let link_str = link_target.to_str().ok_or("symlink target is not valid UTF-8")?;
-                    opencode_plugin_runtime::watcher::validate_raw_path(link_str, true)?;
+                    arcnave_plugin_runtime::watcher::validate_raw_path(link_str, true)?;
                     current = resolve_symlink_hop(canon_root, &canon_parent, &link_target)?;
                 }
                 Err(e) => return Err(io_fail("cannot resolve symlink target", &e)),
@@ -281,9 +281,9 @@ fn resolve_write_target(
 #[cfg(not(target_arch = "wasm32"))]
 pub(super) fn write_confined_atomic(root: &str, path: &str, bytes: &[u8], create_dirs: bool) -> Result<(), String> {
     use std::io::Write as _;
-    opencode_plugin_runtime::watcher::validate_raw_path(path.trim(), true)?;
-    let (canon_root, initial_target) = opencode_plugin_runtime::watcher::confine_parent(root, path, true)
-        .or_else(|_| opencode_plugin_runtime::watcher::confine_path(root, path, true))?;
+    arcnave_plugin_runtime::watcher::validate_raw_path(path.trim(), true)?;
+    let (canon_root, initial_target) = arcnave_plugin_runtime::watcher::confine_parent(root, path, true)
+        .or_else(|_| arcnave_plugin_runtime::watcher::confine_path(root, path, true))?;
     let (canon_write_parent, final_target, existing_perms) = resolve_write_target(&canon_root, initial_target, create_dirs)?;
     let seq = TMP_SEQ.fetch_add(1, Ordering::Relaxed);
     let tmp_path = canon_write_parent.join(format!(".opencode-tmp-{}-{seq}.tmp", std::process::id()));
@@ -406,11 +406,11 @@ pub(super) fn list_dir(rel: String, done: TypedCompleter<Vec<spec::DirEntry>>) {
 
 #[cfg(not(target_arch = "wasm32"))]
 pub(super) fn list_dir_confined(root: &str, rel: &str) -> Vec<spec::DirEntry> {
-    let Ok((canon_root, target)) = opencode_plugin_runtime::watcher::confine_path(root, rel, false)
+    let Ok((canon_root, target)) = arcnave_plugin_runtime::watcher::confine_path(root, rel, false)
     else {
         return Vec::new();
     };
-    let Some(dir_rel) = opencode_plugin_runtime::watcher::relative_slash(&canon_root, &target)
+    let Some(dir_rel) = arcnave_plugin_runtime::watcher::relative_slash(&canon_root, &target)
     else {
         return Vec::new();
     };
@@ -466,7 +466,7 @@ fn missing_stat() -> spec::StatResult {
 
 #[cfg(not(target_arch = "wasm32"))]
 fn stat_confined(root: &str, rel: &str) -> spec::StatResult {
-    let Ok((canon_root, target)) = opencode_plugin_runtime::watcher::confine_path(root, rel, false)
+    let Ok((canon_root, target)) = arcnave_plugin_runtime::watcher::confine_path(root, rel, false)
     else {
         return missing_stat();
     };
@@ -492,18 +492,18 @@ fn mtime_ms(meta: &std::fs::Metadata) -> f64 {
 
 /// Server file search distinguishing HTTP failure (`None`) from legitimate 0 matches (`Some([])`).
 async fn try_live_find(
-    server: &opencode_kit::client::Server,
+    server: &arcnave_kit::client::Server,
     directory: &str,
     query: &str,
     limit: usize,
 ) -> Option<Vec<String>> {
-    let raw = opencode_kit::servers::fs::find_paths_opt(server, directory, query, true, Some(limit))
+    let raw = arcnave_kit::servers::fs::find_paths_opt(server, directory, query, true, Some(limit))
         .await
         .ok()??;
     let mut seen = std::collections::HashSet::with_capacity(raw.len());
     let mut out = Vec::with_capacity(raw.len());
     for path in raw {
-        let norm = opencode_search::file_rank::normalize_path(&path);
+        let norm = arcnave_search::file_rank::normalize_path(&path);
         if !norm.is_empty() && !seen.contains(&norm) {
             seen.insert(norm.clone());
             out.push(norm);
@@ -551,7 +551,7 @@ pub(super) fn search_files(query: String, opts: spec::SearchFilesOptions, done: 
     if let Some(done) = done {
         #[cfg(not(target_arch = "wasm32"))]
         if let Some(root) = local_root {
-            opencode_plugin_runtime::tasks::run(move || {
+            arcnave_plugin_runtime::tasks::run(move || {
                 done.resolve(search_local_workspace(&root, &query, limit));
             });
         } else {
@@ -567,7 +567,7 @@ pub(super) fn search_files(query: String, opts: spec::SearchFilesOptions, done: 
 
 #[cfg(not(target_arch = "wasm32"))]
 fn search_local_workspace(root: &str, query: &str, limit: usize) -> Vec<String> {
-    let Ok((canon_root, _)) = opencode_plugin_runtime::watcher::confine_path(root, "", false) else {
+    let Ok((canon_root, _)) = arcnave_plugin_runtime::watcher::confine_path(root, "", false) else {
         return Vec::new();
     };
     let mut files = Vec::new();
@@ -620,7 +620,7 @@ fn search_local_workspace(root: &str, query: &str, limit: usize) -> Vec<String> 
         files.sort_unstable();
         return files;
     }
-    opencode_search::file_rank::rank_file_query_top_k_with(
+    arcnave_search::file_rank::rank_file_query_top_k_with(
         &files,
         q,
         limit,

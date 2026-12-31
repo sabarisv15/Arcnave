@@ -5,7 +5,7 @@
 //! the window, sized to fit; closing springs it back there before it goes. Mouse wheels, pinches,
 //! trackpad scrolls and drags move or zoom it at once, on the fingers.
 
-use opencode_ui::widgets::file_diagram_key;
+use arcnave_ui::widgets::file_diagram_key;
 use rune::{Cx, Drag, El, Phase as Pointer, Spring, SpringPair, Transition, Tx, WheelEvent, el};
 use rune_kit::image_zoom::math::wheel_zoom_factor;
 
@@ -302,7 +302,7 @@ fn lightbox_body(
     Some(
         el().key("diagram-lightbox")
             .role("dialog")
-            .label_static(opencode_i18n::t!("rune.diagram.title"))
+            .label_static(arcnave_i18n::t!("rune.diagram.title"))
             .absolute(card[0], card[1])
             .size(card[2], card[3])
             .radius(6.0)

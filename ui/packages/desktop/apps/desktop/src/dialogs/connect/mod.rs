@@ -1,6 +1,6 @@
-//! Desktop host adapter for `opencode-feature-connect` (`features/connect`).
+//! Desktop host adapter for `arcnave-feature-connect` (`features/connect`).
 
-pub use opencode_feature_connect::*;
+pub use arcnave_feature_connect::*;
 
 mod fallback;
 mod jobs;
@@ -15,9 +15,9 @@ pub(crate) mod split;
 pub(crate) use qr::{QrDecoderState, cancel_qr_scan, decode_qr_rgba, qr_decoder_state, request_qr_decoder};
 pub(crate) use split::{CONNECT_SPLIT, has_pending_modal, is_loading_connect_modal, open_unpaid};
 
-use opencode_kernel::{CommandEntry, Feature, KernelBuilder, OverlayRegistration, Slot};
-use opencode_kit::integration::Integration;
-use opencode_kit::servers::ServerKey;
+use arcnave_kernel::{CommandEntry, Feature, KernelBuilder, OverlayRegistration, Slot};
+use arcnave_kit::integration::Integration;
+use arcnave_kit::servers::ServerKey;
 use rune::Tx;
 use serde_json::Value;
 
@@ -45,13 +45,13 @@ fn pick_model(s: &mut App, scope: String, key: &str, provider: String, id: Strin
     } else {
         let agent = s.composer_ext.pickers.effective_agent(session.map_or("", |i| i.agent.as_str()), s.settings.show_agent).to_owned();
         let effort = if session.and_then(|i| i.model.as_deref()).is_some_and(|m| !m.id.is_empty()) {
-            opencode_pickers::Effort::Chosen
+            arcnave_pickers::Effort::Chosen
         } else {
-            opencode_pickers::Effort::Inherited
+            arcnave_pickers::Effort::Inherited
         };
-        opencode_pickers::Selection { model: opencode_kit::model::ModelRef::default(), agent, effort }
+        arcnave_pickers::Selection { model: arcnave_kit::model::ModelRef::default(), agent, effort }
     };
-    selection.model = opencode_kit::model::ModelRef { id, provider, variant };
+    selection.model = arcnave_kit::model::ModelRef { id, provider, variant };
     s.composer_ext.pickers.prefs.picked(key);
     s.composer_ext.pickers.pick(scope.clone(), selection, draft);
     crate::pickers::saved::save(s, &scope);
@@ -73,7 +73,7 @@ fn connected_start_dir(s: &mut App) -> Option<String> {
         .or_else(|| crate::start_location::server_directory(s).filter(|d| !d.is_empty()).map(str::to_owned))
 }
 
-fn open_connected_draft(s: &mut App, dir: Option<String>, key: &str, model: opencode_kit::model::ModelRef, tx: &mut Tx) {
+fn open_connected_draft(s: &mut App, dir: Option<String>, key: &str, model: arcnave_kit::model::ModelRef, tx: &mut Tx) {
     let dir = dir.or_else(|| connected_start_dir(s)).filter(|d| !d.is_empty());
     let server = crate::servers::runtime::active(s).clone();
     s.close_settings();
@@ -117,7 +117,7 @@ impl ConnectHost for App {
     crate::kernel::impl_app_field_methods!(jobs.server.picker_reads => get: picker_reads, mut: picker_reads_mut -> crate::connect::PickerReads);
     crate::kernel::delegate_app_host_methods!(window_id, can_write, models);
 
-    fn models_for(&self, server: &ServerKey) -> &[opencode_kit::model::Model] {
+    fn models_for(&self, server: &ServerKey) -> &[arcnave_kit::model::Model] {
         if crate::servers::runtime::same_peer_key(crate::servers::runtime::active(self), server) {
             return &self.composer_ext.pickers.catalog.models;
         }
@@ -181,8 +181,8 @@ impl ConnectHost for App {
     fn picker_scope(&self) -> String { crate::pickers::PickerHost::picker_scope(self) }
 
     fn auth_host(&self) -> AuthHost {
-        use opencode_kit::servers::loopback_origin;
-        use opencode_servers::ServerConn;
+        use arcnave_kit::servers::loopback_origin;
+        use arcnave_servers::ServerConn;
         let key = crate::servers::runtime::active(self);
         let Some(entry) = crate::servers::registry::list(self).into_iter().find(|e| &e.key() == key) else {
             return AuthHost::Remote(crate::servers::runtime::label(key));
@@ -285,7 +285,7 @@ impl ConnectHost for App {
 
     fn apply_connected_model_on(&mut self, server: &ServerKey, key: &str, variant: Option<&str>, scope: Option<&str>, tx: &mut Tx) {
         let Some(target) = self.checkout.resolve_server(server) else { return };
-        let Some(model) = self.models_for(&target).iter().find(|m| m.key.as_ref() == key).map(|m| opencode_kit::model::ModelRef {
+        let Some(model) = self.models_for(&target).iter().find(|m| m.key.as_ref() == key).map(|m| arcnave_kit::model::ModelRef {
             id: m.id().to_owned(),
             provider: m.provider().to_owned(),
             variant: variant.unwrap_or_default().to_owned(),
@@ -327,7 +327,7 @@ impl ConnectHost for App {
     }
 
     fn auto_focus_composer(&mut self, tx: &mut Tx) {
-        if let Some(focus) = self.kernel.overlays.take_dismissed_focus(opencode_feature_connect::UNPAID_OVERLAY_ID)
+        if let Some(focus) = self.kernel.overlays.take_dismissed_focus(arcnave_feature_connect::UNPAID_OVERLAY_ID)
             && focus != "prompt"
         {
             tx.return_focus(focus, tx.focus_visible());
@@ -530,11 +530,11 @@ impl Feature<App> for ConnectFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "provider.connect",
-                opencode_i18n::key!("command.provider.connect"),
+                arcnave_i18n::key!("command.provider.connect"),
                 crate::commands::order::PROVIDER_CONNECT,
                 |s, tx| s.open_connect(None, false, tx),
             )
-            .describe(opencode_i18n::key!("command.provider.connect.description"))
+            .describe(arcnave_i18n::key!("command.provider.connect.description"))
             .slash("connect")
             .when(App::has_composer),
         );

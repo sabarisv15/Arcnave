@@ -40,7 +40,7 @@ pub(super) fn build_crash_json(
         let bytes = read_small_file_nofollow(&path, worker.last_exit_record_bytes)?;
         (worker.decode_last_exit)(&bytes)
     };
-    let holds = opencode_storage::holds_profile();
+    let holds = arcnave_storage::holds_profile();
     let holds_profile = holds == Some(true);
     let (source, previous) = match previous_in_memory {
         Some(prev) => ("in_memory", Some(prev)),

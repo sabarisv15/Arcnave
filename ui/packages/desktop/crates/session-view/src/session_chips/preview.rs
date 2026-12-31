@@ -4,7 +4,7 @@
 use std::borrow::Cow;
 use std::hash::{DefaultHasher, Hash, Hasher};
 
-use opencode_kit::mention::SessionRef;
+use arcnave_kit::mention::SessionRef;
 use rune::{Align, Cx, El, Side, Spring, TextStyle, Transition, Tx, WakeKey, col, el, row, text};
 
 use crate::TimelineHost;
@@ -355,16 +355,16 @@ fn poll_inner(s: &mut dyn ops::ChipPreviewOps, now: f64, tx: &mut Tx) -> bool {
 
 fn eyebrow_text(info: &SessionRef) -> Option<String> {
     match info.parent.as_deref()? {
-        "" => Some(format!("↳ {}", opencode_i18n::t!("rune.session.chip.subagent"))),
-        parent => Some(format!("↳ {}", opencode_i18n::t!("rune.session.chip.subagentOf", parent = parent))),
+        "" => Some(format!("↳ {}", arcnave_i18n::t!("rune.session.chip.subagent"))),
+        parent => Some(format!("↳ {}", arcnave_i18n::t!("rune.session.chip.subagentOf", parent = parent))),
     }
 }
 
 fn status_row(p: &Pal, busy: bool, age: Option<&str>) -> Option<El> {
     let (dot_color, label, text_color) = if busy {
-        (p.success, opencode_i18n::t!("rune.session.chip.running").to_owned(), p.text)
+        (p.success, arcnave_i18n::t!("rune.session.chip.running").to_owned(), p.text)
     } else if let Some(age) = age {
-        (p.faint.alpha(0.55), opencode_i18n::t!("rune.session.chip.active", ago = age), p.muted)
+        (p.faint.alpha(0.55), arcnave_i18n::t!("rune.session.chip.active", ago = age), p.muted)
     } else {
         return None;
     };
@@ -392,14 +392,14 @@ fn card_version(p: &Pal, id: &str, info: &SessionRef, age: Option<&str>, rect: [
     (
         crate::style::settled_software(),
         crate::themes::raised_contrast(),
-        opencode_ui::readability::stamp(),
+        arcnave_ui::readability::stamp(),
         rune::theme::blends_srgb(),
         f32_bits(crate::scroller::device_scale()),
     )
         .hash(&mut h);
     // `locale()` records the reactive i18n read outside `rune::memo` (which pauses tracking);
     // `locale_revision()` also invalidates when runtime catalog blobs load for the same id.
-    (opencode_i18n::locale().id(), opencode_i18n::I18N.locale_revision(), opencode_i18n::direction() as u8)
+    (arcnave_i18n::locale().id(), arcnave_i18n::I18N.locale_revision(), arcnave_i18n::direction() as u8)
         .hash(&mut h);
     (rune::text::font_epoch(), rune::text::system_fonts_enabled()).hash(&mut h);
     (id, info.title.as_str(), info.parent.as_deref(), info.busy, age).hash(&mut h);

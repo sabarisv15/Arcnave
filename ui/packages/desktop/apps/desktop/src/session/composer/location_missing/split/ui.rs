@@ -3,10 +3,10 @@
 
 #![deny(unsafe_code)]
 
-use opencode_i18n::t;
-use opencode_ui::palette::{Elevate, Pal, kit};
-use opencode_ui::style::dock_w;
-use opencode_ui::widgets::{
+use arcnave_i18n::t;
+use arcnave_ui::palette::{Elevate, Pal, kit};
+use arcnave_ui::style::dock_w;
+use arcnave_ui::widgets::{
     BODY, BODY_MED, DialogKind, DialogSize, Fit, button, dialog_card, dialog_window, sized_modal,
 };
 use rune::lazy::{LazyError, LazyView};

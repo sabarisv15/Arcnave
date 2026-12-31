@@ -9,8 +9,8 @@ use std::collections::HashMap;
 use std::collections::HashSet;
 
 #[cfg(target_arch = "wasm32")]
-use opencode_kit::model::SessionInfo;
-use opencode_kit::model::{Message, Part, ToolPart, Transcript};
+use arcnave_kit::model::SessionInfo;
+use arcnave_kit::model::{Message, Part, ToolPart, Transcript};
 use rune::time::Instant;
 
 use super::driver::TabIdle;

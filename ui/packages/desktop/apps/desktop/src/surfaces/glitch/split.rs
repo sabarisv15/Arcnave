@@ -11,11 +11,11 @@ use std::any::Any;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use opencode_i18n::t;
-use opencode_kernel::Slot;
-use opencode_kit::model::{Message, Transcript};
+use arcnave_i18n::t;
+use arcnave_kernel::Slot;
+use arcnave_kit::model::{Message, Transcript};
 #[cfg(target_arch = "wasm32")]
-use opencode_kit::prompt::Prompt;
+use arcnave_kit::prompt::Prompt;
 use rune::lazy::{LazyError, LazyView};
 use rune::rewind::{Clip, Keyed, Scrub, Sent};
 use rune::split::{SplitError, SplitSlot, slot};
@@ -355,7 +355,7 @@ fn web_prompt(sent: &Sent) -> Prompt {
     }
     let summary = out.trim_end().to_owned();
     Prompt {
-        id: Some(opencode_kit::client::message_id()),
+        id: Some(arcnave_kit::client::message_id()),
         text: summary.clone(),
         display_text: Some(summary),
         ..Default::default()

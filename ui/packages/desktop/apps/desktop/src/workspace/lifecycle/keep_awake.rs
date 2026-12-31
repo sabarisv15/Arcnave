@@ -31,7 +31,7 @@
 
 #![forbid(unsafe_code)]
 
-use opencode_kernel::Slot;
+use arcnave_kernel::Slot;
 
 pub static KEEP_AWAKE: Slot<ActivityKeepAwake> = Slot::new();
 
@@ -40,9 +40,9 @@ mod imp {
     use std::cell::{Cell, RefCell};
     use std::collections::HashSet;
 
-    use opencode_kit::servers::ServerKey;
-    use opencode_kit::servers::link::Link;
-    use opencode_servers::ServerConn;
+    use arcnave_kit::servers::ServerKey;
+    use arcnave_kit::servers::link::Link;
+    use arcnave_servers::ServerConn;
     use rune::{KeepAwakeError, KeepAwakeGuard, Tracked};
 
     use super::KEEP_AWAKE;

@@ -3,11 +3,11 @@
 use std::rc::Rc;
 use std::sync::Arc;
 
-use opencode_code_view::CodeDocState;
-use opencode_code_view::find_bar::over;
-use opencode_ui::palette::Pal;
-use opencode_ui::panel_chrome::{BAR_H, TOGGLE_INSET};
-use opencode_ui::style::{UI, UI_MED, UI_SMALL};
+use arcnave_code_view::CodeDocState;
+use arcnave_code_view::find_bar::over;
+use arcnave_ui::palette::Pal;
+use arcnave_ui::panel_chrome::{BAR_H, TOGGLE_INSET};
+use arcnave_ui::style::{UI, UI_MED, UI_SMALL};
 use rune::{El, Icon, TextEdit, TextStyle, col, el, icon, row, text};
 
 use super::toolbar::{META_MIN_W, picture_meta};
@@ -47,14 +47,14 @@ pub(super) fn files_placeholder(p: &Pal) -> El {
         .child(icon(&PLACEHOLDER_ICON, 20.0).color(p.muted))
         .child(el().h(16.0))
         .child(
-            text(opencode_i18n::t!("plugin.file.command.open"))
+            text(arcnave_i18n::t!("plugin.file.command.open"))
                 .font(UI_MED)
                 .color(p.text),
         )
         .child(el().h(8.0))
         .child(
             el().h(20.0).center().child(
-                text(opencode_i18n::t!("plugin.file.selectToOpen"))
+                text(arcnave_i18n::t!("plugin.file.selectToOpen"))
                     .font(UI)
                     .color(p.muted),
             ),
@@ -74,7 +74,7 @@ pub(super) fn files_crumb(
         .filter(|_| !rendered)
         .and_then(|d| d.selection())
         .map(|sel| sel.ordered());
-    let (dir_part, base_name) = opencode_kit::path::split(path);
+    let (dir_part, base_name) = arcnave_kit::path::split(path);
     let dir_part = (!dir_part.is_empty()).then_some(dir_part);
     let mut crumb = row()
         .key("files-crumb")
@@ -409,7 +409,7 @@ fn artifact_toolbar_hash(
     let mut h = std::hash::DefaultHasher::new();
     (
         (p.theme, p.generation, p.dark),
-        opencode_i18n::locale().id(),
+        arcnave_i18n::locale().id(),
         ids,
         flags,
         meta,

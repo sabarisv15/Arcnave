@@ -8,16 +8,16 @@ use std::rc::Rc;
 use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
 
-use opencode_plugin_runtime::capabilities::{
+use arcnave_plugin_runtime::capabilities::{
     self, CapabilitySet, builtin_only_error, denied_error, is_privileged_tier,
 };
-use opencode_plugin_spec::{Capability, Manifest};
-use opencode_plugin_runtime::machines::{LiveVm, Ticket};
+use arcnave_plugin_spec::{Capability, Manifest};
+use arcnave_plugin_runtime::machines::{LiveVm, Ticket};
 use rune_psychoscript::{Data, JsError, JsFn, JsVal};
 use rustc_hash::FxHashMap;
 
-pub use opencode_plugin_runtime::contribs::{Contrib, Contribs, Kind};
-pub use opencode_plugin_runtime::js::Resource;
+pub use arcnave_plugin_runtime::contribs::{Contrib, Contribs, Kind};
+pub use arcnave_plugin_runtime::js::Resource;
 
 use crate::plugin_host::cx::Dep;
 use crate::plugin_host::{Hot, Life, Origin, Tier, Trust};
@@ -112,11 +112,11 @@ pub struct Half {
     pub catalogs: Rc<RefCell<crate::plugin_host::Catalogs>>,
     /// Supervised processes (`Process.Spawn` and `Process.RunAsync`) owned by this half.
     #[cfg(not(target_arch = "wasm32"))]
-    pub procs: Rc<opencode_plugin_runtime::process::service::Procs>,
+    pub procs: Rc<arcnave_plugin_runtime::process::service::Procs>,
     /// Live client WebSockets (`WebSocket.Connect`) owned by this half.
-    pub sockets: Rc<opencode_plugin_runtime::websocket::WebSockets>,
+    pub sockets: Rc<arcnave_plugin_runtime::websocket::WebSockets>,
     /// Workspace-confined filesystem watchers (`Workspace.WatchPath`) owned by this half.
-    pub watchers: Rc<opencode_plugin_runtime::watcher::Watchers>,
+    pub watchers: Rc<arcnave_plugin_runtime::watcher::Watchers>,
     /// Last seen process-wide `App.HostWindowClosed` sequence watermark.
     pub host_window_closed_seq: Cell<u64>,
     /// Last seen process-wide `Workspace.Removed` sequence watermark.
@@ -639,7 +639,7 @@ impl Plugin {
                 }
                 m
             }
-            None => opencode_plugin_runtime::hot::parse_manifest_from_files(
+            None => arcnave_plugin_runtime::hot::parse_manifest_from_files(
                 &files,
                 Some(&self.manifest.id),
             )?,
@@ -699,7 +699,7 @@ pub(in crate::plugin_host) fn drop_stale_failed_resource(
 /// `failed_only` is `true`), returning `true` if any entry was removed.
 pub(crate) fn clear_server_resources(
     app: &crate::App,
-    server: &opencode_kit::servers::ServerKey,
+    server: &arcnave_kit::servers::ServerKey,
     failed_only: bool,
 ) -> bool {
     let srv = server.as_str();
@@ -750,7 +750,7 @@ pub(crate) fn clear_server_resources(
 /// Drops cached failed `Server.Resource` entries for `server` so the next render retries them.
 pub(crate) fn retry_failed_resources(
     app: &crate::App,
-    server: &opencode_kit::servers::ServerKey,
+    server: &arcnave_kit::servers::ServerKey,
 ) -> bool {
     clear_server_resources(app, server, true)
 }

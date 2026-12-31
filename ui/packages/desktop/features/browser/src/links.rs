@@ -11,7 +11,7 @@ use browser_policy::{
     AppSchemeAction, AppSchemeSource, classify_app_link, destination_origin, is_file_scheme,
     is_http_with_credentials,
 };
-use opencode_kernel::AppFeedback;
+use arcnave_kernel::AppFeedback;
 use rune::{PointerButton, Tx};
 
 use super::host::BrowserLinksHost;
@@ -48,7 +48,7 @@ pub use self::review::{
 
 pub(super) fn copy_link_with_toast(app: &mut dyn AppFeedback, tx: &mut Tx, text: String) {
     tx.copy(text);
-    app.toast_say(opencode_i18n::t!("common.copied").to_owned(), String::new());
+    app.toast_say(arcnave_i18n::t!("common.copied").to_owned(), String::new());
 }
 
 /// Routes a web or app-scheme URL clicked in a session through `browser_policy`, matching
@@ -135,7 +135,7 @@ fn route_web_or_app_link_inner(
     if is_http {
         if is_http_with_credentials(trimmed) {
             app.toast_fail(
-                opencode_i18n::t!("plugin.browser.refused.credentials").to_owned(),
+                arcnave_i18n::t!("plugin.browser.refused.credentials").to_owned(),
                 String::new(),
             );
             return;
@@ -151,7 +151,7 @@ fn route_web_or_app_link_inner(
                 app.open_external_url(tx, trimmed);
             } else {
                 app.toast_fail(
-                    opencode_i18n::t!("rune.browser.menu.pageUnavailable").to_owned(),
+                    arcnave_i18n::t!("rune.browser.menu.pageUnavailable").to_owned(),
                     String::new(),
                 );
             }
@@ -164,7 +164,7 @@ fn route_web_or_app_link_inner(
     // A server-relative artifact route has nowhere to open but the artifact preview, which didn't take it.
     if allow_artifacts && browser_policy::preview::artifact_link(trimmed, "").is_some() {
         app.toast_fail(
-            opencode_i18n::t!("plugin.browser.failed.unavailable.title").to_owned(),
+            arcnave_i18n::t!("plugin.browser.failed.unavailable.title").to_owned(),
             String::new(),
         );
         return;

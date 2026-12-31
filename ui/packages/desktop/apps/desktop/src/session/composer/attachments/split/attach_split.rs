@@ -1,5 +1,5 @@
 //! Dedicated lazy WebAssembly code-splitting boundary (`#[rune::split("composer_attachments")]`)
-//! for `opencode-feature-composer-input::{attachments, dropzone}` (file/handle attachment, remote
+//! for `arcnave-feature-composer-input::{attachments, dropzone}` (file/handle attachment, remote
 //! upload polling/cancellation, clipboard staging, file picker, upload toast card, and drag-and-drop
 //! overlay rendering), decoupled from `#[rune::split("composer_input")]`.
 //!
@@ -18,9 +18,9 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
-use opencode_feature_composer_input::dropzone::{Dropzone, Event, apply_effect, fade, step};
-use opencode_i18n::t;
-use opencode_kernel::AppEnv;
+use arcnave_feature_composer_input::dropzone::{Dropzone, Event, apply_effect, fade, step};
+use arcnave_i18n::t;
+use arcnave_kernel::AppEnv;
 use rune::split::{SplitSlot, slot};
 use rune::tracked::Paused;
 use rune::{Anim, El, FileDialogOptions, FileHandle, Tracked, Tx, WakeKey, Waker, WebFile, el};
@@ -59,7 +59,7 @@ pub(super) struct AttachModule {
 }
 
 fn build_module() -> AttachModule {
-    use opencode_feature_composer_input::{attachments, dropzone};
+    use arcnave_feature_composer_input::{attachments, dropzone};
     AttachModule {
         attach_path: |s, path| attachments::attach_path(s, path),
         attach_handles: |s, handles| attachments::attach_handles(s, handles),

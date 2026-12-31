@@ -1,6 +1,6 @@
 use super::*;
 use crate::message_nav::MESSAGE_NAV;
-use opencode_kit::model::{Message, Part, user_files};
+use arcnave_kit::model::{Message, Part, user_files};
 
 static LIST: Icon = Icon {
     name: "lucide-list", view: 24.0,
@@ -15,7 +15,7 @@ static FILE: Icon = Icon {
     body: r#"<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /> <path d="M14 2v4a2 2 0 0 0 2 2h4" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" /></g>"#,
 };
 
-use opencode_kit::model::{Attachment, ToolStatus};
+use arcnave_kit::model::{Attachment, ToolStatus};
 
 #[derive(Default)]
 struct Sources {
@@ -243,7 +243,7 @@ fn links(s: &App, p: &Pal, data: &Sources) -> El {
             stick_bottom: false,
         })
         .child(list)
-        .scroll_bar_styled(opencode_ui::scroller::native_bar(p))
+        .scroll_bar_styled(arcnave_ui::scroller::native_bar(p))
 }
 
 fn next_page(p: &Pal, count: usize, start: usize, limit: usize, key: &str) -> Option<El> {
@@ -336,8 +336,8 @@ pub(super) fn view(s: &App, p: &Pal, id: &str, wide: bool) -> El {
                 .child(el().size(28.0,28.0).center().radius(6.0).hover(p.hover).role("button")
                     .label("Close preview").focusable(true).on_press(close).child(icon(&ic::CLOSE,16.0).color(p.icon))))
             .child(col().key(format!("preview-body-{name}")).w_full().min_h(0.0).justify_start()
-                .scroll(rune::ScrollSpec {stick_bottom:false}).scroll_bar_styled(opencode_ui::scroller::native_bar(p))
-                .child(text(content.trim().to_owned()).font(opencode_ui::style::MD).color(p.text).w_full().wrap_anywhere()))
+                .scroll(rune::ScrollSpec {stick_bottom:false}).scroll_bar_styled(arcnave_ui::scroller::native_bar(p))
+                .child(text(content.trim().to_owned()).font(arcnave_ui::style::MD).color(p.text).w_full().wrap_anywhere()))
             .child(el().grow(1.0)));
     }
     let data = Sources::collect(s, id);

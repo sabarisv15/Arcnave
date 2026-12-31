@@ -9,10 +9,10 @@
 
 use std::cell::Cell;
 
-use opencode_i18n::t;
-use opencode_kit::client::Write;
-use opencode_kit::servers::ServerKey;
-use opencode_kit::wire_error::WireError;
+use arcnave_i18n::t;
+use arcnave_kit::client::Write;
+use arcnave_kit::servers::ServerKey;
+use arcnave_kit::wire_error::WireError;
 use rune::{Tx, WakeKey};
 
 use crate::SessionMenuHost;

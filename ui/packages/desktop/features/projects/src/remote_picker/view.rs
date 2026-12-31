@@ -8,16 +8,16 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::hash::{Hash, Hasher};
 use std::rc::Rc;
 
-use opencode_i18n::t;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::popover::MENU;
-use opencode_ui::virtual_key::{emit_prefixed_key, format_index_key, with_prefixed_key};
-use opencode_ui::widgets::{DialogSize, Fit, button, dialog_window, sized_modal};
+use arcnave_i18n::t;
+use arcnave_ui::focus::FocusExt;
+use arcnave_ui::popover::MENU;
+use arcnave_ui::virtual_key::{emit_prefixed_key, format_index_key, with_prefixed_key};
+use arcnave_ui::widgets::{DialogSize, Fit, button, dialog_window, sized_modal};
 use rune::{Align, Color, Cx, Direction, El, EscapeBand, GrowthSpec, Side, TextStyle, Tx, col, icon, row, text};
 use rune_kit::{Button, ButtonVariant, TextInput};
 use rune_theme_opencode::icons as ic;
-use opencode_ui::palette::{Elevate as _, Pal, kit};
-use opencode_ui::style::{UI, UI_MED};
+use arcnave_ui::palette::{Elevate as _, Pal, kit};
+use arcnave_ui::style::{UI, UI_MED};
 
 use super::{BrowsingTree, Dir, Node, Open, Suggest, Tree};
 use crate::host::ProjectsHost;
@@ -149,7 +149,7 @@ fn view_inner(host: &dyn ProjectsHost, p: &Pal, ops: &dyn RemotePickerOps) -> Ve
             let lit = Some(i) == *active;
             list = list.child(ops.wire_choose(suggestion_row_shell(p, i, item, &o.home, lit), item.clone()));
         }
-        input = input.portal(opencode_ui::portal::POPOVERS, list);
+        input = input.portal(arcnave_ui::portal::POPOVERS, list);
     }
     let path = row().key("directory-picker-path").w_full().gap(8.0).center_y().child(input);
 
@@ -214,7 +214,7 @@ fn view_inner(host: &dyn ProjectsHost, p: &Pal, ops: &dyn RemotePickerOps) -> Ve
     let cancel = cancel.build(k).key("directory-picker-cancel").focus_default(p);
     let select = button(t!("dialog.directory.action.selectFolder"), ButtonVariant::Contrast).disabled(!picked);
     let select = ops.wire_action_btn(select, PickerAction::ResolvePick).build(k).key("directory-picker-select").focus_default(p);
-    let select = opencode_ui::widgets::not_allowed(select, !picked);
+    let select = arcnave_ui::widgets::not_allowed(select, !picked);
     let footer = row().key("directory-picker-footer").w_full().padding(16.0).gap(8.0).center_y().child(selection_label(o, p)).child(cancel).child(select);
 
     // `<Dialog size="large" fit>` (`workspaces/selection/dialog.tsx`): large, on bg-base with
@@ -290,7 +290,7 @@ fn breadcrumbs(root: &str, home: &str) -> Vec<(String, String)> {
         } else if parent == path {
             &path
         } else {
-            opencode_kit::path::basename(&path)
+            arcnave_kit::path::basename(&path)
         };
         crumbs.push((label.to_owned(), path.clone()));
         if parent == path {
@@ -370,8 +370,8 @@ fn browser<H: ProjectsHost + 'static>(o: &Open, p: &Pal) -> El {
         .virtual_rows_version(version);
     // Desktop's Pierre tree scrolls itself with its own bar (`workspaces/selection/dialog.tsx:533`),
     // its `--trees-fg` left at the tree's default, text-base on bg-base.
-    let bar = opencode_ui::scroller::Bar::Tree { fg: p.text, bg: p.bg_base };
-    frame.child(opencode_ui::scroller::scroller("directory-picker-tree").bar(bar).build::<H>(
+    let bar = arcnave_ui::scroller::Bar::Tree { fg: p.text, bg: p.bg_base };
+    frame.child(arcnave_ui::scroller::scroller("directory-picker-tree").bar(bar).build::<H>(
         p,
         col().role("tree").label_static(t!("rune.composer.directories")).w_full().grow(1.0).min_h(0.0),
         list,
@@ -396,7 +396,7 @@ fn tree_rows_version(o: &Open, b: &BrowsingTree, rows: &[(Dir, usize)], p: &Pal)
         (&d.absolute, &d.name, depth, open, lit, failed).hash(&mut h);
     }
     o.git.hash(&mut h);
-    (p.theme, p.generation, p.dark, p.forced, p.readable, opencode_ui::readability::stamp()).hash(&mut h);
+    (p.theme, p.generation, p.dark, p.forced, p.readable, arcnave_ui::readability::stamp()).hash(&mut h);
     (
         color_bits(p.text),
         color_bits(p.muted),
@@ -406,15 +406,15 @@ fn tree_rows_version(o: &Open, b: &BrowsingTree, rows: &[(Dir, usize)], p: &Pal)
         color_bits(p.hover),
         color_bits(p.pressed),
         color_bits(p.border),
-        color_bits(opencode_ui::focus::color(p)),
+        color_bits(arcnave_ui::focus::color(p)),
     )
         .hash(&mut h);
     (
         rune::text::font_epoch(),
-        opencode_ui::style::settled_software(),
-        opencode_i18n::locale().id(),
-        opencode_i18n::I18N.locale_revision(),
-        opencode_i18n::direction() as u8,
+        arcnave_ui::style::settled_software(),
+        arcnave_i18n::locale().id(),
+        arcnave_i18n::I18N.locale_revision(),
+        arcnave_i18n::direction() as u8,
     )
         .hash(&mut h);
     h.finish()
@@ -435,7 +435,7 @@ fn tree_row_shell(p: &Pal, d: &Dir, depth: usize, open: bool, lit: bool, failed:
         .focus_inset(p)
         .hover(p.hover)
         .child(
-            opencode_ui::style::turn_icon(
+            arcnave_ui::style::turn_icon(
                 icon(&ic::CHEVRON_DOWN, 14.0).color(p.icon_muted),
                 if open { 0.0 } else { -std::f32::consts::FRAC_PI_2 },
             )

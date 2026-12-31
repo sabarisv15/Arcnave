@@ -2,9 +2,9 @@
 //! [`STREAM_IDLE`], or a read or write failed on the way (a timeout, a refusal). Everything stays
 //! on screen; once it has lasted [`QUIET`] a quiet session header label says so, and it leaves
 //! the moment the server answers again (`Incoming::Reconnected` also resyncs). The stream thread
-//! in `opencode_kit::client` retries on its own with backoff.
+//! in `arcnave_kit::client` retries on its own with backoff.
 //!
-//! One [`Link`] per server (`opencode_kit::servers::link`), many at once (`Links`), as OpenCode
+//! One [`Link`] per server (`arcnave_kit::servers::link`), many at once (`Links`), as OpenCode
 //! Desktop keeps one event stream and one sync state per server
 //! (`packages/app/src/runtime/server/server-sync/machine.ts`: `idle | disconnected |
 //! awaiting-handshake | live`, and `packages/client/src/solid/connection.ts`). What the stream,
@@ -15,16 +15,16 @@ use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
 use std::time::Duration;
 
-use opencode_kit::client::Request;
-use opencode_kit::model::{Message, Part, ToolStatus};
-use opencode_kit::servers::link::{Event, Link};
+use arcnave_kit::client::Request;
+use arcnave_kit::model::{Message, Part, ToolStatus};
+use arcnave_kit::servers::link::{Event, Link};
 use rune::{Tx, WakeKey, time::Instant};
 
 use crate::{App, Route, Source};
 
 /// A short drop says nothing; the stream thread retries after 1 s (official `reconnectDelay`).
 #[cfg(all(not(target_arch = "wasm32"), feature = "stories"))]
-pub const QUIET: f64 = opencode_kit::servers::link::QUIET;
+pub const QUIET: f64 = arcnave_kit::servers::link::QUIET;
 /// Reopen after silence (`defaultIdleTimeout = 45_000`, `connection.ts:35`); tolerates two 15 s keepalives.
 pub const STREAM_IDLE: Duration = Duration::from_secs(45);
 const ACTIVE_RETRY_MIN: f64 = 0.25;
@@ -240,7 +240,7 @@ pub(crate) fn sync_current_retry_wakes(s: &App, tx: &mut Tx) {
 }
 
 /// Records `Request::Active` failure: retries transient errors with backoff; settles others (e.g. `404`).
-pub fn active_failed(s: &mut App, e: &opencode_kit::wire_error::WireError, tx: &mut Tx) {
+pub fn active_failed(s: &mut App, e: &arcnave_kit::wire_error::WireError, tx: &mut Tx) {
     call_failed(s, e, tx);
     let now = Instant::now();
     let due = if e.transient() { Some(s.stops.active_sync.active.failed(now, 4, ACTIVE_RETRY_MAX)) } else { s.stops.active_sync.active.abandon(true); None };
@@ -248,9 +248,9 @@ pub fn active_failed(s: &mut App, e: &opencode_kit::wire_error::WireError, tx: &
 }
 
 /// Intercepts `Request::Sessions`/`Projects` failures: retries transient errors or clears `InFlight`.
-pub fn shared_failed(s: &mut App, e: &opencode_kit::wire_error::WireError, tx: &mut Tx) -> bool {
+pub fn shared_failed(s: &mut App, e: &arcnave_kit::wire_error::WireError, tx: &mut Tx) -> bool {
     if e.method != "GET" { return false; }
-    let (idx, slot) = if e.path == opencode_kit::client::SESSION_INDEX_PATH { (1, &mut s.stops.active_sync.sessions) }
+    let (idx, slot) = if e.path == arcnave_kit::client::SESSION_INDEX_PATH { (1, &mut s.stops.active_sync.sessions) }
         else if e.path == "/api/project" { (2, &mut s.stops.active_sync.projects) }
         else { return false; };
     let now = Instant::now();
@@ -260,7 +260,7 @@ pub fn shared_failed(s: &mut App, e: &opencode_kit::wire_error::WireError, tx: &
     due.is_some()
 }
 
-/// A server's key (`opencode_kit::servers::ServerKey`'s text: `"sidecar"`, an address, `wsl:…`).
+/// A server's key (`arcnave_kit::servers::ServerKey`'s text: `"sidecar"`, an address, `wsl:…`).
 pub type ServerId = String;
 
 /// After a reconnect, the subagents read again: their step logs give way to the fresh page when
@@ -277,7 +277,7 @@ pub enum CatchUp {
 /// from server restarts or config changes while keeping brief transient reconnects lean).
 const CATALOG_REFRESH_OUTAGE_SECS: f64 = 30.0;
 
-/// Every server's link (`opencode_kit::servers::link`), many at once, and post-reconnect catch-up.
+/// Every server's link (`arcnave_kit::servers::link`), many at once, and post-reconnect catch-up.
 #[derive(Default)]
 pub struct Links {
     /// Each server's link that isn't online; one not listed is.
@@ -314,8 +314,8 @@ impl Links {
 
 fn link_wake_at(link: &Link) -> Option<f64> {
     match *link {
-        Link::Reopening { since, shown: false } | Link::Suspect { since, shown: false } => Some(since + opencode_kit::servers::link::QUIET),
-        Link::Suspect { since, shown: true } => Some(since + opencode_kit::servers::link::SUSPECT_FOR),
+        Link::Reopening { since, shown: false } | Link::Suspect { since, shown: false } => Some(since + arcnave_kit::servers::link::QUIET),
+        Link::Suspect { since, shown: true } => Some(since + arcnave_kit::servers::link::SUSPECT_FOR),
         _ => None,
     }
 }
@@ -334,9 +334,9 @@ fn server_of(s: &App) -> Option<ServerId> {
     crate::launch::window_server(s)
 }
 
-/// Steps server `server`'s link (`opencode_kit::servers::link`) and carries out what it asks.
-pub fn step_link(s: &mut App, server: &str, event: opencode_kit::servers::link::Event, tx: &mut Tx) -> bool {
-    use opencode_kit::servers::link::Effect;
+/// Steps server `server`'s link (`arcnave_kit::servers::link`) and carries out what it asks.
+pub fn step_link(s: &mut App, server: &str, event: arcnave_kit::servers::link::Event, tx: &mut Tx) -> bool {
+    use arcnave_kit::servers::link::Effect;
     let mut state = s.services.server_links.state(server);
     let (was_online, was_ticking) = (state == Link::Online, state.ticks());
     let was_streaming = was_online && s.services.server_links.stream_open.contains(server);
@@ -359,7 +359,7 @@ pub fn step_link(s: &mut App, server: &str, event: opencode_kit::servers::link::
         s.services.server_links.stream_open.remove(server);
     }
     if !opened && !call_intercepted && let Link::Reopening { since, .. } | Link::Offline { since, .. } | Link::Intercepted { since } = state { s.services.server_links.stream_down_since.entry(server.to_owned()).or_insert(since); }
-    let key = opencode_kit::servers::ServerKey::new(server);
+    let key = arcnave_kit::servers::ServerKey::new(server);
     let (online_now, is_ticking) = (state == Link::Online, state.ticks());
     let streaming_now = online_now && s.services.server_links.stream_open.contains(server);
     if online_now {
@@ -379,7 +379,7 @@ pub fn step_link(s: &mut App, server: &str, event: opencode_kit::servers::link::
         match effect {
             Effect::Repaint => { tx.instant(); changed = true; }
             Effect::WakeAt(_) => had_wake = true,
-            Effect::Reconnect => { opencode_kit::client::Server::wake_reconnects(); crate::servers::health::nudge(s, &key, tx); }
+            Effect::Reconnect => { arcnave_kit::client::Server::wake_reconnects(); crate::servers::health::nudge(s, &key, tx); }
         }
     }
     if had_wake || was_ticking || is_ticking { sync_link_wake(rune::Tracked::untracked(&s.services.server_links), tx); }
@@ -404,8 +404,8 @@ pub fn arm_stream_gaps(s: &mut App) {
 
 /// Records the server's currently reported version on `Incoming::Opened` so later reconnects can
 /// detect a genuine server restart / version change.
-pub fn note_server_version(s: &mut App, server: &opencode_kit::servers::ServerKey) {
-    if let Some(ver) = opencode_servers::health::version(crate::servers::health::get(server).as_ref()) {
+pub fn note_server_version(s: &mut App, server: &arcnave_kit::servers::ServerKey) {
+    if let Some(ver) = arcnave_servers::health::version(crate::servers::health::get(server).as_ref()) {
         s.services.server_links.server_versions.insert(server.as_str().to_owned(), ver.to_owned());
     }
 }
@@ -413,14 +413,14 @@ pub fn note_server_version(s: &mut App, server: &opencode_kit::servers::ServerKe
 /// Whether `Incoming::Reconnected` should run a full `picker_reads::refresh` instead of the lean
 /// `ensure_active` path: true after a prolonged outage, offline/auth/proxy recovery, server
 /// version change, or when loaded models/providers are empty.
-pub fn should_refresh_catalogs(s: &mut App, server: &opencode_kit::servers::ServerKey) -> bool {
+pub fn should_refresh_catalogs(s: &mut App, server: &arcnave_kit::servers::ServerKey) -> bool {
     let link = link_of(s, server.as_str());
     let prolonged_or_hard = matches!(
         link,
         Link::Offline { .. } | Link::SignedOut | Link::Intercepted { .. } | Link::Incompatible
     ) || matches!(link, Link::Reopening { since, .. } if *s.clock - since >= CATALOG_REFRESH_OUTAGE_SECS)
         || s.services.server_links.stream_down_since.get(server.as_str()).is_some_and(|&since| *s.clock - since >= CATALOG_REFRESH_OUTAGE_SECS);
-    let version_changed = match opencode_servers::health::version(crate::servers::health::get(server).as_ref()) {
+    let version_changed = match arcnave_servers::health::version(crate::servers::health::get(server).as_ref()) {
         Some(ver) => {
             let prev = s.services.server_links.server_versions.insert(server.as_str().to_owned(), ver.to_owned());
             prev.is_some_and(|old| old != ver)
@@ -433,7 +433,7 @@ pub fn should_refresh_catalogs(s: &mut App, server: &opencode_kit::servers::Serv
 }
 
 /// The event stream dropped or failed to open (`Incoming::StreamDown`), with its typed error.
-pub fn stream_down(s: &mut App, e: opencode_kit::wire_error::WireError, tx: &mut Tx) {
+pub fn stream_down(s: &mut App, e: arcnave_kit::wire_error::WireError, tx: &mut Tx) {
     crate::start_location::cancel_pending_new_session_for_current(s);
     s.stream_lost();
     let Some(server) = server_of(s) else { return };
@@ -446,7 +446,7 @@ pub fn stream_down(s: &mut App, e: opencode_kit::wire_error::WireError, tx: &mut
 
 /// After a network change or a wake, the server didn't answer a check (`client::streams`):
 /// offline now, said at once.
-pub fn unanswered(s: &mut App, e: opencode_kit::wire_error::WireError, tx: &mut Tx) {
+pub fn unanswered(s: &mut App, e: arcnave_kit::wire_error::WireError, tx: &mut Tx) {
     crate::start_location::cancel_pending_new_session_for_current(s);
     s.stream_lost();
     let Some(server) = server_of(s) else { return };
@@ -456,7 +456,7 @@ pub fn unanswered(s: &mut App, e: opencode_kit::wire_error::WireError, tx: &mut 
     step_link(s, &server, Event::Unanswered { now, error: Some(e) }, tx);
 }
 
-fn server_base_url(s: &App, key: &opencode_kit::servers::ServerKey) -> Option<String> {
+fn server_base_url(s: &App, key: &arcnave_kit::servers::ServerKey) -> Option<String> {
     if let Some(listed) = crate::servers::runtime::listed().into_iter().find(|l| l.key == *key)
         && let Some(http) = listed.conn.http()
     {
@@ -473,14 +473,14 @@ fn server_base_url(s: &App, key: &opencode_kit::servers::ServerKey) -> Option<St
 /// Another call failed: an auth refusal (`401`/`403`) or SSO/proxy redirect (`3xx` / `2xx` HTML
 /// login wall) immediately transitions `Link` and nudges server health even while SSE is still
 /// open (without emitting a bogus `StreamDown`); link-level transport failures make the link suspect.
-pub fn call_failed(s: &mut App, e: &opencode_kit::wire_error::WireError, tx: &mut Tx) {
-    use opencode_kit::wire_error::WireKind;
+pub fn call_failed(s: &mut App, e: &arcnave_kit::wire_error::WireError, tx: &mut Tx) {
+    use arcnave_kit::wire_error::WireKind;
     let Some(server) = server_of(s) else { return };
-    let key = opencode_kit::servers::ServerKey::new(&server);
+    let key = arcnave_kit::servers::ServerKey::new(&server);
     match &e.kind {
         WireKind::Status { status: 401 | 403, .. } => {
             if let Some(url) = server_base_url(s, &key) {
-                opencode_kit::servers::probe::clear_intercepted(&url);
+                arcnave_kit::servers::probe::clear_intercepted(&url);
             }
             s.services.server_links.heard.remove(&server);
             step_link(s, &server, Event::Unauthorized, tx);
@@ -488,7 +488,7 @@ pub fn call_failed(s: &mut App, e: &opencode_kit::wire_error::WireError, tx: &mu
         }
         WireKind::Redirected { .. } => {
             if let Some(url) = server_base_url(s, &key) {
-                opencode_kit::servers::probe::note_intercepted(&url);
+                arcnave_kit::servers::probe::note_intercepted(&url);
             }
             let now = *s.clock;
             s.services.server_links.heard.remove(&server);
@@ -497,7 +497,7 @@ pub fn call_failed(s: &mut App, e: &opencode_kit::wire_error::WireError, tx: &mu
         }
         _ if e.is_html_login_wall() => {
             if let Some(url) = server_base_url(s, &key) {
-                opencode_kit::servers::probe::note_intercepted(&url);
+                arcnave_kit::servers::probe::note_intercepted(&url);
             }
             let now = *s.clock;
             s.services.server_links.heard.remove(&server);
@@ -514,18 +514,18 @@ pub fn call_failed(s: &mut App, e: &opencode_kit::wire_error::WireError, tx: &mu
 
 /// An attachment upload hit `401`/`403` or an SSO/proxy redirect (`3xx`/`2xx` HTML login wall) on
 /// `server`: transition that server's `Link` and nudge health immediately even while SSE is open.
-pub fn upload_auth_failed(s: &mut App, server: &opencode_kit::servers::ServerKey, _status: u16, redirected: bool) {
+pub fn upload_auth_failed(s: &mut App, server: &arcnave_kit::servers::ServerKey, _status: u16, redirected: bool) {
     let mut tx = Tx::default();
     s.services.server_links.heard.remove(server.as_str());
     if redirected {
         if let Some(url) = server_base_url(s, server) {
-            opencode_kit::servers::probe::note_intercepted(&url);
+            arcnave_kit::servers::probe::note_intercepted(&url);
         }
         let now = *s.clock;
         step_link(s, server.as_str(), Event::CallIntercepted { now }, &mut tx);
     } else {
         if let Some(url) = server_base_url(s, server) {
-            opencode_kit::servers::probe::clear_intercepted(&url);
+            arcnave_kit::servers::probe::clear_intercepted(&url);
         }
         step_link(s, server.as_str(), Event::Unauthorized, &mut tx);
     }

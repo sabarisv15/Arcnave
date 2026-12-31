@@ -1,7 +1,7 @@
-//! Desktop host adapter for `opencode-feature-composer-input::suggestions`
+//! Desktop host adapter for `arcnave-feature-composer-input::suggestions`
 //! (`features/composer-input`).
 
-pub use opencode_feature_composer_input::suggestions::{
+pub use arcnave_feature_composer_input::suggestions::{
     Suggest, SuggestionsHost, machine, mention_trigger, popover,
 };
 
@@ -25,7 +25,7 @@ pub mod history {
     }
 }
 
-pub(crate) static SUGGEST: opencode_kernel::Slot<Suggest> = opencode_kernel::Slot::new();
+pub(crate) static SUGGEST: arcnave_kernel::Slot<Suggest> = arcnave_kernel::Slot::new();
 
 impl SuggestionsHost for App {
     fn suggest(&self) -> &Suggest {
@@ -90,7 +90,7 @@ impl SuggestionsHost for App {
 
     fn is_directory_command(&self, name: &str) -> bool {
         self.kernel.commands.iter().any(|c| {
-            c.complete == Some(opencode_kernel::SlashComplete::Directory)
+            c.complete == Some(arcnave_kernel::SlashComplete::Directory)
                 && c.slash == Some(name)
                 && c.is_enabled(self)
         })

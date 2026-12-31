@@ -407,7 +407,7 @@ fn start_player(source: &str, waker: Option<&Waker>, kind: ClipKind) -> Player {
 
 #[inline(never)]
 fn failed_clip_button_inner(p: &Pal, key: String, name: &str, focus_ring: bool) -> El {
-    let label = opencode_i18n::t!("common.open");
+    let label = arcnave_i18n::t!("common.open");
     let btn = el()
         .key(key)
         .role("button")
@@ -444,7 +444,7 @@ pub(crate) fn inline_play_pill(
     loading: bool,
 ) -> El {
     let lead = if loading {
-        opencode_ui::widgets::loader().size(14.0).color(p.text).build(&crate::palette::kit(p))
+        arcnave_ui::widgets::loader().size(14.0).color(p.text).build(&crate::palette::kit(p))
     } else {
         icon(glyph, 14.0).color(p.text)
     };

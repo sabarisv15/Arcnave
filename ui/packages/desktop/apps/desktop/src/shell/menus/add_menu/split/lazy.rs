@@ -9,7 +9,7 @@
 
 use std::sync::Arc;
 
-use opencode_kit::client::Prompt;
+use arcnave_kit::client::Prompt;
 use rune::tracked::Paused;
 use rune::{Tracked, Tx, WakeKey, Waker};
 

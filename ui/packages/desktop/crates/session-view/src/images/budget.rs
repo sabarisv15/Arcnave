@@ -35,7 +35,7 @@ use std::rc::{Rc, Weak};
 use std::sync::atomic::AtomicU64;
 use std::sync::{Arc, Mutex};
 
-use opencode_kit::model::Attachment;
+use arcnave_kit::model::Attachment;
 use rustc_hash::{FxHashMap, FxHashSet};
 
 use super::cache::RefSlot;

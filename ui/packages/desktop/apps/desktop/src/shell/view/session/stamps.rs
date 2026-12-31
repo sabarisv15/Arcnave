@@ -29,7 +29,7 @@ use crate::App;
 /// followable shell console outputs (running or ended, including forked transcripts) so shell
 /// activity in Session B changes zero bits for Session A without freezing expanded consoles.
 pub(super) fn running_shells_stamp(s: &App, shown: &str) -> (bool, u64) {
-    use opencode_feature_subagents::SubagentsHost;
+    use arcnave_feature_subagents::SubagentsHost;
     let on = s.settings.timeline_tiles();
     let shells = s.kernel.slots.untracked(&crate::subagents::SHELLS);
     let _paused = rune::tracked::Paused::new();
@@ -45,7 +45,7 @@ pub(super) fn running_shells_stamp(s: &App, shown: &str) -> (bool, u64) {
     }
     if on && let Some(tr) = shells.jobs.get(scope) {
         for j in tr.running() {
-            if let opencode_kit::model::JobKind::Shell { shell_id, .. } = &j.kind
+            if let arcnave_kit::model::JobKind::Shell { shell_id, .. } = &j.kind
                 && (j.session_id == shown || s.descends(&j.session_id, shown))
             {
                 // Job ownership can change while the same shell remains listed.
@@ -114,7 +114,7 @@ pub(crate) fn session_chrome_stamp(s: &App, id: &str) -> u64 {
         checkout: (Tracked::id(s.checkout.tracked()), Tracked::version(s.checkout.tracked())),
         projects: crate::session_cost::projects_structural_version(s),
         new_worktree: (s.kernel.slots.cell_id(&crate::new_worktree::NEW_WORKTREE), s.kernel.slots.version(&crate::new_worktree::NEW_WORKTREE)),
-        sandboxes: opencode_kit::model::project_sandboxes_version(),
+        sandboxes: arcnave_kit::model::project_sandboxes_version(),
         source: (Tracked::id(&s.source), Tracked::version(&s.source)),
         unsent: (Tracked::id(&s.unsent), Tracked::version(&s.unsent)),
     };
@@ -170,7 +170,7 @@ pub(crate) fn session_chrome_stamp(s: &App, id: &str) -> u64 {
 /// assistant step so steady deltas inspect only the newly appended suffix (+48 B boundary overlap);
 /// returns `0` in O(1) when no cross-session links exist and falls back on >64 refs.
 pub(super) fn transcript_refs_stamp(s: &App, shown: &str) -> u64 {
-    use opencode_kit::model::{Message, NoticeKind, Part};
+    use arcnave_kit::model::{Message, NoticeKind, Part};
     const CAP: usize = 32;
     fn hash_ref(s: &App, sid: &str, act_ctx: &ChildActivityCtx<'_>, h: &mut FxHasher) {
         let act = act_ctx.activity(sid);
@@ -192,12 +192,12 @@ pub(super) fn transcript_refs_stamp(s: &App, shown: &str) -> u64 {
     if let Some(ib) = inbox {
         for item in &ib.items {
             if item.text.contains("ses_") {
-                for (_, sid) in opencode_kit::mention::session_tokens(&item.text) {
+                for (_, sid) in arcnave_kit::mention::session_tokens(&item.text) {
                     if sid != shown && !inbox_ids.contains(&sid) {
                         inbox_ids.push(sid);
                     }
                 }
-                for (_, sid) in opencode_kit::mention::find_session_ids(&item.text) {
+                for (_, sid) in arcnave_kit::mention::find_session_ids(&item.text) {
                     if sid != shown && !inbox_ids.contains(&sid) {
                         inbox_ids.push(sid);
                     }
@@ -311,8 +311,8 @@ pub(super) fn transcript_refs_stamp(s: &App, shown: &str) -> u64 {
                                                     let tail = &live[scan_window_start(live, c.scanned_bytes)..];
                                                     if tail.contains("ses_") {
                                                         // Fence-independent scan so a fence/backtick opening before `win` cannot hide a new ID.
-                                                        for (_, sid) in opencode_kit::mention::session_tokens(tail) { push_ref_id(ids, overflow, shown, sid); }
-                                                        for (_, sid) in opencode_kit::mention::plain_session_mentions(tail) { push_ref_id(ids, overflow, shown, sid); }
+                                                        for (_, sid) in arcnave_kit::mention::session_tokens(tail) { push_ref_id(ids, overflow, shown, sid); }
+                                                        for (_, sid) in arcnave_kit::mention::plain_session_mentions(tail) { push_ref_id(ids, overflow, shown, sid); }
                                                     }
                                                 }
                                             } else {
@@ -576,7 +576,7 @@ fn session_inbox_stamp(s: &App, shown: &str) -> u64 {
 
 const FOLLOW_SHELL_CAP: usize = 64;
 
-fn scan_tool_part(tool: &opencode_kit::model::ToolPart, e: &mut SessionScanEntry) {
+fn scan_tool_part(tool: &arcnave_kit::model::ToolPart, e: &mut SessionScanEntry) {
     if e.media_flags & MEDIA_FILES == 0 && !tool.files().is_empty() { e.media_flags |= MEDIA_FILES; }
     if e.media_flags & MEDIA_MD == 0 && (tool.name == "websearch" || tool.name == "webfetch") { e.media_flags |= MEDIA_MD; }
     if tool.name == "shell" && !e.follow_overflow {
@@ -590,8 +590,8 @@ fn scan_tool_part(tool: &opencode_kit::model::ToolPart, e: &mut SessionScanEntry
 /// Per-session fingerprint of inline/ref user-message attachments stored outside `Transcript`.
 /// Invalidates `session-content-*` when a server page fills in `> INLINE_MAX` bytes omitted from a
 /// preview while keeping unrelated tabs unchanged (`opencode#72415`).
-fn user_files_stamp(messages: &[opencode_kit::model::Message]) -> (bool, u64) {
-    use opencode_kit::model::{Message, has_user_files, user_files};
+fn user_files_stamp(messages: &[arcnave_kit::model::Message]) -> (bool, u64) {
+    use arcnave_kit::model::{Message, has_user_files, user_files};
     if !has_user_files() {
         return (false, 0);
     }
@@ -616,7 +616,7 @@ fn user_files_stamp(messages: &[opencode_kit::model::Message]) -> (bool, u64) {
 /// Uses `transcript_change_since` and cold-chunk anchors so streaming ticks, pagination prepends,
 /// and prefix-only cold packs inspect only newly added/updated messages and live parts.
 fn with_session_scan<R>(s: &App, shown: &str, f: impl FnOnce(&mut SessionScanEntry) -> R) -> R {
-    use opencode_kit::model::{Message, Part, prompt_extras_generation};
+    use arcnave_kit::model::{Message, Part, prompt_extras_generation};
     const CAP: usize = 32;
     let (t_cell_id, own_ver, extras_gen) = (rune::Tracked::id(&s.transcripts), s.own_transcript_version(shown), prompt_extras_generation());
     let want_gallery = rune::Tracked::untracked(&s.settings).transcript_media();

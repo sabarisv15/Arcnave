@@ -9,14 +9,14 @@
 //! | An HTML file in the session's folder | The file's tab, previewing the inert HTML inline in the Files viewer |
 //! | A file outside the session's folder | The usual viewer, with a single-document browser preview for HTML (UNC/device paths refused) |
 //! | `skill://<id>/<file>`, a skill's virtual file | The file's tab, read through the server, at `:12` or `:12-20` |
-//! | `lnx:/home/kit/a.md`, `win:C:\a.png`, a machine's file (`opencode_kit::machine_path`) | The file's tab, read through the server's machine route, at `#L12`, `:12` or `:12-20` |
+//! | `lnx:/home/kit/a.md`, `win:C:\a.png`, a machine's file (`arcnave_kit::machine_path`) | The file's tab, read through the server's machine route, at `#L12`, `:12` or `:12-20` |
 //! | A file that isn't there | A toast naming it |
 //! | A bare word (`link`, `Makefile`) that isn't a file there | A toast saying it points nowhere (a bare word that is a file opens it) |
 //!
 //! Relative links resolve against the session's folder in a reply, and against the file's own
 //! folder in a rendered file.
 
-use opencode_kit::path::is_absolute;
+use arcnave_kit::path::is_absolute;
 use rune::Tx;
 
 use crate::{FilesHost, code_paths, data, markdown};
@@ -48,7 +48,7 @@ pub enum Link {
     /// `gui-plugins/src/file/resolve-link.ts:27-29`, `:109-120`).
     Skill { path: String, lines: Option<(u32, u32)> },
     /// A file on one of the server's machines, `<machine>:<absolute path>`
-    /// (`opencode_kit::machine_path`, canonical): read through the server's machine route.
+    /// (`arcnave_kit::machine_path`, canonical): read through the server's machine route.
     Machine { path: String, lines: Option<(u32, u32)> },
 }
 
@@ -123,7 +123,7 @@ pub fn classify(href: &str, base: &str, directory: &str, home: &str) -> Link {
         path
     } else if is_absolute(base) {
         // Links in a document outside the project start in that document's own folder.
-        opencode_kit::path::absolute(base, &path)
+        arcnave_kit::path::absolute(base, &path)
     } else {
         let base = base.trim_matches('/');
         let rel = if base.is_empty() { path } else { [base, "/", path.as_str()].concat() };
@@ -152,9 +152,9 @@ pub(crate) fn is_bare_word(path: &str) -> bool {
 
 /// Whether `path` equals the session's workspace root `dir` or its pinned physical root `phys`.
 pub(crate) fn is_workspace_root(path: &str, dir: &str, phys: Option<&str>) -> bool {
-    let target = opencode_kit::path::trim(path);
+    let target = arcnave_kit::path::trim(path);
     let matches_root =
-        |root: &str| !root.is_empty() && opencode_kit::path::same(target, opencode_kit::path::trim(root));
+        |root: &str| !root.is_empty() && arcnave_kit::path::same(target, arcnave_kit::path::trim(root));
     matches_root(dir) || phys.is_some_and(matches_root)
 }
 
@@ -204,14 +204,14 @@ fn click_reply_link_from(
 ) {
     // Refuse raw UNC/SMB/device paths BEFORE anything touches the filesystem or invokes plugins.
     if browser_policy::is_raw_unc_href(href) {
-        host.toast_say(opencode_i18n::t!("rune.files.link.outside").to_owned(), href.trim().to_owned());
+        host.toast_say(arcnave_i18n::t!("rune.files.link.outside").to_owned(), href.trim().to_owned());
         return;
     }
     if tx.button() == rune::PointerButton::Middle {
         return open_middle_link(host, href, tx);
     }
     // Inline code naming a file (`code_paths`).
-    if let Some(code) = href.strip_prefix(opencode_ui::style::CODE_LINK) {
+    if let Some(code) = href.strip_prefix(arcnave_ui::style::CODE_LINK) {
         return code_paths::open_code_path_from(host, code, origin, tx);
     }
     // A plugin's link handler (`LinkHandler`) takes the links it matches first.
@@ -246,15 +246,15 @@ fn click_reply_link_from(
         Link::Heading(_) => {}
         Link::Inside { path, .. } if !is_file_uri => {
             let Some(root) = draft_phys else {
-                host.toast_say(opencode_i18n::t!("rune.files.link.outside").to_owned(), path);
+                host.toast_say(arcnave_i18n::t!("rune.files.link.outside").to_owned(), path);
                 return;
             };
-            let abs = opencode_kit::path::absolute(&root, &path);
+            let abs = arcnave_kit::path::absolute(&root, &path);
             reveal_outside_file(host, &abs);
         }
         Link::Outside { path, .. } if !is_file_uri => reveal_outside_file(host, &path),
         Link::Inside { .. } | Link::Outside { .. } | Link::Skill { .. } | Link::Machine { .. } => {
-            host.toast_say(opencode_i18n::t!("rune.files.link.outside").to_owned(), href.trim().to_owned());
+            host.toast_say(arcnave_i18n::t!("rune.files.link.outside").to_owned(), href.trim().to_owned());
         }
     }
 }
@@ -292,7 +292,7 @@ pub(crate) fn open_link_from(
 ) {
     // Refuse raw UNC/SMB/device paths BEFORE anything touches the filesystem or invokes plugins.
     if browser_policy::is_raw_unc_href(href) {
-        host.toast_say(opencode_i18n::t!("rune.files.link.outside").to_owned(), href.trim().to_owned());
+        host.toast_say(arcnave_i18n::t!("rune.files.link.outside").to_owned(), href.trim().to_owned());
         return;
     }
     if tx.button() == rune::PointerButton::Middle {
@@ -301,7 +301,7 @@ pub(crate) fn open_link_from(
     if from.is_some() && host.plugin_open_link(href, tx) {
         return;
     }
-    let base = from.map_or("", opencode_kit::path::parent);
+    let base = from.map_or("", arcnave_kit::path::parent);
     let dir = link_directory(host, sid);
     let home = host.home_directory().into_owned();
     let mut classified = classify(href, base, &dir, &home);
@@ -333,7 +333,7 @@ pub(crate) fn open_link_from(
         Link::Outside { path, lines, heading } => {
             let drive = path.as_bytes().get(1) == Some(&b':');
             if !is_absolute(&path) || browser_policy::is_unc_or_device_path_for(&path, drive) {
-                host.toast_say(opencode_i18n::t!("rune.files.link.outside").to_owned(), path);
+                host.toast_say(arcnave_i18n::t!("rune.files.link.outside").to_owned(), path);
                 return;
             }
             if is_workspace_root(&path, &dir, phys.as_deref()) {

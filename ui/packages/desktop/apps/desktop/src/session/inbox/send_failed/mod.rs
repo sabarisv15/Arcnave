@@ -1,4 +1,4 @@
-//! Desktop host adapter for `opencode-feature-inbox::send_failed` (`features/inbox`).
+//! Desktop host adapter for `arcnave-feature-inbox::send_failed` (`features/inbox`).
 //!
 //! `Log`, `Sent`, `State`, and `Phase` remain eagerly accessible on `App::unsent` for direct
 //! `O(1)` status checks. Every outbox, receipt-check, footer, and `<App as SendFailedHost>` vtable
@@ -14,20 +14,20 @@ pub(crate) mod split;
 pub(crate) mod stories;
 
 #[cfg(all(not(target_arch = "wasm32"), feature = "stories"))]
-pub use opencode_feature_inbox::send_failed::{SlowSend, machine};
-pub use opencode_feature_inbox::send_failed::{
+pub use arcnave_feature_inbox::send_failed::{SlowSend, machine};
+pub use arcnave_feature_inbox::send_failed::{
     Log, OutboxReadiness, Phase, Sent, State, reason,
 };
 
 use std::collections::HashMap;
 
-use opencode_feature_inbox::send_failed::{SendFailedHost, SendResult};
-use opencode_kit::async_task::AsyncQueue;
-use opencode_kit::client::{PathAttachment, Prompt, Server, Write};
-use opencode_kit::model::{Attachment, Inbox, Message, ModelRef, PromptComment, Transcript};
-use opencode_kit::servers::ServerKey;
-use opencode_kit::wire_error::WireError;
-use opencode_ui::palette::Pal;
+use arcnave_feature_inbox::send_failed::{SendFailedHost, SendResult};
+use arcnave_kit::async_task::AsyncQueue;
+use arcnave_kit::client::{PathAttachment, Prompt, Server, Write};
+use arcnave_kit::model::{Attachment, Inbox, Message, ModelRef, PromptComment, Transcript};
+use arcnave_kit::servers::ServerKey;
+use arcnave_kit::wire_error::WireError;
+use arcnave_ui::palette::Pal;
 use rune::{El, TextEdit, Tx};
 use session_view::composer::history::Entry;
 
@@ -188,9 +188,9 @@ impl SendFailedHost for App {
         #[cfg(not(target_arch = "wasm32"))]
         {
             if let Some(actual) = crate::servers::sidecar::current() && actual.is_local() { push(&actual.base); }
-            if let Some(svc) = opencode_kit::local_service::read_local_service() { push(&svc.base); }
+            if let Some(svc) = arcnave_kit::local_service::read_local_service() { push(&svc.base); }
         }
-        (urls, !is_excluded(opencode_kit::client::DEFAULT_SERVER))
+        (urls, !is_excluded(arcnave_kit::client::DEFAULT_SERVER))
     }
 
     fn note_outbox_sidecar_url(&mut self, url: &str) {
@@ -285,7 +285,7 @@ impl SendFailedHost for App {
         });
         let Some((key, owner_session, owner_server, detached, failed_item)) = in_flight else { return };
         if let Some(ref owner_srv) = owner_server
-            && !crate::servers::runtime::same_peer_key(&opencode_kit::servers::ServerKey::new(owner_srv), &active_server)
+            && !crate::servers::runtime::same_peer_key(&arcnave_kit::servers::ServerKey::new(owner_srv), &active_server)
         {
             return;
         }
@@ -360,7 +360,7 @@ impl SendFailedHost for App {
 impl App {
     #[cfg(all(not(target_arch = "wasm32"), feature = "stories"))]
     pub(crate) fn step_send(&mut self, id: &str, event: machine::Event) -> bool {
-        opencode_feature_inbox::send_failed::step_send(self, id, event)
+        arcnave_feature_inbox::send_failed::step_send(self, id, event)
     }
 
     pub(crate) fn send_result(&self, id: &str) -> Option<SendResult> { self.unsent.get(id).and_then(Sent::result) }
@@ -410,17 +410,17 @@ pub(crate) mod fallback {
     use std::sync::Arc;
     use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
-    use opencode_feature_inbox::send_failed::Sent;
-    use opencode_i18n::t;
-    use opencode_kit::client::{PathAttachment, Write};
-    use opencode_kit::model::{self, Attachment, CommentOrigin, DiffSide, InboxChange, Message, NoticeEffect, PromptComment, Transcript};
-    use opencode_runtime::ContextFile;
-    use opencode_runtime::machines::send_failed::Operation;
-    use opencode_ui::focus::FocusExt;
-    use opencode_ui::palette::Pal;
-    use opencode_ui::prompt_history::Entry;
-    use opencode_ui::style::{UI_MED, UI_SMALL, dock_w};
-    use opencode_ui::virtual_key::with_prefixed_key;
+    use arcnave_feature_inbox::send_failed::Sent;
+    use arcnave_i18n::t;
+    use arcnave_kit::client::{PathAttachment, Write};
+    use arcnave_kit::model::{self, Attachment, CommentOrigin, DiffSide, InboxChange, Message, NoticeEffect, PromptComment, Transcript};
+    use arcnave_runtime::ContextFile;
+    use arcnave_runtime::machines::send_failed::Operation;
+    use arcnave_ui::focus::FocusExt;
+    use arcnave_ui::palette::Pal;
+    use arcnave_ui::prompt_history::Entry;
+    use arcnave_ui::style::{UI_MED, UI_SMALL, dock_w};
+    use arcnave_ui::virtual_key::with_prefixed_key;
     use rune::{El, Tracked, Transition, Tx, WakeKey, col, row, text};
     use rustc_hash::FxHasher;
     use serde_json::Value;
@@ -446,7 +446,7 @@ pub(crate) mod fallback {
         Some(if first { op.into_first() } else { op })
     }
 
-    /// Writes an outbox row directly through `opencode-storage` (matching `outbox.rs` and `row::build`,
+    /// Writes an outbox row directly through `arcnave-storage` (matching `outbox.rs` and `row::build`,
     /// including atomic `clear_documents` draft handoff) without instantiating `SendFailedHost` or UI.
     pub(crate) fn persist_outbox_row(
         base: String,
@@ -462,9 +462,9 @@ pub(crate) mod fallback {
         let server_for_build = base.clone();
         let persist_failed = Arc::new(AtomicBool::new(false));
         let p_err = Arc::clone(&persist_failed);
-        let build: opencode_storage::OutboxBuild = Box::new(move || {
+        let build: arcnave_storage::OutboxBuild = Box::new(move || {
             snapshot.journaled = true;
-            let mut put = opencode_feature_inbox::send_failed::row::build(server_for_build, snapshot);
+            let mut put = arcnave_feature_inbox::send_failed::row::build(server_for_build, snapshot);
             put.row.seq = seq;
             put.row.state = "Waiting".into();
             put.row.why = why;
@@ -475,10 +475,10 @@ pub(crate) mod fallback {
             put.clear_documents = clear_documents;
             put
         });
-        let done: opencode_storage::Done = Box::new(move |res| match res {
+        let done: arcnave_storage::Done = Box::new(move |res| match res {
             Ok(()) => on_done(true),
             Err(e) => {
-                opencode_kernel::diag_eprintln!("arcnave: outbox row {row_id} not saved: {e}");
+                arcnave_kernel::diag_eprintln!("arcnave: outbox row {row_id} not saved: {e}");
                 p_err.store(true, Ordering::Release);
                 on_done(false);
             }
@@ -721,8 +721,8 @@ pub(crate) mod fallback {
 
     pub(crate) fn alternate_hint_fallback<H: QueueHost + 'static>(p: &Pal, room_key: &str, sm: bool, steer: bool, has_queue: bool) -> Option<El> {
         let word = if steer { t!("ui.promptInput.steer") } else { t!("ui.promptInput.queue") };
-        let labels = opencode_ui::keymap::Bind::SubmitAlternate.keycaps();
-        let keys = if labels.is_empty() { 0.0 } else { 6.0 + opencode_ui::keycap::chord_width(&labels, opencode_ui::keycap::Size::Sm) };
+        let labels = arcnave_ui::keymap::Bind::SubmitAlternate.keycaps();
+        let keys = if labels.is_empty() { 0.0 } else { 6.0 + arcnave_ui::keycap::chord_width(&labels, arcnave_ui::keycap::Size::Sm) };
         let width = rune::text::measure(word, &[], UI_MED, None).0 + 12.0 + 10.0;
         let tier = rune::memo::layout_with(room_key, move |r| if r[2] < width { 0u8 } else if sm && r[2] >= width + keys { 2u8 } else { 1u8 })
             .unwrap_or(if sm { 2 } else { 1 });
@@ -731,10 +731,10 @@ pub(crate) mod fallback {
             .center_y().radius(4.0).hover(p.hover).press(p.pressed).transition(Transition::opacity())
             .on_press(H::submit_alternate)
             .child(text(word).font(UI_MED).color(p.faint))
-            .children((!shown.is_empty()).then(|| opencode_ui::keycap::chord(p, &shown, opencode_ui::keycap::Size::Sm, opencode_ui::keycap::Tone::Row)));
+            .children((!shown.is_empty()).then(|| arcnave_ui::keycap::chord(p, &shown, arcnave_ui::keycap::Size::Sm, arcnave_ui::keycap::Tone::Row)));
         Some(if has_queue {
-            hint.help(word).help_keys(opencode_ui::keymap::Bind::SubmitAlternate.keycaps())
-                .help_row(t!("session.queue.first")).help_keys(opencode_ui::keymap::Bind::SubmitFirst.keycaps()).help_above()
+            hint.help(word).help_keys(arcnave_ui::keymap::Bind::SubmitAlternate.keycaps())
+                .help_row(t!("session.queue.first")).help_keys(arcnave_ui::keymap::Bind::SubmitFirst.keycaps()).help_above()
         } else if steer {
             hint.help(t!("ui.promptInput.steerHint")).help_above()
         } else {
@@ -747,7 +747,7 @@ pub(crate) mod fallback {
     const SEND_FAILED_GATE_WAKE_KEY: WakeKey = WakeKey::new(0x736e_645f_6774_7730);
     /// Deduplicates `setTimeout` retry wakes and keyed fallback `Tx` wakes for the `inbox` split slot.
     #[derive(Default)]
-    pub(crate) struct WakeGate { next_gen: AtomicU64, armed_gen: AtomicU64, bits: AtomicU64, tx_armed: AtomicBool, load_armed: AtomicBool, load_bits: AtomicU64, load_servers: std::sync::Mutex<Vec<opencode_kit::servers::ServerKey>> }
+    pub(crate) struct WakeGate { next_gen: AtomicU64, armed_gen: AtomicU64, bits: AtomicU64, tx_armed: AtomicBool, load_armed: AtomicBool, load_bits: AtomicU64, load_servers: std::sync::Mutex<Vec<arcnave_kit::servers::ServerKey>> }
     impl WakeGate {
         fn arm(&self, bits: u64) -> Option<u64> {
             if self.armed_gen.load(Ordering::Acquire) != 0 && self.bits.load(Ordering::Acquire) == bits { return None; }

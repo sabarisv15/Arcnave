@@ -17,7 +17,7 @@ use rune::{El, col};
 
 use std::collections::{HashMap, HashSet};
 
-use opencode_kit::model::{ToolPayload, ToolStatus};
+use arcnave_kit::model::{ToolPayload, ToolStatus};
 
 use super::{Calls, Loc, Step, script_change};
 use crate::TimelineHost;
@@ -252,7 +252,7 @@ struct CallsArgs<'a, 'b> {
 }
 
 mod ops {
-    use opencode_kit::model::{Attachment, Transcript};
+    use arcnave_kit::model::{Attachment, Transcript};
     use rune::El;
     use rune_knobs::Knobs;
 

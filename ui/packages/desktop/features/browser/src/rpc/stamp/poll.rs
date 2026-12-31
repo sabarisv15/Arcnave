@@ -2,8 +2,8 @@ use std::cell::RefCell;
 
 use rune::time::Instant;
 
-use opencode_kit::browser_rpc::{AttachState, BlockReason};
-use opencode_kit::model::BrowserGrant;
+use arcnave_kit::browser_rpc::{AttachState, BlockReason};
+use arcnave_kit::model::BrowserGrant;
 
 use super::super::effects::PollGuard;
 use super::super::hold::RpcWake;
@@ -216,7 +216,7 @@ pub(in super::super) fn step4_quiet(
     if captures_over || diag_over {
         let active_server = app.active_server();
         let active_root = app.active_session_id().map(|sid| app.panel_root(sid));
-        let is_protected = |srv: &opencode_kit::servers::ServerKey, sid: &str| {
+        let is_protected = |srv: &arcnave_kit::servers::ServerKey, sid: &str| {
             if srv == active_server {
                 active_root == Some(app.panel_root(sid)) || app.session_busy(sid) || app.subtree_busy(sid)
             } else {
@@ -314,7 +314,7 @@ fn clear_peeked_worker_msgs(cell_id: u64) {
 pub(in super::super) fn route_defer_eligible(
     app: &dyn BrowserRpcHost,
     st: &BrowserRpcState,
-    rk: &opencode_kit::servers::ServerKey,
+    rk: &arcnave_kit::servers::ServerKey,
     id: &str,
 ) -> bool {
     if app.has_queued_start_untracked(id)

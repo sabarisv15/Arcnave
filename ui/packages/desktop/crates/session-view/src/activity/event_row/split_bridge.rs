@@ -11,8 +11,8 @@ use std::any::Any;
 use std::cell::Cell;
 use std::rc::Rc;
 
-use opencode_kit::model::{Notice, NoticeKind, ToolStatus};
-use opencode_ui::virtual_key::{format_u64, with_stack_key_parts};
+use arcnave_kit::model::{Notice, NoticeKind, ToolStatus};
+use arcnave_ui::virtual_key::{format_u64, with_stack_key_parts};
 use rune::{El, Tracked, Transition, Tx, col, row, text};
 
 use super::{grouped_view_in_row, subagent_with_impl, view_in_row_impl};
@@ -234,7 +234,7 @@ fn defer_load() {
 }
 
 fn recovery_button(p: &Pal, stale: bool) -> El {
-    let label = if stale { opencode_i18n::t!("rune.plugins.reload") } else { opencode_i18n::t!("common.retry") };
+    let label = if stale { arcnave_i18n::t!("rune.plugins.reload") } else { arcnave_i18n::t!("common.retry") };
     let btn = row()
         .role("button").label_static(label).h(20.0).px(6.0).center().radius(4.0)
         .hover(p.hover).press(p.pressed).focus_default(p)
@@ -255,7 +255,7 @@ fn unloaded_face(p: &Pal, label: &'static str, row_h: f32, state: ActivityRowsLo
     match state {
         ActivityRowsLoadState::Failed { stale } => base.child(recovery_button(p, stale).key("action")),
         ActivityRowsLoadState::Idle | ActivityRowsLoadState::Loading | ActivityRowsLoadState::Ready => {
-            base.child(text(opencode_i18n::t!("common.loading")).key("status").font(UI).color(p.faint))
+            base.child(text(arcnave_i18n::t!("common.loading")).key("status").font(UI).color(p.faint))
         }
     }
 }
@@ -264,8 +264,8 @@ fn unloaded_region(p: &Pal, key_parts: &[&str], label: &'static str, height: f32
     defer_load();
     let state = LOAD_STATE.get();
     let inputs = (
-        p.theme, p.generation, p.dark, opencode_i18n::locale().id(),
-        opencode_i18n::direction() as u8, label, height.to_bits(), state,
+        p.theme, p.generation, p.dark, arcnave_i18n::locale().id(),
+        arcnave_i18n::direction() as u8, label, height.to_bits(), state,
     );
     let inner = with_stack_key_parts(key_parts, |key| {
         rune::region_with(key, inputs, || {
@@ -289,14 +289,14 @@ fn unloaded_events(
         0
     };
     let height = ROW_H + (items as f32) * (ROW_H + ROW_GAP);
-    unloaded_region(p, &[prefix, ids.0, "-", ids.1], opencode_i18n::t!("ui.tool.shell"), height)
+    unloaded_region(p, &[prefix, ids.0, "-", ids.1], arcnave_i18n::t!("ui.tool.shell"), height)
 }
 
 fn notice_placeholder_label(kind: &NoticeKind) -> Option<&'static str> {
     match kind {
-        NoticeKind::Instructions { .. } => Some(opencode_i18n::t!("ui.sessionTimeline.notice.instructionsUpdated")),
-        NoticeKind::Restart => Some(opencode_i18n::t!("ui.sessionTimeline.notice.restart")),
-        NoticeKind::Job { script: Some(_), .. } => Some(opencode_i18n::t!("ui.timeline.script.title")),
+        NoticeKind::Instructions { .. } => Some(arcnave_i18n::t!("ui.sessionTimeline.notice.instructionsUpdated")),
+        NoticeKind::Restart => Some(arcnave_i18n::t!("ui.sessionTimeline.notice.restart")),
+        NoticeKind::Job { script: Some(_), .. } => Some(arcnave_i18n::t!("ui.timeline.script.title")),
         NoticeKind::Job { .. } | NoticeKind::Text(_) => Some(""),
         _ => None,
     }
@@ -347,7 +347,7 @@ pub(super) fn subagent_with<S: TimelineHost>(
     unloaded_region(
         p,
         &["ar-sub-", session, "-", key_id, "-", stagger_str],
-        opencode_i18n::t!("ui.tool.agent.default"),
+        arcnave_i18n::t!("ui.tool.agent.default"),
         ROW_H,
     )
 }

@@ -2,9 +2,9 @@
 //! the rest, its Sort included (`packages/app/src/shell/navigation/settings-page.tsx`,
 //! `opencode#67793`, `opencode#67795`).
 
-use opencode_i18n::t;
-use opencode_ui::palette::Pal;
-use opencode_ui::popup::PopupHost;
+use arcnave_i18n::t;
+use arcnave_ui::palette::Pal;
+use arcnave_ui::popup::PopupHost;
 use rune::{El, Tx};
 
 use crate::host::SettingsHost;

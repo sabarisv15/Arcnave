@@ -7,14 +7,14 @@
 
 use std::cell::{Cell, RefCell};
 
-use opencode_ui::virtual_key::with_prefixed_key;
+use arcnave_ui::virtual_key::with_prefixed_key;
 use rune::{Beat, Color, Easing, El, Sequence, Tx, el};
 
 use crate::App;
 
 /// Kernel slot holding per-window pill attention lifecycle state (zero fields on `struct App`).
-pub(crate) static PILL_ATTENTION: opencode_kernel::Slot<AttentionRuntime> =
-    opencode_kernel::Slot::new();
+pub(crate) static PILL_ATTENTION: arcnave_kernel::Slot<AttentionRuntime> =
+    arcnave_kernel::Slot::new();
 
 /// Unique even ASCII `WakeKey` (`b"pill_atp"`, LSB `0`) for titlebar pill attention bursts.
 const PILL_ATTENTION_WAKE_KEY: rune::WakeKey = rune::WakeKey::new(0x7069_6c6c_5f61_7470);

@@ -24,10 +24,10 @@ use std::sync::mpsc::Receiver;
 use std::time::Duration;
 use rune_core::time::Instant;
 
-use opencode_kit::client::Server;
-use opencode_kit::persistent_pty::PersistentPtySnapshot;
+use arcnave_kit::client::Server;
+use arcnave_kit::persistent_pty::PersistentPtySnapshot;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_kit::persistent_pty::attachment_id;
+use arcnave_kit::persistent_pty::attachment_id;
 use rune_core::Waker;
 use rune_core::machine::Effects;
 use serde_json::Value;
@@ -137,7 +137,7 @@ pub(crate) fn run_persistent_worker(
     waker: Waker,
 ) {
     let id = attachment_id();
-    let (snapshot, url) = match opencode_kit::async_task::block_on_fast(fetch(&server, &pty_id, &id, observer)) {
+    let (snapshot, url) = match arcnave_kit::async_task::block_on_fast(fetch(&server, &pty_id, &id, observer)) {
         Ok(start) => start,
         Err(status) => return finish(&shared, &waker, status),
     };
@@ -404,7 +404,7 @@ impl<'a> Worker<'a> {
             waker,
             id,
             // A terminal on a Windows server is a pseudoconsole (opencode-pty asks for win32 input).
-            console: opencode_kit::path::windows(&snapshot.info.cwd),
+            console: arcnave_kit::path::windows(&snapshot.info.cwd),
             unflushed: false,
             paced_move: None,
             next_move_at: None,
@@ -527,7 +527,7 @@ fn message(msg: &Value, id: &str) -> Option<Event> {
         },
         "resized" => Event::Resized {
             size: size_of(msg)?,
-            checkpoint: msg["checkpoint"].as_str().and_then(opencode_kit::model::base64_decode),
+            checkpoint: msg["checkpoint"].as_str().and_then(arcnave_kit::model::base64_decode),
         },
         "replay_complete" => Event::ReplayComplete,
         "controller_changed" => Event::ControllerChanged { ours: msg["attachmentID"].as_str() == Some(id) },
@@ -562,7 +562,7 @@ fn size_of(v: &Value) -> Option<Size> {
     Some((dim("cols")?, dim("rows")?))
 }
 
-fn gone(err: &opencode_kit::wire_error::WireError) -> (SessionStatus, bool) {
+fn gone(err: &arcnave_kit::wire_error::WireError) -> (SessionStatus, bool) {
     if err.status() == Some(404) {
         (SessionStatus::Exited { code: None }, false)
     } else {

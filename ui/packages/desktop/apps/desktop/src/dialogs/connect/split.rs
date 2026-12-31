@@ -31,17 +31,17 @@ mod views;
 use std::collections::VecDeque;
 use std::sync::OnceLock;
 #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]
-use opencode_feature_connect::{
+use arcnave_feature_connect::{
     activate_account as run_activate_account, open_accounts as connect_open_accounts, unpaid,
 };
-use opencode_feature_connect::{
+use arcnave_feature_connect::{
     Connect, ConnectHost, ConnectJob, ConnectReply, Modal, OVERLAY_ID,
     apply_reply_on as connect_apply_reply_on, catalogs_changed_on, close as connect_close,
     close_detached as connect_close_detached_impl, key as connect_key, open as connect_open,
     usage_limit, view as connect_view,
 };
-use opencode_kernel::{AppEnv, AppOverlays, Slot};
-use opencode_kit::servers::ServerKey;
+use arcnave_kernel::{AppEnv, AppOverlays, Slot};
+use arcnave_kit::servers::ServerKey;
 use rune::lazy::{LazyError, LazyState};
 use rune::split::{SplitError, SplitSlot, slot};
 use rune::{Cx, El, Key, KeyEvent, Tx, Waker};
@@ -173,7 +173,7 @@ impl ConnectSplit {
 #[rune::split("connect")]
 pub(crate) async fn load_connect_dialogs_module() -> ConnectDialogsModule {
     #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
-    if !opencode_feature_connect::accounts_split::has_core_ops() { opencode_feature_connect::accounts_split::install_core_ops(opencode_feature_connect::accounts_split::build_core_ops()); }
+    if !arcnave_feature_connect::accounts_split::has_core_ops() { arcnave_feature_connect::accounts_split::install_core_ops(arcnave_feature_connect::accounts_split::build_core_ops()); }
     ConnectDialogsModule {
         open_connect: |s, provider, from_settings, tx| connect_open(s, provider, from_settings, tx),
         #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]

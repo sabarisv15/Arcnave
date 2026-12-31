@@ -553,7 +553,7 @@ impl Log {
         let input = rune::last_input().is_some_and(|t| last.is_none_or(|last| t > last));
         *last = Some(now);
         static ANCHOR: std::sync::OnceLock<(Instant, f64)> = std::sync::OnceLock::new();
-        let (at, wall) = *ANCHOR.get_or_init(|| (now, opencode_platform::wall_ms() as f64));
+        let (at, wall) = *ANCHOR.get_or_init(|| (now, arcnave_platform::wall_ms() as f64));
         let ms = wall + now.saturating_duration_since(at).as_secs_f64() * 1000.0;
         feed.spare.extend(back.try_iter());
         if let Err(TrySendError::Full(f) | TrySendError::Disconnected(f)) = tx.try_send(take(feed, input, ms)) {

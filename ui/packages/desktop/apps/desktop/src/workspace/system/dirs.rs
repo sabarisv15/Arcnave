@@ -179,8 +179,8 @@ impl App {
     /// `dir` on `server` with that server's home folder shown as `~`: this machine's (the
     /// fixture's, in a fixture run) for the app's own server, another's as it reported it
     /// (`servers::health::home`), else the folder as it is (`previewPath`, `tab-nav.tsx:146-155`).
-    pub(crate) fn tilde(&self, server: &opencode_kit::servers::ServerKey, dir: &str) -> String {
-        self.home_folder_on(server).map_or_else(|| dir.to_owned(), |home| opencode_kit::path::tilde(dir, &home))
+    pub(crate) fn tilde(&self, server: &arcnave_kit::servers::ServerKey, dir: &str) -> String {
+        self.home_folder_on(server).map_or_else(|| dir.to_owned(), |home| arcnave_kit::path::tilde(dir, &home))
     }
 
     /// The home folder of the server the turn works against, once known and while Settings ›
@@ -189,7 +189,7 @@ impl App {
         self.settings.home_folder().then(|| self.home_folder_on(crate::servers::runtime::active(self))).flatten()
     }
 
-    fn home_folder_on(&self, server: &opencode_kit::servers::ServerKey) -> Option<Cow<'_, str>> {
+    fn home_folder_on(&self, server: &arcnave_kit::servers::ServerKey) -> Option<Cow<'_, str>> {
         if crate::servers::runtime::is_local_sidecar(server) {
             return (!self.home.is_empty()).then(|| Cow::Borrowed(self.home.as_str()));
         }

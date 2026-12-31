@@ -5,14 +5,14 @@
 use std::cell::Cell;
 use std::sync::Arc;
 
-use opencode_i18n::t;
-use opencode_search::case_fold::{contains_fold, lower_query};
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::{Elevate as _, Pal};
-use opencode_ui::popover;
-use opencode_ui::theme_swatch;
-use opencode_ui::themes;
-use opencode_ui::virtual_key::with_prefixed_key;
+use arcnave_i18n::t;
+use arcnave_search::case_fold::{contains_fold, lower_query};
+use arcnave_ui::focus::FocusExt;
+use arcnave_ui::palette::{Elevate as _, Pal};
+use arcnave_ui::popover;
+use arcnave_ui::theme_swatch;
+use arcnave_ui::themes;
+use arcnave_ui::virtual_key::with_prefixed_key;
 use rune::{
     Align, Color, Cursor, El, EscapeBand, Key, KeyEvent, Side, TextEdit, TextStyle, Transition, Tx,
     WakeKey,
@@ -285,7 +285,7 @@ fn trigger_shell(p: &Pal, open: bool, committed_id: &str, committed_name: &str) 
                 .color(p.text)
                 .truncate(),
         )
-        .child(opencode_ui::style::turn_icon(
+        .child(arcnave_ui::style::turn_icon(
             icon(&ic::CHEVRON_DOWN, 14.0).color(p.icon_muted).ml(-2.0),
             if open { std::f32::consts::PI } else { 0.0 },
         ))
@@ -324,8 +324,8 @@ pub fn trigger<H: SettingsHost + 'static>(
     );
     if let Some((scrim, placed)) = popover_portals(s, p) {
         btn = btn
-            .portal(opencode_ui::portal::POPOVERS, scrim)
-            .portal(opencode_ui::portal::POPOVERS, placed);
+            .portal(arcnave_ui::portal::POPOVERS, scrim)
+            .portal(arcnave_ui::portal::POPOVERS, placed);
     }
     btn
 }
@@ -545,7 +545,7 @@ fn on_close_popover(s: &mut dyn SettingsHost, restore_focus: bool, tx: &mut Tx) 
     dispatch(s, Event::Closed { restore_focus }, tx);
 }
 
-/// Dismiss scrim and anchored theme picker listbox portaled into `opencode_ui::portal::POPOVERS`.
+/// Dismiss scrim and anchored theme picker listbox portaled into `arcnave_ui::portal::POPOVERS`.
 fn popover_portals<H: SettingsHost + 'static>(s: &H, p: &Pal) -> Option<(El, El)> {
     let wire_input = |input: El| {
         input
@@ -562,8 +562,8 @@ fn popover_portals<H: SettingsHost + 'static>(s: &H, p: &Pal) -> Option<(El, El)
         .on_press(move |s: &mut H, tx: &mut Tx| on_option_commit(s, &commit_theme.id, tx))
     };
     let wrap_scroll = |outer: El, list: El| {
-        opencode_ui::scroller::scroller("settings-theme-picker-scroll")
-            .bar(opencode_ui::scroller::Bar::MenuScroll)
+        arcnave_ui::scroller::scroller("settings-theme-picker-scroll")
+            .bar(arcnave_ui::scroller::Bar::MenuScroll)
             .build::<H>(p, outer, list)
     };
     let wire_surface = |surface: El| {

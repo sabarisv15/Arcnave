@@ -10,17 +10,17 @@ use std::sync::atomic::Ordering;
 use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 
-use opencode_kit::model::Message;
-use opencode_plugin_runtime::catalogs::Catalogs;
-use opencode_plugin_runtime::dormant::Record;
-use opencode_plugin_runtime::hot::Prepared;
+use arcnave_kit::model::Message;
+use arcnave_plugin_runtime::catalogs::Catalogs;
+use arcnave_plugin_runtime::dormant::Record;
+use arcnave_plugin_runtime::hot::Prepared;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_plugin_runtime::machines::{Hot, HotEffect, HotEvent};
-use opencode_plugin_runtime::machines::{Life, LifeEvent, LiveVm, Trust};
-use opencode_plugin_runtime::sources::{Found, Origin, Tier};
-use opencode_plugin_runtime::websocket::WsPayload;
-use opencode_plugin_spec::{DisposeReason, Manifest};
-use opencode_storage::Lookup;
+use arcnave_plugin_runtime::machines::{Hot, HotEffect, HotEvent};
+use arcnave_plugin_runtime::machines::{Life, LifeEvent, LiveVm, Trust};
+use arcnave_plugin_runtime::sources::{Found, Origin, Tier};
+use arcnave_plugin_runtime::websocket::WsPayload;
+use arcnave_plugin_spec::{DisposeReason, Manifest};
+use arcnave_storage::Lookup;
 use rune::{Tracked, Tx};
 use rune_psychoscript::bridge::{HostCtx, Val};
 use rune_psychoscript::{Compiled, Data, ErrorKind, JsVal, Script, Sources};
@@ -60,7 +60,7 @@ use crate::route::Route;
 
 /// Registered in `PluginHostFeature::register`.
 #[cfg(not(target_arch = "wasm32"))]
-pub static WINDOW_DISPOSE: opencode_kernel::Slot<WindowDisposePhase> = opencode_kernel::Slot::new();
+pub static WINDOW_DISPOSE: arcnave_kernel::Slot<WindowDisposePhase> = arcnave_kernel::Slot::new();
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 struct BadgeScopeKey {
@@ -93,7 +93,7 @@ pub(crate) struct BadgeScopeStamp {
     askpass_retry_wake: Cell<AskpassRetryWake>,
 }
 
-pub(crate) static BADGE_SCOPE_STAMP: opencode_kernel::Slot<BadgeScopeStamp> = opencode_kernel::Slot::new();
+pub(crate) static BADGE_SCOPE_STAMP: arcnave_kernel::Slot<BadgeScopeStamp> = arcnave_kernel::Slot::new();
 
 #[inline] fn plugins_untracked(app: &App) -> &PluginHost { &**Tracked::untracked(&app.plugins) }
 #[inline] fn cell_tv<T>(cell: &Tracked<T>) -> (u64, u64) { (Tracked::id(cell), Tracked::version(cell)) }
@@ -154,7 +154,7 @@ pub(super) fn running_vm_count(app: &App) -> u32 {
 /// the boot packet and `stores::load` hydrating `plugin.debug` (which wakes `debug` in
 /// `boot::start_later` if `visible: true` was saved).
 pub(in crate::plugin_host::runtime) fn debug_bar_shown() -> bool {
-    // Matches `opencode_storage::plugin_namespace("debug")` without allocating.
+    // Matches `arcnave_storage::plugin_namespace("debug")` without allocating.
     const DEBUG_NS: &str = "plugin.debug";
     #[cfg(not(target_arch = "wasm32"))]
     static ENV_MEMORY_LOG: OnceLock<bool> = OnceLock::new();
@@ -610,7 +610,7 @@ impl PluginLifecycleVmHost for App {
             VQ::WakeBumped(seq) => self.kernel.slots.try_untracked(&poll_state::PLUGIN_POLL_STATE).is_none_or(|sl| sl.last_polled_wake_seq.get() != seq || self.plugins.wake_seq.load(Ordering::Acquire) != seq),
             VQ::HalfHasDialog(i, did) => self.plugins.list[i].half.contribs.borrow().dialogs.iter().any(|c| c.spec.id == did),
             VQ::HalfHasComposerPill(i, pid) => self.plugins.list[i].half.contribs.borrow().composer_pills.iter().any(|c| c.spec.id == pid),
-            VQ::CanStartAppHalf(i) => { let p = &self.plugins.list[i]; p.life.listed() && opencode_plugin_runtime::boot::runs_here(&p.manifest, services::app::channel()) }
+            VQ::CanStartAppHalf(i) => { let p = &self.plugins.list[i]; p.life.listed() && arcnave_plugin_runtime::boot::runs_here(&p.manifest, services::app::channel()) }
         }
     }
     fn vm_opt_u64(&self, query: VmOptU64) -> Option<u64> {
@@ -647,7 +647,7 @@ impl PluginLifecycleVmHost for App {
                 cx::cancel_plugin_requests(self, &id, only_prompts);
                 ui::prompt_dialog::cancel_plugin(self, &id, tx);
             }
-            VA::ClosePluginDialog => { self.plugins.dialog = None; opencode_kernel::AppOverlays::on_overlay_closed(self, "plugin.dialog"); }
+            VA::ClosePluginDialog => { self.plugins.dialog = None; arcnave_kernel::AppOverlays::on_overlay_closed(self, "plugin.dialog"); }
             VA::CloseOverlay => self.plugins.overlay = Overlay::Closed,
             VA::CloseOverlayFor(id) => self.plugins.overlay.close_for(id),
             VA::ClearTitlebarPill(id) => ui::titlebar_pill::clear_plugin(self, id),
@@ -667,9 +667,9 @@ impl PluginLifecycleVmHost for App {
             VR::WithdrawWindowStoreOwner { id, keep_vm } => services::store::withdraw_owner(id, plugin::Kind::Window, services::store::window_scope(self), keep_vm),
             VR::WithdrawWindowStoreVm { id, vm: vm_id } => services::store::withdraw_vm(id, plugin::Kind::Window, vm_id),
             VR::UnregisterPluginTheme(id) => {
-                opencode_ui::themes::unregister_plugin(id);
+                arcnave_ui::themes::unregister_plugin(id);
                 contrib::invalidate_themes();
-                if self.settings.theme.strip_prefix(id).is_some_and(|r| r.starts_with(':')) { opencode_ui::themes::set_active(opencode_ui::themes::DEFAULT); }
+                if self.settings.theme.strip_prefix(id).is_some_and(|r| r.starts_with(':')) { arcnave_ui::themes::set_active(arcnave_ui::themes::DEFAULT); }
             }
             #[cfg(not(target_arch = "wasm32"))] VR::ReapServices(i) => services::reap(&self.plugins.list[i].half, None),
             #[cfg(not(target_arch = "wasm32"))] VR::RevokeBrowserContract(i) => services::browser_contract::revoke_half(&self.plugins.list[i].half.token, None),

@@ -11,12 +11,12 @@
 use std::collections::HashSet;
 
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
-use opencode_feature_workspace_tools::home_search::Status;
-use opencode_feature_workspace_tools::new_worktree::TriggerBranch;
-use opencode_feature_workspace_tools::{home_search, new_worktree};
-use opencode_kit::client::{Prompt, Write};
-use opencode_kit::model::{Project, SessionInfo};
-use opencode_kit::servers::ServerKey;
+use arcnave_feature_workspace_tools::home_search::Status;
+use arcnave_feature_workspace_tools::new_worktree::TriggerBranch;
+use arcnave_feature_workspace_tools::{home_search, new_worktree};
+use arcnave_kit::client::{Prompt, Write};
+use arcnave_kit::model::{Project, SessionInfo};
+use arcnave_kit::servers::ServerKey;
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
 use rune::Waker;
 use rune::{Cx, El, KeyEvent, Tx};

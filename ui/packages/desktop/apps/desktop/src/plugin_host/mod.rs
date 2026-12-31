@@ -1,5 +1,5 @@
 //! `PluginHost`: plugins as PsychoScript (CommonJS JavaScript) source and a `plugin.toml` against
-//! the engine-agnostic contract (`opencode-plugin-spec`), run on `rune-psychoscript`, one VM per plugin half.
+//! the engine-agnostic contract (`arcnave-plugin-spec`), run on `rune-psychoscript`, one VM per plugin half.
 //!
 //! - **Two hosts.** A window's [`PluginHost`] (`WindowPluginHost`) runs every plugin's window
 //!   half, `init.js`; the process's `AppPluginHost` ([`app_half`]) runs each `app.js` once,
@@ -15,7 +15,7 @@
 //!   version, its props, the theme and a stamp of what it read last time ([`cx::Dep`]); an
 //!   unchanged frame enters no VM.
 //! - **Host-kept state** ([`bridge::shared`]): each plugin's stores, what the app knows that
-//!   plugins ask about, and their images; processes (`opencode_plugin_runtime::process`) and background work ([`tasks`])
+//!   plugins ask about, and their images; processes (`arcnave_plugin_runtime::process`) and background work ([`tasks`])
 //!   off the app's thread; icons and strings interned for Rune's `&'static` data ([`icons`]).
 
 pub mod aux_windows;
@@ -27,7 +27,7 @@ mod scopes;
 pub mod services;
 pub(crate) mod ui;
 
-pub use opencode_plugin_runtime::{catalogs, flyout, icons, images, machines, tasks};
+pub use arcnave_plugin_runtime::{catalogs, flyout, icons, images, machines, tasks};
 
 pub use bridge::{commands, console, cx, project_request, requests, server_sources, servers, stores};
 pub(crate) use bridge::contrib;
@@ -256,7 +256,7 @@ pub struct PluginHost {
     /// Last idle/bucketed `app.side_width(laid_w)` across active horizontal divider drags for `Dep::SideWidth`.
     pub(crate) drag_side_width: Cell<Option<f32>>,
     /// In-flight MCP tool calls owned by this window's plugin VMs, with their deadlines.
-    pub(crate) mcp_calls: RefCell<HashMap<u64, (opencode_kit::client_mcp::McpCall, rune::time::Instant)>>,
+    pub(crate) mcp_calls: RefCell<HashMap<u64, (arcnave_kit::client_mcp::McpCall, rune::time::Instant)>>,
     /// Next MCP tool call id for this window.
     pub(crate) next_mcp_call: Cell<u64>,
     /// Server events plugins listen for, waiting for the next poll: `(server_id, ty, data)`.
@@ -369,8 +369,8 @@ impl PluginHost {
         self.records_known
     }
 
-    pub fn record_key<'a>(&self, id: &'a str) -> std::borrow::Cow<'a, str> { opencode_plugin_runtime::sources::record_key(id, self.list.iter().find(|p| p.manifest.id == id).and_then(|p| p.half.server.as_deref())) }
-    pub fn store_key<'a>(&self, id: &'a str) -> std::borrow::Cow<'a, str> { opencode_plugin_runtime::sources::secret_owner(id, self.list.iter().find(|p| p.manifest.id == id).and_then(|p| p.half.server.as_deref())) }
+    pub fn record_key<'a>(&self, id: &'a str) -> std::borrow::Cow<'a, str> { arcnave_plugin_runtime::sources::record_key(id, self.list.iter().find(|p| p.manifest.id == id).and_then(|p| p.half.server.as_deref())) }
+    pub fn store_key<'a>(&self, id: &'a str) -> std::borrow::Cow<'a, str> { arcnave_plugin_runtime::sources::secret_owner(id, self.list.iter().find(|p| p.manifest.id == id).and_then(|p| p.half.server.as_deref())) }
     /// Whether the user explicitly disabled plugin id.
     pub fn is_disabled(&self, id: &str) -> bool {
         self.disabled.contains(self.record_key(id).as_ref())
@@ -477,16 +477,16 @@ fn has_running_listener(app: &App, ty: &str) -> bool {
 pub(crate) fn drop_arc_value_off_ui(val: std::sync::Arc<serde_json::Value>) {
     const LARGE_VALUE_DROP_BYTES: usize = 16 * 1024;
     if let Some(inner) = std::sync::Arc::into_inner(val)
-        && opencode_kit::json::value_heap_bytes_capped(&inner, LARGE_VALUE_DROP_BYTES)
+        && arcnave_kit::json::value_heap_bytes_capped(&inner, LARGE_VALUE_DROP_BYTES)
             >= LARGE_VALUE_DROP_BYTES
     {
-        opencode_ui::drop_off_ui(inner);
+        arcnave_ui::drop_off_ui(inner);
     }
 }
 
 #[inline]
-fn server_id_str(key: &opencode_kit::servers::ServerKey) -> &str {
-    if key.is_sidecar() { opencode_kit::servers::ServerScope::LOCAL } else { key.as_str() }
+fn server_id_str(key: &arcnave_kit::servers::ServerKey) -> &str {
+    if key.is_sidecar() { arcnave_kit::servers::ServerScope::LOCAL } else { key.as_str() }
 }
 
 /// Whether a currently running plugin registered a matching listener for `ty` on the checked-out
@@ -497,7 +497,7 @@ pub fn has_running_listener_for_active_server(app: &App, ty: &str) -> bool {
 
 fn has_running_listener_for_server(
     app: &App,
-    target: &opencode_kit::servers::ServerKey,
+    target: &arcnave_kit::servers::ServerKey,
     ty: &str,
 ) -> bool {
     if !has_running_listener(app, ty) {
@@ -533,7 +533,7 @@ pub fn wants_event_for_active_server(app: &App, ty: &str) -> bool {
 #[cfg(not(target_arch = "wasm32"))]
 pub fn wants_event_for_server(
     app: &App,
-    server: &opencode_kit::servers::ServerKey,
+    server: &arcnave_kit::servers::ServerKey,
     ty: &str,
 ) -> bool {
     dormant::listens(app, ty) || has_running_listener_for_server(app, server, ty)
@@ -721,7 +721,7 @@ impl Drop for PluginHost {
         let mut withdrew = false;
         for p in &self.list {
             if let Some(vm) = p.script().and_then(machines::LiveVm::vm_id).or_else(|| p.half.adopted_vm.get()) {
-                withdrew |= opencode_plugin_runtime::contracts::withdraw_vm(&p.half.id, plugin::Kind::Window, vm);
+                withdrew |= arcnave_plugin_runtime::contracts::withdraw_vm(&p.half.id, plugin::Kind::Window, vm);
             }
         }
         if withdrew {

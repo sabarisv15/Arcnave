@@ -1,10 +1,10 @@
 //! File viewer toolbars, picture metadata badges, Open-in split button, and the artifact `...` menu.
 
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::popup::{Item, Menu, MenuButton as _, PopupHost};
-use opencode_ui::style::{UI_MED, UI_SMALL};
-use opencode_ui::virtual_key::with_prefixed_key;
+use arcnave_ui::focus::FocusExt;
+use arcnave_ui::palette::{Pal, kit};
+use arcnave_ui::popup::{Item, Menu, MenuButton as _, PopupHost};
+use arcnave_ui::style::{UI_MED, UI_SMALL};
+use arcnave_ui::virtual_key::with_prefixed_key;
 use rune::{Align, Color, El, Icon, Shadow, TextStyle, Tx, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
 
@@ -81,8 +81,8 @@ fn named_app_icon(_id: &str, _dark: bool) -> Option<&'static Icon> {
 }
 
 mod open_in_ops {
-    use opencode_ui::palette::Pal;
-    use opencode_ui::popup::{MenuButton as _, PopupHost};
+    use arcnave_ui::palette::Pal;
+    use arcnave_ui::popup::{MenuButton as _, PopupHost};
     use rune::{El, Tx};
 
     use super::open_in_toolbar_menu;
@@ -140,7 +140,7 @@ fn open_in_button_inner(
     let chevron_key = format!("{key}-menu");
     let anchor = chevron_key.clone();
     let mark = match named_app_icon(cur.icon, p.dark) {
-        _ if cur.busy => opencode_ui::widgets::loader().size(14.0).build(&kit(p)),
+        _ if cur.busy => arcnave_ui::widgets::loader().size(14.0).build(&kit(p)),
         Some(glyph) => icon(glyph, 16.0),
         None => ops.host_app_icon(p, cur.icon).unwrap_or_else(|| el().size(16.0, 16.0)),
     };
@@ -152,13 +152,13 @@ fn open_in_button_inner(
                 .hover(p.hover)
                 .press(p.pressed)
                 .role("button")
-                .label(opencode_i18n::t!("plugin.file.open.ariaLabel", app = cur.label))
-                .help(opencode_i18n::t!("plugin.file.open.ariaLabel", app = cur.label))
+                .label(arcnave_i18n::t!("plugin.file.open.ariaLabel", app = cur.label))
+                .help(arcnave_i18n::t!("plugin.file.open.ariaLabel", app = cur.label))
                 .layer_opacity(if cur.busy { 0.5 } else { 1.0 }),
             rel_main,
         )
         .child(mark);
-    let main = opencode_ui::focus::split_half(main, p, 6.0, false);
+    let main = arcnave_ui::focus::split_half(main, p, 6.0, false);
     let open = ops.menu_open(&chevron_key);
     let chev = ops
         .wire_menu(
@@ -169,14 +169,14 @@ fn open_in_button_inner(
                 .hover(p.hover)
                 .press(p.pressed)
                 .role("button")
-                .label_static(opencode_i18n::t!("plugin.file.open.menu"))
-                .help(opencode_i18n::t!("plugin.file.open.menu"))
+                .label_static(arcnave_i18n::t!("plugin.file.open.menu"))
+                .help(arcnave_i18n::t!("plugin.file.open.menu"))
                 .layer_opacity(if cur.busy { 0.5 } else { 1.0 }),
             rel_menu,
             anchor,
         )
         .child(icon(&ic::CHEVRON_DOWN, 14.0).color(p.icon));
-    let chev = opencode_ui::focus::split_half(chev, p, 6.0, true);
+    let chev = arcnave_ui::focus::split_half(chev, p, 6.0, true);
     // Outer corners are rounded directly on `main` ([6, 0, 0, 6]) and `chev` ([0, 6, 6, 0]) via
     // `split_half` (mirrored automatically by Rune in RTL), avoiding a container `clip_rounded` layer.
     Some(
@@ -214,7 +214,7 @@ fn on_copy_content(host: &mut dyn FilesHost, sid: &str, path: &str, tx: &mut Tx)
         return;
     };
     tx.copy(text);
-    host.toast_succeed(opencode_i18n::t!("common.copied").to_owned(), String::new());
+    host.toast_succeed(arcnave_i18n::t!("common.copied").to_owned(), String::new());
 }
 
 /// Resolves `path` to the full path on `sid`'s server for copying to the clipboard, without
@@ -224,10 +224,10 @@ fn copy_file_path(host: &dyn FilesHost, sid: &str, path: &str) -> Option<String>
         return (!path.is_empty()).then(|| path.to_owned());
     }
     let full = match host.session_directory(sid).filter(|d| !d.is_empty()) {
-        Some(dir) => opencode_kit::path::join(dir, path),
+        Some(dir) => arcnave_kit::path::join(dir, path),
         None => host
             .session_live_dir_key(sid)
-            .map_or_else(|| path.to_owned(), |(_, dir)| opencode_kit::path::join(&dir, path)),
+            .map_or_else(|| path.to_owned(), |(_, dir)| arcnave_kit::path::join(&dir, path)),
     };
     (!full.is_empty()).then_some(full)
 }
@@ -259,12 +259,12 @@ fn open_artifact_menu(
                 Some("open-browser") => crate::ops::open_html_in_browser(h, &sid, &at, tx),
                 // A file outside the session's folder: shown in the file manager, never opened
                 // in an app (`links::reveal_outside_file`).
-                Some("reveal") if opencode_kit::path::is_absolute(&at) => crate::links::reveal_outside_file(h, &at),
+                Some("reveal") if arcnave_kit::path::is_absolute(&at) => crate::links::reveal_outside_file(h, &at),
                 Some("reveal") => h.open_in_reveal(&at),
                 Some("copy") => {
                     if let Some(full) = copy_file_path(h, &sid, &at) {
                         tx.copy(full);
-                        h.toast_succeed(opencode_i18n::t!("common.copied").to_owned(), String::new());
+                        h.toast_succeed(arcnave_i18n::t!("common.copied").to_owned(), String::new());
                     }
                 }
                 Some(id) if id.starts_with("app:") && !crate::data::is_outside(&at) => h.open_in_pick(&at, id, false, tx),
@@ -317,12 +317,12 @@ struct ArtifactToolbarHooks<'a> {
 #[inline(never)]
 fn artifact_toolbar_inner(p: &Pal, spec: ArtifactToolbarSpec<'_>, hooks: &ArtifactToolbarHooks<'_>) -> El {
     const NAME: TextStyle = UI_MED;
-    let name = opencode_kit::path::basename(spec.path).to_owned();
+    let name = arcnave_kit::path::basename(spec.path).to_owned();
     let dir = artifact_directory(spec.root, spec.path).map(str::to_owned);
     let mode_label = if spec.rendered {
-        opencode_i18n::t!("plugin.file.view.viewSource")
+        arcnave_i18n::t!("plugin.file.view.viewSource")
     } else {
-        opencode_i18n::t!("plugin.file.view.viewPreview")
+        arcnave_i18n::t!("plugin.file.view.viewPreview")
     };
     let mut actions = row().key("files-artifact-actions").gap(8.0).center_y();
     if spec.previewable {
@@ -330,7 +330,7 @@ fn artifact_toolbar_inner(p: &Pal, spec: ArtifactToolbarSpec<'_>, hooks: &Artifa
         actions = actions.child((hooks.render)(tool_shell(p, "files-render-btn", glyph, false, mode_label, mode_label)));
     }
     if let Some(width) = spec.width {
-        let label = opencode_i18n::t!("rune.files.fullWidth");
+        let label = arcnave_i18n::t!("rune.files.fullWidth");
         actions = actions.child((hooks.width)(tool_shell(
             p,
             "files-width-btn",
@@ -341,10 +341,10 @@ fn artifact_toolbar_inner(p: &Pal, spec: ArtifactToolbarSpec<'_>, hooks: &Artifa
         )));
     }
     if spec.source {
-        let label = opencode_i18n::t!("plugin.file.view.copyContent");
+        let label = arcnave_i18n::t!("plugin.file.view.copyContent");
         actions = actions.child((hooks.copy)(tool_shell(p, "files-copy-content", &ic::OUTLINE_COPY, false, label, label)));
     }
-    let menu_label = opencode_i18n::t!("plugin.file.view.actions");
+    let menu_label = arcnave_i18n::t!("plugin.file.view.actions");
     actions = actions.child(
         (hooks.menu)(tool_shell(p, "files-artifact-menu", &ic::OUTLINE_DOTS, false, menu_label, menu_label), &name)
             .fill(if spec.menu_open { p.pressed } else { Color::TRANSPARENT }),
@@ -434,43 +434,43 @@ fn open_in_apps_menu(host: &dyn FilesHost) -> Menu {
         .open_in_menu_options(true)
         .into_iter()
         .map(|opt| Item::new(opt.item_id, opt.label).app_icon(opt.icon).checked(opt.checked));
-    Menu::new(opencode_i18n::t!("plugin.file.open.in"))
+    Menu::new(arcnave_i18n::t!("plugin.file.open.in"))
         .min_width(160.0)
         .items(apps)
 }
 
 /// The `...` menu's rows.
 fn artifact_menu(host: &dyn FilesHost, path: &str, downloadable: bool, previewable: bool, rendered: bool) -> Menu {
-    let mut menu = Menu::new(opencode_i18n::t!("plugin.file.view.actions"))
+    let mut menu = Menu::new(arcnave_i18n::t!("plugin.file.view.actions"))
         .min_width(160.0)
         .align(Align::End);
     if downloadable {
-        menu = menu.item(Item::new("download", opencode_i18n::t!("plugin.file.view.download")));
+        menu = menu.item(Item::new("download", arcnave_i18n::t!("plugin.file.view.download")));
     }
     if previewable {
         let label = if rendered {
-            opencode_i18n::t!("plugin.file.view.viewSource")
+            arcnave_i18n::t!("plugin.file.view.viewSource")
         } else {
-            opencode_i18n::t!("plugin.file.view.viewPreview")
+            arcnave_i18n::t!("plugin.file.view.viewPreview")
         };
         menu = menu.item(Item::new("mode", label));
     }
     // Workspace previews take relative paths only.
     let outside = crate::data::is_outside(path);
     if !outside && host.opens_as_page(path) {
-        menu = menu.item(Item::new("open-browser", opencode_i18n::t!("plugin.file.view.openInBrowser")));
+        menu = menu.item(Item::new("open-browser", arcnave_i18n::t!("plugin.file.view.openInBrowser")));
     }
     // A skill's or a machine's file is in no folder to show.
     let reveals = !crate::data::is_virtual(path) && if outside { host.can_reveal_outside() } else { host.can_open_in() };
     if reveals {
         menu = menu.item(Item::new(
             "reveal",
-            opencode_i18n::t!("plugin.file.view.reveal", app = host.open_in_finder_label()),
+            arcnave_i18n::t!("plugin.file.view.reveal", app = host.open_in_finder_label()),
         ));
     }
-    menu = menu.item(Item::new("copy", opencode_i18n::t!("plugin.file.open.copyPath")));
+    menu = menu.item(Item::new("copy", arcnave_i18n::t!("plugin.file.open.copyPath")));
     if !outside && host.can_open_in() {
-        menu = menu.submenu("open-in", opencode_i18n::t!("plugin.file.open.in"), open_in_apps_menu(host));
+        menu = menu.submenu("open-in", arcnave_i18n::t!("plugin.file.open.in"), open_in_apps_menu(host));
     }
     menu
 }

@@ -5,11 +5,11 @@ use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::rc::Rc;
 
-use opencode_plugin_runtime::bindings::{
+use arcnave_plugin_runtime::bindings::{
     Bytes, Encoded, TypedCompleter,
     services::{app as app_binding, system as sys_binding},
 };
-use opencode_plugin_spec as spec;
+use arcnave_plugin_spec as spec;
 use rustc_hash::FxHashMap;
 
 mod data_fs;
@@ -82,8 +82,8 @@ pub(crate) fn route_hash(app: &crate::App) -> u64 {
     h.finish()
 }
 
-pub(crate) fn channel() -> opencode_plugin_spec::Channel {
-    use opencode_plugin_spec::Channel;
+pub(crate) fn channel() -> arcnave_plugin_spec::Channel {
+    use arcnave_plugin_spec::Channel;
     match crate::updater::build_channel() {
         "stable" | "prod" | "latest" => Channel::Prod,
         "beta" => Channel::Beta,
@@ -162,7 +162,7 @@ impl sys_binding::Service for SystemHost {
     }
 
     fn random_id(&self, _ctx: &mut HostCtx<'_>) -> JsResult<Encoded<String>> {
-        Ok(opencode_plugin_runtime::js::random_id().into())
+        Ok(arcnave_plugin_runtime::js::random_id().into())
     }
 
     fn open_path(&self, _ctx: &mut HostCtx<'_>, path: String) -> JsResult<bool> {
@@ -181,7 +181,7 @@ struct AppHost {
 
 impl AppHost {
     fn data_owner(&self) -> std::borrow::Cow<'_, str> {
-        opencode_plugin_runtime::sources::secret_owner(
+        arcnave_plugin_runtime::sources::secret_owner(
             &self.vmx.half.id,
             self.vmx.half.server.as_deref(),
         )
@@ -191,7 +191,7 @@ impl AppHost {
 impl app_binding::Service for AppHost {
     fn locale(&self, _ctx: &mut HostCtx<'_>) -> JsResult<Encoded<String>> {
         cx::read(cx::Dep::Locale);
-        Ok(opencode_i18n::locale().id().to_owned().into())
+        Ok(arcnave_i18n::locale().id().to_owned().into())
     }
 
     fn arg(&self, _ctx: &mut HostCtx<'_>, name: String) -> JsResult<Option<String>> {
@@ -374,7 +374,7 @@ const OFFSET_CACHE_CAP: usize = 1024;
 fn current_now_ms() -> i64 {
     cx::with_app(|app| (!app.live()).then(|| *app.now_ms))
         .flatten()
-        .unwrap_or_else(opencode_platform::wall_ms)
+        .unwrap_or_else(arcnave_platform::wall_ms)
 }
 
 /// Local UTC offset (seconds east of UTC) at `ms`, cached per UTC minute `ms.div_euclid(60_000)`
@@ -415,7 +415,7 @@ fn open_confined_path(plugin_id: &str, raw_path: &str) -> bool {
         }
     }
     for root in &roots {
-        let Ok((canon_root, target)) = opencode_plugin_runtime::watcher::confine_path(root, trimmed, false) else {
+        let Ok((canon_root, target)) = arcnave_plugin_runtime::watcher::confine_path(root, trimmed, false) else {
             continue;
         };
         let Ok(canon) = std::fs::canonicalize(&target) else {
@@ -424,7 +424,7 @@ fn open_confined_path(plugin_id: &str, raw_path: &str) -> bool {
         if !canon.starts_with(&canon_root) {
             continue;
         }
-        return opencode_plugin_runtime::open_path::open_local_path(&canon);
+        return arcnave_plugin_runtime::open_path::open_local_path(&canon);
     }
     false
 }

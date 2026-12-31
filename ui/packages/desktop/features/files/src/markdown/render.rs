@@ -5,10 +5,10 @@ use std::collections::{HashMap, HashSet};
 use std::ops::Range;
 use std::rc::Rc;
 
-use opencode_code_view::CodeDocState;
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::style::{markdown_mark, markdown_style};
-use opencode_ui::widgets::diagram_frame;
+use arcnave_code_view::CodeDocState;
+use arcnave_ui::palette::{Pal, kit};
+use arcnave_ui::style::{markdown_mark, markdown_style};
+use arcnave_ui::widgets::diagram_frame;
 use rune::{El, Image, col, el, memo};
 use rune_kit::{Markdown, MarkdownStyle};
 
@@ -99,7 +99,7 @@ pub(super) fn prepare_image_frame(
         return ImageFrameOut::Done(img);
     };
     let name = if alt.is_empty() {
-        opencode_i18n::t!("ui.imagePreview.alt").to_owned()
+        arcnave_i18n::t!("ui.imagePreview.alt").to_owned()
     } else {
         alt.to_owned()
     };
@@ -127,7 +127,7 @@ pub(super) fn prepare_diagram_frame(
     }
     let id = mermaid::Scope::Fence { pane, row, index }.id(source);
     DiagramFrameOut::Preview {
-        card: wrap.label_static(opencode_i18n::t!("rune.diagram.openFullSize")),
+        card: wrap.label_static(arcnave_i18n::t!("rune.diagram.openFullSize")),
         id,
     }
 }
@@ -148,8 +148,8 @@ pub(super) fn finish_markdown_slice(
         p.dark,
         p.forced,
         p.readable,
-        opencode_ui::readability::stamp(),
-        opencode_i18n::locale().id(),
+        arcnave_ui::readability::stamp(),
+        arcnave_i18n::locale().id(),
         pane,
         row,
         diagram_shown,
@@ -219,7 +219,7 @@ pub(super) fn rendered_inner(
                 .as_ref()
                 .map(|p| (p.version(), p.viewing_for(sid, path).map(str::to_owned)));
             let diagram_shown = shown_diagram(s, doc.text());
-            let a11y_active = opencode_ui::style::a11y_active();
+            let a11y_active = arcnave_ui::style::a11y_active();
             let read_w = match frame.width {
                 ReadWidth::Column => READ_W,
                 // No settled-width tracking here as virtualized files have: the scroller's last
@@ -235,8 +235,8 @@ pub(super) fn rendered_inner(
                     doc.keys_rev,
                     doc.rev,
                     pal_ver,
-                    opencode_ui::readability::stamp(),
-                    opencode_i18n::locale().id(),
+                    arcnave_ui::readability::stamp(),
+                    arcnave_i18n::locale().id(),
                     super::link_tip_version(),
                     (rune_kit::syntax::web_ready_generation(), rune_kit::mermaid::web_ready_generation()),
                     find_ver,
@@ -247,7 +247,7 @@ pub(super) fn rendered_inner(
                 ),
                 || {
                     let split = crate::frontmatter::split(doc.text());
-                    let base: Rc<str> = Rc::from(opencode_kit::path::parent(path));
+                    let base: Rc<str> = Rc::from(arcnave_kit::path::parent(path));
                     let found: Rc<HashSet<String>> = Rc::new(
                         paths
                             .map(|c| c.found().map(str::to_owned).collect())

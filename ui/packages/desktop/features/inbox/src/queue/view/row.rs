@@ -7,7 +7,7 @@ use std::cell::RefCell;
 use std::marker::PhantomData;
 use std::rc::Rc;
 
-use opencode_ui::palette::Pal;
+use arcnave_ui::palette::Pal;
 use rune::{El, Icon, KeyEvent, Tx, row};
 
 use self::parts::{
@@ -248,7 +248,7 @@ fn queue_row_inner(
                 icon_button_face(
                     p,
                     "undo",
-                    opencode_i18n::t!("session.queue.undo"),
+                    arcnave_i18n::t!("session.queue.undo"),
                     &UNDO,
                     24.0,
                     16.0,
@@ -264,7 +264,7 @@ fn queue_row_inner(
                 icon_button_face(
                     p,
                     "remove",
-                    opencode_i18n::t!("session.queue.remove"),
+                    arcnave_i18n::t!("session.queue.remove"),
                     &XMARK,
                     24.0,
                     16.0,

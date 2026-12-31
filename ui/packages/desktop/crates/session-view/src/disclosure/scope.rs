@@ -8,7 +8,7 @@ use std::collections::{BTreeMap, HashMap};
 use std::ops::Bound;
 use std::sync::Arc;
 
-use opencode_ui::virtual_key::with_stack_key_parts;
+use arcnave_ui::virtual_key::with_stack_key_parts;
 use rune::machine::Effects;
 
 use super::retain::{has_slack, shrink_map_slack, shrink_vec_slack};

@@ -1,5 +1,5 @@
-use opencode_kit::integration::{Authorization, McpStatus};
-use opencode_kit::servers::ServerKey;
+use arcnave_kit::integration::{Authorization, McpStatus};
+use arcnave_kit::servers::ServerKey;
 
 use super::{Detail, Dialog, Mcp, Toggle};
 

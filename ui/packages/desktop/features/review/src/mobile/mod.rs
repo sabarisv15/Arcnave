@@ -9,13 +9,13 @@ use std::collections::VecDeque;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use opencode_code_view::notes::LineNotes;
-use opencode_code_view::prepared::drop_off_ui;
-use opencode_code_view::{DiffDocState, ExpandMode, PreparedDiffDoc, scroll_bar, scroll_gutter};
-use opencode_i18n::t;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::{Elevate as _, Pal};
-use opencode_ui::style::{HOVER_FADE, UI, UI_MED, UI_SMALL};
+use arcnave_code_view::notes::LineNotes;
+use arcnave_code_view::prepared::drop_off_ui;
+use arcnave_code_view::{DiffDocState, ExpandMode, PreparedDiffDoc, scroll_bar, scroll_gutter};
+use arcnave_i18n::t;
+use arcnave_ui::focus::FocusExt;
+use arcnave_ui::palette::{Elevate as _, Pal};
+use arcnave_ui::style::{HOVER_FADE, UI, UI_MED, UI_SMALL};
 use rune::{ColorSpan, Direction, El, Icon, ScrollSpec, TextStyle, Tx, col, el, icon, row, text};
 use rune_kit::ScrollBar;
 use rune_kit::diff::{FileDiff, FileStatus};
@@ -120,7 +120,7 @@ impl NarrowReview {
         for (path, doc) in &self.open {
             (
                 path.as_str(),
-                opencode_code_view::diff::view::row_count(doc),
+                arcnave_code_view::diff::view::row_count(doc),
                 doc.keys_rev(),
             )
                 .hash(&mut h);
@@ -458,7 +458,7 @@ pub fn view<H: ReviewHost + 'static>(
     let sr = s.review().session_for(id, live_base).unwrap_or_else(|| empty.insert(SessionReview::default()));
     let (adds, dels) = sr.totals();
     let has = !sr.meta.is_empty();
-    let touch = opencode_ui::style::touch_controls();
+    let touch = arcnave_ui::style::touch_controls();
     let toggle = has.then(|| {
         let sid = id.to_owned();
         toggle_all_button_shell(p, sr.narrow.open.is_empty(), touch)
@@ -494,7 +494,7 @@ fn toggle_all_button_shell(p: &Pal, empty_open: bool, touch: bool) -> El {
         .min_w(0.0)
         .radius(4.0)
         .fill(p.q.neutral)
-        .elevate(opencode_ui::toast::neutral_lift(p))
+        .elevate(arcnave_ui::toast::neutral_lift(p))
         .focus_default(p)
         .hover(p.hover)
         .press(p.pressed)
@@ -556,11 +556,11 @@ pub(super) fn list_container(p: &Pal, scroll_key: String, items: El) -> El {
 }
 
 fn trigger_shell(p: &Pal, m: &ReviewFileMeta, open: bool, last: bool, prev_open: bool, touch: bool) -> El {
-    let trimmed = opencode_kit::path::trim(&m.path);
-    let (dir, name) = opencode_kit::path::split(&m.path);
-    let shown = opencode_ui::one_line::one_line(trimmed);
+    let trimmed = arcnave_kit::path::trim(&m.path);
+    let (dir, name) = arcnave_kit::path::split(&m.path);
+    let shown = arcnave_ui::one_line::one_line(trimmed);
     let path_label = if !dir.is_empty() && !name.is_empty() {
-        let dir_len = opencode_ui::one_line::one_line(dir).len();
+        let dir_len = arcnave_ui::one_line::one_line(dir).len();
         let shown_len = shown.len();
         let base = text(shown).font(ROW).color(p.v1_text_base).truncate_head();
         if dir_len < shown_len
@@ -711,7 +711,7 @@ pub(crate) fn poll_syntax(host: &mut dyn ReviewHost, tx: &mut Tx) -> bool {
         return false;
     }
     #[cfg(target_arch = "wasm32")]
-    if opencode_code_view::step_wasm_slice() {
+    if arcnave_code_view::step_wasm_slice() {
         tx.wake_after(std::time::Duration::from_millis(4));
     }
     let mut changed_sids = Vec::new();

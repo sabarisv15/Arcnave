@@ -4,7 +4,7 @@
 
 use std::sync::{LazyLock, OnceLock};
 
-use opencode_ui::keymap::{
+use arcnave_ui::keymap::{
     BROWSER_RELOAD_PAGE, Bind, PluginBind, TERMINAL_NEW, TERMINAL_TOGGLE, overrides,
 };
 use rune::{Key, KeyContext, KeyEvent, KeyPlatform::Mac, Keybind, StrokeRef, Tx};

@@ -181,7 +181,7 @@ impl<'a> RunningSubagentJobs<'a> {
     fn collect(s: &'a App) -> Self {
         let mut jobs = Self::Empty;
         for j in s.running_jobs_untracked() {
-            if let opencode_kit::model::JobKind::Subagent { child_session_id, .. } = &j.kind {
+            if let arcnave_kit::model::JobKind::Subagent { child_session_id, .. } = &j.kind {
                 jobs.insert(child_session_id.as_str());
             }
         }
@@ -282,7 +282,7 @@ impl<'a> ChildActivityCtx<'a> {
 
 fn collect_descendant_indices(
     s: &App,
-    sessions: &[opencode_kit::model::SessionInfo],
+    sessions: &[arcnave_kit::model::SessionInfo],
     shown: &str,
     out: &mut Vec<usize>,
 ) {

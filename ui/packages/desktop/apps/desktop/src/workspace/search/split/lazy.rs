@@ -4,9 +4,9 @@
 #![deny(unsafe_code)]
 
 use std::sync::{Arc, Mutex, atomic::{AtomicBool, Ordering}};
-use opencode_feature_switcher::{OVERLAY_ID, SwitcherMode, SwitcherPhase};
-use opencode_i18n::t;
-use opencode_kernel::{AppEnv, AppOverlays};
+use arcnave_feature_switcher::{OVERLAY_ID, SwitcherMode, SwitcherPhase};
+use arcnave_i18n::t;
+use arcnave_kernel::{AppEnv, AppOverlays};
 use rune::lazy::LazyView;
 use rune::tracked::Paused;
 use rune::{Cx, El, Key, KeyEvent, Tracked, Tx, Waker};

@@ -12,7 +12,7 @@ mod native {
     use std::hash::{DefaultHasher, Hash, Hasher};
 
     use browser_pane::{BrowserTab, ContextKind, RestoredTab};
-    use opencode_kit::servers::ServerKey;
+    use arcnave_kit::servers::ServerKey;
     use rustc_hash::{FxHashMap, FxHashSet};
     use serde::Deserialize;
     use serde_json::{Map, Number, Value};

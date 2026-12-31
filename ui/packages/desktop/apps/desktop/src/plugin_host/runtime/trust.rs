@@ -4,12 +4,12 @@
 //! in `plugin.toml`) asks again. Built-ins and `--plugin-dir` don't ask. What the user chose is
 //! the plugin's record in the app's database (`super::boot::save_record`).
 
-use opencode_plugin_runtime::capabilities::{self, CapabilitySet};
-use opencode_plugin_spec::Capability;
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::style::{UI, UI_SMALL};
-use opencode_ui::virtual_key::with_prefixed_key;
-use opencode_ui::widgets::{self, DialogKind, DialogSize, Fit, button};
+use arcnave_plugin_runtime::capabilities::{self, CapabilitySet};
+use arcnave_plugin_spec::Capability;
+use arcnave_ui::palette::{Pal, kit};
+use arcnave_ui::style::{UI, UI_SMALL};
+use arcnave_ui::virtual_key::with_prefixed_key;
+use arcnave_ui::widgets::{self, DialogKind, DialogSize, Fit, button};
 use rune::{El, TextStyle, Tx, col, el, row, spacer, text};
 use rune_kit::ButtonVariant;
 use rune_psychoscript::LogLevel;
@@ -25,30 +25,30 @@ const PATH_STYLE: TextStyle = UI_SMALL.mono();
 
 fn capability_label(cap: Capability) -> &'static str {
     match cap {
-        Capability::Process => opencode_i18n::t!("rune.plugins.trust.capabilities.process"),
-        Capability::Network => opencode_i18n::t!("rune.plugins.trust.capabilities.network"),
+        Capability::Process => arcnave_i18n::t!("rune.plugins.trust.capabilities.process"),
+        Capability::Network => arcnave_i18n::t!("rune.plugins.trust.capabilities.network"),
         Capability::WorkspaceWrite => {
-            opencode_i18n::t!("rune.plugins.trust.capabilities.workspaceWrite")
+            arcnave_i18n::t!("rune.plugins.trust.capabilities.workspaceWrite")
         }
-        Capability::Terminal => opencode_i18n::t!("rune.plugins.trust.capabilities.terminal"),
-        Capability::ServerWrite => opencode_i18n::t!("rune.plugins.trust.capabilities.serverWrite"),
-        Capability::Servers => opencode_i18n::t!("rune.plugins.trust.capabilities.servers"),
-        Capability::Secrets => opencode_i18n::t!("rune.plugins.trust.capabilities.secrets"),
-        Capability::Embeds => opencode_i18n::t!("rune.plugins.trust.capabilities.embeds"),
-        Capability::Windows => opencode_i18n::t!("rune.plugins.trust.capabilities.windows"),
-        Capability::Microphone => opencode_i18n::t!("rune.plugins.trust.capabilities.microphone"),
+        Capability::Terminal => arcnave_i18n::t!("rune.plugins.trust.capabilities.terminal"),
+        Capability::ServerWrite => arcnave_i18n::t!("rune.plugins.trust.capabilities.serverWrite"),
+        Capability::Servers => arcnave_i18n::t!("rune.plugins.trust.capabilities.servers"),
+        Capability::Secrets => arcnave_i18n::t!("rune.plugins.trust.capabilities.secrets"),
+        Capability::Embeds => arcnave_i18n::t!("rune.plugins.trust.capabilities.embeds"),
+        Capability::Windows => arcnave_i18n::t!("rune.plugins.trust.capabilities.windows"),
+        Capability::Microphone => arcnave_i18n::t!("rune.plugins.trust.capabilities.microphone"),
         Capability::ClipboardRead => {
-            opencode_i18n::t!("rune.plugins.trust.capabilities.clipboardRead")
+            arcnave_i18n::t!("rune.plugins.trust.capabilities.clipboardRead")
         }
-        Capability::Power => opencode_i18n::t!("rune.plugins.trust.capabilities.power"),
-        Capability::ServerRpc => opencode_i18n::t!("rune.plugins.trust.capabilities.serverRpc"),
-        Capability::Shaders => opencode_i18n::t!("rune.plugins.trust.capabilities.shaders"),
+        Capability::Power => arcnave_i18n::t!("rune.plugins.trust.capabilities.power"),
+        Capability::ServerRpc => arcnave_i18n::t!("rune.plugins.trust.capabilities.serverRpc"),
+        Capability::Shaders => arcnave_i18n::t!("rune.plugins.trust.capabilities.shaders"),
     }
 }
 
 mod dialog_ops {
-    use opencode_ui::palette::Pal;
-    use opencode_ui::scroller;
+    use arcnave_ui::palette::Pal;
+    use arcnave_ui::scroller;
     use rune::{El, Tx};
     use rune_kit::Button;
 
@@ -96,23 +96,23 @@ fn dialog_inner(
     let declared = CapabilitySet::declared(prompt.manifest);
     let provenance = prompt.provenance;
 
-    let title = opencode_i18n::t!("rune.plugins.trust.title", name = &name);
+    let title = arcnave_i18n::t!("rune.plugins.trust.title", name = &name);
     let description = if is_override {
-        opencode_i18n::t!(
+        arcnave_i18n::t!(
             "rune.plugins.trust.description",
             name = &name,
             version = &prompt.manifest.version
         )
     } else if let Some(ref server) = prompt.remote_server {
         if declared.is_empty() {
-            opencode_i18n::t!("rune.plugins.trust.descriptionRemoteReadOnly", name = &name, version = &prompt.manifest.version, server = server)
+            arcnave_i18n::t!("rune.plugins.trust.descriptionRemoteReadOnly", name = &name, version = &prompt.manifest.version, server = server)
         } else {
-            opencode_i18n::t!("rune.plugins.trust.descriptionRemoteScoped", name = &name, version = &prompt.manifest.version, server = server)
+            arcnave_i18n::t!("rune.plugins.trust.descriptionRemoteScoped", name = &name, version = &prompt.manifest.version, server = server)
         }
     } else if declared.is_empty() {
-        opencode_i18n::t!("rune.plugins.trust.descriptionReadOnly", name = &name, version = &prompt.manifest.version)
+        arcnave_i18n::t!("rune.plugins.trust.descriptionReadOnly", name = &name, version = &prompt.manifest.version)
     } else {
-        opencode_i18n::t!("rune.plugins.trust.descriptionScoped", name = &name, version = &prompt.manifest.version)
+        arcnave_i18n::t!("rune.plugins.trust.descriptionScoped", name = &name, version = &prompt.manifest.version)
     };
 
     let header = row()
@@ -122,7 +122,7 @@ fn dialog_inner(
         .center_y()
         .child(
             text(title.clone())
-                .font(opencode_ui::dialog::TITLE)
+                .font(arcnave_ui::dialog::TITLE)
                 .color(p.text)
                 .wrap()
                 .grow(1.0)
@@ -177,7 +177,7 @@ fn dialog_inner(
                 .w_full()
                 .gap(2.0)
                 .child(
-                    text(opencode_i18n::t!("rune.plugins.trust.source"))
+                    text(arcnave_i18n::t!("rune.plugins.trust.source"))
                         .font(SECTION_TITLE)
                         .color(p.text),
                 )
@@ -196,7 +196,7 @@ fn dialog_inner(
         .gap(8.0)
         .center_y()
         .child(
-            text(opencode_i18n::t!("rune.plugins.trust.capabilities.title"))
+            text(arcnave_i18n::t!("rune.plugins.trust.capabilities.title"))
                 .font(SECTION_TITLE)
                 .color(p.text),
         );
@@ -231,13 +231,13 @@ fn dialog_inner(
                         .shrink()
                         .min_w(0.0)
                         .child(
-                            text(opencode_i18n::t!("rune.plugins.trust.overrideFullAccess"))
+                            text(arcnave_i18n::t!("rune.plugins.trust.overrideFullAccess"))
                                 .font(UI_SMALL)
                                 .color(p.text)
                                 .wrap(),
                         )
                         .child(
-                            text(opencode_i18n::t!("rune.plugins.trust.overrideNotice"))
+                            text(arcnave_i18n::t!("rune.plugins.trust.overrideNotice"))
                                 .font(UI_SMALL)
                                 .color(p.muted)
                                 .wrap(),
@@ -252,7 +252,7 @@ fn dialog_inner(
                 .gap(8.0)
                 .child(el().size(6.0, 6.0).mt(5.0).radius(999.0).fill(p.success))
                 .child(
-                    text(opencode_i18n::t!("rune.plugins.trust.readOnly"))
+                    text(arcnave_i18n::t!("rune.plugins.trust.readOnly"))
                         .font(UI_SMALL)
                         .color(p.muted)
                         .wrap()
@@ -331,7 +331,7 @@ fn dialog_inner(
                 .child(spacer())
                 .child(
                     ops.wire_button(
-                        button(opencode_i18n::t!("rune.plugins.trust.later"), ButtonVariant::Ghost),
+                        button(arcnave_i18n::t!("rune.plugins.trust.later"), ButtonVariant::Ghost),
                         later,
                         false,
                     )
@@ -341,7 +341,7 @@ fn dialog_inner(
                 )
                 .child(
                     ops.wire_button(
-                        button(opencode_i18n::t!("rune.plugins.trust.enable"), ButtonVariant::Contrast),
+                        button(arcnave_i18n::t!("rune.plugins.trust.enable"), ButtonVariant::Contrast),
                         ok,
                         true,
                     )

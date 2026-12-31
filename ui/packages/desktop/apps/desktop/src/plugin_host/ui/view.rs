@@ -1,7 +1,7 @@
 //! Settings › Plugins: each plugin with where it runs from, its state, Reload and its switch,
 //! then the settings rows each running plugin registered, under its name.
 
-use opencode_ui::virtual_key::with_prefixed_key;
+use arcnave_ui::virtual_key::with_prefixed_key;
 use rune::{El, Tx, col, row, text};
 
 use crate::App;
@@ -168,13 +168,13 @@ fn status(lp: &Plugin, dev: bool) -> String {
     }
     let mut parts = vec![meta];
     parts.extend(lp.manifest.description.clone().filter(|d| !d.is_empty()));
-    if !opencode_plugin_runtime::capabilities::is_privileged_tier(lp.tier) {
-        let declared = opencode_plugin_runtime::capabilities::CapabilitySet::declared(&lp.manifest);
+    if !arcnave_plugin_runtime::capabilities::is_privileged_tier(lp.tier) {
+        let declared = arcnave_plugin_runtime::capabilities::CapabilitySet::declared(&lp.manifest);
         if declared.is_empty() {
-            parts.push(opencode_i18n::t!("rune.plugins.capabilities.readOnly").to_owned());
+            parts.push(arcnave_i18n::t!("rune.plugins.capabilities.readOnly").to_owned());
         } else {
-            let list = opencode_plugin_runtime::capabilities::summary(declared);
-            parts.push(opencode_i18n::t!("rune.plugins.capabilities.list", list = &list));
+            let list = arcnave_plugin_runtime::capabilities::summary(declared);
+            parts.push(arcnave_i18n::t!("rune.plugins.capabilities.list", list = &list));
         }
     }
     parts.extend(lp.life.why().map(str::to_owned));
@@ -208,7 +208,7 @@ fn controls(p: &Pal, lp: &Plugin, dev: bool) -> El {
     });
     let inspect = dev.then(|| {
         let id = id.clone();
-        let label = opencode_i18n::t!("rune.plugins.inspect");
+        let label = arcnave_i18n::t!("rune.plugins.inspect");
         with_prefixed_key("plugin-inspect-", &id, |k| row().key(k))
             .role("button")
             .label(label)
@@ -225,7 +225,7 @@ fn controls(p: &Pal, lp: &Plugin, dev: bool) -> El {
             .child(text(label).font(UI_MED).color(p.text))
     });
     let reload = matches!(lp.life, Life::Running(_) | Life::Errored { .. } | Life::Dormant).then(|| {
-        let label = opencode_i18n::t!("rune.plugins.reload");
+        let label = arcnave_i18n::t!("rune.plugins.reload");
         with_prefixed_key("plugin-reload-", &id, |k| row().key(k))
             .role("button")
             .label(label)
@@ -293,7 +293,7 @@ pub(crate) fn notify_start_failed(app: &mut App, i: usize) -> bool {
 
 /// Opens Settings › Extensions › Plugins on the server owning `plugin_id` and reveals its row.
 pub(crate) fn open_plugin_settings(app: &mut App, plugin_id: &str, tx: &mut Tx) {
-    use opencode_kit::servers::ServerKey;
+    use arcnave_kit::servers::ServerKey;
     use crate::settings::pages::{ExtensionsTab, Page};
     use crate::settings::search;
 

@@ -1,4 +1,4 @@
-//! Lazy WebAssembly code-splitting boundary (`#[rune::split("inbox")]`) for `opencode-feature-inbox`.
+//! Lazy WebAssembly code-splitting boundary (`#[rune::split("inbox")]`) for `arcnave-feature-inbox`.
 //!
 //! `QUEUE_OPS`, `QUEUE_DRAG`, `QUEUE_RUNS`, `QUEUE_HOLD`, and `App::unsent` stay eagerly available
 //! in `main.wasm` so idle reads remain `O(1)`. On split web builds, all queue/outbox state
@@ -10,10 +10,10 @@
 #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]
 use std::sync::OnceLock;
 
-use opencode_feature_inbox::{queue::{ConfirmedEdit, Removed, machine}, send_failed::Sent};
-use opencode_kernel::Slot;
-use opencode_kit::{client::{Prompt, Write}, model::{Delivery, InboxItem, Message}, servers::ServerKey, wire_error::WireError};
-use opencode_ui::palette::Pal;
+use arcnave_feature_inbox::{queue::{ConfirmedEdit, Removed, machine}, send_failed::Sent};
+use arcnave_kernel::Slot;
+use arcnave_kit::{client::{Prompt, Write}, model::{Delivery, InboxItem, Message}, servers::ServerKey, wire_error::WireError};
+use arcnave_ui::palette::Pal;
 use rune::split::{SplitSlot, slot};
 use rune::{El, KeyEvent, Live, Tx, Waker};
 
@@ -122,65 +122,65 @@ mod loader {
 
 fn build_module() -> InboxModule {
     #[cfg(target_arch = "wasm32")]
-    opencode_feature_inbox::queue::rewrite_bridge::install_core_hooks::<App>();
+    arcnave_feature_inbox::queue::rewrite_bridge::install_core_hooks::<App>();
     #[cfg(all(target_arch = "wasm32", not(rune_wasm_split)))]
     ui_split::install_eager();
     InboxModule {
-        apply_inbox: |s, ty, data, sid| opencode_feature_inbox::queue::apply_inbox(s, ty, data, sid),
-        inbox_landed: |s, ty, data, sid| opencode_feature_inbox::queue::inbox_landed(s, ty, data, sid),
-        inbox_listed: |s, sid, rows, since| opencode_feature_inbox::queue::inbox_listed(s, sid, rows, since),
-        prompt_delivered: |s, sid, id| opencode_feature_inbox::queue::prompt_delivered(s, sid, id),
-        prompt_delivered_landed: |s, sid, id, had| opencode_feature_inbox::queue::prompt_delivered_landed(s, sid, id, had),
-        settle_inbox: |s, sid, fetched| opencode_feature_inbox::queue::settle_inbox(s, sid, fetched),
-        admit_with: |s, sid, prompt, delivery, first| opencode_feature_inbox::queue::admit_with(s, sid, prompt, delivery, first),
-        first_queued: |s, sid, id, after, force| opencode_feature_inbox::queue::first_queued(s, sid, id, after, force),
-        first_steerable: |s, sid| opencode_feature_inbox::queue::first_steerable(s, sid),
-        steer_first: |s, sid| opencode_feature_inbox::queue::steer_first(s, sid),
-        steer_queued: |s, sid, id| opencode_feature_inbox::queue::steer_queued(s, sid, id),
-        queue_pending: |s, sid, id, tx| opencode_feature_inbox::queue::queue_pending(s, sid, id, tx),
-        withdraw: |s, sid, id, tx| opencode_feature_inbox::queue::withdraw(s, sid, id, tx),
-        unwithdraw: |s, sid, removed| opencode_feature_inbox::queue::unwithdraw(s, sid, removed),
-        undo_queued: |s, sid, id| opencode_feature_inbox::queue::undo_queued(s, sid, id),
-        reorder_queued: |s, sid, ids| opencode_feature_inbox::queue::reorder_queued(s, sid, ids),
-        queue_settled: |s, sid, attempt, res, tx| opencode_feature_inbox::queue::queue_settled(s, sid, attempt, res, tx),
-        poll_timers: |s, tx| opencode_feature_inbox::queue::poll_timers(s, tx),
-        poll_timers_parked: |s, tx| opencode_feature_inbox::queue::poll_timers_parked(s, tx),
-        rows: |s, sid| opencode_feature_inbox::queue::rows(s, sid),
-        edit_queued: |s, sid, id| opencode_feature_inbox::queue::edit_queued(s, sid, id),
-        confirm_edit: |s, alt| opencode_feature_inbox::queue::confirm_edit(s, alt),
-        key: |s, ev, tx| opencode_feature_inbox::queue::key(s, ev, tx),
-        park_edit: |s, sid| opencode_feature_inbox::queue::park_edit(s, sid),
-        resume_edit: |s, sid| opencode_feature_inbox::queue::resume_edit(s, sid),
-        leave_edit: |s, sid| opencode_feature_inbox::queue::leave_edit(s, sid),
-        leave_edits: |s| opencode_feature_inbox::queue::leave_edits(s),
-        leave_removed_queue: |s, sid, q| opencode_feature_inbox::queue::leave_removed_queue(s, sid, q),
-        send_failed: |s, id, err| opencode_feature_inbox::send_failed::send_failed(s, id, err),
-        check_sends: |s| opencode_feature_inbox::send_failed::check_sends(s),
-        poll_sends: |s| opencode_feature_inbox::send_failed::poll_sends(s),
-        judge_sends_by_page: |s, sid, msgs| opencode_feature_inbox::send_failed::judge_sends_by_page(s, sid, msgs),
-        judge_sends_by_inbox: |s, sid, ids| opencode_feature_inbox::send_failed::judge_sends_by_inbox(s, sid, ids),
-        admitted_send: |s, id| opencode_feature_inbox::send_failed::admitted_send(s, id),
+        apply_inbox: |s, ty, data, sid| arcnave_feature_inbox::queue::apply_inbox(s, ty, data, sid),
+        inbox_landed: |s, ty, data, sid| arcnave_feature_inbox::queue::inbox_landed(s, ty, data, sid),
+        inbox_listed: |s, sid, rows, since| arcnave_feature_inbox::queue::inbox_listed(s, sid, rows, since),
+        prompt_delivered: |s, sid, id| arcnave_feature_inbox::queue::prompt_delivered(s, sid, id),
+        prompt_delivered_landed: |s, sid, id, had| arcnave_feature_inbox::queue::prompt_delivered_landed(s, sid, id, had),
+        settle_inbox: |s, sid, fetched| arcnave_feature_inbox::queue::settle_inbox(s, sid, fetched),
+        admit_with: |s, sid, prompt, delivery, first| arcnave_feature_inbox::queue::admit_with(s, sid, prompt, delivery, first),
+        first_queued: |s, sid, id, after, force| arcnave_feature_inbox::queue::first_queued(s, sid, id, after, force),
+        first_steerable: |s, sid| arcnave_feature_inbox::queue::first_steerable(s, sid),
+        steer_first: |s, sid| arcnave_feature_inbox::queue::steer_first(s, sid),
+        steer_queued: |s, sid, id| arcnave_feature_inbox::queue::steer_queued(s, sid, id),
+        queue_pending: |s, sid, id, tx| arcnave_feature_inbox::queue::queue_pending(s, sid, id, tx),
+        withdraw: |s, sid, id, tx| arcnave_feature_inbox::queue::withdraw(s, sid, id, tx),
+        unwithdraw: |s, sid, removed| arcnave_feature_inbox::queue::unwithdraw(s, sid, removed),
+        undo_queued: |s, sid, id| arcnave_feature_inbox::queue::undo_queued(s, sid, id),
+        reorder_queued: |s, sid, ids| arcnave_feature_inbox::queue::reorder_queued(s, sid, ids),
+        queue_settled: |s, sid, attempt, res, tx| arcnave_feature_inbox::queue::queue_settled(s, sid, attempt, res, tx),
+        poll_timers: |s, tx| arcnave_feature_inbox::queue::poll_timers(s, tx),
+        poll_timers_parked: |s, tx| arcnave_feature_inbox::queue::poll_timers_parked(s, tx),
+        rows: |s, sid| arcnave_feature_inbox::queue::rows(s, sid),
+        edit_queued: |s, sid, id| arcnave_feature_inbox::queue::edit_queued(s, sid, id),
+        confirm_edit: |s, alt| arcnave_feature_inbox::queue::confirm_edit(s, alt),
+        key: |s, ev, tx| arcnave_feature_inbox::queue::key(s, ev, tx),
+        park_edit: |s, sid| arcnave_feature_inbox::queue::park_edit(s, sid),
+        resume_edit: |s, sid| arcnave_feature_inbox::queue::resume_edit(s, sid),
+        leave_edit: |s, sid| arcnave_feature_inbox::queue::leave_edit(s, sid),
+        leave_edits: |s| arcnave_feature_inbox::queue::leave_edits(s),
+        leave_removed_queue: |s, sid, q| arcnave_feature_inbox::queue::leave_removed_queue(s, sid, q),
+        send_failed: |s, id, err| arcnave_feature_inbox::send_failed::send_failed(s, id, err),
+        check_sends: |s| arcnave_feature_inbox::send_failed::check_sends(s),
+        poll_sends: |s| arcnave_feature_inbox::send_failed::poll_sends(s),
+        judge_sends_by_page: |s, sid, msgs| arcnave_feature_inbox::send_failed::judge_sends_by_page(s, sid, msgs),
+        judge_sends_by_inbox: |s, sid, ids| arcnave_feature_inbox::send_failed::judge_sends_by_inbox(s, sid, ids),
+        admitted_send: |s, id| arcnave_feature_inbox::send_failed::admitted_send(s, id),
         #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
-        accept_send: |s, id| opencode_feature_inbox::send_failed::accept_send(s, id),
+        accept_send: |s, id| arcnave_feature_inbox::send_failed::accept_send(s, id),
         #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
-        drop_cancelled: |s, sid, id| opencode_feature_inbox::send_failed::drop_cancelled(s, sid, id),
+        drop_cancelled: |s, sid, id| arcnave_feature_inbox::send_failed::drop_cancelled(s, sid, id),
         #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
-        drop_session: |s, sid| opencode_feature_inbox::send_failed::outbox::drop_session(s, sid),
-        open_outbox: |s| opencode_feature_inbox::send_failed::open_outbox(s),
-        listen_outbox: |s| opencode_feature_inbox::send_failed::listen_outbox(s),
-        show_outbox: |s| opencode_feature_inbox::send_failed::show_outbox(s),
-        enqueue_prepared: |s, sent, w| opencode_feature_inbox::send_failed::enqueue_prepared(s, sent, w),
-        release_prepared: |s, id, dir| opencode_feature_inbox::send_failed::release_prepared(s, id, dir),
-        enqueue_prompt: |s, sent, w| opencode_feature_inbox::send_failed::enqueue_prompt(s, sent, w),
+        drop_session: |s, sid| arcnave_feature_inbox::send_failed::outbox::drop_session(s, sid),
+        open_outbox: |s| arcnave_feature_inbox::send_failed::open_outbox(s),
+        listen_outbox: |s| arcnave_feature_inbox::send_failed::listen_outbox(s),
+        show_outbox: |s| arcnave_feature_inbox::send_failed::show_outbox(s),
+        enqueue_prepared: |s, sent, w| arcnave_feature_inbox::send_failed::enqueue_prepared(s, sent, w),
+        release_prepared: |s, id, dir| arcnave_feature_inbox::send_failed::release_prepared(s, id, dir),
+        enqueue_prompt: |s, sent, w| arcnave_feature_inbox::send_failed::enqueue_prompt(s, sent, w),
         #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
-        enqueue_prompt_first: |s, sent, w| opencode_feature_inbox::send_failed::enqueue_prompt_first(s, sent, w),
-        tick_outbox: |s, tx| opencode_feature_inbox::send_failed::tick_outbox(s, tx),
-        pump_outbox: |s| opencode_feature_inbox::send_failed::pump_outbox(s),
-        restore_draft: |s, sent| opencode_feature_inbox::send_failed::restore_draft(s, sent),
-        retry_restored: |s| opencode_feature_inbox::send_failed::retry_restored(s),
-        outbox_action: |s, id, action| opencode_feature_inbox::send_failed::outbox_action(s, id, action),
-        newest_send: |s, before| opencode_feature_inbox::send_failed::newest_send(s, before),
-        footer_version: |s, id| opencode_feature_inbox::send_failed::footer_version(s, id),
+        enqueue_prompt_first: |s, sent, w| arcnave_feature_inbox::send_failed::enqueue_prompt_first(s, sent, w),
+        tick_outbox: |s, tx| arcnave_feature_inbox::send_failed::tick_outbox(s, tx),
+        pump_outbox: |s| arcnave_feature_inbox::send_failed::pump_outbox(s),
+        restore_draft: |s, sent| arcnave_feature_inbox::send_failed::restore_draft(s, sent),
+        retry_restored: |s| arcnave_feature_inbox::send_failed::retry_restored(s),
+        outbox_action: |s, id, action| arcnave_feature_inbox::send_failed::outbox_action(s, id, action),
+        newest_send: |s, before| arcnave_feature_inbox::send_failed::newest_send(s, before),
+        footer_version: |s, id| arcnave_feature_inbox::send_failed::footer_version(s, id),
     }
 }
 
@@ -241,7 +241,7 @@ pub(super) fn cancel_for_sessions(s: &mut App, server: &ServerKey, ids: &[String
 pub(crate) fn seal_replay_start(s: &mut App, allow: bool) { lazy::seal_replay_start(s, allow); }
 
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
-pub(crate) fn attach_pending_context(s: &mut App, id: &str, context: Vec<opencode_runtime::ContextFile>) { lazy::attach_pending_context(s, id, context); }
+pub(crate) fn attach_pending_context(s: &mut App, id: &str, context: Vec<arcnave_runtime::ContextFile>) { lazy::attach_pending_context(s, id, context); }
 
 macro_rules! dispatch {
     ($s:expr, $field:ident ( $($arg:expr),* $(,)? )) => {{
@@ -270,13 +270,13 @@ macro_rules! dispatch_ui {
     }};
 }
 
-pub(super) fn panel(s: &App, p: &Pal, sid: &str, busy: bool) -> El { dispatch_ui!(s, opencode_feature_inbox::queue::panel(s, p, sid, busy), ui_split::panel(s, p, sid, busy), crate::send_failed::split::panel(s, p, sid)) }
-pub(super) fn dismiss_row(s: &App, sid: &str, tx: Option<&mut Tx>) { dispatch_ui!(s, opencode_feature_inbox::queue::dismiss_row(s, sid, tx), ui_split::dismiss_row(s, sid, tx)) }
-pub(super) fn flush_descents(s: &mut App, tx: &mut Tx) -> bool { dispatch_ui!(s, opencode_feature_inbox::queue::flush_descents(s, tx), ui_split::flush_descents(s, tx), false) }
+pub(super) fn panel(s: &App, p: &Pal, sid: &str, busy: bool) -> El { dispatch_ui!(s, arcnave_feature_inbox::queue::panel(s, p, sid, busy), ui_split::panel(s, p, sid, busy), crate::send_failed::split::panel(s, p, sid)) }
+pub(super) fn dismiss_row(s: &App, sid: &str, tx: Option<&mut Tx>) { dispatch_ui!(s, arcnave_feature_inbox::queue::dismiss_row(s, sid, tx), ui_split::dismiss_row(s, sid, tx)) }
+pub(super) fn flush_descents(s: &mut App, tx: &mut Tx) -> bool { dispatch_ui!(s, arcnave_feature_inbox::queue::flush_descents(s, tx), ui_split::flush_descents(s, tx), false) }
 pub(super) fn first_steerable(s: &App, sid: &str) -> Option<machine::Row> { dispatch!(s, first_steerable(s, sid), None) }
-pub(super) fn launch_row_steer(s: &App, sid: &str, from: &str, id: &str, target: &str, tx: &mut Tx) { dispatch_ui!(s, opencode_feature_inbox::queue::launch_row_steer(s, sid, from, id, target, tx), ui_split::launch_row_steer(s, sid, from, id, target, tx), tx.instant()) }
-pub(super) fn enqueue_target(s: &mut App, sid: &str, id: &str, tx: &mut Tx) -> EnqueueTarget { dispatch_ui!(s, opencode_feature_inbox::queue::view::enqueue_target(s, sid, id, tx), ui_split::enqueue_target(s, sid, id, tx), None) }
-pub(super) fn enqueue_card(s: &mut App, sid: &str, prompt: &str, file: &str, caption: impl Fn(&Pal) -> El + 'static, tx: &mut Tx) { dispatch_ui!(s, opencode_feature_inbox::queue::transfer::enqueue_card(s, sid, prompt, file, caption, tx), ui_split::enqueue_card(s, sid, prompt, file, caption, tx)) }
+pub(super) fn launch_row_steer(s: &App, sid: &str, from: &str, id: &str, target: &str, tx: &mut Tx) { dispatch_ui!(s, arcnave_feature_inbox::queue::launch_row_steer(s, sid, from, id, target, tx), ui_split::launch_row_steer(s, sid, from, id, target, tx), tx.instant()) }
+pub(super) fn enqueue_target(s: &mut App, sid: &str, id: &str, tx: &mut Tx) -> EnqueueTarget { dispatch_ui!(s, arcnave_feature_inbox::queue::view::enqueue_target(s, sid, id, tx), ui_split::enqueue_target(s, sid, id, tx), None) }
+pub(super) fn enqueue_card(s: &mut App, sid: &str, prompt: &str, file: &str, caption: impl Fn(&Pal) -> El + 'static, tx: &mut Tx) { dispatch_ui!(s, arcnave_feature_inbox::queue::transfer::enqueue_card(s, sid, prompt, file, caption, tx), ui_split::enqueue_card(s, sid, prompt, file, caption, tx)) }
 pub(super) fn prompt_delivered(s: &mut App, sid: &str, id: &str) -> Option<InboxItem> { dispatch!(s, prompt_delivered(s, sid, id), crate::send_failed::split::prompt_delivered(s, sid, id)) }
 pub(super) fn prompt_delivered_landed(s: &mut App, sid: &str, id: &str, had: bool) { dispatch!(s, prompt_delivered_landed(s, sid, id, had), crate::send_failed::split::prompt_delivered_landed(s, sid, id, had)) }
 pub(super) fn apply_inbox(s: &mut App, ty: &str, data: &serde_json::Value, sid: &str) -> bool { dispatch!(s, apply_inbox(s, ty, data, sid), crate::send_failed::split::apply_inbox(s, ty, data, sid)) }
@@ -321,20 +321,20 @@ pub(crate) fn restore_draft(s: &mut App, sent: Sent) { dispatch!(s, restore_draf
 pub(crate) fn retry_restored(s: &mut App) -> bool { dispatch!(s, retry_restored(s), false) }
 pub(crate) fn outbox_action(s: &mut App, id: &str, action: &str) { dispatch!(s, outbox_action(s, id, action), crate::send_failed::split::outbox_action(s, id, action)) }
 pub(crate) fn newest_send(s: &App, before: Option<&str>) -> Option<String> { dispatch!(s, newest_send(s, before), crate::send_failed::split::newest_send(s, before)) }
-pub(crate) fn footer(s: &App, p: &Pal, id: &str) -> Option<El> { dispatch_ui!(s, opencode_feature_inbox::send_failed::footer(s, p, id), ui_split::footer(s, p, id), crate::send_failed::split::footer(s, p, id)) }
+pub(crate) fn footer(s: &App, p: &Pal, id: &str) -> Option<El> { dispatch_ui!(s, arcnave_feature_inbox::send_failed::footer(s, p, id), ui_split::footer(s, p, id), crate::send_failed::split::footer(s, p, id)) }
 pub(crate) fn footer_version(s: &App, id: &str) -> u64 { dispatch!(s, footer_version(s, id), crate::send_failed::split::footer_version(s, id)) }
 
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
 pub(crate) mod lazy {
     use std::{cell::Cell, collections::VecDeque, sync::{Arc, Mutex, atomic::{AtomicBool, Ordering}}};
 
-    use opencode_feature_inbox::queue::Removed;
-    use opencode_feature_inbox::send_failed::{self, Sent};
-    use opencode_kit::client::Write;
-    use opencode_kit::servers::ServerKey;
-    use opencode_kit::wire_error::WireError;
-    use opencode_runtime::ContextFile;
-    use opencode_runtime::machines::send_failed::Operation;
+    use arcnave_feature_inbox::queue::Removed;
+    use arcnave_feature_inbox::send_failed::{self, Sent};
+    use arcnave_kit::client::Write;
+    use arcnave_kit::servers::ServerKey;
+    use arcnave_kit::wire_error::WireError;
+    use arcnave_runtime::ContextFile;
+    use arcnave_runtime::machines::send_failed::Operation;
     use rune::{Tracked, Tx, Waker};
 
     use super::{INBOX_SPLIT, InboxModule};

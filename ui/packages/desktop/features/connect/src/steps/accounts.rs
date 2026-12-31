@@ -3,9 +3,9 @@
 
 use std::time::Duration;
 
-use opencode_kit::integration::{Connection, Integration};
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::{Pal, kit};
+use arcnave_kit::integration::{Connection, Integration};
+use arcnave_ui::focus::FocusExt;
+use arcnave_ui::palette::{Pal, kit};
 use rune::{
     Align, Color, El, EscapeBand, Key, KeyEvent, Side, TextEdit, Tx, col, el, icon, row, spacer,
     text,
@@ -84,7 +84,7 @@ fn rename_account(host: &mut dyn ConnectHost, credential: &str, tx: &mut Tx) {
     }
     if !host.can_write() {
         host.toast_fail(
-            opencode_i18n::t!("common.requestFailed").to_owned(),
+            arcnave_i18n::t!("common.requestFailed").to_owned(),
             read_only_msg(),
         );
         return;
@@ -360,17 +360,17 @@ fn view_inner(
     let mut rows = col()
         .key("provider-accounts")
         .role("radiogroup")
-        .label_static(opencode_i18n::t!("dialog.provider.accounts.connected"))
+        .label_static(arcnave_i18n::t!("dialog.provider.accounts.connected"))
         .gap(2.0);
     for a in list {
         if *action == AccountAction::Confirming(a.id.clone()) {
             let prompt = match a.identity.as_deref().filter(|name| !name.is_empty()) {
-                Some(identity) => opencode_i18n::t!(
+                Some(identity) => arcnave_i18n::t!(
                     "dialog.provider.accounts.signOutIdentity",
                     identity = identity
                 ),
                 None => {
-                    opencode_i18n::t!("dialog.provider.accounts.removeConfirm", account = a.label)
+                    arcnave_i18n::t!("dialog.provider.accounts.removeConfirm", account = a.label)
                 }
             };
             rows = rows.child(
@@ -418,7 +418,7 @@ fn view_inner(
             format!(
                 "{}, {}",
                 a.label,
-                opencode_i18n::t!("dialog.provider.needsSignIn")
+                arcnave_i18n::t!("dialog.provider.needsSignIn")
             )
         } else {
             a.label.clone()
@@ -452,7 +452,7 @@ fn view_inner(
             );
         if a.status.is_some() {
             line = line.child(spacer()).child(
-                text(opencode_i18n::t!("dialog.provider.needsSignIn"))
+                text(arcnave_i18n::t!("dialog.provider.needsSignIn"))
                     .font(BODY)
                     .color(p.warning),
             );
@@ -465,7 +465,7 @@ fn view_inner(
         let mut options = (hooks.options)(
             el().key(trigger_key.clone())
                 .role("button")
-                .label(opencode_i18n::t!(
+                .label(arcnave_i18n::t!(
                     "dialog.provider.accounts.options",
                     account = a.label
                 ))
@@ -498,8 +498,8 @@ fn view_inner(
                 hooks,
             );
             options = options
-                .portal(opencode_ui::portal::POPOVERS, scrim)
-                .portal(opencode_ui::portal::POPOVERS, menu);
+                .portal(arcnave_ui::portal::POPOVERS, scrim)
+                .portal(arcnave_ui::portal::POPOVERS, menu);
         }
         let account_row = row()
             .w_full()
@@ -521,7 +521,7 @@ fn view_inner(
         let add = row()
             .key("provider-account-add")
             .role("button")
-            .label_static(opencode_i18n::t!("dialog.provider.accounts.add"))
+            .label_static(arcnave_i18n::t!("dialog.provider.accounts.add"))
             .w_full()
             .h(28.0)
             .pl(6.0)
@@ -538,7 +538,7 @@ fn view_inner(
                     .child(icon(&ic::PLUS, 16.0).color(p.icon_muted)),
             )
             .child(
-                text(opencode_i18n::t!("dialog.provider.accounts.add"))
+                text(arcnave_i18n::t!("dialog.provider.accounts.add"))
                     .font(BODY)
                     .color(p.muted),
             );
@@ -589,7 +589,7 @@ fn account_menu(
         ui::overlay(p, col())
             .key(menu_surface_key(id))
             .role("menu")
-            .label(opencode_i18n::t!(
+            .label(arcnave_i18n::t!(
                 "dialog.provider.accounts.options",
                 account = account_label
             ))
@@ -608,14 +608,14 @@ fn account_menu(
         overlay = overlay.child(item(
             0,
             MENU_KEYS[0],
-            opencode_i18n::t!("common.rename"),
+            arcnave_i18n::t!("common.rename"),
             true,
         ));
     }
     let remove_idx = usize::from(renamable);
     // Only an identity's Remove opens a confirmation, so only its label ends in `…`. It reuses the
     // translated "Remove" so every locale keeps its word.
-    let remove_word = opencode_i18n::t!("dialog.provider.accounts.remove");
+    let remove_word = arcnave_i18n::t!("dialog.provider.accounts.remove");
     let remove_label = if renamable {
         remove_word.to_owned()
     } else {
@@ -639,7 +639,7 @@ fn on_menu_item_press(s: &mut dyn ConnectHost, id: &str, is_rename: bool, tx: &m
 mod account_ops {
     use std::marker::PhantomData;
 
-    use opencode_kit::integration::Connection;
+    use arcnave_kit::integration::Connection;
     use rune::{El, PointerPress, Tx};
     use rune_kit::{Button, TextInput};
 
@@ -720,14 +720,14 @@ fn view_dispatch(
 ) -> El {
     let confirm_cancel = || {
         ops.cancel_btn(
-            ui::button(opencode_i18n::t!("common.cancel"), ButtonVariant::GhostMuted)
+            ui::button(arcnave_i18n::t!("common.cancel"), ButtonVariant::GhostMuted)
                 .size(rune_kit::ButtonSize::Small),
         )
         .build(&kit(p))
     };
     let confirm_remove_btn = |confirm: String| {
         ops.remove_btn(
-            ui::button(opencode_i18n::t!("dialog.provider.accounts.remove"), ButtonVariant::Danger)
+            ui::button(arcnave_i18n::t!("dialog.provider.accounts.remove"), ButtonVariant::Danger)
                 .size(rune_kit::ButtonSize::Small),
             confirm,
         )
@@ -736,7 +736,7 @@ fn view_dispatch(
     let rename_field = |edit: &TextEdit, spellcheck: bool, credential: String| {
         // `account-name.tsx`'s InlineInput is `dir="auto"`.
         let input = TextInput::new(edit)
-            .label(opencode_i18n::t!("settings.providers.account.name"))
+            .label(arcnave_i18n::t!("settings.providers.account.name"))
             .width(None)
             .plain()
             .spellcheck(spellcheck)

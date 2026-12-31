@@ -2,8 +2,8 @@
 # One-Command Installer for ArcNave General Harness (Linux / macOS / WSL2)
 #
 # 1. Installs the runtime CLI & server if not already present (pass --skip-opencode for offline hosts).
-#    The runtime comes from sandbox/install-opencode.sh: a version-pinned release archive whose
-#    SHA-256 must match sandbox/opencode-cli.sha256. Nothing is piped from the network into a shell.
+#    The runtime comes from sandbox/install-runtime.sh: a version-pinned release archive whose
+#    SHA-256 must match sandbox/runtime-cli.sha256. Nothing is piped from the network into a shell.
 # 2. Copies config/, plugins/, and skills/ into ~/.config/opencode/
 #    (backing up any existing ~/.config/opencode/opencode.jsonc first).
 # 3. Marks all launcher and skill scripts executable.
@@ -37,7 +37,7 @@ if [[ "$SKIP_OPENCODE" -eq 0 ]]; then
     echo "[arcnave-install] Found existing runtime: $(opencode --version 2>/dev/null || echo installed)"
   else
     echo "[arcnave-install] Installing ArcNave runtime engine..."
-    bash "$ROOT_DIR/sandbox/install-opencode.sh"
+    bash "$ROOT_DIR/sandbox/install-runtime.sh"
     export PATH="$HOME/.opencode/bin:$HOME/.local/bin:$PATH"
     echo "[arcnave-install] Runtime installed: $(opencode --version 2>/dev/null || echo ok)"
   fi
@@ -82,7 +82,7 @@ chmod +x \
   "$ROOT_DIR/sandbox/run-chat.sh" \
   "$ROOT_DIR/sandbox/run-server.sh" \
   "$ROOT_DIR/sandbox/install.sh" \
-  "$ROOT_DIR/sandbox/install-opencode.sh" \
+  "$ROOT_DIR/sandbox/install-runtime.sh" \
   "$ROOT_DIR/specs/serve-local-models.sh" \
   "$ROOT_DIR/specs/vllm-gemma4-serving.sh"
 

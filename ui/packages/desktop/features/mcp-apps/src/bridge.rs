@@ -5,7 +5,7 @@ use std::collections::HashSet;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use opencode_kit::servers::ServerKey;
+use arcnave_kit::servers::ServerKey;
 use rune::Tx;
 use serde_json::{Map, Value, json};
 
@@ -243,7 +243,7 @@ fn dispatch_tool_call(
     if let Err(err) = std::thread::Builder::new()
         .name("mcp-app-call".into())
         .spawn(move || {
-            let reply = match opencode_kit::async_task::block_on_fast(client.mcp_app_call(
+            let reply = match arcnave_kit::async_task::block_on_fast(client.mcp_app_call(
                 &mcp_server,
                 dir.as_deref(),
                 &sid,
@@ -289,7 +289,7 @@ fn dispatch_resource_read(
     if let Err(err) = std::thread::Builder::new()
         .name("mcp-app-read".into())
         .spawn(move || {
-            let reply = match opencode_kit::async_task::block_on_fast(client.mcp_app_resource(
+            let reply = match arcnave_kit::async_task::block_on_fast(client.mcp_app_resource(
                 &mcp_server,
                 dir.as_deref(),
                 &sid,
@@ -311,7 +311,7 @@ fn dispatch_resource_read(
 fn rpc_target(
     host: &dyn McpAppsHost,
     key: &ViewKey,
-) -> Option<(opencode_kit::client::Server, String, Option<String>)> {
+) -> Option<(arcnave_kit::client::Server, String, Option<String>)> {
     let client = host.live_server_for_key(&key.server)?;
     let mcp_server = host
         .mcp_apps_untracked()

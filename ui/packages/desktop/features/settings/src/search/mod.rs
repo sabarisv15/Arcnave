@@ -9,9 +9,9 @@
 use std::borrow::Cow;
 use std::rc::Rc;
 
-use opencode_i18n::{key, t};
-use opencode_kit::servers::ServerKey;
-use opencode_ui::keymap::{self, Bind};
+use arcnave_i18n::{key, t};
+use arcnave_kit::servers::ServerKey;
+use arcnave_ui::keymap::{self, Bind};
 use rune::{Icon, Key, KeyEvent, TextEdit, Tx};
 
 use crate::host::{PluginSearchItem, SettingsHost};
@@ -234,8 +234,8 @@ fn build_index(s: &dyn SettingsHost, inputs: &cache::IndexInputs<'_>) -> Vec<Ent
         let id = format!("{}::{label}", page.id());
         out.push(entry(id, &page, &label, &label, None, keywords, "", true));
     }
-    let mut add = |page: Page, target: &str, title: opencode_i18n::Key, section: Option<opencode_i18n::Key>, description: Option<opencode_i18n::Key>, keywords: &str| {
-        let text = |key: opencode_i18n::Key| opencode_i18n::I18N.text(key);
+    let mut add = |page: Page, target: &str, title: arcnave_i18n::Key, section: Option<arcnave_i18n::Key>, description: Option<arcnave_i18n::Key>, keywords: &str| {
+        let text = |key: arcnave_i18n::Key| arcnave_i18n::I18N.text(key);
         let where_ = match (&page, section) {
             (Page::General, s) => format!("{} / {}", Page::General.label(), s.map_or(t!("settings.general.section.general"), text)),
             (_, Some(s)) => text(s).to_owned(),
@@ -476,9 +476,9 @@ fn plugin_entries(s: &dyn SettingsHost, items: &[PluginSearchItem], resolved: &[
 
 /// Handwritten rows whose controls are custom widgets rather than [`crate::PreferenceRow`]s
 /// (radio cards, scale sliders, font inputs, theme picker, server-scoped controls).
-type Row = (Page, &'static str, opencode_i18n::Key, Option<opencode_i18n::Key>, Option<opencode_i18n::Key>, &'static str);
+type Row = (Page, &'static str, arcnave_i18n::Key, Option<arcnave_i18n::Key>, Option<arcnave_i18n::Key>, &'static str);
 
-const TIMELINE: Option<opencode_i18n::Key> = Some(key!("settings.timeline.title"));
+const TIMELINE: Option<arcnave_i18n::Key> = Some(key!("settings.timeline.title"));
 
 const CUSTOM_ROWS: &[Row] = &[
     (Page::General, "settings-timeline-detail", key!("settings.timeline.detail"), TIMELINE, None, "thinking reasoning tools timeline summary detailed"),
@@ -552,7 +552,7 @@ pub fn rank(query: &str, items: Vec<Entry>) -> Vec<Entry> {
 /// A close fuzzy match on the title: its letters in order, mostly in runs (fuzzysort's 0.6).
 fn fuzzy(query: &str, title: &str) -> bool {
     let len = query.chars().filter(|c| !c.is_whitespace()).count() as i64;
-    opencode_search::model_search::score(query, &[title]).is_some_and(|s| s >= 18 * len)
+    arcnave_search::model_search::score(query, &[title]).is_some_and(|s| s >= 18 * len)
 }
 
 fn normalize_into(out: &mut String, value: &str) {
@@ -565,7 +565,7 @@ fn normalize_into(out: &mut String, value: &str) {
             out.push_str(word);
             out[start..].make_ascii_lowercase();
         } else {
-            out.push_str(&opencode_search::SearchFold::default().fold(word));
+            out.push_str(&arcnave_search::SearchFold::default().fold(word));
         }
     }
 }
@@ -701,7 +701,7 @@ pub fn key(s: &mut dyn SettingsHost, ev: &KeyEvent, tx: &mut Tx) -> bool {
     if !focused || !active(s) {
         return false;
     }
-    let step = opencode_ui::popover::nav_step_tx(ev, false, tx);
+    let step = arcnave_ui::popover::nav_step_tx(ev, false, tx);
     if s.settings_pages().find.collapsed_narrow && step.is_some() {
         tx.instant();
         s.settings_pages_mut().find.collapsed_narrow = false;
@@ -712,7 +712,7 @@ pub fn key(s: &mut dyn SettingsHost, ev: &KeyEvent, tx: &mut Tx) -> bool {
     let next = if list.is_empty() {
         None
     } else if let Some(step) = step {
-        Some(opencode_ui::popover::cycle(list.len(), Some(at), step))
+        Some(arcnave_ui::popover::cycle(list.len(), Some(at), step))
     } else if ev.mods != Default::default() {
         None
     } else {

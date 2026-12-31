@@ -29,8 +29,8 @@ pub(super) use split_bridge::{
 use std::borrow::Cow;
 use std::sync::Arc;
 
-use opencode_kit::json::lenient::{KeyStr, map_visitor};
-use opencode_kit::model::ToolStatus;
+use arcnave_kit::json::lenient::{KeyStr, map_visitor};
+use arcnave_kit::model::ToolStatus;
 use rune::{El, Tx, col, el, row, text};
 use serde_json::value::RawValue;
 
@@ -159,8 +159,8 @@ fn execute_impl<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, c: &Call, after_change
     let opens = any_calls || error.is_some() || output_here;
     let mut d = Display::of(s, cx, c, opens);
     d.fold = if opens { Fold::Expanded } else { Fold::Collapsed };
-    let tag = error.as_ref().map(|_| (opencode_i18n::t!("ui.toolErrorCard.failed").to_owned(), true));
-    let t = Trigger { title: opencode_i18n::t!("ui.tool.execute").into(), compact: true, tag, ..Default::default() };
+    let tag = error.as_ref().map(|_| (arcnave_i18n::t!("ui.toolErrorCard.failed").to_owned(), true));
+    let t = Trigger { title: arcnave_i18n::t!("ui.tool.execute").into(), compact: true, tag, ..Default::default() };
     let has_code = c.summary().input.has_code;
     let view_code = (has_code && *c.status != ToolStatus::Pending).then(|| view_code_button_impl::<S>(p, cx.session, c.id).ml(4.0));
     let line = trigger(s, p, cx, c, d, t, Press::None, view_code);
@@ -245,7 +245,7 @@ fn more_button<S: TimelineHost>(p: &Pal, id: &str, press: usize, hidden: usize) 
 pub fn error(c: &Call) -> Option<String> {
     c.script_failed().then(|| {
         crate::turns::codemode::script_runtime_error_payload(c.status, c.payload)
-            .unwrap_or_else(|| opencode_i18n::t!("ui.toolErrorCard.failed").to_owned())
+            .unwrap_or_else(|| arcnave_i18n::t!("ui.toolErrorCard.failed").to_owned())
     })
 }
 
@@ -456,8 +456,8 @@ mod split_bridge {
     use std::cell::Cell;
     use std::rc::Rc;
 
-    use opencode_kit::model::{Part, ToolStatus, Transcript};
-    use opencode_ui::virtual_key::with_prefixed_key;
+    use arcnave_kit::model::{Part, ToolStatus, Transcript};
+    use arcnave_ui::virtual_key::with_prefixed_key;
     use rune::{El, Tracked, Tx, row, text};
     use serde_json::Value;
 
@@ -614,7 +614,7 @@ mod split_bridge {
             return (h.execute)(s, p, cx, c, after_changes);
         }
         request_load();
-        unloaded_row::<S>(p, "cm-exec-", c.id, opencode_i18n::t!("ui.tool.execute"), 28.0)
+        unloaded_row::<S>(p, "cm-exec-", c.id, arcnave_i18n::t!("ui.tool.execute"), 28.0)
     }
 
     pub(super) fn output_row_header<S: TimelineHost>(p: &Pal, id: &str, lines: usize, open: bool, flat: bool) -> El {
@@ -622,7 +622,7 @@ mod split_bridge {
             return (h.output_row_header)(p, id, lines, open, flat);
         }
         request_load();
-        unloaded_row::<S>(p, "cm-out-", id, opencode_i18n::t!("ui.tool.execute.output"), 20.0)
+        unloaded_row::<S>(p, "cm-out-", id, arcnave_i18n::t!("ui.tool.execute.output"), 20.0)
     }
 
     pub(super) fn output_row_for_call<S: TimelineHost>(s: &S, p: &Pal, session: &str, c: &Call<'_>, flat: bool) -> El {
@@ -630,7 +630,7 @@ mod split_bridge {
             return (h.output_row_for_call)(s, p, session, c, flat);
         }
         request_load();
-        unloaded_row::<S>(p, "cm-out-", c.id, opencode_i18n::t!("ui.tool.execute.output"), 20.0)
+        unloaded_row::<S>(p, "cm-out-", c.id, arcnave_i18n::t!("ui.tool.execute.output"), 20.0)
     }
 
     pub(super) fn view_code_button<S: TimelineHost>(p: &Pal, session: &str, id: &str) -> El {
@@ -638,7 +638,7 @@ mod split_bridge {
             return (h.view_code_button)(p, session, id);
         }
         if let CodemodeLoadState::Failed { stale } = LOAD_STATE.get() {
-            let inputs = (p.theme, p.generation, p.dark, opencode_i18n::locale().id(), opencode_i18n::direction() as u8, stale);
+            let inputs = (p.theme, p.generation, p.dark, arcnave_i18n::locale().id(), arcnave_i18n::direction() as u8, stale);
             let inner = with_prefixed_key("cm-vc-", id, |key| {
                 rune::region_with(key, inputs, || {
                     subscribe_ready();
@@ -736,8 +736,8 @@ mod split_bridge {
             p.theme,
             p.generation,
             p.dark,
-            opencode_i18n::locale().id(),
-            opencode_i18n::direction() as u8,
+            arcnave_i18n::locale().id(),
+            arcnave_i18n::direction() as u8,
             label,
             height.to_bits(),
             state,
@@ -752,7 +752,7 @@ mod split_bridge {
     }
 
     fn recovery_button<S: TimelineHost>(p: &Pal, stale: bool) -> El {
-        let action_label = if stale { opencode_i18n::t!("rune.plugins.reload") } else { opencode_i18n::t!("common.retry") };
+        let action_label = if stale { arcnave_i18n::t!("rune.plugins.reload") } else { arcnave_i18n::t!("common.retry") };
         row()
             .role("button")
             .label_static(action_label)
@@ -786,7 +786,7 @@ mod split_bridge {
         match state {
             CodemodeLoadState::Failed { stale } => base.child(recovery_button::<S>(p, stale).key("action")),
             CodemodeLoadState::Idle | CodemodeLoadState::Loading | CodemodeLoadState::Ready => {
-                base.child(text(opencode_i18n::t!("common.loading")).key("status").font(UI).color(p.faint))
+                base.child(text(arcnave_i18n::t!("common.loading")).key("status").font(UI).color(p.faint))
             }
         }
     }

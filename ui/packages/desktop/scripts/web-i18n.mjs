@@ -1,7 +1,7 @@
 // The web build's messages: each non-source locale packed as a schema-hashed dense JSON tuple
 // `["<fnv1a64_hex16>", <bootMap>, [<string|null>, ...]]`, with layers merged in `locales.json`'s
 // order (later layer winning, matching `rune_i18n::codegen`), written as `<out>/<id>.json` for
-// `boot.js` and `crates/opencode-i18n/src/web.rs`. The module carries the source locale alone.
+// `boot.js` and `crates/arcnave-i18n/src/web.rs`. The module carries the source locale alone.
 // Usage: node (or bun) scripts/web-i18n.mjs <out dir>
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
@@ -16,7 +16,7 @@ const FNV_MASK = 0xffffffffffffffffn
 
 const out = process.argv[2]
 if (!out) throw new Error("usage: node scripts/web-i18n.mjs <out dir>")
-const dir = join(fileURLToPath(new URL("..", import.meta.url)), "crates", "opencode-i18n", "locales")
+const dir = join(fileURLToPath(new URL("..", import.meta.url)), "crates", "arcnave-i18n", "locales")
 const manifest = JSON.parse(readFileSync(join(dir, "locales.json"), "utf8"))
 if (!Array.isArray(manifest.locales) || manifest.locales.length === 0) {
   throw new Error("locales.json lists no locales")

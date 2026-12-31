@@ -14,8 +14,8 @@ use std::path::{Component, Path, PathBuf};
 #[cfg(not(target_arch = "wasm32"))]
 use std::sync::{Mutex, OnceLock};
 
-use opencode_plugin_runtime::bindings::{Bytes, TypedCompleter};
-use opencode_plugin_spec as spec;
+use arcnave_plugin_runtime::bindings::{Bytes, TypedCompleter};
+use arcnave_plugin_spec as spec;
 
 #[cfg(not(target_arch = "wasm32"))]
 use super::super::app_meta;
@@ -76,7 +76,7 @@ fn parse_write_path(raw: &str) -> Result<(String, Vec<OsString>, OsString), Stri
     if raw.chars().any(char::is_control) {
         return Err("path contains control characters".to_owned());
     }
-    opencode_plugin_runtime::watcher::validate_raw_path(trimmed, true)?;
+    arcnave_plugin_runtime::watcher::validate_raw_path(trimmed, true)?;
     if trimmed.ends_with("/.") || trimmed.ends_with("\\.") {
         return Err("write target must be a file path".to_owned());
     }
@@ -137,7 +137,7 @@ fn inspect_write_leaf(canon_root: &Path, target: &Path) -> Result<Option<PathBuf
 fn validate_lookup_path(rel_path: &str, allow_empty: bool) -> Result<(), String> {
     let trimmed = validate_rel_path(rel_path, allow_empty)?;
     if !trimmed.is_empty() {
-        opencode_plugin_runtime::watcher::validate_raw_path(trimmed, false)?;
+        arcnave_plugin_runtime::watcher::validate_raw_path(trimmed, false)?;
     }
     Ok(())
 }
@@ -396,7 +396,7 @@ pub(super) fn list_dir(plugin_id: &str, rel_path: Option<String>, opts: Option<s
                     return;
                 }
             }
-            if opencode_plugin_runtime::watcher::confine_path(&root, &rel, false).is_err() {
+            if arcnave_plugin_runtime::watcher::confine_path(&root, &rel, false).is_err() {
                 done.resolve(None);
                 return;
             }

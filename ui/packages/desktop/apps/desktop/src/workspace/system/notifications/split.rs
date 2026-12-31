@@ -1,5 +1,5 @@
 //! Lazy WebAssembly code-splitting boundary (`#[rune::split("notifications")]`) for
-//! `opencode-feature-notifications`, `<App as NotificationsHost>`, `NOTIFIER` slot
+//! `arcnave-feature-notifications`, `<App as NotificationsHost>`, `NOTIFIER` slot
 //! initialization, `rune-notify` calls, and the Service Worker `showNotification` fallback.
 //!
 //! Compiled strictly under `all(target_arch = "wasm32", rune_wasm_split)`. Native desktop and
@@ -21,10 +21,10 @@ use std::cell::{Cell, RefCell};
 use std::collections::VecDeque;
 use std::sync::{Arc, Weak};
 
-use opencode_kernel::Slot;
-use opencode_kit::model::Pending;
-use opencode_kit::servers::ServerKey;
-use opencode_runtime::NotifyKinds;
+use arcnave_kernel::Slot;
+use arcnave_kit::model::Pending;
+use arcnave_kit::servers::ServerKey;
+use arcnave_runtime::NotifyKinds;
 use rune::split::{SplitSlot, slot};
 use rune::tracked::Paused;
 use rune::{Tracked, Tx, WakeKey, Waker};
@@ -78,12 +78,12 @@ pub(super) struct NotificationsModule {
 }
 
 mod loader {
-    use opencode_feature_notifications::Notifier;
+    use arcnave_feature_notifications::Notifier;
     use crate::App;
     use super::{NotificationsModule, REQUEST_PERMISSION_FN};
 
     fn deliver_sw_click_impl(id: String, info: Vec<(String, String)>) {
-        opencode_feature_notifications::clicked(&rune_notify::Click { id, info });
+        arcnave_feature_notifications::clicked(&rune_notify::Click { id, info });
     }
     fn request_permission_impl() {
         rune_notify::permission(|current| {
@@ -102,20 +102,20 @@ mod loader {
     fn build_module() -> NotificationsModule {
         NotificationsModule {
             init: init_impl,
-            poll: |s, tx| opencode_feature_notifications::poll(s, tx),
+            poll: |s, tx| arcnave_feature_notifications::poll(s, tx),
             event: super::super::event_impl,
             replay_event: |app, ty, data, sid, rc| {
-                let _posted = opencode_feature_notifications::notify_event(app, ty, data, sid, rc, &mut |w| w);
+                let _posted = arcnave_feature_notifications::notify_event(app, ty, data, sid, rc, &mut |w| w);
             },
-            notify_resync_request: |s, p| opencode_feature_notifications::notify_resync_request(s, p),
-            notify_resync_session: |s, sid, failed| opencode_feature_notifications::notify_resync_session(s, sid, failed),
-            seen: |s, session| opencode_feature_notifications::seen(s, session),
-            seen_if_shown: |s, session| opencode_feature_notifications::seen_if_shown(s, session),
+            notify_resync_request: |s, p| arcnave_feature_notifications::notify_resync_request(s, p),
+            notify_resync_session: |s, sid, failed| arcnave_feature_notifications::notify_resync_session(s, sid, failed),
+            seen: |s, session| arcnave_feature_notifications::seen(s, session),
+            seen_if_shown: |s, session| arcnave_feature_notifications::seen_if_shown(s, session),
             seen_routed: super::super::seen_routed_impl,
-            answered: |s, id| opencode_feature_notifications::answered(s, id),
+            answered: |s, id| arcnave_feature_notifications::answered(s, id),
             forget_server: super::super::forget_server_impl,
             has_ready_wait: super::super::has_ready_wait_impl,
-            quitting: |s| opencode_feature_notifications::quitting(s),
+            quitting: |s| arcnave_feature_notifications::quitting(s),
             deliver_sw_click: deliver_sw_click_impl,
         }
     }
@@ -397,7 +397,7 @@ fn prune_pending(s: &App, keep: impl Fn(&PendingEntry) -> bool) {
     disarm_if_unwanted(s, st);
 }
 
-/// Matches `opencode_feature_notifications::note_os_id` without referencing that crate while unloaded.
+/// Matches `arcnave_feature_notifications::note_os_id` without referencing that crate while unloaded.
 fn note_os_id(prefix: &str, server: &str, id: &str) -> String {
     if server.is_empty() || server == ServerKey::SIDECAR {
         return format!("{prefix}-{id}");

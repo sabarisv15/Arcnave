@@ -268,9 +268,9 @@ fn parse_rect(d: &Data) -> Option<[f32; 4]> {
 pub(super) fn parse_color(d: &Data, dark: bool) -> Option<Color> {
     let raw = d.as_str()?;
     if raw.starts_with('#') {
-        match opencode_plugin_spec::ColorSpec::parse(raw) {
-            Some(opencode_plugin_spec::ColorSpec::Rgba(rgba)) => {
-                Some(opencode_plugin_runtime::theme::srgb_rgba8(rgba))
+        match arcnave_plugin_spec::ColorSpec::parse(raw) {
+            Some(arcnave_plugin_spec::ColorSpec::Rgba(rgba)) => {
+                Some(arcnave_plugin_runtime::theme::srgb_rgba8(rgba))
             }
             _ => None,
         }

@@ -11,7 +11,7 @@ use std::cell::{Cell, RefCell};
 use std::fmt::Write;
 use std::rc::Rc;
 
-use opencode_kit::model::{InternedToolName, Message, Part, ToolPart, ToolStatus};
+use arcnave_kit::model::{InternedToolName, Message, Part, ToolPart, ToolStatus};
 use rune::{Cx, El, Key, KeyEvent, TextStyle, Tx};
 use serde_json::Value;
 
@@ -70,7 +70,7 @@ fn strip_key<'a>(k: &'a str, session: &str) -> Option<&'a str> {
 }
 
 mod ops {
-    use opencode_kit::model::Transcript;
+    use arcnave_kit::model::Transcript;
     use rune::El;
 
     use super::zone::{SheetPal, ZoneContent, ZoneSpec, zone};
@@ -615,7 +615,7 @@ fn overlay_inner(s: &dyn ops::DetailsOps, p: &Pal, window_size: &dyn Fn() -> [f3
         if f.has_code {
             body = body
                 .child(rule("code-rule", size.hairline, p))
-                .child(s.fold_row(p, &sp, ("code-fold", opencode_i18n::t!("ui.tool.execute.code")), f.code_open, code_key));
+                .child(s.fold_row(p, &sp, ("code-fold", arcnave_i18n::t!("ui.tool.execute.code")), f.code_open, code_key));
         }
     }
 
@@ -626,7 +626,7 @@ fn overlay_inner(s: &dyn ops::DetailsOps, p: &Pal, window_size: &dyn Fn() -> [f3
     if f.calls_row {
         body = body
             .child(rule("calls-rule", size.hairline, p))
-            .child(s.fold_row(p, &sp, ("calls-fold", opencode_i18n::t!("rune.execute.calls")), f.calls_open, calls_key));
+            .child(s.fold_row(p, &sp, ("calls-fold", arcnave_i18n::t!("rune.execute.calls")), f.calls_open, calls_key));
         if let Some(calls_h) = h.calls {
             body = body.child(rule("calls-list-rule", size.hairline, p)).child(s.calls_list(p, &sp, &call_prefix, &d.calls, calls_h));
         }
@@ -681,7 +681,7 @@ pub(super) fn format_execute_output(output: &str) -> (String, Option<usize>) {
     (text, json_len)
 }
 
-pub(super) fn assistant_parts(t: &opencode_kit::model::Transcript) -> impl Iterator<Item = &Part> {
+pub(super) fn assistant_parts(t: &arcnave_kit::model::Transcript) -> impl Iterator<Item = &Part> {
     t.messages
         .iter()
         .filter_map(|m| match m {
@@ -692,7 +692,7 @@ pub(super) fn assistant_parts(t: &opencode_kit::model::Transcript) -> impl Itera
         .flatten()
 }
 
-fn assistant_parts_rev(t: &opencode_kit::model::Transcript) -> impl Iterator<Item = &Part> {
+fn assistant_parts_rev(t: &arcnave_kit::model::Transcript) -> impl Iterator<Item = &Part> {
     t.messages
         .iter()
         .rev()
@@ -704,14 +704,14 @@ fn assistant_parts_rev(t: &opencode_kit::model::Transcript) -> impl Iterator<Ite
         .flat_map(|parts| parts.iter().rev())
 }
 
-fn find_tool<'a>(t: &'a opencode_kit::model::Transcript, id: &str) -> Option<&'a ToolPart> {
+fn find_tool<'a>(t: &'a arcnave_kit::model::Transcript, id: &str) -> Option<&'a ToolPart> {
     assistant_parts_rev(t).find_map(|part| match part {
         Part::Tool(tool) if &*tool.id == id => Some(tool.as_ref()),
         _ => None,
     })
 }
 
-fn has_call(t: &opencode_kit::model::Transcript, id: &str) -> bool { find_tool(t, id).is_some() }
+fn has_call(t: &arcnave_kit::model::Transcript, id: &str) -> bool { find_tool(t, id).is_some() }
 
 /// Call `id` of the transcript, as the dialog shows it.
 fn build_details(id: &str, tool: &ToolPart) -> Details {

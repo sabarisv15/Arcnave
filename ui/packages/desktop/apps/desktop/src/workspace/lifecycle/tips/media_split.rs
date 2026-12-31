@@ -9,7 +9,7 @@
 
 use std::cell::Cell;
 
-use opencode_kernel::Slot;
+use arcnave_kernel::Slot;
 use rune::{Tracked, Tx, WakeKey, Waker};
 use session_view::diagram::DetailsSplitBridge;
 use session_view::images::AttachmentMediaLoadState;

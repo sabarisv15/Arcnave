@@ -1,4 +1,4 @@
-//! Desktop host adapter for `opencode-feature-annotations::line_comments` (`features/annotations`).
+//! Desktop host adapter for `arcnave-feature-annotations::line_comments` (`features/annotations`).
 //!
 //! `LINE_COMMENTS` and lightweight types/predicates remain eagerly registered in `main.wasm`;
 //! `dyn LineCommentsHost` / `dyn QuoteHost` coercion, overlays, and feature logic sit behind
@@ -9,29 +9,29 @@
 
 pub(crate) mod split;
 
-pub use opencode_feature_annotations::line_comments::{
+pub use arcnave_feature_annotations::line_comments::{
     Discarded, Range, Spot, Surface, focused_comment_id_matching,
 };
 
 pub mod host {
     #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]
-    pub use opencode_feature_annotations::line_comments::host::Notes;
-    pub use opencode_feature_annotations::line_comments::host::pose_quiet_matching;
+    pub use arcnave_feature_annotations::line_comments::host::Notes;
+    pub use arcnave_feature_annotations::line_comments::host::pose_quiet_matching;
     #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
     pub use super::split::vtable::Notes;
 }
 
 use std::rc::Rc;
 
-use opencode_feature_annotations::line_comments::host::{
+use arcnave_feature_annotations::line_comments::host::{
     code_doc_preview, code_doc_selection, diff_doc_file_selection, diff_doc_preview,
     scroll_code_doc, scroll_diff_doc, set_code_doc_selection, set_diff_doc_selection,
 };
-use opencode_feature_annotations::line_comments::{LineComments, LineCommentsHost, machine, selection};
-use opencode_kernel::{EscapeLayer, Feature, KernelBuilder, Slot};
-use opencode_kit::model::CommentOrigin;
-use opencode_kit::servers::ServerKey;
-use opencode_ui::popup::Menu;
+use arcnave_feature_annotations::line_comments::{LineComments, LineCommentsHost, machine, selection};
+use arcnave_kernel::{EscapeLayer, Feature, KernelBuilder, Slot};
+use arcnave_kit::model::CommentOrigin;
+use arcnave_kit::servers::ServerKey;
+use arcnave_ui::popup::Menu;
 use rune::{El, Mods, Tx};
 use rune_kit::diff::Side;
 use serde_json::Value;
@@ -331,7 +331,7 @@ impl LineCommentsHost for App {
         menu: Menu,
         on_pick: Rc<dyn Fn(&mut dyn LineCommentsHost, Option<&str>, &mut Tx)>,
     ) -> El {
-        opencode_feature_annotations::line_comments::view::popup_menu_button::<App>(trigger, anchor, menu, on_pick)
+        arcnave_feature_annotations::line_comments::view::popup_menu_button::<App>(trigger, anchor, menu, on_pick)
     }
 
     fn storage_ready(&self) -> bool {
@@ -488,18 +488,18 @@ impl Feature<App> for AnnotationsFeature {
             .register_slot(&LINE_COMMENTS)
             .register_slot(&split::ANNOTATIONS_SPLIT);
         builder.register_overlay(
-            opencode_kernel::OverlayRegistration::<App>::new("overlay.quote_editor")
+            arcnave_kernel::OverlayRegistration::<App>::new("overlay.quote_editor")
                 .with_is_open(split::is_quote_editor_open)
                 .with_render(crate::overlays::layer::FLOATING_CHROME, split::render_quote_editor_overlay),
         );
         builder.register_overlay(
-            opencode_kernel::OverlayRegistration::<App>::new("overlay.quote_toolbar")
+            arcnave_kernel::OverlayRegistration::<App>::new("overlay.quote_toolbar")
                 .with_is_open(split::is_quote_toolbar_open)
                 .with_render(crate::overlays::layer::FLOATING_CHROME, split::render_quote_toolbar_overlay)
                 .above("overlay.quote_editor"),
         );
         builder.register_overlay(
-            opencode_kernel::OverlayRegistration::<App>::new("overlay.line_comment_toolbar")
+            arcnave_kernel::OverlayRegistration::<App>::new("overlay.line_comment_toolbar")
                 .with_is_open(split::is_line_comment_toolbar_open)
                 .with_render(crate::overlays::layer::FLOATING_CHROME, split::render_line_comment_toolbar_overlay)
                 .above("overlay.quote_toolbar"),

@@ -1,10 +1,10 @@
-use opencode_kit::client::PathAttachment;
-use opencode_kit::model::Attachment;
+use arcnave_kit::client::PathAttachment;
+use arcnave_kit::model::Attachment;
 use rune::{KeyEvent, TextEdit, Transition};
 pub use session_view::composer::ComposerHost;
 
 use super::*;
-use opencode_i18n::t;
+use arcnave_i18n::t;
 
 mod dock;
 mod keys;
@@ -185,8 +185,8 @@ fn composer_attachment_pairs(app: &App) -> Vec<(String, String)> {
         .attach
         .files
         .iter()
-        .map(|f| (opencode_kit::prompt::inline_attachment_key(f), f.name.clone()))
-        .chain(app.composer_ext.attach.paths.iter().map(|p| (opencode_kit::prompt::path_attachment_key(&p.path), p.name.clone())))
+        .map(|f| (arcnave_kit::prompt::inline_attachment_key(f), f.name.clone()))
+        .chain(app.composer_ext.attach.paths.iter().map(|p| (arcnave_kit::prompt::path_attachment_key(&p.path), p.name.clone())))
         .collect()
 }
 
@@ -197,13 +197,13 @@ impl session_view::dock::DockHost for App {
     fn dock_mut(&mut self) -> &mut session_view::dock::Dock {
         self.kernel.slots.get_mut(&crate::question::QUESTION)
     }
-    fn dock_pending(&self, id: &str) -> Vec<opencode_kit::model::Pending> {
+    fn dock_pending(&self, id: &str) -> Vec<arcnave_kit::model::Pending> {
         self.pending_for(id).into_iter().cloned().collect()
     }
     fn visit_dock_pending(
         &self,
         id: &str,
-        f: &mut dyn FnMut(&opencode_kit::model::Pending) -> std::ops::ControlFlow<()>,
+        f: &mut dyn FnMut(&arcnave_kit::model::Pending) -> std::ops::ControlFlow<()>,
     ) {
         // `pending_for` dereferences `Tracked<Vec<Pending>>` (so empty reads stay subscribed) and
         // yields borrowed `&Pending` without cloning entries.
@@ -234,7 +234,7 @@ impl session_view::dock::DockHost for App {
             .try_untracked(&crate::permission::PERMISSION_SENT)
             .map(|s| s.for_server(self.checkout.active_untracked()));
         for p in pending {
-            if let opencode_kit::model::Pending::Permission { id: pid, session, .. } = p {
+            if let arcnave_kit::model::Pending::Permission { id: pid, session, .. } = p {
                 (session.as_str(), self.auto_accepts(session), perm_sent.is_some_and(|s| s.failed(pid))).hash(&mut h);
             }
         }
@@ -250,7 +250,7 @@ impl session_view::dock::DockHost for App {
             return Some(title.to_owned());
         }
         let agent = info.agent.trim();
-        (!agent.is_empty()).then(|| opencode_kit::model::capitalize(agent))
+        (!agent.is_empty()).then(|| arcnave_kit::model::capitalize(agent))
     }
     fn dock_auto_accept(&self, session: &str) -> bool {
         self.auto_accepts(session)
@@ -265,7 +265,7 @@ impl session_view::dock::DockHost for App {
     fn dock_permission_menu(&self, id: &str, trigger: El) -> El {
         crate::permission::menu_button(self, id, trigger)
     }
-    fn dock_automation_schedule(&self, trigger: &opencode_kit::model::AutomationTrigger) -> String {
+    fn dock_automation_schedule(&self, trigger: &arcnave_kit::model::AutomationTrigger) -> String {
         crate::automations::format::pending_trigger_label(trigger)
     }
     fn dock_reply_permission(&mut self, id: &str, decision: &str) {
@@ -421,14 +421,14 @@ impl ComposerHost for App {
             .files
             .iter()
             .find(|f| f.bytes == a.bytes && f.media == a.media)
-            .map(opencode_kit::prompt::inline_attachment_key);
+            .map(arcnave_kit::prompt::inline_attachment_key);
         let att_key = if let Some(key) = existing_key {
             if !should_mention {
                 crate::status_toast::say(self, t!("prompt.toast.attachmentDuplicate.title"), "");
             }
             Some(key)
         } else {
-            let key = opencode_kit::prompt::inline_attachment_key(&a);
+            let key = arcnave_kit::prompt::inline_attachment_key(&a);
             self.composer_ext.attach.files.push(a);
             Some(key)
         };
@@ -458,14 +458,14 @@ impl ComposerHost for App {
                 .attach
                 .paths
                 .iter()
-                .any(|p| (p.path == path_str || p.path == norm_str.as_ref()) && p.mime == opencode_kit::prompt::DIRECTORY_MIME);
+                .any(|p| (p.path == path_str || p.path == norm_str.as_ref()) && p.mime == arcnave_kit::prompt::DIRECTORY_MIME);
             let existing_image_path_key = self
                 .composer_ext
                 .attach
                 .paths
                 .iter()
                 .find(|p| p.path == path_str && p.mime.starts_with("image/"))
-                .map(|p| opencode_kit::prompt::path_attachment_key(&p.path));
+                .map(|p| arcnave_kit::prompt::path_attachment_key(&p.path));
             self.attach_path(path);
             let added_image_key = if self.composer_ext.attach.files.len() > before_inline {
                 self.composer_ext
@@ -473,14 +473,14 @@ impl ComposerHost for App {
                     .files
                     .last()
                     .filter(|f| f.mime.starts_with("image/"))
-                    .map(opencode_kit::prompt::inline_attachment_key)
+                    .map(arcnave_kit::prompt::inline_attachment_key)
             } else if self.composer_ext.attach.paths.len() > before_paths {
                 self.composer_ext
                     .attach
                     .paths
                     .last()
                     .filter(|p| p.mime.starts_with("image/"))
-                    .map(|p| opencode_kit::prompt::path_attachment_key(&p.path))
+                    .map(|p| arcnave_kit::prompt::path_attachment_key(&p.path))
             } else if is_image_ext && !existing_dir {
                 existing_image_path_key.or_else(|| {
                     let name = crate::attachments::name_of(path);
@@ -489,7 +489,7 @@ impl ComposerHost for App {
                         .files
                         .iter()
                         .find(|f| f.name == name && f.mime.starts_with("image/"))
-                        .map(opencode_kit::prompt::inline_attachment_key)
+                        .map(arcnave_kit::prompt::inline_attachment_key)
                 })
             } else {
                 None
@@ -605,7 +605,7 @@ impl ComposerHost for App {
     }
     fn composer_toolbar_items(&self, p: &Pal, scope: &str, queues: bool) -> Vec<El> {
         if scope.is_empty() && self.composer_docked_actions() {
-            return opencode_pickers::view::triggers(self, p);
+            return arcnave_pickers::view::triggers(self, p);
         }
         toolbar::items(self, p, scope, queues)
     }
@@ -619,7 +619,7 @@ impl ComposerHost for App {
         self.kernel.slots.get(&crate::suggestions::SUGGEST).state.held_height()
     }
     fn composer_on_change(&mut self, tx: &mut Tx) {
-        if opencode_ui::style::touch_controls() && crate::popup::field_menu_open(self) {
+        if arcnave_ui::style::touch_controls() && crate::popup::field_menu_open(self) {
             crate::popup::dismiss(self, tx);
         }
         // A commit can arrive before the sequence's focus poll ever sees the preedit.
@@ -708,7 +708,7 @@ impl ComposerHost for App {
 
 
 pub(super) fn picker_trigger(s: &App, p: &Pal, kind: Kind, label: &str, color: Color, chevron: bool) -> El {
-    opencode_pickers::view::trigger(s, p, kind, label, color, chevron)
+    arcnave_pickers::view::trigger(s, p, kind, label, color, chevron)
 }
 
 pub(super) fn status_bar(s: &App, p: &Pal, info: Option<&SessionInfo>) -> El {
@@ -751,7 +751,7 @@ mod badge_scenes {
         s.open_picker(crate::pickers::Kind::Model);
         s.choose_picker(&key);
         if let Some(left) = left {
-            let label = opencode_i18n::t!("usage.budget.left", amount = opencode_i18n::usd(left, 2));
+            let label = arcnave_i18n::t!("usage.budget.left", amount = arcnave_i18n::usd(left, 2));
             let mut badges = HashMap::new();
             badges.insert(key, (label, left <= 0.0, Some(left)));
             s.plugins.set_model_badges("scene", 0, badges);

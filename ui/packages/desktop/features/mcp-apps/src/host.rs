@@ -5,10 +5,10 @@
 //! appear only at `rune::El` and `browser_pane::BrowserHost` view-callback edges.
 
 use browser_pane::{BrowserHost, EngineStatus, Fault};
-use opencode_kernel::AppEnv;
-use opencode_kit::client::Server;
-use opencode_kit::servers::ServerKey;
-use opencode_ui::palette::Pal;
+use arcnave_kernel::AppEnv;
+use arcnave_kit::client::Server;
+use arcnave_kit::servers::ServerKey;
+use arcnave_ui::palette::Pal;
 use rune::{El, TextStyle, Tx};
 
 use super::state::McpApps;

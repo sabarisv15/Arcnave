@@ -15,11 +15,11 @@ use std::collections::{HashSet, VecDeque};
 #[cfg(not(target_arch = "wasm32"))]
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
-use opencode_plugin_runtime::boot::BootEvent;
-use opencode_plugin_runtime::machines::Trust;
+use arcnave_plugin_runtime::boot::BootEvent;
+use arcnave_plugin_runtime::machines::Trust;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_plugin_runtime::sources::Origin;
-use opencode_plugin_runtime::sources::{Found, Tier};
+use arcnave_plugin_runtime::sources::Origin;
+use arcnave_plugin_runtime::sources::{Found, Tier};
 use rune::Tx;
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -63,7 +63,7 @@ pub(super) enum BootSliceItem {
 }
 
 /// Per-window FIFO queue for sliced native `finish_start_later` wakes and off-UI initial folder
-/// adoption, stored inside `opencode_kernel::StateSlots` (zero `App` fields).
+/// adoption, stored inside `arcnave_kernel::StateSlots` (zero `App` fields).
 #[cfg(not(target_arch = "wasm32"))]
 #[derive(Default)]
 pub struct BootSliceQueue {
@@ -620,7 +620,7 @@ fn should_precompile_scanned(
     f.error.is_none()
         && !shadows
         && id != "opencode"
-        && opencode_plugin_runtime::boot::runs_here(&f.manifest, filter.channel)
+        && arcnave_plugin_runtime::boot::runs_here(&f.manifest, filter.channel)
         && !filter.disabled.contains(id)
         && trust.allows()
 }

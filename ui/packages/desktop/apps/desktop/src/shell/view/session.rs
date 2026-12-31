@@ -10,7 +10,7 @@ pub(crate) use regions::{
     invalidate_session_jump_controls_for,
 };
 
-use opencode_ui::virtual_key::with_prefixed_key;
+use arcnave_ui::virtual_key::with_prefixed_key;
 use rune_kit::ScrollBar;
 
 use super::*;
@@ -81,8 +81,8 @@ pub(super) fn session_body(s: &App, p: &Pal, id: &str, page_key: &'static str, w
     let loading = s.loading_session(id);
     let opening_inert = s.opening.as_ref().is_some_and(|o| !o.loading());
     let opening_err = displayed.and_then(|shown| s.opening.as_ref().filter(|o| o.id == shown).and_then(|o| o.error()));
-    let palette_key = (p.theme, p.generation, p.dark, p.forced, p.readable, opencode_ui::readability::stamp());
-    let locale_id = opencode_i18n::locale().id();
+    let palette_key = (p.theme, p.generation, p.dark, p.forced, p.readable, arcnave_ui::readability::stamp());
+    let locale_id = arcnave_i18n::locale().id();
     let chrome_now = super::chrome::chrome();
     let device_scale = session_view::scroller::device_scale().to_bits();
     let hover_none = session_view::style::hover_none();
@@ -276,7 +276,7 @@ pub(super) fn session_body(s: &App, p: &Pal, id: &str, page_key: &'static str, w
                 };
             // Only held content belongs to the tab we left. In particular a completed size refusal
             // contains real, selectable output and a working Copy preview action. Keep inner
-            // `.key("timeline-area")` intact for `opencode_ui::popover::layout_size("timeline-area")`
+            // `.key("timeline-area")` intact for `arcnave_ui::popover::layout_size("timeline-area")`
             // while `rune::region_with` keys the thin flex wrapper with `content_key`.
             let area = if opening_inert { area.inert() } else { area };
             col()
@@ -315,7 +315,7 @@ pub(super) fn session_body(s: &App, p: &Pal, id: &str, page_key: &'static str, w
     }
     let content = crate::plugin_host::services::shaders::apply(
         s,
-        opencode_plugin_spec::ShaderTarget::Timeline,
+        arcnave_plugin_spec::ShaderTarget::Timeline,
         content,
     );
     // Keep the header first in Tab order and above the independently cached timeline.
@@ -351,7 +351,7 @@ pub(super) fn session_body(s: &App, p: &Pal, id: &str, page_key: &'static str, w
     let aligned = |body: El| {
         if !with_header { return body; }
         let gap = el().key("sources-space");
-        let gap = if *s.appearance_state.reduced_motion || opencode_ui::style::settled_software() {
+        let gap = if *s.appearance_state.reduced_motion || arcnave_ui::style::settled_software() {
             gap.live_width(space)
         } else {
             gap.live_width(space.smooth_with(crate::panels::view::SIDE_SPRING).rest_within(0.01))
@@ -450,7 +450,7 @@ fn cached_mention_found_stamp(s: &App) -> u64 {
     struct Entry {
         cell_id: u64,
         ver: u64,
-        srv: opencode_kit::servers::ServerKey,
+        srv: arcnave_kit::servers::ServerKey,
         stamp: u64,
     }
 
@@ -549,7 +549,7 @@ struct CapsulePillStamp {
 /// Narrow per-session stamp for the activity capsule pill (`None` when hidden), ignoring unrelated
 /// sessions' `SHELLS`/`running` writes and follow-output churn while tracking every visible field.
 fn capsule_pill_stamp(s: &App, id: &str) -> Option<CapsulePillStamp> {
-    use opencode_feature_subagents::SubagentsHost;
+    use arcnave_feature_subagents::SubagentsHost;
     let _paused = rune::tracked::Paused::new();
     let counts = crate::subagents::counts(s, id);
     if counts == (0, 0, 0) {

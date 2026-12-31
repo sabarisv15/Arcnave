@@ -15,8 +15,8 @@ use std::rc::Rc;
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, PoisonError};
 
-use opencode_kit::model::{self, Attachment, Message, Part, Transcript};
-use opencode_ui::virtual_key::with_prefixed_key;
+use arcnave_kit::model::{self, Attachment, Message, Part, Transcript};
+use arcnave_ui::virtual_key::with_prefixed_key;
 use rune::{El, Image, ImageCache, Tracked, Tx, col, el, row};
 
 use super::budget::{

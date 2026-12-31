@@ -1,19 +1,19 @@
 //! Desktop host adapter implementing [`TabPreviewHost`], kernel slot ownership, `Feature<App>`
-//! registration, and concrete `App` entry-point wrappers for `opencode-feature-tab-preview`
+//! registration, and concrete `App` entry-point wrappers for `arcnave-feature-tab-preview`
 //! (`features/tab-preview`).
 
 #![forbid(unsafe_code)]
 
 #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]
-use opencode_feature_tab_preview::floating;
+use arcnave_feature_tab_preview::floating;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_feature_tab_preview::floating::PopupBridge;
-use opencode_feature_tab_preview::floating::TabPreviewPopup;
-use opencode_feature_tab_preview::host::{TabCard, TabPreviewHost};
-use opencode_feature_tab_preview::preview::Preview;
+use arcnave_feature_tab_preview::floating::PopupBridge;
+use arcnave_feature_tab_preview::floating::TabPreviewPopup;
+use arcnave_feature_tab_preview::host::{TabCard, TabPreviewHost};
+use arcnave_feature_tab_preview::preview::Preview;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_feature_tab_preview::preview::TAB_PREVIEW_SURFACE;
-use opencode_kernel::{Feature, KernelBuilder, OverlayRegistration, Slot};
+use arcnave_feature_tab_preview::preview::TAB_PREVIEW_SURFACE;
+use arcnave_kernel::{Feature, KernelBuilder, OverlayRegistration, Slot};
 #[cfg(not(target_arch = "wasm32"))]
 use rune::{Direction, WindowHandle};
 use rune::{Tracked, Tx};
@@ -95,7 +95,7 @@ pub(crate) fn estimated_bytes(app: &App) -> usize {
     }
     #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
     {
-        // `opencode_feature_tab_preview::floating` is a zero-sized no-op stub on `wasm32`.
+        // `arcnave_feature_tab_preview::floating` is a zero-sized no-op stub on `wasm32`.
         let _app = app;
         0
     }

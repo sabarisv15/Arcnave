@@ -11,9 +11,9 @@ use std::path::Path;
 use browser_pane::{
     BrowserHost, Distrust, ENGINE_REVISION, EngineStatus, Fault, Net, PauseReason, TabResidency,
 };
-use opencode_plugin_spec::ConsoleLevel;
-use opencode_servers::ServerConn;
-use opencode_servers::health::{Health, ProbeResult};
+use arcnave_plugin_spec::ConsoleLevel;
+use arcnave_servers::ServerConn;
+use arcnave_servers::health::{Health, ProbeResult};
 use serde_json::{Map, Value, json};
 
 use super::archive::{arch, platform};

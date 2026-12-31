@@ -13,11 +13,11 @@ use browser_pane::history::{
     FoundPage, HistoryStore, ImportEngine, PageVisit, read_profile_history_in,
     sweep_stale_import_dirs,
 };
-use opencode_feature_browser::{
+use arcnave_feature_browser::{
     HistoryLoadMode, HistoryOpenResult, HistoryOpenWaitState, HistoryOpenWaiter, HistorySlot,
     PendingHistory, PendingHistoryOp,
 };
-use opencode_plugin_runtime::js::{
+use arcnave_plugin_runtime::js::{
     Completer, Data, DirectArgs, HostCtx, JsResult, Val, arg_opt_bool, arg_opt_str, arg_opt_u64,
     arg_str, arg_u64, arg_val, data_to_val, make_bytes, map, method, record,
 };
@@ -83,7 +83,7 @@ fn take_import_scratch() -> Option<PathBuf> {
 }
 
 fn persist_dir() -> Option<PathBuf> {
-    let can_persist = crate::attended() && opencode_storage::holds_profile() == Some(true);
+    let can_persist = crate::attended() && arcnave_storage::holds_profile() == Some(true);
     can_persist.then(|| crate::dirs::data().map(|d| d.join("browser"))).flatten()
 }
 
@@ -720,12 +720,12 @@ pub(super) fn service_methods(ctx: &mut HostCtx<'_>, obj: Val) -> JsResult<()> {
         apply_imported_pages(ctx, "Browser.HistoryImportProfileAsync", pages)
     });
 
-    let raw_import = opencode_plugin_runtime::js::tracked_async_fn(
+    let raw_import = arcnave_plugin_runtime::js::tracked_async_fn(
         ctx,
         "Browser.HistoryImportProfileAsync",
         import_profile_async,
     )?;
-    let wrapped = opencode_plugin_runtime::chunk::eval_call(
+    let wrapped = arcnave_plugin_runtime::chunk::eval_call(
         ctx,
         "=Browser.HistoryImportProfileAsync",
         HISTORY_IMPORT_ASYNC_WRAPPER,

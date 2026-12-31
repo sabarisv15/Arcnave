@@ -2,7 +2,7 @@
 //! place of Home, Search and the tab strip, showing the open tab's avatar, title and the tab
 //! count, which opens a drawer of every tab, New session, Home, Search, Settings and Help.
 
-use opencode_i18n::t;
+use arcnave_i18n::t;
 use rune::{El, Icon, PointerPress, TextStyle, Tx, col, el, icon, row, text};
 
 /// `sessions-stack` (`packages/ui/src/icons/catalog.ts:393`, `titlebar.tsx:796,879`, `opencode#66594`).
@@ -11,10 +11,10 @@ static SESSIONS_STACK: Icon = Icon { name: "sessions-stack", view: 24.0, body: r
 /// Matches `apps/desktop/src/shell/view/tab_strip.rs::DRAFT_PENCIL` (`DraftTabItem`).
 static DRAFT_PENCIL: Icon = Icon { name: "draft-pencil", view: 24.0, body: r#"<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9" /> <path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z" /> <path d="m15 5 3 3" /></g>"# };
 use rune_theme_opencode::icons as ic;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::style::{activity_ring, tab_busy_glyph};
-use opencode_ui::tab::TabExt;
+use arcnave_ui::focus::FocusExt;
+use arcnave_ui::palette::{Pal, kit};
+use arcnave_ui::style::{activity_ring, tab_busy_glyph};
+use arcnave_ui::tab::TabExt;
 
 use crate::host::{NarrowHost, NarrowTab, NarrowTabStatus};
 use crate::machine::TabsEvent;
@@ -131,7 +131,7 @@ const ROW_H_POINTER: f32 = 28.0;
 const MIN_TABS_H: f32 = 44.0 * 2.0 + 2.0;
 
 fn button_height() -> f32 {
-    if opencode_ui::style::touch_controls() { ROW_H_TOUCH } else { ROW_H_POINTER }
+    if arcnave_ui::style::touch_controls() { ROW_H_TOUCH } else { ROW_H_POINTER }
 }
 
 /// The drawer's contents (`mobile-tabs-drawer`): 8 below the handle, its sections 8 apart.
@@ -271,7 +271,7 @@ fn drawer_for_height_inner(s: &dyn NarrowHost, p: &Pal, win_h: f32, ops: &dyn Ta
         .child(search)
         .child(row().key("narrow-tabs-utility").w_full().gap(FOOT_GAP).center_y().child(settings).child(help));
     let fixed_h = DRAWER_MT + 2.0 * DRAWER_GAP + FOOT_PT + 2.0 * FOOT_GAP + 4.0 * button_height();
-    let sticky_foot = opencode_ui::sheet::content_max_h(win_h) >= fixed_h + MIN_TABS_H;
+    let sticky_foot = arcnave_ui::sheet::content_max_h(win_h) >= fixed_h + MIN_TABS_H;
     let drawer = col()
         .key("narrow-tabs-drawer")
         .w_full()
@@ -282,7 +282,7 @@ fn drawer_for_height_inner(s: &dyn NarrowHost, p: &Pal, win_h: f32, ops: &dyn Ta
     if sticky_foot {
         drawer
             // The drawer's vertical tab strip: no bar, as Desktop hides it (`no-scrollbar`, `tab-strip.tsx:629`).
-            .child(opencode_ui::scroller::scroller("narrow-tabs-scroll").hidden(col().w_full().shrink().min_h(0.0), tabs))
+            .child(arcnave_ui::scroller::scroller("narrow-tabs-scroll").hidden(col().w_full().shrink().min_h(0.0), tabs))
             .child(new.w_full())
             .child(foot)
     } else {
@@ -295,7 +295,7 @@ fn drawer_for_height_inner(s: &dyn NarrowHost, p: &Pal, win_h: f32, ops: &dyn Ta
             .child(tabs)
             .child(new.w_full())
             .child(foot);
-        drawer.child(opencode_ui::scroller::scroller("narrow-tabs-scroll").hidden(col().w_full().shrink().min_h(0.0), body))
+        drawer.child(arcnave_ui::scroller::scroller("narrow-tabs-scroll").hidden(col().w_full().shrink().min_h(0.0), body))
     }
 }
 

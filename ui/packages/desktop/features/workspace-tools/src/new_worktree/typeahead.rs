@@ -7,7 +7,7 @@
 
 use std::collections::HashMap;
 
-use opencode_search::case_fold::LowerQuery;
+use arcnave_search::case_fold::LowerQuery;
 use rune::machine::Effects;
 
 /// `delay={100}` in `new-session/workspace/selector.tsx`.

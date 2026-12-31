@@ -11,7 +11,7 @@ use std::collections::HashSet;
 use std::ops::Range;
 use std::rc::Rc;
 
-use opencode_ui::palette::Pal;
+use arcnave_ui::palette::Pal;
 use rune::{Direction, El, Waker};
 use rune_kit::Markdown;
 

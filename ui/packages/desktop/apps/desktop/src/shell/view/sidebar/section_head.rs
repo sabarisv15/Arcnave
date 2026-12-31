@@ -5,7 +5,7 @@
 use super::*;
 
 /// Uniform 13 pt / 440 UI type shared across top nav, `Sessions`, section/project headers, and
-/// session rows (`UI` from `opencode-ui`).
+/// session rows (`UI` from `arcnave-ui`).
 pub(crate) const LABEL: TextStyle = UI;
 pub(crate) const H: f32 = 28.0;
 pub(crate) const RADIUS: f32 = 6.0;
@@ -14,7 +14,7 @@ pub(crate) const NAV_GAP: f32 = 20.0;
 /// Space below `list_header` (`Sessions` / `Projects`), matching `ROW_GAP` and Recent's
 /// `Projects` header gap so Manual and Recent lay out identically.
 pub(crate) const LIST_HEADER_GAP: f32 = 3.0;
-/// Space above every section after the first (matching `opencode_runtime::sections::model::SECTION_GAP`).
+/// Space above every section after the first (matching `arcnave_runtime::sections::model::SECTION_GAP`).
 pub(crate) const GROUP_GAP: f32 = 18.0;
 /// Gap between a project header and its first session (matches `ROW_GAP` so toggling grouping
 /// keeps row spacing steady).
@@ -127,14 +127,14 @@ pub(crate) fn end(s: &App, p: &Pal, head: El, end: El, marked: bool, options: bo
 pub(crate) fn list_header(s: &App, p: &Pal) -> El {
     let nav = &s.settings.new_navigation;
     let by_project = if nav.recent_list() {
-        nav.group_by == opencode_feature_settings::new_navigation::GroupBy::Project
+        nav.group_by == arcnave_feature_settings::new_navigation::GroupBy::Project
     } else {
-        nav.manual_group_by == opencode_feature_settings::new_navigation::ManualGroupBy::Project
+        nav.manual_group_by == arcnave_feature_settings::new_navigation::ManualGroupBy::Project
     };
     let title = if by_project {
-        opencode_i18n::t!("home.projects")
+        arcnave_i18n::t!("home.projects")
     } else {
-        opencode_i18n::t!("navigation.view.sessions")
+        arcnave_i18n::t!("navigation.view.sessions")
     };
     row()
         .key("list-header")
@@ -155,7 +155,7 @@ pub(crate) fn pinned_header(s: &App, p: &Pal, collapsed: bool, count: usize) -> 
         row()
             .key("pinned-header")
             .role("button")
-            .label_static(opencode_i18n::t!("sidebar.recent.pinned"))
+            .label_static(arcnave_i18n::t!("sidebar.recent.pinned"))
             .expanded(!collapsed)
             .w_full()
             .h(H)
@@ -173,7 +173,7 @@ pub(crate) fn pinned_header(s: &App, p: &Pal, collapsed: bool, count: usize) -> 
             c.insert("pinned".to_owned());
         }
     })
-    .child(heading(opencode_i18n::t!("sidebar.recent.pinned").to_owned(), heading_ink(p), Some(p.muted), false))
+    .child(heading(arcnave_i18n::t!("sidebar.recent.pinned").to_owned(), heading_ink(p), Some(p.muted), false))
     .children(folded_count(s, p, collapsed, count))
 }
 
@@ -187,7 +187,7 @@ pub(crate) fn folded_count(s: &App, p: &Pal, collapsed: bool, count: usize) -> O
 /// them into an oval); wider counts expand into a capsule with symmetric padding.
 pub(crate) fn count_badge(p: &Pal, count: usize) -> El {
     let label = count.to_string();
-    let (dx, dy) = opencode_ui::keycap::badge_optical_offset(&label, COUNT);
+    let (dx, dy) = arcnave_ui::keycap::badge_optical_offset(&label, COUNT);
     let pill = if label.len() == 1 {
         row().size(COUNT_H, COUNT_H)
     } else {

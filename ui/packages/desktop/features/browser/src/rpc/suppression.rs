@@ -2,10 +2,10 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use opencode_kit::browser_rpc::{AttachState, BlockReason, LocationRef};
-use opencode_kit::client::Server;
-use opencode_kit::model::BrowserGrant;
-use opencode_kit::servers::ServerKey;
+use arcnave_kit::browser_rpc::{AttachState, BlockReason, LocationRef};
+use arcnave_kit::client::Server;
+use arcnave_kit::model::BrowserGrant;
+use arcnave_kit::servers::ServerKey;
 
 use super::{BrowserRpcState, ServerRpcVerdict, WorkerMsg};
 use super::super::host::BrowserRpcHost;

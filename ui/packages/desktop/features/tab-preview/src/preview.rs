@@ -14,7 +14,7 @@ use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use opencode_ui::palette::Pal;
+use arcnave_ui::palette::Pal;
 #[cfg(not(target_arch = "wasm32"))]
 use rune::Direction;
 use rune::machine::Attempt;

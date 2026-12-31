@@ -1,20 +1,20 @@
-//! Desktop host adapter for `opencode-feature-mcp` (`features/mcp`).
+//! Desktop host adapter for `arcnave-feature-mcp` (`features/mcp`).
 
 #[cfg(feature = "perf-monitor")]
-pub use opencode_feature_mcp::Detail;
+pub use arcnave_feature_mcp::Detail;
 #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]
-pub use opencode_feature_mcp::view;
-pub use opencode_feature_mcp::{OVERLAY_ID, SIGN_IN_OVERLAY_ID, SIGN_OUT_OVERLAY_ID};
+pub use arcnave_feature_mcp::view;
+pub use arcnave_feature_mcp::{OVERLAY_ID, SIGN_IN_OVERLAY_ID, SIGN_OUT_OVERLAY_ID};
 
 use std::time::Duration;
 
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_feature_mcp::sign_in;
-use opencode_feature_mcp::{Mcp, McpHost, McpJob, McpRequest};
+use arcnave_feature_mcp::sign_in;
+use arcnave_feature_mcp::{Mcp, McpHost, McpJob, McpRequest};
 
-use opencode_kernel::{CommandEntry, Feature, KernelBuilder, OverlayRegistration, Slot};
-use opencode_kit::integration::McpServer;
-use opencode_kit::servers::ServerKey;
+use arcnave_kernel::{CommandEntry, Feature, KernelBuilder, OverlayRegistration, Slot};
+use arcnave_kit::integration::McpServer;
+use arcnave_kit::servers::ServerKey;
 use rune::machine::Attempt;
 use rune::{KeyEvent, Tx};
 
@@ -28,9 +28,9 @@ pub(crate) static MCP: Slot<Mcp> = Slot::new();
 /// directly and routes clicks into `connect_aux` via `aux_loader` without referencing `McpHost`.
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
 pub mod view {
-    use opencode_feature_mcp::view::{TrailingActions, TrailingArgs, trailing_with};
-    use opencode_kit::integration::{McpServer, McpStatus};
-    use opencode_kit::servers::ServerKey;
+    use arcnave_feature_mcp::view::{TrailingActions, TrailingArgs, trailing_with};
+    use arcnave_kit::integration::{McpServer, McpStatus};
+    use arcnave_kit::servers::ServerKey;
     use rune::{El, Tx};
     use session_view::palette::Pal;
 
@@ -103,7 +103,7 @@ impl McpHost for App {
         active_mcp_directory(self)
     }
 
-    fn integration_on(&self, server: &ServerKey, dir: &str, id: &str) -> Option<opencode_kit::integration::Integration> {
+    fn integration_on(&self, server: &ServerKey, dir: &str, id: &str) -> Option<arcnave_kit::integration::Integration> {
         crate::connect::ConnectHost::catalogs(self).integration_of(server, Some(dir), id).cloned()
     }
 
@@ -259,11 +259,11 @@ impl Feature<App> for McpFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "mcp.toggle",
-                opencode_i18n::key!("command.mcp.toggle"),
+                arcnave_i18n::key!("command.mcp.toggle"),
                 crate::commands::order::MCP_TOGGLE,
                 |s, tx| s.toggle_mcp_dialog(tx),
             )
-            .describe(opencode_i18n::key!("command.mcp.toggle.description"))
+            .describe(arcnave_i18n::key!("command.mcp.toggle.description"))
             .slash("mcp")
             .bind_id(Bind::McpToggle.id()),
         );

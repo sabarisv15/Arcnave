@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
-use opencode_kit::servers::ServerKey;
+use arcnave_kit::servers::ServerKey;
 use rune::{Tx, WakeKey};
 use rustc_hash::FxHashMap;
 
@@ -30,7 +30,7 @@ const CHECKOUT_PLACEHOLDER_DELAY: f64 = 0.25;
 const INBOX_BRANCH_WAKE_KEY: WakeKey = WakeKey::new(0x696e_6278_5f62_7270);
 /// Per-window deadline currently armed under `INBOX_BRANCH_WAKE_KEY`, stored in a lazy untracked
 /// kernel slot so switching between per-server `Branches` halves never loses or skips a wake.
-static INBOX_BRANCH_ARMED: opencode_kernel::Slot<Option<f64>> = opencode_kernel::Slot::new_untracked_mut();
+static INBOX_BRANCH_ARMED: arcnave_kernel::Slot<Option<f64>> = arcnave_kernel::Slot::new_untracked_mut();
 
 type BranchKey = (ServerKey, Box<str>);
 
@@ -38,7 +38,7 @@ type BranchKey = (ServerKey, Box<str>);
 /// sharing a path (e.g. `/workspace`) stay isolated and Windows drive/UNC paths compare
 /// case-insensitively (`packages/util/src/path.ts:60-72`).
 fn branch_key(server: &ServerKey, dir: &str) -> BranchKey {
-    (server.clone(), opencode_servers::home::same_directory_key(dir).into_boxed_str())
+    (server.clone(), arcnave_servers::home::same_directory_key(dir).into_boxed_str())
 }
 
 /// Checked-out Git HEAD state for a folder: named branch, detached HEAD, or not a git checkout.
@@ -280,7 +280,7 @@ impl Branches {
     }
 
     fn entry_ref(&self, server: &ServerKey, dir: &str) -> Option<&Branch> {
-        self.by_dir.get(server)?.get(opencode_servers::home::same_directory_cow(dir).as_ref())
+        self.by_dir.get(server)?.get(arcnave_servers::home::same_directory_cow(dir).as_ref())
     }
 
     fn contains_key(&self, k: &BranchKey) -> bool {
@@ -374,7 +374,7 @@ impl Branches {
             if dir.is_empty() {
                 continue;
             }
-            let norm = match opencode_servers::home::same_directory_cow(&dir) {
+            let norm = match arcnave_servers::home::same_directory_cow(&dir) {
                 norm if self.by_dir.get(server).is_some_and(|m| m.contains_key(norm.as_ref())) => continue,
                 Cow::Borrowed(s) => Box::<str>::from(s),
                 Cow::Owned(s) => s.into_boxed_str(),
@@ -585,7 +585,7 @@ impl Branches {
             let slot = self
                 .by_dir
                 .get_mut(&srv)
-                .and_then(|dirs| dirs.get_mut(opencode_servers::home::same_directory_cow(&dir).as_ref()));
+                .and_then(|dirs| dirs.get_mut(arcnave_servers::home::same_directory_cow(&dir).as_ref()));
             if let Some(slot) = slot {
                 match *slot {
                     Branch::LocalReading => {
@@ -712,7 +712,7 @@ impl Branches {
             let (server, landed, has_landed, wake) =
                 (server.clone(), Arc::clone(&self.landed), Arc::clone(&self.has_landed), waker.cloned());
             let (srv_spawn, dir_spawn) = (server_key.clone(), dir.clone());
-            let spawned = opencode_kit::async_task::spawn_async_background("inbox-branch", async move {
+            let spawned = arcnave_kit::async_task::spawn_async_background("inbox-branch", async move {
                 let path = format!("/api/vcs?location%5Bdirectory%5D={}", crate::switcher::encode(&dir_spawn));
                 // Non-git folders answer HTTP 200 with `{ branch: {} }` and no provider: settle
                 // immediately as `Ok(None)` instead of retrying 3× (and 3× again on reconnect).
@@ -721,8 +721,8 @@ impl Branches {
                 let result = server
                     .get_json_within_with(
                         &path,
-                        opencode_kit::project::VCS_TIMEOUT,
-                        opencode_kit::project::parse_vcs_bytes,
+                        arcnave_kit::project::VCS_TIMEOUT,
+                        arcnave_kit::project::parse_vcs_bytes,
                     )
                     .await
                     .map_err(|_| ())
@@ -761,7 +761,7 @@ impl Branches {
 
 /// Reconciles this window's keyed branch wake against the active `Branches`' earliest finite
 /// deadline (or cancels it when `due` is `None` or `now` is non-finite).
-pub(super) fn sync_wake(slots: &mut opencode_kernel::StateSlots, due: Option<f64>, now: f64, tx: &mut Tx) {
+pub(super) fn sync_wake(slots: &mut arcnave_kernel::StateSlots, due: Option<f64>, now: f64, tx: &mut Tx) {
     if now.is_finite() && let Some(at) = due.filter(|d| d.is_finite()) {
         let clock = tx.clock();
         if slots

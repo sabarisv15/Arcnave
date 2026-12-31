@@ -11,7 +11,7 @@
 
 use std::{any::Any, cell::{Cell, RefCell}, rc::Rc, sync::OnceLock};
 
-use opencode_kit::model::{Message, Transcript};
+use arcnave_kit::model::{Message, Transcript};
 use rune::{El, TextStyle, Tracked, Tx, text};
 
 use super::{

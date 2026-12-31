@@ -14,7 +14,7 @@ pub(crate) use shell_notice::{
 use std::borrow::Cow;
 use std::sync::Arc;
 
-use opencode_ui::virtual_key::with_prefixed_key;
+use arcnave_ui::virtual_key::with_prefixed_key;
 use rune::{Color, El, Tx, col, row, text, text_static};
 
 use super::log;
@@ -80,10 +80,10 @@ fn shell_trigger<'a>(c: &Call<'a>, d: Display, out_len: usize) -> (&'a str, Trig
     let inline = out_len <= log::INLINE;
     let writing = command.is_empty() && d.phase == Phase::Pending;
     let subtitle = (!inline || (writing && !d.open())).then(|| {
-        if writing { opencode_i18n::t!("ui.tool.shell.writingCommand").to_owned() } else { one_line(command) }
+        if writing { arcnave_i18n::t!("ui.tool.shell.writingCommand").to_owned() } else { one_line(command) }
     });
     let t = Trigger {
-        title: opencode_i18n::t!("ui.tool.shell").into(), compact: true, subtitle, code: !writing,
+        title: arcnave_i18n::t!("ui.tool.shell").into(), compact: true, subtitle, code: !writing,
         console_command: !command.is_empty() && inline, tag: outcome(c), ..Default::default()
     };
     (command, t)
@@ -142,20 +142,20 @@ fn large_output_action_face(p: &Pal, partial: bool) -> El {
     let base = row().key(if partial { "copy-preview" } else { "save-raw" }).role("button")
         .focusable(true).focus_default(p).px(8.0).min_h(28.0).center().radius(6.0).fill(p.layer2).hover(p.hover);
     if partial {
-        let save = [opencode_i18n::t!("ui.message.copy"), " · ", opencode_i18n::t!("plugin.file.view.preview")].concat();
+        let save = [arcnave_i18n::t!("ui.message.copy"), " · ", arcnave_i18n::t!("plugin.file.view.preview")].concat();
         let caption = text(save.as_str()).font(crate::style::UI_MED).color(p.text);
         base.label(save).child(caption)
     } else {
-        let save = opencode_i18n::t!("rune.scale.save");
+        let save = arcnave_i18n::t!("rune.scale.save");
         base.label_static(save).child(text_static(save).font(crate::style::UI_MED).color(p.text))
     }
 }
 
 #[inline(never)]
 fn large_output_card(p: &Pal, out_len: usize, partial: bool, action: El, excerpt: Option<El>) -> El {
-    let count = opencode_i18n::integer(out_len as i64);
+    let count = arcnave_i18n::integer(out_len as i64);
     let measure = [if partial { "≥ " } else { "" }, count.as_str(), " B"].concat();
-    let label = opencode_i18n::t!("rune.scale.tooLarge", size = measure);
+    let label = arcnave_i18n::t!("rune.scale.tooLarge", size = measure);
     let summary = row().key("size").w_full().gap(8.0).center_y().child(text(label).font(crate::style::UI).color(p.muted).wrap()).child(action);
     col().key("large-output").w_full().padding(12.0).fill(p.bg_base).child(summary).children(excerpt)
 }
@@ -225,13 +225,13 @@ impl CommandFold {
                     None => {
                         // The trigger mirrors but the console and its offset are physical.
                         // Give the ink back both end insets so it wraps at the open width.
-                        let title_gap = rune::text::measure(opencode_i18n::t!("ui.tool.shell"), &[], crate::style::UI, None).0 + 6.0;
+                        let title_gap = rune::text::measure(arcnave_i18n::t!("ui.tool.shell"), &[], crate::style::UI, None).0 + 6.0;
                         let arrow_gap = 16.0 + 6.0;
                         let inset = PAD_X + crate::scroller::border_width(RING);
                         let trim = (title_gap + arrow_gap - 2.0 * inset).max(0.0);
                         clip = clip.self_stretch().mr(trim);
                         ink = ink.self_stretch().mr(-trim);
-                        let start = if opencode_i18n::direction() == opencode_i18n::Direction::Rtl { arrow_gap } else { title_gap };
+                        let start = if arcnave_i18n::direction() == arcnave_i18n::Direction::Rtl { arrow_gap } else { title_gap };
                         start - inset
                     }
                 };
@@ -259,18 +259,18 @@ impl CommandFold {
 /// exit code.
 fn outcome(c: &Call) -> Option<(String, bool)> {
     if c.is_stopped() {
-        return Some((opencode_i18n::t!("ui.timeline.shell.stopped").to_owned(), false));
+        return Some((arcnave_i18n::t!("ui.timeline.shell.stopped").to_owned(), false));
     }
     let sum = c.summary();
     if sum.interrupted || sum.meta_status() == Some("killed") {
-        return Some((opencode_i18n::t!("ui.timeline.shell.stopped").to_owned(), false));
+        return Some((arcnave_i18n::t!("ui.timeline.shell.stopped").to_owned(), false));
     }
     if sum.timeout || sum.meta_status() == Some("timeout") {
-        return Some((opencode_i18n::t!("ui.timeline.shell.timedOut").to_owned(), true));
+        return Some((arcnave_i18n::t!("ui.timeline.shell.timedOut").to_owned(), true));
     }
     sum.exit()
         .filter(|e| *e != 0)
-        .map(|e| (opencode_i18n::t!("ui.timeline.shell.exit", code = e), true))
+        .map(|e| (arcnave_i18n::t!("ui.timeline.shell.exit", code = e), true))
 }
 
 /// The shell a shell call's console reads its output from, and whether it reads it again each
@@ -289,7 +289,7 @@ fn follow_shell_id<'a>(c: &Call<'a>) -> Option<&'a str> {
     let sum = c.summary();
     let (id, st) = (sum.shell_id().filter(|s| !s.is_empty())?, sum.meta_status());
     let saved = st.is_some_and(|s| matches!(s, "completed" | "exited" | "timeout" | "killed"));
-    if saved || *c.status == opencode_kit::model::ToolStatus::Pending {
+    if saved || *c.status == arcnave_kit::model::ToolStatus::Pending {
         return None;
     }
     Some(id)
@@ -357,7 +357,7 @@ pub(in crate::tools) fn console_shell(p: &Pal, mut stack: El, fold: ConsoleFold,
     } else {
         crate::scroller::scroller("scroll").hidden(
             viewport.focusable(true).tab_index(-1).no_focus_ring().role("group")
-                .label_static(opencode_i18n::t!("ui.tool.execute.output")),
+                .label_static(arcnave_i18n::t!("ui.tool.execute.output")),
             stack,
         )
     };
@@ -461,8 +461,8 @@ pub fn with_call<S: TimelineHost, R>(s: &S, session: &str, id: &str, f: impl FnO
 }
 
 #[inline(never)]
-fn find_call_in_transcript<'a>(t: &'a opencode_kit::model::Transcript, id: &str) -> Option<Call<'a>> {
-    use opencode_kit::model::{Message, Part};
+fn find_call_in_transcript<'a>(t: &'a arcnave_kit::model::Transcript, id: &str) -> Option<Call<'a>> {
+    use arcnave_kit::model::{Message, Part};
     for m in t.messages.iter().rev() {
         let a = match m { Message::Assistant(a) => a, Message::Note { step, .. } => step, _ => continue };
         for part in a.parts.iter().rev() {
@@ -503,7 +503,7 @@ pub fn capped(content: El) -> El {
             .tab_index(-1)
             .no_focus_ring()
             .role("group")
-            .label_static(opencode_i18n::t!("ui.tool.execute.output")),
+            .label_static(arcnave_i18n::t!("ui.tool.execute.output")),
         content,
     )
 }

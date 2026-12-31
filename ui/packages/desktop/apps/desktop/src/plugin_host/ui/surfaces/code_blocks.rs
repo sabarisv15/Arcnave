@@ -4,8 +4,8 @@ use std::cell::RefCell;
 use std::collections::HashSet;
 use std::hash::{DefaultHasher, Hash, Hasher};
 
-use opencode_plugin_runtime::sources::Found;
-use opencode_ui::virtual_key::with_stack_key_parts;
+use arcnave_plugin_runtime::sources::Found;
+use arcnave_ui::virtual_key::with_stack_key_parts;
 use rune::El;
 use rune_psychoscript::{Data, JsFn};
 
@@ -222,7 +222,7 @@ pub fn code_blocks_version(app: &App) -> u64 {
     (
         scope_epoch(SurfaceScope::Session),
         contrib::epoch(),
-        opencode_i18n::locale().id(),
+        arcnave_i18n::locale().id(),
         *app.appearance_state.reduced_motion,
         tooltip::slot_version(app, "code:"),
     )

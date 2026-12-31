@@ -11,8 +11,8 @@
 //! - Once dismissed (`×`, `Escape`, or `Open anyway`), stays `State::Dismissed`.
 
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_i18n::t;
-use opencode_kit::servers::ServerKey;
+use arcnave_i18n::t;
+use arcnave_kit::servers::ServerKey;
 use rune::Tx;
 
 use crate::App;
@@ -106,7 +106,7 @@ fn set(state: &mut State, next: State, effect: Option<Effect>) -> Option<Effect>
     effect
 }
 
-pub(crate) static CRASH_NOTICE: opencode_kernel::Slot<State> = opencode_kernel::Slot::new();
+pub(crate) static CRASH_NOTICE: arcnave_kernel::Slot<State> = arcnave_kernel::Slot::new();
 
 #[cfg(not(target_arch = "wasm32"))]
 pub fn note_skipped(state: &mut State, server: ServerKey, id: String, title: String) {
@@ -175,7 +175,7 @@ pub fn poll(s: &mut App) -> bool {
 
 #[cfg(not(target_arch = "wasm32"))]
 fn lookup_session_title(s: &App, server: &ServerKey, id: &str) -> Option<String> {
-    let find_title = |sessions: &[opencode_kit::model::SessionInfo]| {
+    let find_title = |sessions: &[arcnave_kit::model::SessionInfo]| {
         sessions
             .iter()
             .find(|x| x.id == id && !x.title.trim().is_empty())

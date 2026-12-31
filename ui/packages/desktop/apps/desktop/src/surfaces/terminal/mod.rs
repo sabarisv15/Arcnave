@@ -1,6 +1,6 @@
-//! Desktop host adapter for `opencode-feature-terminal-surface` (`features/terminal-surface`).
+//! Desktop host adapter for `arcnave-feature-terminal-surface` (`features/terminal-surface`).
 
-pub use opencode_feature_terminal_surface::*;
+pub use arcnave_feature_terminal_surface::*;
 
 pub(crate) mod split;
 #[cfg(all(not(target_arch = "wasm32"), feature = "stories"))]
@@ -11,9 +11,9 @@ pub(crate) use self::split::{TERMINAL_SURFACE_SPLIT, flush_persisted};
 #[cfg(not(target_arch = "wasm32"))]
 use std::path::PathBuf;
 
-use opencode_kernel::{Feature, KernelBuilder, OverlayRegistration, Slot};
-use opencode_kit::client::Server;
-use opencode_kit::persistent_pty::PersistentPtyInfo;
+use arcnave_kernel::{Feature, KernelBuilder, OverlayRegistration, Slot};
+use arcnave_kit::client::Server;
+use arcnave_kit::persistent_pty::PersistentPtyInfo;
 use rune::{Drag, KeyEvent, PointerPress, Tx, Waker};
 use serde_json::Value;
 #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]
@@ -106,7 +106,7 @@ impl TerminalSurfaceHost for App {
         system_dark: bool,
         system_contrast: Option<rune::SystemContrast>,
         increased_contrast: bool,
-    ) -> std::sync::Arc<opencode_ui::palette::Pal> {
+    ) -> std::sync::Arc<arcnave_ui::palette::Pal> {
         let settings = rune::Tracked::untracked(&self.settings);
         let settings_open = self
             .kernel
@@ -325,11 +325,11 @@ impl TerminalSurfaceHost for App {
         crate::quote::can_quote(self, selected)
     }
 
-    fn quote_terminal_selection(&mut self, selected: &str, comment: Option<opencode_feature_terminal_surface::grid::QuotePlace>, tx: &mut Tx) {
+    fn quote_terminal_selection(&mut self, selected: &str, comment: Option<arcnave_feature_terminal_surface::grid::QuotePlace>, tx: &mut Tx) {
         // The terminal names itself as the quote's source (`packages/gui-plugins/src/terminal/
         // panel.tsx`): its card reads Terminal under the terminal's icon, and the model reads
         // `From the terminal:` over the quoted lines.
-        let source = opencode_kit::quote::source(opencode_i18n::t!("plugin.terminal.quote.label"), "terminal", "the terminal");
+        let source = arcnave_kit::quote::source(arcnave_i18n::t!("plugin.terminal.quote.label"), "terminal", "the terminal");
         // Its comment editor opens beside the rows it came from, inside the terminal's pane
         // (`panel.tsx:52-62`: `composer.focus(commentID, { anchor })`).
         let anchor = comment.as_ref().filter(|place| !place.boxes.is_empty()).map(|place| crate::quote::comment::Anchor {
@@ -508,7 +508,7 @@ impl Feature<App> for TerminalSurfaceFeature {
                 .with_dismiss(|s, tx| split::dismiss_overlay(s, tx, split::TerminalOverlay::Paste)),
         );
         builder.register_overlay(
-            OverlayRegistration::<App>::new(opencode_feature_terminal_surface::osc8::OSC8_OVERLAY_ID)
+            OverlayRegistration::<App>::new(arcnave_feature_terminal_surface::osc8::OSC8_OVERLAY_ID)
                 .with_render(crate::overlays::layer::ACTION_DIALOG, |s, cx| {
                     split::render_overlay(s, cx, split::TerminalOverlay::Osc8)
                 })

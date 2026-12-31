@@ -14,13 +14,13 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 use std::sync::mpsc::{Receiver, Sender, channel};
 
-use opencode_kit::client::{PathAttachment, Server};
-use opencode_kit::model::{Attachment, Transcript};
-use opencode_kit::servers::ServerKey;
+use arcnave_kit::client::{PathAttachment, Server};
+use arcnave_kit::model::{Attachment, Transcript};
+use arcnave_kit::servers::ServerKey;
 use rune::machine::{Attempt, Seq};
 use rune::{Tracked, Tx, Waker};
 
-pub use opencode_runtime::ContextFile;
+pub use arcnave_runtime::ContextFile;
 pub use reply_image::add_reply_image;
 pub use session_view::composer::attachments::{
     MAX_BYTES, inputs, mime_for, name_of, native_mime, native_mime_for, path_lines, push_unique,
@@ -106,8 +106,8 @@ impl<C> Default for AttachQueue<C> {
 /// Composer attachment queue and per-server [`MediaStore`], split into two [`Tracked`] cells so
 /// per-server checkout swaps trade [`Self::store`] with `std::mem::swap` without bumping queue state.
 ///
-/// Defaults `C` to the canonical [`ContextFile`] (`opencode_runtime::ContextFile`) shared with
-/// `opencode-feature-restore`.
+/// Defaults `C` to the canonical [`ContextFile`] (`arcnave_runtime::ContextFile`) shared with
+/// `arcnave-feature-restore`.
 pub struct Attach<C = ContextFile> {
     state: Tracked<AttachQueue<C>>,
     /// Shared image cache, `media:` ref fetcher, and active viewer state.
@@ -357,7 +357,7 @@ pub struct Failed {
 
 /// Object-safe host boundary for attaching files from disk, running/polling/cancelling remote
 /// uploads, the upload progress toast, and the system file picker.
-pub trait AttachmentsHost: opencode_kernel::AppFeedback {
+pub trait AttachmentsHost: arcnave_kernel::AppFeedback {
     /// Read-only projection of the window's [`Attach`] state (must not dirty `Tracked` cells).
     fn attach_ref(&self) -> AttachRef<'_>;
     /// Mutable projection of the window's [`Attach`] state.
@@ -383,8 +383,8 @@ pub trait AttachmentsHost: opencode_kernel::AppFeedback {
     }
 
     /// What the selected model reads natively besides text (images, PDFs, audio; `attachments.ts:75`).
-    fn attachment_input(&self) -> opencode_kit::model::AttachmentInput {
-        opencode_kit::model::AttachmentInput { image: true, pdf: true, audio: false }
+    fn attachment_input(&self) -> arcnave_kit::model::AttachmentInput {
+        arcnave_kit::model::AttachmentInput { image: true, pdf: true, audio: false }
     }
     /// Notifies the host that the draft changed (for example, ending prompt-history recall).
     fn on_draft_edited(&mut self) {}
@@ -404,7 +404,7 @@ pub trait AttachmentsHost: opencode_kernel::AppFeedback {
             return;
         }
         if !self.attach_mut().add_path(attachment) {
-            self.toast_say(opencode_i18n::t!("prompt.toast.attachmentDuplicate.title").into(), String::new());
+            self.toast_say(arcnave_i18n::t!("prompt.toast.attachmentDuplicate.title").into(), String::new());
         }
     }
     /// Lands a completed async inline attachment from `server` in `draft` (parking it for
@@ -418,7 +418,7 @@ pub trait AttachmentsHost: opencode_kernel::AppFeedback {
         if self.attach_mut().add(attachment) {
             self.on_attachment_added();
         } else {
-            self.toast_say(opencode_i18n::t!("prompt.toast.attachmentDuplicate.title").into(), String::new());
+            self.toast_say(arcnave_i18n::t!("prompt.toast.attachmentDuplicate.title").into(), String::new());
         }
         true
     }
@@ -462,7 +462,7 @@ pub fn picker_start_dir(host: &dyn AttachmentsHost) -> Option<PathBuf> {
 /// Builds the system file picker options for attaching files to the composer.
 pub fn pick_attachment_options(host: &dyn AttachmentsHost) -> rune::FileDialogOptions {
     rune::FileDialogOptions {
-        title: opencode_i18n::t!("rune.attach.pickerTitle").into(),
+        title: arcnave_i18n::t!("rune.attach.pickerTitle").into(),
         directory: picker_start_dir(host),
         ..Default::default()
     }
@@ -491,7 +491,7 @@ pub fn handle_picked_attachments(
                 host.focus_composer();
             }
         }
-        Err(e) => host.toast_fail(opencode_i18n::t!("rune.status.filePickerFailed").into(), e),
+        Err(e) => host.toast_fail(arcnave_i18n::t!("rune.status.filePickerFailed").into(), e),
     }
 }
 
@@ -521,7 +521,7 @@ pub fn handle_picked_file_handles(
                 host.focus_composer();
             }
         }
-        Err(e) => host.toast_fail(opencode_i18n::t!("rune.status.filePickerFailed").into(), e),
+        Err(e) => host.toast_fail(arcnave_i18n::t!("rune.status.filePickerFailed").into(), e),
     }
 }
 

@@ -1,4 +1,4 @@
-//! Desktop host adapter for `opencode-feature-tab-preview` (`features/tab-preview`).
+//! Desktop host adapter for `arcnave-feature-tab-preview` (`features/tab-preview`).
 //!
 //! Keeps existing `crate::view::tab_preview::*` paths, kernel slot ownership, `Feature<App>`
 //! registration, and `App` forwarding methods in `apps/desktop` over the decoupled feature crate.
@@ -12,7 +12,7 @@ mod adapter;
 
 use std::sync::Arc;
 
-use opencode_ui::palette::Pal;
+use arcnave_ui::palette::Pal;
 use rune::{Cx, El, Tx};
 
 use crate::App;
@@ -23,10 +23,10 @@ pub(crate) use adapter::{TabPreviewFeature, on_visibility, trim_idle, wake_epoch
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) use adapter::{install, on_frame_drawn, on_window_focus};
 #[cfg(not(target_arch = "wasm32"))]
-pub(crate) use opencode_feature_tab_preview::floating::PopupBridge;
-pub(crate) use opencode_feature_tab_preview::preview::Preview;
+pub(crate) use arcnave_feature_tab_preview::floating::PopupBridge;
+pub(crate) use arcnave_feature_tab_preview::preview::Preview;
 #[cfg(feature = "knobs")]
-pub(crate) use opencode_feature_tab_preview::preview::{TAB_PREVIEW_KNOBS, TAB_PREVIEW_SURFACE};
+pub(crate) use arcnave_feature_tab_preview::preview::{TAB_PREVIEW_KNOBS, TAB_PREVIEW_SURFACE};
 
 /// `poll`: the warm streak ends, a card's opening comes due, blocks come and go, and native
 /// `PopupHost` configure/retry/fallback events drain.

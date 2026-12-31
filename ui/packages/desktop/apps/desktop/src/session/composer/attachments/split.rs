@@ -1,5 +1,5 @@
 //! Lazy Wasm split boundary (`#[rune::split("composer_input")]`) for
-//! `opencode-feature-composer-input` slash commands and suggestion/history views. Binary
+//! `arcnave-feature-composer-input` slash commands and suggestion/history views. Binary
 //! attachments, uploads, file handles, and drag-and-drop overlay rendering live in their own
 //! `#[rune::split("composer_attachments")]` chunk via `attach_split`.
 //!
@@ -25,7 +25,7 @@ mod vtable;
 #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]
 use std::sync::OnceLock;
 
-use opencode_kernel::Slot;
+use arcnave_kernel::Slot;
 use rune::split::{SplitSlot, slot};
 use rune::{Cx, El, Waker};
 
@@ -64,7 +64,7 @@ impl Default for ComposerInputSplit {
 #[rune::split("composer_input")]
 pub(crate) async fn load_composer_input_module() -> ComposerInputModule {
     #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
-    opencode_feature_composer_input::slash::register_unicode_requester(lazy::request_unicode_for_slash);
+    arcnave_feature_composer_input::slash::register_unicode_requester(lazy::request_unicode_for_slash);
     vtable::build_module()
 }
 
@@ -362,7 +362,7 @@ pub(crate) mod lazy {
     }
 
     fn on_unicode_settled(s: &App) {
-        if !opencode_search::has_unicode_ops() || !has_active_slash_query(s) {
+        if !arcnave_search::has_unicode_ops() || !has_active_slash_query(s) {
             return;
         }
         s.later(Box::new(|app: &mut App, tx: &mut Tx| {

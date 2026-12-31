@@ -1,13 +1,13 @@
 [package]
-name = "opencode-web"
+name = "arcnave-web"
 version = "0.0.1"
-description = "ArcNave in a browser: thin wasm32/WebGPU entry over opencode-desktop"
+description = "ArcNave in a browser: thin wasm32/WebGPU entry over arcnave-desktop"
 edition.workspace = true
 license.workspace = true
 publish = false
 
 [lib]
-name = "opencode_web"
+name = "arcnave_web"
 path = "src/lib.rs"
 crate-type = ["cdylib", "rlib"]
 test = false
@@ -15,17 +15,17 @@ doctest = false
 
 [features]
 # Opt-in zero-backend static WebGPU playground preview (embedded fixture + interactive story).
-playground = ["opencode-desktop/web-preview"]
+playground = ["arcnave-desktop/web-preview"]
 # Opt-in live performance monitor panel (`rune-perf-monitor`) on web builds.
-perf-monitor = ["opencode-desktop/perf-monitor"]
+perf-monitor = ["arcnave-desktop/perf-monitor"]
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 js-sys = "0.3"
-opencode-desktop = { path = "../desktop", default-features = false, features = ["embed-plugins"] }
-opencode-i18n = { path = "../../crates/opencode-i18n" }
-opencode-kit = { path = "../../crates/opencode-kit" }
-opencode-storage = { path = "../../crates/opencode-storage" }
-opencode-ui = { path = "../../crates/opencode-ui" }
+arcnave-desktop = { path = "../desktop", default-features = false, features = ["embed-plugins"] }
+arcnave-i18n = { path = "../../crates/arcnave-i18n" }
+arcnave-kit = { path = "../../crates/arcnave-kit" }
+arcnave-storage = { path = "../../crates/arcnave-storage" }
+arcnave-ui = { path = "../../crates/arcnave-ui" }
 # `web-browser` enables browser JS bindings in `rune-image` (URL fetches, `createImageBitmap`,
 # WebCodecs `ImageDecoder`, Canvas 2D SVG rasterization) and `rune-text` (`document.fonts`
 # fallback, `Intl.Collator`, and `Intl.Segmenter`, anomalyco/rune#7227); `rune-text-raster`'s

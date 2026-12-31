@@ -1,5 +1,5 @@
 [package]
-name = "opencode-feature-plugin-boot"
+name = "arcnave-feature-plugin-boot"
 version = "0.0.1"
 description = "Staged plugin boot, on-demand deferred adoption, wasm32 single-flight pacing, and parent plugin-root watching for ArcNave"
 edition.workspace = true
@@ -7,12 +7,12 @@ license.workspace = true
 publish = false
 
 [features]
-# `PluginRootWatcher::estimated_bytes` heap attribution used when `opencode-desktop` enables `perf-monitor`.
+# `PluginRootWatcher::estimated_bytes` heap attribution used when `arcnave-desktop` enables `perf-monitor`.
 perf-monitor = []
 
 [dependencies]
-opencode-plugin-runtime = { path = "../../crates/opencode-plugin-runtime" }
-opencode-plugin-spec = { path = "../../crates/opencode-plugin-spec" }
+arcnave-plugin-runtime = { path = "../../crates/arcnave-plugin-runtime" }
+arcnave-plugin-spec = { path = "../../crates/arcnave-plugin-spec" }
 rune.workspace = true
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]

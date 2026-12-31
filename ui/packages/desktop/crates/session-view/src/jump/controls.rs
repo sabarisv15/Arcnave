@@ -2,7 +2,7 @@
 
 use std::cell::Cell;
 
-use opencode_ui::virtual_key::with_prefixed_key;
+use arcnave_ui::virtual_key::with_prefixed_key;
 use rune::{El, col, el, row, spacer};
 use rune_kit::ScrollBar;
 
@@ -106,8 +106,8 @@ pub(super) fn controls_counted_inner(
     let (has_pills, align) = (pill_count > 0 && !pills.is_empty(), hooks.align);
     let (knob_stamp, hover_none, dock_w) = (crate::knobs::jump_knobs_stamp(knobs), crate::style::hover_none(), crate::style::dock_w());
     let settled_sw = crate::style::settled_software();
-    let pal_key = (p.theme, p.generation, p.dark, p.forced, p.readable, opencode_ui::readability::stamp());
-    let btn_key = (id, look.id, (shown, executing, rim_attached, quiet, hover_none, settled_sw), opencode_i18n::locale().id(), (crate::scroller::device_scale().to_bits(), rune::text::font_epoch()), knob_stamp, pal_key);
+    let pal_key = (p.theme, p.generation, p.dark, p.forced, p.readable, arcnave_ui::readability::stamp());
+    let btn_key = (id, look.id, (shown, executing, rim_attached, quiet, hover_none, settled_sw), arcnave_i18n::locale().id(), (crate::scroller::device_scale().to_bits(), rune::text::font_epoch()), knob_stamp, pal_key);
     let (offset, pills_bottom, centre_dy, room) = match placement {
         styles::Placement::Floating { lift } => {
             let (offset, room) = if has_pills {
@@ -161,7 +161,7 @@ pub(super) fn controls_counted_inner(
     let inline_btn = matches!(placement, styles::Placement::Floating { .. }) && offset.is_none();
     let build_lane = |pill_group: Option<El>| {
         let mut activity = row().key("activity-lane").w_full().max_w(dock_w).min_h(chip_height()).center_y();
-        if !quiet { activity = activity.animate_layout().animated_changes().motion(opencode_ui::roll::SLIDE); }
+        if !quiet { activity = activity.animate_layout().animated_changes().motion(arcnave_ui::roll::SLIDE); }
         let mut activity = match align {
             Align::Start => activity.children(pill_group).child(spacer()),
             Align::End => activity.child(spacer()).children(pill_group),
@@ -171,7 +171,7 @@ pub(super) fn controls_counted_inner(
         };
         if inline_btn { activity = activity.child(build_button()); }
         row().pin(Some(0.0), None, Some(0.0), Some(GAP)).px(DOCK_SIDE).center()
-            .live_offset(look.lane_lift.smooth_with(opencode_ui::roll::SLIDE)).child(activity)
+            .live_offset(look.lane_lift.smooth_with(arcnave_ui::roll::SLIDE)).child(activity)
     };
     let jump_lane = if has_pills {
         let grp = with_prefixed_key("activity-pills-", id, |k| row().key(k).shrink().min_w(0.0).center_y().children(pills));
@@ -182,7 +182,7 @@ pub(super) fn controls_counted_inner(
     let overlay = match placement {
         styles::Placement::Floating { .. } => offset.map(|_| rune::region_with("jump-centre", btn_key, || {
             row().pin(Some(0.0), None, Some(0.0), Some(styles::LIFT_DEFAULT))
-                .center().live_offset(look.centre_lift.smooth_with(opencode_ui::roll::SLIDE)).child(build_button())
+                .center().live_offset(look.centre_lift.smooth_with(arcnave_ui::roll::SLIDE)).child(build_button())
         })),
         styles::Placement::ComposerRim { end_inset } => Some(rune::region_with("jump-dock-tab", (btn_key, dock_w.to_bits()), || {
             let (tab_slot, tab_bottom) = if rim_attached {

@@ -6,9 +6,9 @@
 use std::rc::Rc;
 use std::time::Duration;
 
-use opencode_i18n::t;
-use opencode_kit::servers::ServerKey;
-use opencode_kit::wire_error::{WireError, WireKind};
+use arcnave_i18n::t;
+use arcnave_kit::servers::ServerKey;
+use arcnave_kit::wire_error::{WireError, WireKind};
 use rune::machine::Attempt;
 use rune::{Tracked, Tx};
 
@@ -78,7 +78,7 @@ pub(super) fn recover_location(s: &mut App, location: &sync::Location) {
     if let Source::Live { server, .. } = Tracked::untracked(&s.source) {
         server.invalidate_inflight_gets();
         if let Some(d) = dir {
-            opencode_kit::servers::fs::invalidate_dir(&server.base, d, "");
+            arcnave_kit::servers::fs::invalidate_dir(&server.base, d, "");
         }
     }
     if s.live() {
@@ -359,7 +359,7 @@ fn dispatch(s: &mut App, server: &ServerKey, session: &str, event: card::Event, 
                 if mounted && same_peer_key(&subject.server, s.checkout.active_untracked()) {
                     let key = match source {
                         card::Source::Worktree
-                            if subject.project.as_deref().is_some_and(opencode_kit::model::project_git) =>
+                            if subject.project.as_deref().is_some_and(arcnave_kit::model::project_git) =>
                         {
                             WORKTREE
                         }

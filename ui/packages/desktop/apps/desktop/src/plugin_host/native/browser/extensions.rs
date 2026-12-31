@@ -15,7 +15,7 @@ use browser_extensions::manager::{ExtensionManager, StagedInstall};
 use browser_extensions::review::{InstallEffect, InstallEvent};
 use browser_extensions::sources::{list_browser_extensions, list_chromium_sources};
 use browser_extensions::{ExtensionSource, InstallFailure, ProfileExtension, StoredExtension};
-use opencode_plugin_runtime::js::{
+use arcnave_plugin_runtime::js::{
     Completer, Data, DirectArgs, HostCtx, JsError, JsResult, Key, Val, arg_bool, arg_opt_bool,
     arg_opt_str, arg_str, arg_val, async_method, decode_data, json_into_data, json_to_val, map,
     method, record, val_to_data,

@@ -1,5 +1,5 @@
 // Build-time `.psbc` precompilation of static host JS helper chunks in
-// `apps/desktop/src/plugin_host/` and `crates/opencode-plugin-runtime/src/`, included by
+// `apps/desktop/src/plugin_host/` and `crates/arcnave-plugin-runtime/src/`, included by
 // `apps/desktop/build.rs`.
 
 enum HostChunkSource {
@@ -15,7 +15,7 @@ struct HostChunkSpec {
 }
 
 /// Static host JS helper chunks shared by both native and `wasm32` builds inside
-/// `apps/desktop/src/plugin_host/` and `crates/opencode-plugin-runtime/src/`.
+/// `apps/desktop/src/plugin_host/` and `crates/arcnave-plugin-runtime/src/`.
 const SHARED_HOST_CHUNKS: &[HostChunkSpec] = &[
     HostChunkSpec {
         rel_path: "src/plugin_host/runtime/vm.rs",
@@ -83,34 +83,34 @@ const SHARED_HOST_CHUNKS: &[HostChunkSpec] = &[
         name: "=Audio.StartCaptureAsync",
         out_file: "audio_start_capture.psbc",
     },
-    // Static host JS helper chunks shared across targets inside `crates/opencode-plugin-runtime/src/`.
+    // Static host JS helper chunks shared across targets inside `crates/arcnave-plugin-runtime/src/`.
     // (`askpass.rs` is native-only and listed in `NATIVE_HOST_CHUNKS` below.)
     HostChunkSpec {
-        rel_path: "../../crates/opencode-plugin-runtime/src/js.rs",
+        rel_path: "../../crates/arcnave-plugin-runtime/src/js.rs",
         source: HostChunkSource::Const("ASYNC_TRACK_JS"),
         name: "=opencode.async_track",
         out_file: "async_track.psbc",
     },
     HostChunkSpec {
-        rel_path: "../../crates/opencode-plugin-runtime/src/js_resource.rs",
+        rel_path: "../../crates/arcnave-plugin-runtime/src/js_resource.rs",
         source: HostChunkSource::Const("LAZY_RESOURCE_TEXT_JS"),
         name: "=opencode.resource_text",
         out_file: "resource_text.psbc",
     },
     HostChunkSpec {
-        rel_path: "../../crates/opencode-plugin-runtime/src/contracts.rs",
+        rel_path: "../../crates/arcnave-plugin-runtime/src/contracts.rs",
         source: HostChunkSource::Const("ARRAY_SET_JS"),
         name: "=@opencode/contracts",
         out_file: "contracts.psbc",
     },
     HostChunkSpec {
-        rel_path: "../../crates/opencode-plugin-runtime/src/contribs.rs",
+        rel_path: "../../crates/arcnave-plugin-runtime/src/contribs.rs",
         source: HostChunkSource::Const("PLUGIN_MODULE"),
         name: "=@opencode/plugin",
         out_file: "plugin_module.psbc",
     },
     HostChunkSpec {
-        rel_path: "../../crates/opencode-plugin-runtime/src/i18n.rs",
+        rel_path: "../../crates/arcnave-plugin-runtime/src/i18n.rs",
         source: HostChunkSource::Const("REMEMBERED"),
         name: "=I18n",
         out_file: "i18n.psbc",
@@ -152,7 +152,7 @@ const NATIVE_HOST_CHUNKS: &[HostChunkSpec] = &[
         out_file: "embeds_message.psbc",
     },
     HostChunkSpec {
-        rel_path: "../../crates/opencode-plugin-runtime/src/askpass.rs",
+        rel_path: "../../crates/arcnave-plugin-runtime/src/askpass.rs",
         source: HostChunkSource::Const("LISTENER"),
         name: "=@opencode/askpass",
         out_file: "askpass.psbc",
@@ -184,7 +184,7 @@ fn write_if_changed(path: &std::path::Path, bytes: &[u8]) {
 }
 
 /// Precompiles static host JS chunks in `apps/desktop/src/plugin_host/` and
-/// `crates/opencode-plugin-runtime/src/` to `.psbc` bytecode, reusing content-hashed entries in
+/// `crates/arcnave-plugin-runtime/src/` to `.psbc` bytecode, reusing content-hashed entries in
 /// `OUT_DIR/psbc-cache/` so embedded builds decode them via `CompiledModule::from_bytes` without
 /// compiling JavaScript at runtime. On `wasm32`, only `SHARED_HOST_CHUNKS` are emitted and source
 /// text is stripped (`to_bytes_stripped`); on native, `NATIVE_HOST_CHUNKS` are included and full

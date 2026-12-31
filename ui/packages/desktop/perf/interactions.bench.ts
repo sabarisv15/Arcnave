@@ -4,7 +4,7 @@
 // `memory.app.host`, `cpu.wakes`). For headless `--features frame-profile` stage breakdowns, run
 // `perf/interactions-headless.bench.ts`.
 //
-//   strobe bench perf/interactions.bench.ts --base exe:<old>/opencode-desktop.exe --head exe:<new>/opencode-desktop.exe
+//   strobe bench perf/interactions.bench.ts --base exe:<old>/arcnave-desktop.exe --head exe:<new>/arcnave-desktop.exe
 //   strobe bench perf/interactions.bench.ts --head exe:<exe> --check --filter scroll-busy
 import { bench, native } from "@hona/strobe"
 

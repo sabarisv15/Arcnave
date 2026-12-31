@@ -9,7 +9,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
 #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]
-use opencode_kit::model::Attachment;
+use arcnave_kit::model::Attachment;
 use rustc_hash::FxHashMap;
 
 use crate::images::cache::{self, RefSlot, shrink_store_tables};

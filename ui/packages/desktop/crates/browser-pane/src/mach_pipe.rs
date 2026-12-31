@@ -25,7 +25,7 @@ const MACH_PORT_RIGHT_RECEIVE: u32 = 1;
 const MACH_RCV_MSG: i32 = 0x0000_0002;
 const MACH_RCV_TIMEOUT: i32 = 0x0000_0100;
 const TASK_BOOTSTRAP_PORT: i32 = 4;
-/// Mach message ID (`'CEF3'`) matching `opencode-browser-engine`'s `mach_tx::FRAME_MSG_ID`.
+/// Mach message ID (`'CEF3'`) matching `arcnave-browser-engine`'s `mach_tx::FRAME_MSG_ID`.
 const FRAME_MSG_ID: i32 = 0x4345_4633;
 
 // Mach IPC C FFI bindings.

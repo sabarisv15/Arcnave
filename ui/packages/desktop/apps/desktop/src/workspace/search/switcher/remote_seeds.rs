@@ -8,11 +8,11 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::sync::{Arc, OnceLock};
 
-use opencode_feature_switcher::{SharedRemoteSeed, insert_top_k, is_automation};
-use opencode_kernel::Slot;
-use opencode_kit::client::Server;
-use opencode_kit::model::{Project, SessionInfo, SharedStr};
-use opencode_kit::servers::ServerKey;
+use arcnave_feature_switcher::{SharedRemoteSeed, insert_top_k, is_automation};
+use arcnave_kernel::Slot;
+use arcnave_kit::client::Server;
+use arcnave_kit::model::{Project, SessionInfo, SharedStr};
+use arcnave_kit::servers::ServerKey;
 use rustc_hash::FxHashMap;
 
 use crate::App;
@@ -147,13 +147,13 @@ fn projects_for_sessions(projects: &[Project], sessions: &[SessionInfo]) -> Arc<
     for (idx, p) in projects.iter().enumerate() {
         // Preserve `Iterator::find`'s first-match semantics on duplicate directories.
         by_dir
-            .entry(opencode_kit::path::trim(p.directory.trim()))
+            .entry(arcnave_kit::path::trim(p.directory.trim()))
             .or_insert(idx);
     }
     let mut by_id: Option<HashMap<&str, usize>> = None;
     let mut keep: Vec<usize> = Vec::with_capacity(sessions.len());
     for s in sessions {
-        let dir = opencode_kit::path::trim(s.directory.trim());
+        let dir = arcnave_kit::path::trim(s.directory.trim());
         let matched = by_dir.get(dir).copied().or_else(|| {
             if s.project == "global" {
                 return None;

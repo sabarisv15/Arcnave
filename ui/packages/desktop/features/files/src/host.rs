@@ -1,18 +1,18 @@
 //! Object-safe host boundary and job/menu types for the Files panel feature.
 
-use opencode_code_view::KeyMatch;
-use opencode_kit::client::Server;
-use opencode_kit::wire_error::WireError;
-use opencode_ui::keymap::{Bind, is_bare_escape};
-use opencode_ui::popup::Menu;
+use arcnave_code_view::KeyMatch;
+use arcnave_kit::client::Server;
+use arcnave_kit::wire_error::WireError;
+use arcnave_ui::keymap::{Bind, is_bare_escape};
+use arcnave_ui::popup::Menu;
 use rune::{DragItem, El, KeyEvent, PopupAnchor, Tx};
 use rune_kit::diff::FileStatus;
 use serde_json::Value;
-use opencode_ui::palette::Pal;
+use arcnave_ui::palette::Pal;
 
 use crate::FilesPane;
 
-/// Keybind matcher for in-file Find and Copy selection shortcuts via `opencode_ui::keymap::Bind`.
+/// Keybind matcher for in-file Find and Copy selection shortcuts via `arcnave_ui::keymap::Bind`.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct FilesKeyMatch;
 
@@ -123,9 +123,9 @@ pub enum FilesReply {
 /// live watching, previews, and media stages.
 ///
 /// Every state transition, watcher, loader, link resolver, key handler, and poll entrypoint in
-/// `opencode-feature-files` operates on `&dyn FilesHost` / `&mut dyn FilesHost`. Generic
+/// `arcnave-feature-files` operates on `&dyn FilesHost` / `&mut dyn FilesHost`. Generic
 /// `H: FilesHost + 'static` bounds appear only at `rune::El` view/callback boundaries.
-pub trait FilesHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback {
+pub trait FilesHost: arcnave_kernel::AppEnv + arcnave_kernel::AppFeedback {
     /// Files pane state (tracked read).
     fn files(&self) -> &FilesPane;
     /// Files pane state without subscribing the caller's tracked region (used by view-time
@@ -141,7 +141,7 @@ pub trait FilesHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback {
     /// Working directory of session `sid`, if loaded.
     fn session_directory(&self, sid: &str) -> Option<&str>;
     /// Active session ID only when the routed session belongs to the currently checked-out server
-    /// (outside live mode, equivalent to [`opencode_kernel::AppEnv::active_session_id`]).
+    /// (outside live mode, equivalent to [`arcnave_kernel::AppEnv::active_session_id`]).
     fn checked_out_active_session_id(&self) -> Option<&str> {
         self.active_session_id()
     }

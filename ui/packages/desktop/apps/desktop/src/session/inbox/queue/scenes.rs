@@ -1,6 +1,6 @@
 //! Named `--scene` fixtures for the queued-prompt composer dock (`queue*`).
 
-use opencode_kit::model::{
+use arcnave_kit::model::{
     CommentOrigin, Delivery, DiffSide, FileComment, InboxItem, NoteComment, PromptComment, Quote,
     parse_inbox_item,
 };
@@ -172,7 +172,7 @@ pub(super) fn seed_more_quotes(s: &mut App, session: &str) {
 }
 
 fn inbox_row(id: &str, display: &str, comments: Vec<PromptComment>, attachments: Value) -> Value {
-    let text = opencode_kit::quote::model_text(display, &comments);
+    let text = arcnave_kit::quote::model_text(display, &comments);
     let comments: Vec<Value> = comments.iter().map(PromptComment::json).collect();
     json!({
         "id": id,

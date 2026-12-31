@@ -17,9 +17,9 @@ use std::cell::Cell;
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use opencode_kit::client::SseStreamFilter;
-use opencode_kit::model::Transcript;
-use opencode_kit::servers::ServerKey;
+use arcnave_kit::client::SseStreamFilter;
+use arcnave_kit::model::Transcript;
+use arcnave_kit::servers::ServerKey;
 use rune::Tracked;
 
 use super::{At, Link, ServerPeer};
@@ -77,7 +77,7 @@ struct ParkedWantsCache {
     entry: Cell<Option<(PluginWantsStamp, u64)>>,
 }
 
-static PARKED_WANTS_CACHE: opencode_kernel::Slot<ParkedWantsCache> = opencode_kernel::Slot::new();
+static PARKED_WANTS_CACHE: arcnave_kernel::Slot<ParkedWantsCache> = arcnave_kernel::Slot::new();
 
 impl Link {
     fn peer_and_token(&self) -> Option<(Rc<ServerPeer>, u64)> {

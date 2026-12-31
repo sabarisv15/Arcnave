@@ -3,7 +3,7 @@
 use std::cell::RefCell;
 use std::collections::HashSet;
 
-use opencode_kit::model::ToolStatus;
+use arcnave_kit::model::ToolStatus;
 
 use crate::TimelineHost;
 use crate::tools::details::assistant_parts;
@@ -154,9 +154,9 @@ thread_local! {
     static TRANSIENT: RefCell<(usize, Option<TransientViewable>)> = const { RefCell::new((0, None)) };
 }
 
-fn is_viewable_execute(part: &opencode_kit::model::Part) -> Option<&str> {
+fn is_viewable_execute(part: &arcnave_kit::model::Part) -> Option<&str> {
     match part {
-        opencode_kit::model::Part::Tool(t)
+        arcnave_kit::model::Part::Tool(t)
             if t.name == "execute" && t.status != ToolStatus::Pending && t.payload.summary().input.has_code =>
         {
             Some(&t.id)
@@ -222,12 +222,12 @@ fn ensure_viewable_rest_hook() {
 }
 
 #[inline(never)]
-fn has_viewable_execute(t: &opencode_kit::model::Transcript, id: &str) -> bool {
+fn has_viewable_execute(t: &arcnave_kit::model::Transcript, id: &str) -> bool {
     assistant_parts(t).any(|p| is_viewable_execute(p) == Some(id))
 }
 
 #[inline(never)]
-fn collect_viewable_execute(t: &opencode_kit::model::Transcript) -> HashSet<Box<str>> {
+fn collect_viewable_execute(t: &arcnave_kit::model::Transcript) -> HashSet<Box<str>> {
     assistant_parts(t).filter_map(is_viewable_execute).map(Box::<str>::from).collect()
 }
 

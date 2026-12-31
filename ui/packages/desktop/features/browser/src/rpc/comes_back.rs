@@ -6,9 +6,9 @@ mod candidates;
 
 use std::collections::BTreeMap;
 
-use opencode_kit::browser_rpc::{AttachEffect, AttachEvent, AttachMachine, AttachState, BlockReason};
-use opencode_kit::model::BrowserGrant;
-use opencode_kit::servers::ServerKey;
+use arcnave_kit::browser_rpc::{AttachEffect, AttachEvent, AttachMachine, AttachState, BlockReason};
+use arcnave_kit::model::BrowserGrant;
+use arcnave_kit::servers::ServerKey;
 use rune::time::Instant;
 use rustc_hash::FxHashSet;
 
@@ -382,7 +382,7 @@ pub fn on_location_shutdown(app: &mut dyn BrowserRpcHost, server_key: &ServerKey
     if directory.is_empty() {
         return;
     }
-    let dir_key = opencode_servers::home::same_directory_key(directory);
+    let dir_key = arcnave_servers::home::same_directory_key(directory);
     let routed = app.routed_session().filter(|(server, _)| *server == server_key).map(|(_, id)| id);
     let active_on_server = app.active_server() == server_key;
     let drop_keys: Vec<Key> = app.rpc_untracked()
@@ -396,7 +396,7 @@ pub fn on_location_shutdown(app: &mut dyn BrowserRpcHost, server_key: &ServerKey
                     || super::reconcile::parked_session_busy(app, server_key, sid)
             };
             k == server_key
-                && opencode_servers::home::same_directory_key(&att.location.directory) == dir_key
+                && arcnave_servers::home::same_directory_key(&att.location.directory) == dir_key
                 && routed != Some(sid.as_str())
                 && !busy
                 && !has_active_work(att)

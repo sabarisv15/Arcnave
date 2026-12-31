@@ -3,12 +3,12 @@
 
 #![forbid(unsafe_code)]
 
-use opencode_kit::async_task::BoxFuture;
-use opencode_kit::client::Server;
-use opencode_plugin_runtime::bindings::{Bytes, TypedCompleter};
-use opencode_plugin_spec as spec;
-use opencode_search::file_rank::normalize_path;
-use opencode_search::query::{encode_fs_path, percent_encode as encode_component};
+use arcnave_kit::async_task::BoxFuture;
+use arcnave_kit::client::Server;
+use arcnave_plugin_runtime::bindings::{Bytes, TypedCompleter};
+use arcnave_plugin_spec as spec;
+use arcnave_search::file_rank::normalize_path;
+use arcnave_search::query::{encode_fs_path, percent_encode as encode_component};
 use rune_psychoscript::Data;
 
 use super::raw_workspace_dir_host;
@@ -63,7 +63,7 @@ pub(in super::super) fn try_read_file(path: &str, done: TypedCompleter<spec::Rea
         encode_fs_path(&rel),
         encode_component(&dir),
     );
-    opencode_plugin_runtime::tasks::run_async(async move {
+    arcnave_plugin_runtime::tasks::run_async(async move {
         let res = match srv.get_bytes_with_limit(&url, MAX_REMOTE_READ_BYTES).await {
             Ok(bytes) => match String::from_utf8(bytes) {
                 Ok(text) => spec::ReadResult { text: Some(text), error: None },
@@ -87,7 +87,7 @@ pub(in super::super) fn try_read_bytes(path: &str, done: TypedCompleter<Option<B
         encode_fs_path(&rel),
         encode_component(&dir),
     );
-    opencode_plugin_runtime::tasks::run_async(async move {
+    arcnave_plugin_runtime::tasks::run_async(async move {
         let raw = done.into_raw();
         if !raw.is_live() {
             return;
@@ -110,7 +110,7 @@ pub(in super::super) fn try_list_dir(rel: &str, done: TypedCompleter<Vec<spec::D
         done.resolve(Vec::new());
         return Ok(());
     };
-    opencode_plugin_runtime::tasks::run_async(async move {
+    arcnave_plugin_runtime::tasks::run_async(async move {
         let out = fetch_dir_entries(&srv, &dir, &rel, Some(1024)).await.unwrap_or_default();
         done.resolve(out);
     });
@@ -131,7 +131,7 @@ pub(in super::super) fn try_stat(path: &str, done: TypedCompleter<spec::StatResu
         Some((p, n)) => (p.to_owned(), n.to_owned()),
         None => (String::new(), rel.clone()),
     };
-    opencode_plugin_runtime::tasks::run_async(async move {
+    arcnave_plugin_runtime::tasks::run_async(async move {
         let stat = fetch_dir_entries(&srv, &dir, &parent, None)
             .await
             .and_then(|list| list.into_iter().find(|e| e.name == name || e.path == rel))
@@ -160,7 +160,7 @@ fn fetch_dir_entries<'a>(
     limit: Option<usize>,
 ) -> BoxFuture<'a, Option<Vec<spec::DirEntry>>> {
     Box::pin(async move {
-        let entries = opencode_kit::servers::fs::list_entries(srv, dir, rel).await.ok()??;
+        let entries = arcnave_kit::servers::fs::list_entries(srv, dir, rel).await.ok()??;
         let cap = limit.map_or(entries.len(), |n| entries.len().min(n));
         let mut out = Vec::with_capacity(cap);
         for (raw_path, is_dir) in entries.into_iter().take(cap) {

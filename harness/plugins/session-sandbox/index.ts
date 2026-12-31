@@ -1,14 +1,14 @@
 /**
- * OpenCode V2 Official Server Plugin: Per-Session Sandbox Isolation
+ * ArcNave Arc Harness Server Plugin: Per-Session Sandbox Isolation
  *
- * Official OpenCode V2 Plugin APIs used:
+ * Runtime Plugin APIs used:
  *   - Plugin.define (https://opencode.ai/docs/build/plugins/server/)
  *   - ctx.location.directory (active project directory for this plugin instance)
  *   - ctx.tool.transform (removes cross-session opencode_session_* tools in v2.6+)
  *   - ctx.tool.hook("execute.before")
  *   - ctx.event.subscribe({ types: ["session.deleted"] })
  *
- * What this plugin guarantees across multiple chats in one OpenCode instance
+ * What this plugin guarantees across multiple chats in one ArcNave instance
  * (Web UI, Desktop App, TUI, or `opencode serve`):
  *   1. Every chat (sessionID) gets its own private writable workspace:
  *        <SESSION_ROOT>/<sessionID>/work
@@ -353,9 +353,9 @@ function getShellResultText(result: Record<string, unknown>): string {
 }
 
 const SESSION_ROOT = path.resolve(
-  process.env.OPENCODE_SESSION_ROOT || "/tmp/opencode-sessions",
+  process.env.ARCNAVE_SESSION_ROOT || process.env.OPENCODE_SESSION_ROOT || "/tmp/arcnave-sessions",
 )
-const BWRAP_MODE = (process.env.OPENCODE_SESSION_BWRAP || "auto").toLowerCase()
+const BWRAP_MODE = (process.env.ARCNAVE_SESSION_BWRAP || process.env.OPENCODE_SESSION_BWRAP || "auto").toLowerCase()
 // OPENCODE_CONFIG_DIR is set by the desktop app when it ships a bundled harness.
 const CONFIG_DIR = path.resolve(
   process.env.OPENCODE_CONFIG_DIR ||

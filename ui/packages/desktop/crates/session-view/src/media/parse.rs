@@ -4,8 +4,8 @@
 use std::collections::{HashMap, HashSet};
 use std::ops::Range;
 
-use opencode_kit::machine_path::is_machine_path;
-use opencode_kit::path::{
+use arcnave_kit::machine_path::is_machine_path;
+use arcnave_kit::path::{
     INLINE_AUDIO_EXTENSIONS, INLINE_IMAGE_EXTENSIONS, INLINE_VIDEO_EXTENSIONS, basename,
     infer_home, mentions_inline_media,
 };

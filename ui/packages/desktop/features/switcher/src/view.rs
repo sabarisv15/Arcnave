@@ -2,12 +2,12 @@
 //! dialog (`dialog.css:141-234`) over `SearchList` (`ui/forms/search-list/search-list.css`), its
 //! rows `PaletteRow` with `palette-menu.css`'s title and `keybind.css`'s chips.
 
-use opencode_i18n::t;
-use opencode_ui::dialog as dlg;
-use opencode_ui::palette::{Elevate as _, Pal};
-use opencode_ui::style::{UI, UI_SMALL, touch_controls};
-use opencode_ui::virtual_key::{format_u64, with_prefixed_key, with_stack_key_parts};
-use opencode_ui::widgets::DialogSize;
+use arcnave_i18n::t;
+use arcnave_ui::dialog as dlg;
+use arcnave_ui::palette::{Elevate as _, Pal};
+use arcnave_ui::style::{UI, UI_SMALL, touch_controls};
+use arcnave_ui::virtual_key::{format_u64, with_prefixed_key, with_stack_key_parts};
+use arcnave_ui::widgets::DialogSize;
 use rune::{Cx, Direction, El, RetainedRegion, Span, Spring, TextStyle, Transition, Tx, col, el, row, text};
 use rune_theme_opencode::icons as ic;
 
@@ -21,7 +21,7 @@ mod tabs;
 use memo::memo_row;
 use snippet::{SNIPPET_H, SnippetQuery, snippet};
 
-pub use opencode_ui::dialog::highlight_match as highlighted;
+pub use arcnave_ui::dialog::highlight_match as highlighted;
 pub use parts::relative_time;
 pub use snippet::{snippet_line, snippet_line_parts};
 
@@ -99,7 +99,7 @@ pub(crate) fn trigger<H: 'static>(cx: &Cx<H>, keys: &[&str], fallback: [f32; 2])
 
 pub(crate) fn search_layer(key: &'static str, p: &Pal, win: [f32; 2], anchor: Option<[f32; 2]>, build: impl FnOnce(f32, f32) -> El) -> [El; 2] {
     let size = DialogSize::Large;
-    let desktop = !touch_controls() && win[0] >= 640.0 && win[1] >= 480.0 && opencode_ui::style::keyboard_inset() == 0.0;
+    let desktop = !touch_controls() && win[0] >= 640.0 && win[1] >= 480.0 && arcnave_ui::style::keyboard_inset() == 0.0;
     let w = size.width(win[0]).min(if desktop && anchor.is_some() { 480.0 } else if desktop { 564.0 } else { f32::INFINITY });
     let h = size.height(win[1]).min(if desktop { 336.0 } else { f32::INFINITY });
     let [scrim, card] = dlg::compact_modal_layer(key, p, size, win, build(w, h));
@@ -159,8 +159,8 @@ impl<H: SwitcherPalette> SwitcherDialogOps for H {
     }
 
     fn scroll(&self, p: &Pal, viewport: El, content: El) -> El {
-        opencode_ui::scroller::scroller("switcher-scroll")
-            .bar(opencode_ui::scroller::Bar::MenuScroll)
+        arcnave_ui::scroller::scroller("switcher-scroll")
+            .bar(arcnave_ui::scroller::Bar::MenuScroll)
             .build::<H>(p, viewport, content)
     }
 

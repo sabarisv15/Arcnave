@@ -210,7 +210,7 @@ def run_rules() -> None:
             "deploy/ui-tree.sha256",
             "harness/config/opencode.jsonc", "harness/config/AGENTS.md",
             "harness/plugins/session-sandbox/index.ts", "harness/plugins/session-sandbox/arcsand.ts",
-            "harness/sandbox/install.sh", "harness/sandbox/install-opencode.sh", "harness/sandbox/opencode-cli.sha256",
+            "harness/sandbox/install.sh", "harness/sandbox/install-runtime.sh", "harness/sandbox/runtime-cli.sha256",
             "harness/sandbox/run-server.sh", "harness/sandbox/Dockerfile",
             "harness/windows/start-ui.ps1", "harness/windows/wsl-bootstrap.sh", "harness/windows/install-windows.ps1",
             "harness/tests/arcsand-backend/run.sh", "harness/tests/arcsand-backend/unit.ts",
@@ -273,7 +273,7 @@ def run_rules() -> None:
         for rel in lf:
             if exists(rel) and b"\r" in read_bytes(rel):
                 problems.append(f"{rel}: contains CR characters (must be LF only)")
-        for rel in ("deploy/macos/build-dmg.sh", "deploy/macos/Install-ArcSand.command", "harness/sandbox/install-opencode.sh"):
+        for rel in ("deploy/macos/build-dmg.sh", "deploy/macos/Install-ArcSand.command", "harness/sandbox/install-runtime.sh"):
             if exists(rel) and not (ROOT / rel).stat().st_mode & 0o100:
                 problems.append(f"{rel}: must be executable")
         return problems
@@ -445,9 +445,9 @@ def run_rules() -> None:
     @rule("Runtime CLI digests are pinned, consistent and match upstream-version.txt")
     def _():
         problems = []
-        a, b = read_bytes(W + "cli-sha256.txt"), read_bytes("harness/sandbox/opencode-cli.sha256")
+        a, b = read_bytes(W + "cli-sha256.txt"), read_bytes("harness/sandbox/runtime-cli.sha256")
         if a != b:
-            problems.append("deploy/windows/cli-sha256.txt and harness/sandbox/opencode-cli.sha256 differ (run scripts/update-cli-pins.sh)")
+            problems.append("deploy/windows/cli-sha256.txt and harness/sandbox/runtime-cli.sha256 differ (run scripts/update-cli-pins.sh)")
         version = read(W + "upstream-version.txt").strip()
         if not re.fullmatch(r"v\d+\.\d+\.\d+", version):
             problems.append(f"upstream-version.txt: `{version}` is not vX.Y.Z")
@@ -476,12 +476,12 @@ def run_rules() -> None:
                 if "opencode.ai/v2/install" in line or re.search(r"opencode\.ai/install\b", line):
                     problems.append(f"{rel}:{n}: unpinned OpenCode install script")
         for rel in ("harness/sandbox/install.sh", "harness/sandbox/Dockerfile", "harness/windows/wsl-bootstrap.sh"):
-            if "install-opencode.sh" not in read(rel):
-                problems.append(f"{rel}: must install the runtime through sandbox/install-opencode.sh")
-        installer = read("harness/sandbox/install-opencode.sh")
-        for needle in ("opencode-cli.sha256", "SHA-256 mismatch", "--proto", "https://github.com/anomalyco/opencode/releases/download"):
+            if "install-runtime.sh" not in read(rel):
+                problems.append(f"{rel}: must install the runtime through sandbox/install-runtime.sh")
+        installer = read("harness/sandbox/install-runtime.sh")
+        for needle in ("runtime-cli.sha256", "SHA-256 mismatch", "--proto", "https://github.com/anomalyco/opencode/releases/download"):
             if needle not in installer:
-                problems.append(f"install-opencode.sh: missing `{needle}`")
+                problems.append(f"install-runtime.sh: missing `{needle}`")
         for n, line in code_lines("harness/windows/wsl-bootstrap.sh"):
             if re.search(r"service[ _]set\b", line) and re.search(r"\|\|\s*(true|:)\s*($|[;#)])", line):
                 problems.append(f"harness/windows/wsl-bootstrap.sh:{n}: `opencode service set` failure is swallowed")
@@ -552,7 +552,7 @@ def run_rules() -> None:
             problems.append("prepare-opencode.yml: `rm -rf ui/packages/desktop` must run before `git checkout-index`")
         if re.search(r"checkout-index\s+-a\b[^\n]*--\s+\S", prep):
             problems.append("prepare-opencode.yml: `git checkout-index -a -- <path>` is rejected by git")
-        for needle in ("ARCNAVE_VERIFY_CARGO=required", "scripts/update-cli-pins.sh", "harness/sandbox/opencode-cli.sha256"):
+        for needle in ("ARCNAVE_VERIFY_CARGO=required", "scripts/update-cli-pins.sh", "harness/sandbox/runtime-cli.sha256"):
             if needle not in prep:
                 problems.append(f"prepare-opencode.yml: missing `{needle}`")
         if prep.find("scripts/update-cli-pins.sh") > prep.find("scripts/" + P["verify_script"]):
@@ -594,11 +594,11 @@ def run_rules() -> None:
         problems = []
         desktop = ROOT / "ui/packages/desktop"
         lock = (desktop / "Cargo.lock").read_text(encoding="utf-8")
-        for name in ("opencode-feature-egg", "opencode-feature-dictation", "hex-client"):
+        for name in ("opencode-feature-egg", "opencode-feature-dictation", "arcnave-feature-egg", "arcnave-feature-dictation", "arcnave-feature-tips", "arcnave-feature-updater", "hex-client"):
             if re.search(rf'(?m)^name = "{re.escape(name)}"$', lock):
                 problems.append(f"Cargo.lock still contains the removed package {name}")
         dead_names = {"dictation.rs", "egg.rs", "free_limit.rs", "go_limit.rs", "go_limit", "free_limit"}
-        dead_mod = re.compile(r"\b(?:mod|crate::|super::|self::)\s*(dictation|egg|go_limit|free_limit)\b|\bopencode_feature_(egg|dictation)\b|\bhex_client\b")
+        dead_mod = re.compile(r"\b(?:mod|crate::|super::|self::)\s*(dictation|egg|go_limit|free_limit)\b|\b(?:opencode|arcnave)_feature_(egg|dictation|tips|updater)\b|\bhex_client\b")
         sources = 0
         for top in ("apps", "crates", "features", "plugins"):
             for path in (desktop / top).rglob("*"):

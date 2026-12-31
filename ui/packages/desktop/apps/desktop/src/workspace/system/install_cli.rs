@@ -4,7 +4,7 @@
 
 #[cfg(not(target_os = "macos"))]
 mod stub {
-    use opencode_kernel::Slot;
+    use arcnave_kernel::Slot;
 
     use crate::App;
 
@@ -33,8 +33,8 @@ mod macos {
     use std::process::{Command, Stdio};
     use std::sync::mpsc::{self, TryRecvError};
 
-    use opencode_i18n::t;
-    use opencode_kernel::Slot;
+    use arcnave_i18n::t;
+    use arcnave_kernel::Slot;
 
     use crate::App;
     use crate::status_toast;

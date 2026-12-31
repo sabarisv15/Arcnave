@@ -6,7 +6,7 @@
 /// directly and placement/multi-window hooks stay no-ops on `wasm32`.
 #[cfg(target_arch = "wasm32")]
 pub fn quit_saved(_id: &str) {
-    super::host::storage_flush(opencode_storage::FlushReason::Quit, true);
+    super::host::storage_flush(arcnave_storage::FlushReason::Quit, true);
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -106,11 +106,11 @@ mod native {
         });
         if effect == QuitEffect::Flush {
             let reason = if host::is_update_restart_quit() {
-                opencode_storage::FlushReason::UpdateRestart
+                arcnave_storage::FlushReason::UpdateRestart
             } else {
-                opencode_storage::FlushReason::Quit
+                arcnave_storage::FlushReason::Quit
             };
-            let wait = reason != opencode_storage::FlushReason::UpdateRestart || rune::session_ending();
+            let wait = reason != arcnave_storage::FlushReason::UpdateRestart || rune::session_ending();
             host::storage_flush(reason, wait);
         }
     }

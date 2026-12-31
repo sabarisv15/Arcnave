@@ -4,10 +4,10 @@
 
 use std::collections::{BTreeSet, HashSet};
 
-use opencode_kit::client::Server;
+use arcnave_kit::client::Server;
 
-use opencode_search::file_rank::{normalize_path, parse_path_and_line, rank_file_query_with};
-use opencode_search::query::{HighlightEvent, upsert_latest};
+use arcnave_search::file_rank::{normalize_path, parse_path_and_line, rank_file_query_with};
+use arcnave_search::query::{HighlightEvent, upsert_latest};
 use rune::Tx;
 
 use crate::entries::{Listed, MATCHES, active, asks_sessions, cached_matches_for, files_session, searching};
@@ -16,7 +16,7 @@ use crate::{Reply, Restore, Switcher, SwitcherHost, restore_replied_on, search, 
 
 /// Searches workspace files via `/api/fs/find`, at most `limit` of them.
 pub async fn fetch_live_find(server: &Server, directory: &str, query: &str, limit: usize) -> Vec<String> {
-    let Ok(raw) = opencode_kit::servers::fs::find_paths(server, directory, query, true, Some(limit)).await else {
+    let Ok(raw) = arcnave_kit::servers::fs::find_paths(server, directory, query, true, Some(limit)).await else {
         return Vec::new();
     };
     let mut seen = BTreeSet::new();

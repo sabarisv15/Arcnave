@@ -1,11 +1,11 @@
 //! Editing a queued prompt in the composer, as Desktop's queue does (`queue.ts:70-121, 430-479`,
 //! `composer/model.ts:540-560`, `editor/interaction.ts:535-540`, `editor/editor.tsx:358-362`).
 
-use opencode_kit::client::rewrite::{edited_admission, is_composer_file, queued_comments, queued_text};
-use opencode_kit::client::{PathAttachment, Prompt, message_id};
-use opencode_kit::model::{self, Attachment, Delivery, PromptComment};
-use opencode_runtime::ContextFile;
-use opencode_ui::prompt_history::Entry;
+use arcnave_kit::client::rewrite::{edited_admission, is_composer_file, queued_comments, queued_text};
+use arcnave_kit::client::{PathAttachment, Prompt, message_id};
+use arcnave_kit::model::{self, Attachment, Delivery, PromptComment};
+use arcnave_runtime::ContextFile;
+use arcnave_ui::prompt_history::Entry;
 use rune::{Key, KeyEvent, Tx};
 
 use super::QueueHost;
@@ -88,8 +88,8 @@ fn merged_entry(mut draft: Entry, prompt: Entry) -> Entry {
 
 fn mention_range(text: &str, m: &serde_json::Value) -> Option<std::ops::Range<usize>> {
     let (start, end) = (m["start"].as_u64()?, m["end"].as_u64()?);
-    let a = opencode_kit::mention::utf16_to_byte(text, start as usize)?;
-    let b = opencode_kit::mention::utf16_to_byte(text, end as usize)?;
+    let a = arcnave_kit::mention::utf16_to_byte(text, start as usize)?;
+    let b = arcnave_kit::mention::utf16_to_byte(text, end as usize)?;
     (a < b && m["text"].as_str().is_none_or(|t| text.get(a..b) == Some(t))).then_some(a..b)
 }
 
@@ -117,7 +117,7 @@ fn file_uri_path(uri: &str) -> Option<String> {
     }
     let decoded = String::from_utf8(out).ok()?;
     let is_drive = |s: &str| s.len() >= 2 && s.as_bytes()[0].is_ascii_alphabetic() && s.as_bytes()[1] == b':';
-    // `opencode_kit::path::encode_path` prepends `/` before a Windows drive (`file:///C:/...`)
+    // `arcnave_kit::path::encode_path` prepends `/` before a Windows drive (`file:///C:/...`)
     // and strips the leading `//` from UNC paths (`file://server/share/...`).
     if let Some(rest) = decoded.strip_prefix('/') {
         return Some(if is_drive(rest) { rest.to_owned() } else { decoded });
@@ -162,7 +162,7 @@ pub(super) fn queued_draft(item: &model::InboxItem, include_mentions: bool) -> D
                 let att_key = match by_key.get(&dedupe_key) {
                     Some(existing) => existing.clone(),
                     None => {
-                        let k = opencode_kit::prompt::inline_attachment_key(&att);
+                        let k = arcnave_kit::prompt::inline_attachment_key(&att);
                         by_key.insert(dedupe_key, k.clone());
                         files.push(att);
                         k
@@ -192,13 +192,13 @@ pub(super) fn queued_draft(item: &model::InboxItem, include_mentions: bool) -> D
                     }
                 }
             }
-            let paths = opencode_kit::mention::path_attachments(&payload["metadata"]).unwrap_or_default();
+            let paths = arcnave_kit::mention::path_attachments(&payload["metadata"]).unwrap_or_default();
             for path_att in &paths {
-                let att_key = opencode_kit::prompt::path_attachment_key(&path_att.path);
+                let att_key = arcnave_kit::prompt::path_attachment_key(&path_att.path);
                 for m in &path_att.mentions {
                     if let (Some(a), Some(b)) = (
-                        opencode_kit::mention::utf16_to_byte(&text, m.start),
-                        opencode_kit::mention::utf16_to_byte(&text, m.end),
+                        arcnave_kit::mention::utf16_to_byte(&text, m.start),
+                        arcnave_kit::mention::utf16_to_byte(&text, m.end),
                     ) && a < b
                         && text.get(a..b) == Some(m.text.as_str())
                     {
@@ -214,7 +214,7 @@ pub(super) fn queued_draft(item: &model::InboxItem, include_mentions: bool) -> D
         None => {
             let files = model::user_files(id);
             let files = if files.is_empty() { item.files.clone() } else { files.to_vec() };
-            let paths = opencode_kit::mention::user_path_attachments(id).to_vec();
+            let paths = arcnave_kit::mention::user_path_attachments(id).to_vec();
             let quotes = model::user_comments(id).to_vec();
             Draft { caret: item.text.len(), entry: Entry { text: item.text.clone(), pills: Vec::new() }, files, paths, quotes, ..Default::default() }
         }
@@ -260,8 +260,8 @@ pub(super) fn edit_queued_impl(host: &mut dyn QueueHost, session: &str, id: &str
     }
     if host.has_pending_draft_blobs(session) {
         host.toast_say(
-            opencode_i18n::t!("rune.send.loadingAttachments.title").into(),
-            opencode_i18n::t!("rune.send.loadingAttachments.description").into(),
+            arcnave_i18n::t!("rune.send.loadingAttachments.title").into(),
+            arcnave_i18n::t!("rune.send.loadingAttachments.description").into(),
         );
         return false;
     }
@@ -313,16 +313,16 @@ pub(super) fn confirm_edit_impl(host: &mut dyn QueueHost, alternate: bool) -> Co
     for r in &mut refs {
         r.mentions = wire
             .attachment_mentions
-            .get(&opencode_kit::prompt::path_attachment_key(&r.path))
+            .get(&arcnave_kit::prompt::path_attachment_key(&r.path))
             .cloned()
             .unwrap_or_default();
     }
-    let inline = opencode_kit::prompt::attachment_inputs_with_mentions(host.composer_files(), &wire.attachment_mentions);
+    let inline = arcnave_kit::prompt::attachment_inputs_with_mentions(host.composer_files(), &wire.attachment_mentions);
     let draft = super::core_ops::composer_draft(host);
     let was_empty = draft.is_empty();
-    let body = opencode_kit::prompt::path_lines(&wire.text, &refs);
+    let body = arcnave_kit::prompt::path_lines(&wire.text, &refs);
     let prompt = Prompt {
-        text: opencode_kit::quote::model_text(&body, &draft.quotes),
+        text: arcnave_kit::quote::model_text(&body, &draft.quotes),
         files: wire.files.into_iter().chain(inline).collect(),
         agents: wire.agents,
         skills: wire.skills,
@@ -482,7 +482,7 @@ fn put_draft(host: &mut dyn QueueHost, draft: Draft, focus: bool) {
     host.set_composer_attachments(draft.files, draft.paths);
     host.set_composer_context(draft.context);
     host.set_composer_quotes(draft.quotes);
-    if focus && !opencode_ui::style::touch_controls() {
+    if focus && !arcnave_ui::style::touch_controls() {
         host.composer_mut().focused = true;
     }
 }
@@ -541,7 +541,7 @@ pub(super) fn apply_draft_effect(host: &mut dyn QueueHost, session: &str, effect
             let caret = merged.text.len();
             let composer = host.composer_mut();
             merged.put(composer, caret);
-            if !opencode_ui::style::touch_controls() {
+            if !arcnave_ui::style::touch_controls() {
                 composer.focused = true;
             }
             host.extend_composer_attachments(files, paths);

@@ -2,9 +2,9 @@
 //! WebAssembly (editor view, command rows, terminal leader card, conflict detection, key-capture
 //! dispatch, and binding updates).
 //!
-//! Compiled strictly under `target_arch = "wasm32"` because `opencode-feature-settings` has no
+//! Compiled strictly under `target_arch = "wasm32"` because `arcnave-feature-settings` has no
 //! `build.rs` check-cfg for split web builds. Native builds bypass this module completely.
-//! `opencode-desktop` installs [`ShortcutsCoreOps`] and calls [`install_for`] together before
+//! `arcnave-desktop` installs [`ShortcutsCoreOps`] and calls [`install_for`] together before
 //! Frame 0 on unsplit web builds, and inside the `settings` split loader (`load_settings_module`)
 //! on split builds; entry points fall back to empty/no-op behavior until installed.
 
@@ -14,8 +14,8 @@ use std::any::Any;
 use std::borrow::Cow;
 use std::cell::Cell;
 
-use opencode_ui::keymap::Section;
-use opencode_ui::palette::Pal;
+use arcnave_ui::keymap::Section;
+use arcnave_ui::palette::Pal;
 use rune::{Chord, El, Icon, KeyBindings, KeyEvent, TextEdit, Tx, el};
 
 use super::cache::CachedEntries;
@@ -269,7 +269,7 @@ pub(super) fn key(s: &mut dyn SettingsHost, ev: &KeyEvent, tx: &mut Tx) -> bool 
 mod core_ops {
     use std::any::Any;
 
-    use opencode_ui::palette::Pal;
+    use arcnave_ui::palette::Pal;
     use rune::{El, Icon, Tx};
 
     use super::ShortcutsCoreOps;

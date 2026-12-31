@@ -13,7 +13,7 @@
 pub(super) use imp::{on_close, setup_waker};
 
 mod imp {
-    use opencode_kernel::Slot;
+    use arcnave_kernel::Slot;
     use rune::{Tracked, Tx, WakeKey, Waker};
     use session_view::diagram::DetailsSplitBridge;
 

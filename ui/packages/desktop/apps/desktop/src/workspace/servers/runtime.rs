@@ -1,7 +1,7 @@
 //! Every server the app knows, live at once, as OpenCode Desktop keeps them
 //! (`packages/app/src/runtime/server/machine.ts`, `runtime.tsx:62-138`): the app's own server
 //! (`"sidecar"`), the servers added by address (`servers.json`) and plugins' ready servers, each
-//! listed with a controller ([`opencode_kit::servers::controllers`]) and its one shared copy of
+//! listed with a controller ([`arcnave_kit::servers::controllers`]) and its one shared copy of
 //! the session data and event stream ([`SharedServerPeer`]), shared while listed and torn down when
 //! its last member window leaves.
 //!
@@ -22,10 +22,10 @@ use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use opencode_kit::client::Server;
-use opencode_kit::servers::ServerKey;
-use opencode_servers::health::Health;
-use opencode_servers::{ServerConn, controllers};
+use arcnave_kit::client::Server;
+use arcnave_kit::servers::ServerKey;
+use arcnave_servers::health::Health;
+use arcnave_servers::{ServerConn, controllers};
 use rune::machine::Attempt;
 use rune::{Tracked, Tx};
 use rustc_hash::FxHashMap;
@@ -165,7 +165,7 @@ pub fn current() -> ServerKey { CURRENT.with_borrow(Clone::clone) }
 
 fn set_current(key: &ServerKey) {
     CURRENT.with_borrow_mut(|c| { if c != key { *c = key.clone(); } });
-    opencode_kit::project::set_project_scope(key.as_str());
+    arcnave_kit::project::set_project_scope(key.as_str());
 }
 
 /// The app's own server, as the first window's launch found it.
@@ -367,7 +367,7 @@ pub fn label(key: &ServerKey) -> String {
         if let Some(own) = own_server().filter(|s| !s.is_local()) {
             return strip_scheme(&own.base);
         }
-        return super::health::hostname(key).unwrap_or_else(|| opencode_i18n::t!("server.thisComputer").to_owned());
+        return super::health::hostname(key).unwrap_or_else(|| arcnave_i18n::t!("server.thisComputer").to_owned());
     }
     strip_scheme(key.as_str())
 }
@@ -464,7 +464,7 @@ fn apply(r: &mut Runtime, fx: rune::machine::Effects<controllers::Effect>, own: 
 
 /// A health probe answered (`health.reported`): a server that rejects its credentials stops its
 /// connection, and starts it again once a probe with the same credentials answers.
-pub fn reported(probe: &opencode_servers::health::Probe) {
+pub fn reported(probe: &arcnave_servers::health::Probe) {
     RUNTIME.with_borrow_mut(|r| {
         if !r.live { return; }
         let own = r.sidecar.clone();
@@ -482,7 +482,7 @@ pub fn reported(probe: &opencode_servers::health::Probe) {
 fn server_for(conn: &ServerConn, own: Option<&Server>) -> Server {
     let key = conn.key();
     let Some(http) = conn.http().filter(|_| !conn.builtin()) else {
-        return own.cloned().unwrap_or_else(|| Server::new(opencode_kit::client::DEFAULT_SERVER)).with_scope(key.as_str());
+        return own.cloned().unwrap_or_else(|| Server::new(arcnave_kit::client::DEFAULT_SERVER)).with_scope(key.as_str());
     };
     // Added and plugin servers have the same passive page readers as the initial server.
     let server = http.apply_auth(Server::anonymous(&http.url)).with_scope(key.as_str());
@@ -546,7 +546,7 @@ pub(crate) struct ShownStamp { pub(crate) window: (u64, u64), pub(crate) tabs: (
 /// Per-window steady-turn stamps stored in `StateSlots` (adds zero fields to `App`).
 #[derive(Default)]
 pub(crate) struct TurnStamp { enter: Cell<Option<(DesiredStamp, u64, u64, u64)>>, #[cfg(not(target_arch = "wasm32"))] pub(crate) shown: Cell<Option<ShownStamp>> }
-pub(crate) static TURN_STAMP: opencode_kernel::Slot<TurnStamp> = opencode_kernel::Slot::new();
+pub(crate) static TURN_STAMP: arcnave_kernel::Slot<TurnStamp> = arcnave_kernel::Slot::new();
 
 pub(crate) fn desired_stamp(host: &dyn ServerRuntimeHost) -> DesiredStamp {
     let settings_open = host.settings_open_untracked();
@@ -659,7 +659,7 @@ fn new_half(host: &mut dyn ServerRuntimeHost, key: &ServerKey, adopt: bool) -> (
     // A server that refused our credentials gets no connection until it takes them again.
     let (meta, server, is_listed) = with_runtime_listed(|l, own| match l.iter().find(|e| e.key == *key && !e.signed_out) {
         Some(l) => (Meta { listing: Listing::Listed(l.attempt), base: l.server.base.clone(), auth: l.server.auth_header().map(str::to_owned) }, l.server.clone().with_scope(key.as_str()), true),
-        None if key.is_sidecar() => (Meta::default(), own.cloned().unwrap_or_else(|| Server::new(opencode_kit::client::DEFAULT_SERVER)).with_scope(key.as_str()), false),
+        None if key.is_sidecar() => (Meta::default(), own.cloned().unwrap_or_else(|| Server::new(arcnave_kit::client::DEFAULT_SERVER)).with_scope(key.as_str()), false),
         None => (Meta::default(), Server::new(&format!("http://{}.invalid", key.as_str().replace([':', '/'], "-"))).with_remote_files().with_scope(key.as_str()), false),
     });
     let adopted = peer_host(key).filter(|_| adopt);
@@ -676,7 +676,7 @@ fn is_server_waiting(host: &dyn ServerRuntimeHost, key: &ServerKey) -> bool {
     host.checkout().state_untracked().boot == Boot::Ready && host.launch_is_waiting_untracked(key.as_str())
 }
 
-pub(super) static BG_SERVER_CURSOR: opencode_kernel::Slot<Cell<usize>> = opencode_kernel::Slot::new();
+pub(super) static BG_SERVER_CURSOR: arcnave_kernel::Slot<Cell<usize>> = arcnave_kernel::Slot::new();
 
 /// Before a window's first frame: it gets its half of every other listed server, with what each
 /// last listed, so the frame groups their tabs and sessions as it will once they answer. They

@@ -7,10 +7,10 @@
 use std::collections::{HashMap, HashSet};
 use std::time::Duration;
 
-use opencode_kit::model::{OptTimestamp, Pending, Project, SessionInfo};
-use opencode_kit::servers::ServerKey;
-pub(super) use opencode_runtime::machines::resync::PollAction;
-use opencode_runtime::machines::resync::{
+use arcnave_kit::model::{OptTimestamp, Pending, Project, SessionInfo};
+use arcnave_kit::servers::ServerKey;
+pub(super) use arcnave_runtime::machines::resync::PollAction;
+use arcnave_runtime::machines::resync::{
     self as machine, Effect, LockMask, Obstruction, PowerKind, ResumeProbe,
 };
 use rune::{Tracked, Tx, WakeKey};
@@ -239,8 +239,8 @@ fn settle_and_wake(s: &mut App, key: &ServerKey, tx: Option<&mut Tx>) {
 fn wake_native_streams() {
     #[cfg(not(target_arch = "wasm32"))]
     {
-        opencode_kit::client::Server::wake_reconnects();
-        opencode_kit::client::verify_streams();
+        arcnave_kit::client::Server::wake_reconnects();
+        arcnave_kit::client::verify_streams();
     }
 }
 
@@ -693,7 +693,7 @@ pub(super) fn apply_pending_kind(
         session != "global"
             || match (p.directory(), directory.filter(|d| !d.is_empty())) {
                 (Some(a), Some(b)) => {
-                    opencode_kit::path::same(opencode_kit::path::trim(a), opencode_kit::path::trim(b))
+                    arcnave_kit::path::same(arcnave_kit::path::trim(a), arcnave_kit::path::trim(b))
                 }
                 (None, None) => true,
                 _ => false,

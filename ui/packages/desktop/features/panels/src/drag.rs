@@ -7,8 +7,8 @@
 use std::cell::RefCell;
 
 use rune::{Drag, El, Phase, Tx, el, text};
-use opencode_ui::palette::{Elevate as _, Pal};
-use opencode_ui::virtual_key::with_prefixed_key;
+use arcnave_ui::palette::{Elevate as _, Pal};
+use arcnave_ui::virtual_key::with_prefixed_key;
 
 use crate::host::PanelsHost;
 use crate::state::{bottom_open, move_side_tab, resolve_side_region, select_side_tab, side_open};
@@ -232,7 +232,7 @@ pub fn choose_side_new_tab(host: &mut dyn PanelsHost, pane: SessionPane, id: &st
 pub fn side_new_tab_gesture(host: &mut dyn PanelsHost, pane: SessionPane, id: &str, shown: bool, d: &Drag, tx: &mut Tx) {
     match d.phase {
         Phase::Down => {
-            let selects = !opencode_ui::style::touch_controls();
+            let selects = !arcnave_ui::style::touch_controls();
             host.side_mut().pane_drag.suppress_click = selects;
             if selects && !shown {
                 return choose_side_new_tab(host, pane, id, tx);
@@ -283,7 +283,7 @@ pub(crate) fn side_tab_gesture_impl(
     let at = d.window_point();
     let drawn = match d.phase {
         Phase::Down => {
-            let selects = !opencode_ui::style::touch_controls();
+            let selects = !arcnave_ui::style::touch_controls();
             host.side_mut().pane_drag.suppress_click = selects;
             let drawn = if draggable {
                 let session = host.active_session_id().unwrap_or_default().to_owned();

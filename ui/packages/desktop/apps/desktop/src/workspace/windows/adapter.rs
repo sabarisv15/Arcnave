@@ -12,18 +12,18 @@ use std::cell::Cell;
 #[cfg(not(target_arch = "wasm32"))]
 use std::cell::RefCell;
 
-use opencode_feature_windows::host::{
+use arcnave_feature_windows::host::{
     self, WindowSnapshot, WindowsEnv, WindowsHost, WindowsStorage,
 };
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_feature_windows::host::{ClosedWindowArchive, WindowCells, WindowCommand};
-use opencode_feature_windows::persist_poll_impl::{self, PersistDefer};
+use arcnave_feature_windows::host::{ClosedWindowArchive, WindowCells, WindowCommand};
+use arcnave_feature_windows::persist_poll_impl::{self, PersistDefer};
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_feature_windows::reopen_impl;
-use opencode_feature_windows::{close, persistence, registry, shown};
-use opencode_kernel::Slot;
+use arcnave_feature_windows::reopen_impl;
+use arcnave_feature_windows::{close, persistence, registry, shown};
+use arcnave_kernel::Slot;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_storage::{StorageOp, WindowFrame};
+use arcnave_storage::{StorageOp, WindowFrame};
 #[cfg(target_arch = "wasm32")]
 use rune::{AppHandle, Tx};
 #[cfg(not(target_arch = "wasm32"))]
@@ -103,7 +103,7 @@ fn dispatch_app(id: &str, cmd: WindowCommand) {
             app.update_if(move |s, _| {
                 crate::undo::offer(
                     s,
-                    opencode_i18n::t!("rune.undo.windowClosed"),
+                    arcnave_i18n::t!("rune.undo.windowClosed"),
                     crate::undo::Undoable::Window { id },
                 );
                 true

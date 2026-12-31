@@ -2,9 +2,9 @@
 //! `settings_projects` WebAssembly chunk (`pages::projects`, `pages::project` General tab,
 //! `pages::project::avatar`, `pages::project::menu`, and `pages::roles`).
 //!
-//! Compiled strictly under `target_arch = "wasm32"` because `opencode-feature-settings` has no
+//! Compiled strictly under `target_arch = "wasm32"` because `arcnave-feature-settings` has no
 //! `build.rs` check-cfg for split web builds. Native builds bypass this module completely.
-//! `opencode-desktop` calls [`install_core_ops`] and [`install_for`] synchronously before Frame 0
+//! `arcnave-desktop` calls [`install_core_ops`] and [`install_for`] synchronously before Frame 0
 //! on unsplit web builds; on split builds it installs [`ProjectsCoreOps`] from `settings`
 //! (`settings_projects_core_ops`) and calls [`install_for`] exclusively from its
 //! `settings_projects` split loader.
@@ -16,13 +16,13 @@ use std::cell::{Cell, RefCell};
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::rc::Rc;
 
-use opencode_i18n::t;
-use opencode_kit::async_task::BoxFuture;
-use opencode_kit::model::{Model, Project};
-use opencode_kit::servers::ServerKey;
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::popup::{Menu, PopupHost};
-use opencode_ui::widgets::{BODY, button};
+use arcnave_i18n::t;
+use arcnave_kit::async_task::BoxFuture;
+use arcnave_kit::model::{Model, Project};
+use arcnave_kit::servers::ServerKey;
+use arcnave_ui::palette::{Pal, kit};
+use arcnave_ui::popup::{Menu, PopupHost};
+use arcnave_ui::widgets::{BODY, button};
 use rune::{El, FileHandle, Icon, Shadow, TextEdit, Tracked, Tx, col, el, row, text};
 use rune_kit::ButtonVariant;
 use serde_json::Value;
@@ -52,7 +52,7 @@ impl Drop for AgentModelsLoadGuard {
     }
 }
 
-/// Load lifecycle mirrored from `opencode-desktop`'s `settings_projects` split driver.
+/// Load lifecycle mirrored from `arcnave-desktop`'s `settings_projects` split driver.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum LoadState { #[default] Idle, Loading, Ready, Failed { stale: bool } }
 
@@ -422,8 +422,8 @@ fn ensure_projects_target_mounted(s: &mut dyn SettingsHost, target: &str) -> boo
             },
         };
         if used.len() + others.len() > 7 || !others.is_empty() {
-            let q = opencode_search::case_fold::lower_query(s.settings_pages().projects.filter.text.trim());
-            if !q.is_empty() && !opencode_search::case_fold::contains_fold(&projects::name(found), &q) && !opencode_search::case_fold::contains_fold(&found.directory, &q) { return false; }
+            let q = arcnave_search::case_fold::lower_query(s.settings_pages().projects.filter.text.trim());
+            if !q.is_empty() && !arcnave_search::case_fold::contains_fold(&projects::name(found), &q) && !arcnave_search::case_fold::contains_fold(&found.directory, &q) { return false; }
         }
         in_other
     };
@@ -638,7 +638,7 @@ fn fallback_card<H: SettingsHost + 'static>(p: &Pal, keys: FallbackKeys, state: 
         }
         LoadState::Idle | LoadState::Loading | LoadState::Ready => row()
             .key(keys.loading).role("status").w_full().gap(8.0).center_y()
-            .child(opencode_ui::widgets::loader().size(14.0).build(k))
+            .child(arcnave_ui::widgets::loader().size(14.0).build(k))
             .child(text(t!("common.loading")).font(BODY).color(p.muted)),
     };
     let pad = if crate::rows_wrap() { 14.0 } else { 16.0 };
@@ -654,8 +654,8 @@ mod core_ops {
     use std::any::Any;
     use std::cell::RefCell;
 
-    use opencode_ui::palette::Pal;
-    use opencode_ui::popup::{self, Menu, MenuButton as _, PopupHost};
+    use arcnave_ui::palette::Pal;
+    use arcnave_ui::popup::{self, Menu, MenuButton as _, PopupHost};
     use rune::{El, Icon, Tx, el};
 
     use super::{
@@ -743,7 +743,7 @@ mod core_ops {
 
 /// Cold submodule bindings reachable exclusively through [`install_for`].
 mod cold {
-    use opencode_kit::async_task::BoxFuture;
+    use arcnave_kit::async_task::BoxFuture;
     use rune::FileHandle;
     use serde_json::Value;
 

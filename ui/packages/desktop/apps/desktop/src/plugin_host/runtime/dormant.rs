@@ -1,8 +1,8 @@
-//! Desktop host facade for `opencode-feature-plugin-dormancy` (`features/plugin-dormancy`).
+//! Desktop host facade for `arcnave-feature-plugin-dormancy` (`features/plugin-dormancy`).
 //!
 //! All dormancy policy, periodic active-window sweeps, page-scoped Settings wakes, and quiescent
-//! poll gating live in `opencode-feature-plugin-dormancy` behind
-//! [`opencode_feature_plugin_dormancy::dormant::host::PluginDormancyHost`]; this facade and
+//! poll gating live in `arcnave-feature-plugin-dormancy` behind
+//! [`arcnave_feature_plugin_dormancy::dormant::host::PluginDormancyHost`]; this facade and
 //! [`adapter`] keep [`Dormant`] field layout, [`ActiveSleep`], [`PLUGIN_POLL_STATE`],
 //! storage/`event_wakes` forwarding, and every external `plugin_host::runtime::dormant::*`
 //! signature unchanged.
@@ -17,22 +17,22 @@ use std::ops::Deref;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
-use opencode_feature_plugin_dormancy::dormant::core;
+use arcnave_feature_plugin_dormancy::dormant::core;
 #[cfg(feature = "perf-monitor")]
-use opencode_feature_plugin_dormancy::dormant::host;
-use opencode_plugin_runtime::audio::CaptureLevel;
+use arcnave_feature_plugin_dormancy::dormant::host;
+use arcnave_plugin_runtime::audio::CaptureLevel;
 #[cfg(feature = "perf-monitor")]
-use opencode_plugin_runtime::dormant::json_value_bytes;
-pub use opencode_plugin_runtime::dormant::{Asleep, Record, Wait, Why};
-use opencode_plugin_runtime::dormant::{Records, parse_records};
+use arcnave_plugin_runtime::dormant::json_value_bytes;
+pub use arcnave_plugin_runtime::dormant::{Asleep, Record, Wait, Why};
+use arcnave_plugin_runtime::dormant::{Records, parse_records};
 #[cfg(feature = "perf-monitor")]
-use opencode_runtime::machines::plugin_warmth::btree_key_bytes;
-use opencode_runtime::machines::plugin_warmth;
+use arcnave_runtime::machines::plugin_warmth::btree_key_bytes;
+use arcnave_runtime::machines::plugin_warmth;
 use rune::Tx;
 use serde_json::Value;
 
-pub(in crate::plugin_host) use opencode_feature_plugin_dormancy::dormant::core::code_block_languages;
-pub(in crate::plugin_host) use opencode_feature_plugin_dormancy::dormant::core::launcher_needs_with;
+pub(in crate::plugin_host) use arcnave_feature_plugin_dormancy::dormant::core::code_block_languages;
+pub(in crate::plugin_host) use arcnave_feature_plugin_dormancy::dormant::core::launcher_needs_with;
 
 use super::dormant_sweep;
 use super::event_wakes;
@@ -53,7 +53,7 @@ use crate::plugin_host::tasks;
 pub(super) const RECORDS: (&str, &str) = (crate::storage::DEV, "plugins.contributions");
 
 /// Registered in `PluginHostFeature::register`.
-pub(crate) static PLUGIN_POLL_STATE: opencode_kernel::Slot<PluginPollSlot> = opencode_kernel::Slot::new();
+pub(crate) static PLUGIN_POLL_STATE: arcnave_kernel::Slot<PluginPollSlot> = arcnave_kernel::Slot::new();
 
 /// Desktop wrapper over [`plugin_warmth::ActiveSleep`] binding `goal` dormancy and badge-scope sizing.
 #[derive(Default)]
@@ -109,14 +109,14 @@ impl Dormant {
 
     /// [`Dormant::record`] of records already read ([`Dormant::ensure_read`]).
     pub fn kept(&self, id: &str, hash: &str) -> Option<&Record> {
-        let locale = opencode_i18n::locale().id();
+        let locale = arcnave_i18n::locale().id();
         self.records.get(id).filter(|r| r.hash == hash && r.locale == locale)
     }
 
     /// The record of built-in `id` for `hash`, in the current language.
     pub fn record(&mut self, id: &str, hash: &str) -> Option<Record> {
         self.ensure_read();
-        let locale = opencode_i18n::locale().id();
+        let locale = arcnave_i18n::locale().id();
         self.records.get(id).filter(|r| r.hash == hash && r.locale == locale).cloned()
     }
 

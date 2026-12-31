@@ -3,9 +3,9 @@
 //! pickers, and edit save state machine) WebAssembly chunk, plus the `automations`-owned `CoreOps`
 //! vtable.
 //!
-//! Compiled strictly under `target_arch = "wasm32"` because `opencode-feature-automations` has no
+//! Compiled strictly under `target_arch = "wasm32"` because `arcnave-feature-automations` has no
 //! `build.rs` check-cfg for split web builds. Native builds bypass this module completely.
-//! `opencode-desktop` calls [`install_core_for`] inside `automations` initialization (and before
+//! `arcnave-desktop` calls [`install_core_for`] inside `automations` initialization (and before
 //! Frame 0 on unsplit web builds) and [`install_for`] from `automations_edit`.
 
 #![forbid(unsafe_code)]
@@ -14,12 +14,12 @@ use std::any::Any;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
-use opencode_i18n::t;
-use opencode_kit::model::{AutomationInfo, AutomationTrigger, AutomationUpdate};
-use opencode_kit::servers::ServerKey;
-use opencode_ui::dialog::TITLE;
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::widgets::{
+use arcnave_i18n::t;
+use arcnave_kit::model::{AutomationInfo, AutomationTrigger, AutomationUpdate};
+use arcnave_kit::servers::ServerKey;
+use arcnave_ui::dialog::TITLE;
+use arcnave_ui::palette::{Pal, kit};
+use arcnave_ui::widgets::{
     BODY, DialogKind, DialogSize, Fit, button, dialog_card, dialog_window, sized_modal,
 };
 use rune::{Cx, El, Tracked, Tx, col, el, row, spacer, text};
@@ -30,7 +30,7 @@ use super::schedule_view::{DateTimeFieldSpec, EditPickerAccess};
 use crate::source::{Entry, ProbeToken};
 use crate::{AutomationsHost, State};
 
-/// Load lifecycle mirrored from `opencode-desktop`'s `automations_edit` split driver.
+/// Load lifecycle mirrored from `arcnave-desktop`'s `automations_edit` split driver.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum LoadState {
     #[default]
@@ -40,7 +40,7 @@ pub enum LoadState {
     Failed { stale: bool },
 }
 
-/// Narrow mutable slot accessor implemented by `opencode-desktop`'s `App` for `automations_edit`
+/// Narrow mutable slot accessor implemented by `arcnave-desktop`'s `App` for `automations_edit`
 /// so `DateTimeField::on_edit` / `TimeField::on_edit` bind without referencing `AutomationsHost`.
 pub trait AutomationsStateMut: 'static {
     fn automations_state_mut(&mut self) -> &mut State;
@@ -398,7 +398,7 @@ fn failure_action_label(stale: bool) -> &'static str {
 
 fn loading_status_row(p: &Pal, k: &Kit) -> El {
     row().role("status").gap(8.0).center_y()
-        .child(opencode_ui::widgets::loader().size(14.0).build(k).a11y_hidden())
+        .child(arcnave_ui::widgets::loader().size(14.0).build(k).a11y_hidden())
         .child(text(t!("common.loading")).font(BODY).color(p.muted))
 }
 
@@ -477,7 +477,7 @@ mod core_cold {
     use std::any::Any;
     use std::rc::Rc;
 
-    use opencode_kit::servers::ServerKey;
+    use arcnave_kit::servers::ServerKey;
 
     use super::CoreOps;
     use crate::source::{self, Entry, MutatePhase};
@@ -528,7 +528,7 @@ mod core_cold {
 mod cold {
     use std::any::Any;
 
-    use opencode_ui::palette::Pal;
+    use arcnave_ui::palette::Pal;
     use rune::{Cx, El};
     use rune_kit::{DateTimeFieldState, Kit, TimeFieldState};
 

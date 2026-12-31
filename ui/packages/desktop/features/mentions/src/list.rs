@@ -1,10 +1,10 @@
 //! What the popovers and palettes share: the list popover, the highlight that follows a query,
 //! arrow-key stepping, and the server's `{ data: [..] }` lists.
 
-use opencode_kit::model::SessionInfo;
-use opencode_search::query::upsert_latest;
-use opencode_ui::palette::Pal;
-use opencode_ui::popover::{
+use arcnave_kit::model::SessionInfo;
+use arcnave_search::query::upsert_latest;
+use arcnave_ui::palette::Pal;
+use arcnave_ui::popover::{
     ComposerPopupRowRef, ComposerPopupSpec, ComposerPopupStyle, composer_popup_with,
     composer_search_row, composer_search_shell,
 };
@@ -12,7 +12,7 @@ use rune::{El, TextEdit, Tx};
 
 use crate::MentionsHost;
 
-pub use opencode_ui::popover::{
+pub use arcnave_ui::popover::{
     Highlight, composer_boundary as boundary, composer_data_list as data_list, composer_max_height as max_height, cycle,
 };
 

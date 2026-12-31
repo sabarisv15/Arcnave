@@ -3,9 +3,9 @@
 //! anchor; `quote-machine.ts` `anchorOf`, `selectQuoteSourcePlace` and `quotePosition` place it
 //! from the selection's first and last cells, inside the terminal's bounds).
 
-use opencode_ui::keymap::modifier_label;
-use opencode_ui::palette::{Elevate, Pal};
-use opencode_ui::style::{OUTLINE_QUOTE, composer_fill};
+use arcnave_ui::keymap::modifier_label;
+use arcnave_ui::palette::{Elevate, Pal};
+use arcnave_ui::style::{OUTLINE_QUOTE, composer_fill};
 use rune::{Anim, El, Spring, TextStyle, Transition, Tx, el, icon, row, text};
 use terminal::{SelectionOp, TerminalSnapshot};
 
@@ -180,8 +180,8 @@ fn quote_button_shell(p: &Pal) -> El {
     row()
         .key("quote-add")
         .role("button")
-        .label_static(opencode_i18n::t!("session.quote.add"))
-        .help(opencode_i18n::t!("session.quote.addWithoutComment"))
+        .label_static(arcnave_i18n::t!("session.quote.add"))
+        .help(arcnave_i18n::t!("session.quote.addWithoutComment"))
         .help_keys([modifier_label(rune::ChordMod::Alt)])
         .h(24.0)
         .px(9.0)
@@ -191,14 +191,14 @@ fn quote_button_shell(p: &Pal) -> El {
         .hover(p.hover)
         .press(p.pressed)
         .child(icon(&OUTLINE_QUOTE, 16.0).color(p.text))
-        .child(text(opencode_i18n::t!("session.quote.add")).font(QUOTE_BUTTON).color(p.text))
+        .child(text(arcnave_i18n::t!("session.quote.add")).font(QUOTE_BUTTON).color(p.text))
 }
 
 fn quote_toolbar_shell(p: &Pal, button: El) -> El {
     row()
         .key("quote-toolbar")
         .role("toolbar")
-        .label_static(opencode_i18n::t!("session.quote.actions"))
+        .label_static(arcnave_i18n::t!("session.quote.actions"))
         .padding(2.0)
         .gap(2.0)
         .center_y()

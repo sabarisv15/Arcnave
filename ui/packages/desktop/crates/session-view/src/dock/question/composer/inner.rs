@@ -156,9 +156,9 @@ pub(super) fn body_card_layout(
 #[inline(never)]
 pub(super) fn problem_alert(p: &Pal, err: Problem) -> El {
     let msg = match err {
-        Problem::Required => opencode_i18n::t!("session.question.problem.required").to_owned(),
-        Problem::Min(n) => opencode_i18n::plural!("session.question.problem.min", n),
-        Problem::Max(n) => opencode_i18n::plural!("session.question.problem.max", n),
+        Problem::Required => arcnave_i18n::t!("session.question.problem.required").to_owned(),
+        Problem::Min(n) => arcnave_i18n::plural!("session.question.problem.min", n),
+        Problem::Max(n) => arcnave_i18n::plural!("session.question.problem.max", n),
     };
     text(msg)
         .key("q-problem")
@@ -188,7 +188,7 @@ pub(super) fn custom_mark_face(
         .key("question-custom-mark")
         .role("checkbox")
         .checked(custom_chosen)
-        .label_static(opencode_i18n::t!("rune.browser.prompt.value"))
+        .label_static(arcnave_i18n::t!("rune.browser.prompt.value"))
         .ml(if mark_shown { 8.0 } else { 0.0 })
         .size(if mark_shown { 16.0 } else { 0.0 }, 28.0)
         .opacity(if mark_shown { 1.0 } else { 0.0 })
@@ -231,9 +231,9 @@ pub(super) fn input_wrap_el(input: El, has_custom_mark: bool, mark_shown: bool, 
 #[inline(never)]
 pub(super) fn advance_button_face(p: &Pal, last: bool, live: bool) -> El {
     let advance_label = if last {
-        opencode_i18n::t!("ui.promptInput.send")
+        arcnave_i18n::t!("ui.promptInput.send")
     } else {
-        opencode_i18n::t!("ui.common.next")
+        arcnave_i18n::t!("ui.common.next")
     };
     let b = button(
         p,
@@ -376,7 +376,7 @@ pub(super) fn classify_option_key(
     if !focus_in_options(focused) {
         return OptionKeyAction::Pass;
     }
-    let forward_jump = if opencode_i18n::direction() == opencode_i18n::Direction::Rtl {
+    let forward_jump = if arcnave_i18n::direction() == arcnave_i18n::Direction::Rtl {
         ev.key == Key::Left
     } else {
         ev.key == Key::Right

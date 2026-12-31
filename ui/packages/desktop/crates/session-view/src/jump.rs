@@ -205,7 +205,7 @@ impl Look {
     }
 }
 
-pub use opencode_ui::scroller::Place;
+pub use arcnave_ui::scroller::Place;
 
 impl Ends {
     fn sync_far(&self, id: &str, far: bool) -> bool {

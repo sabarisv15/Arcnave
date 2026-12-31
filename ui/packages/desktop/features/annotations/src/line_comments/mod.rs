@@ -4,7 +4,7 @@
 //! review's `SessionReview`): lines selected in a file's code or diff open a comment box under
 //! them; a comment goes to the composer as a card (`composer.attach`), shows under its lines in
 //! every view of that file, and can be edited or deleted there. The prompt that sends it carries
-//! it as a file of those lines and a line of its text (`opencode_kit::model::FileComment`), and
+//! it as a file of those lines and a line of its text (`arcnave_kit::model::FileComment`), and
 //! clears the session's comments (`submit.ts:413-417`).
 //!
 //! A session's comments (`comments.tsx`) and its comment focus hand-off (`focus`) are the app's;
@@ -27,9 +27,9 @@ use std::cell::Cell;
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use opencode_kit::model::CommentOrigin;
-use opencode_kit::servers::ServerKey;
-use opencode_ui::popup::Menu;
+use arcnave_kit::model::CommentOrigin;
+use arcnave_kit::servers::ServerKey;
+use arcnave_ui::popup::Menu;
 use rune::machine::{Attempt, Seq};
 use rune::{El, TextEdit, Tx, WakeKey, Waker};
 use rune_kit::diff::Side;
@@ -133,7 +133,7 @@ pub(super) fn cards_hooks() -> Option<CardsHooks> {
 ///
 /// Extends [`QuoteHost`] because line comments share the composer's pending comment cards
 /// ([`crate::quote::Quotes`]), composer focus, spellcheck setting, and `@` file path search.
-pub trait LineCommentsHost: QuoteHost + opencode_kernel::AppEnv {
+pub trait LineCommentsHost: QuoteHost + arcnave_kernel::AppEnv {
     /// Line-comments state (tracked read).
     fn line_comments(&self) -> &LineComments;
     /// Line-comments state without registering a reactive read (for poll/tick gates).
@@ -222,7 +222,7 @@ pub trait LineCommentsHost: QuoteHost + opencode_kernel::AppEnv {
     /// `anchor` that opens `menu` and forwards the picked item id (`Some("edit")`,
     /// `Some("delete")`, or `None`) to `on_pick`.
     ///
-    /// Hosts implementing [`opencode_ui::popup::PopupHost`] can delegate in one line to
+    /// Hosts implementing [`arcnave_ui::popup::PopupHost`] can delegate in one line to
     /// [`view::popup_menu_button`].
     fn wrap_comment_menu_button(
         &self,
@@ -384,7 +384,7 @@ pub struct LineComments {
     mode_rev: u64,
     poll: host::PollCache,
     /// The open editor's `@` search, and the editor it's for.
-    pub(crate) mention_fetch: opencode_kit::async_task::AsyncLatest<(Attempt, Option<Vec<String>>)>,
+    pub(crate) mention_fetch: arcnave_kit::async_task::AsyncLatest<(Attempt, Option<Vec<String>>)>,
     mention_for: Option<Spot>,
     /// Takes an edit that lands after its editor closed.
     pub(crate) spare: TextEdit,

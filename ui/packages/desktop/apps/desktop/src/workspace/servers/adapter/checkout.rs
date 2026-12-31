@@ -7,10 +7,10 @@ use std::any::Any;
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use opencode_kit::client::Server as ClientServer;
-use opencode_kit::model::SessionInfo;
-use opencode_kit::servers::ServerKey;
-use opencode_kit::servers::link::Link;
+use arcnave_kit::client::Server as ClientServer;
+use arcnave_kit::model::SessionInfo;
+use arcnave_kit::servers::ServerKey;
+use arcnave_kit::servers::link::Link;
 use rune::{Tracked, Tx};
 
 use super::super::half::{Half, InboxRx};
@@ -329,7 +329,7 @@ impl super::super::half::Checkout {
         &self,
         seen_bytes: &mut std::collections::HashSet<usize>,
     ) -> usize {
-        use opencode_kit::model::Project;
+        use arcnave_kit::model::Project;
         use rustc_hash::FxHashMap;
 
         use super::super::snap::Snap;

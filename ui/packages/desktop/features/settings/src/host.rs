@@ -1,5 +1,5 @@
 //! Object-safe host boundary, process-wide configuration, and lightweight DTOs for
-//! `opencode-feature-settings`.
+//! `arcnave-feature-settings`.
 //!
 //! Every state machine, search index, key handler, job dispatcher, and poll entrypoint in this
 //! crate operates on `&dyn SettingsHost` / `&mut dyn SettingsHost`. Thin generic bounds
@@ -15,15 +15,15 @@ pub use dto::{
     ProviderRow, ServerEntry, ServerKind,
 };
 
-use opencode_kit::integration::{Integration, McpServer};
-use opencode_kit::model::{Project, SessionInfo};
-use opencode_kit::servers::ServerKey;
-use opencode_servers::health::Health;
-use opencode_kit::wire_error::WireError;
+use arcnave_kit::integration::{Integration, McpServer};
+use arcnave_kit::model::{Project, SessionInfo};
+use arcnave_kit::servers::ServerKey;
+use arcnave_servers::health::Health;
+use arcnave_kit::wire_error::WireError;
 use rune::{El, Tx, el, icon};
 use rune_theme_opencode::icons as ic;
-use opencode_ui::palette::Pal;
-use opencode_kit::model::Model;
+use arcnave_ui::palette::Pal;
+use arcnave_kit::model::Model;
 
 use crate::Settings;
 use crate::jobs::SettingsJob;
@@ -31,7 +31,7 @@ use crate::pages;
 use crate::types::{HardwareGpu, ReduceMotion, Renderer, RendererOverride, TextRenderer};
 
 /// Object-safe host boundary for the Settings screen, preferences, search, and all built-in pages.
-pub trait SettingsHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback + opencode_kernel::AppOverlays {
+pub trait SettingsHost: arcnave_kernel::AppEnv + arcnave_kernel::AppFeedback + arcnave_kernel::AppOverlays {
     fn settings(&self) -> &Settings;
     fn settings_mut(&mut self) -> &mut Settings;
     fn settings_open(&self) -> bool;
@@ -118,12 +118,12 @@ pub trait SettingsHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback +
     fn set_theme(&mut self, id: &str, tx: &mut Tx) {
         tx.instant();
         #[cfg(target_arch = "wasm32")]
-        if id != opencode_ui::themes::DEFAULT {
-            opencode_ui::themes::retry_load();
+        if id != arcnave_ui::themes::DEFAULT {
+            arcnave_ui::themes::retry_load();
         }
-        let all = opencode_ui::themes::all();
-        let resolved = all.get(opencode_ui::themes::index(id)).map_or_else(|| opencode_ui::themes::DEFAULT.to_owned(), |t| t.id.clone());
-        opencode_ui::themes::set_active(&resolved);
+        let all = arcnave_ui::themes::all();
+        let resolved = all.get(arcnave_ui::themes::index(id)).map_or_else(|| arcnave_ui::themes::DEFAULT.to_owned(), |t| t.id.clone());
+        arcnave_ui::themes::set_active(&resolved);
         let before = self.settings().to_json();
         self.settings_mut().theme = resolved;
         crate::persist_settings_diff(self.persists(), &before, self.settings());
@@ -184,12 +184,12 @@ pub trait SettingsHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback +
     /// Window-scoped settled rendering tier (`Cx::render_tier`), or `None` while probing /
     /// pending CPU-first handover or in an unclassified runtime.
     fn render_tier(&self) -> Option<rune::RenderTier> {
-        opencode_ui::style::render_tier()
+        arcnave_ui::style::render_tier()
     }
     /// Whether this window is settled on a software rendering tier (`SoftwareCpu`, `SoftwareGpu`,
     /// or permanent web `CpuCanvas`). Always `false` on hardware GPUs and pending handover frames.
     fn is_settled_software(&self) -> bool {
-        opencode_ui::style::permanent_cpu_canvas()
+        arcnave_ui::style::permanent_cpu_canvas()
             || self.render_tier().is_some_and(rune::RenderTier::is_software)
     }
     /// Whether this window has settled on a hardware GPU for GPU-only text renderers (`Slug`).
@@ -324,11 +324,11 @@ pub trait SettingsHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback +
     }
     fn reveal_label(&self) -> &'static str {
         if cfg!(target_os = "macos") {
-            opencode_i18n::t!("session.header.reveal.finder")
+            arcnave_i18n::t!("session.header.reveal.finder")
         } else if cfg!(windows) {
-            opencode_i18n::t!("session.header.reveal.fileExplorer")
+            arcnave_i18n::t!("session.header.reveal.fileExplorer")
         } else {
-            opencode_i18n::t!("session.header.reveal.containingFolder")
+            arcnave_i18n::t!("session.header.reveal.containingFolder")
         }
     }
     fn reveal_path(&self, _dir: &str) -> Result<(), String> {

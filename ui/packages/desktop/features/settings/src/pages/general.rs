@@ -5,12 +5,12 @@
 
 use std::borrow::Cow;
 
-use opencode_i18n::{key, t};
-use opencode_ui::focus::FocusExt;
-use opencode_ui::keymap::Bind;
-use opencode_ui::palette::Pal;
-use opencode_ui::popup::PopupHost;
-use opencode_ui::style::UI;
+use arcnave_i18n::{key, t};
+use arcnave_ui::focus::FocusExt;
+use arcnave_ui::keymap::Bind;
+use arcnave_ui::palette::Pal;
+use arcnave_ui::popup::PopupHost;
+use arcnave_ui::style::UI;
 use rune::{Color, El, Tx, col, row, text};
 
 use super::{header_with, page_with};
@@ -24,7 +24,7 @@ fn is_macos(_: &Settings, _: &dyn SettingsHost) -> bool {
 }
 
 fn current_locale(_: &dyn SettingsHost) -> &str {
-    opencode_i18n::locale().id()
+    arcnave_i18n::locale().id()
 }
 
 /// New sessions start in: Default directory names the folder the server reports (`GET /api/location`).
@@ -49,7 +49,7 @@ fn follow_up_description(_: &Settings, _: &dyn SettingsHost) -> Cow<'static, str
     if strokes.is_empty() {
         return Cow::Borrowed(t!("rune.settings.followUp.unbound"));
     }
-    let alternate = opencode_ui::keymap::sequence::sentence(&strokes);
+    let alternate = arcnave_ui::keymap::sequence::sentence(&strokes);
     Cow::Owned(t!("settings.general.row.followUpBehavior.description", keybind = alternate))
 }
 
@@ -73,8 +73,8 @@ fn pick_worktree(host: &mut dyn SettingsHost, id: &str, _: &mut Tx) {
 const fn gen_switch(
     target: &'static str,
     control: &'static str,
-    title: opencode_i18n::Key,
-    description: opencode_i18n::Key,
+    title: arcnave_i18n::Key,
+    description: arcnave_i18n::Key,
     get: fn(&Settings) -> bool,
     write: fn(&mut Settings, bool),
 ) -> PreferenceRow {
@@ -84,8 +84,8 @@ const fn gen_switch(
 const fn gen_switch_host(
     target: &'static str,
     control: &'static str,
-    title: opencode_i18n::Key,
-    description: opencode_i18n::Key,
+    title: arcnave_i18n::Key,
+    description: arcnave_i18n::Key,
     get: fn(&Settings) -> bool,
     write: fn(&mut dyn SettingsHost, bool),
 ) -> PreferenceRow {
@@ -95,7 +95,7 @@ const fn gen_switch_host(
 const fn gen_choice<C: crate::Choice>(
     target: &'static str,
     control: &'static str,
-    title: opencode_i18n::Key,
+    title: arcnave_i18n::Key,
     description: RowDescription,
     get: fn(&Settings) -> &'static str,
     write: fn(&mut Settings, &str),
@@ -106,7 +106,7 @@ const fn gen_choice<C: crate::Choice>(
 const fn gen_select(
     target: &'static str,
     control: &'static str,
-    title: opencode_i18n::Key,
+    title: arcnave_i18n::Key,
     description: RowDescription,
     options: fn(&dyn SettingsHost) -> Vec<(String, String)>,
     current: ChoiceCurrent,
@@ -122,7 +122,7 @@ pub(crate) const MAIN_PREFERENCES: &[PreferenceRow] = &[
         "settings-language-select",
         key!("settings.general.row.language.title"),
         RowDescription::Static(key!("settings.general.row.language.description")),
-        |_| opencode_i18n::locales().iter().map(|l| (l.id().to_owned(), l.label().to_owned())).collect(),
+        |_| arcnave_i18n::locales().iter().map(|l| (l.id().to_owned(), l.label().to_owned())).collect(),
         ChoiceCurrent::Borrowed(current_locale),
         ChoiceWrite::Host(|s, id, _| s.set_language(id)),
     )
@@ -267,15 +267,15 @@ pub fn view<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal) -> El {
     let shared_inputs = (
         super::pal_key(p),
         (crate::rows_wrap(), crate::compact()),
-        opencode_i18n::locale().id(),
-        opencode_ui::scroller::device_scale().to_bits(),
-        (opencode_ui::style::touch_controls(), opencode_ui::style::hover_none(), opencode_ui::style::settled_software()),
+        arcnave_i18n::locale().id(),
+        arcnave_ui::scroller::device_scale().to_bits(),
+        (arcnave_ui::style::touch_controls(), arcnave_ui::style::hover_none(), arcnave_ui::style::settled_software()),
     );
     let general_inputs = (
         shared_inputs,
         s.narrow(),
         s.server_directory(),
-        opencode_ui::keymap::overrides::version(),
+        arcnave_ui::keymap::overrides::version(),
     );
     // Isolate native Preferences and Timeline sections from contributed plugin sections so
     // background plugin updates (e.g. `plugin:updater`) rebuild only their own small card.

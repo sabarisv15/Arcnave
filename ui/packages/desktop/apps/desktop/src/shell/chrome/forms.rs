@@ -2,8 +2,8 @@
 
 use std::cell::Cell;
 
-use opencode_kernel::Slot;
-use opencode_kit::model::Pending;
+use arcnave_kernel::Slot;
+use arcnave_kit::model::Pending;
 use rune::{TextEdit, Tracked};
 use serde_json::Value;
 
@@ -49,11 +49,11 @@ impl App {
             && self.pending.iter().any(|p| p.session() == "global")
             && let Some(sdir) = self.session_untracked(id).map(|s| s.directory.as_str()).filter(|d| !d.is_empty())
         {
-            let sdir = opencode_kit::path::trim(sdir);
+            let sdir = arcnave_kit::path::trim(sdir);
             out.extend(self.pending.iter().filter(|p| {
                 p.session() == "global"
                     && p.directory().is_some_and(|fdir| {
-                        opencode_kit::path::same(opencode_kit::path::trim(fdir), sdir)
+                        arcnave_kit::path::same(arcnave_kit::path::trim(fdir), sdir)
                     })
             }));
         }
@@ -86,7 +86,7 @@ impl App {
                 Tracked::version(&self.services.session_states),
             ),
             projects: (Tracked::id(&self.projects), Tracked::version(&self.projects)),
-            project_sandboxes: opencode_kit::model::project_sandboxes_version(),
+            project_sandboxes: arcnave_kit::model::project_sandboxes_version(),
             settings: Tracked::version(&self.settings),
             question: (sl.cell_id(&crate::question::QUESTION), sl.version(&crate::question::QUESTION)),
             permission_sent: (
@@ -140,7 +140,7 @@ impl App {
                 self.session(active)
                     .map(|s| s.directory.as_str())
                     .filter(|d| !d.is_empty())
-                    .map(opencode_kit::path::trim)
+                    .map(arcnave_kit::path::trim)
             })
             .flatten();
 
@@ -154,7 +154,7 @@ impl App {
             self.pending.iter().enumerate().filter(move |(_, p)| {
                 p.session() == "global"
                     && p.directory().is_some_and(|fdir| {
-                        opencode_kit::path::same(opencode_kit::path::trim(fdir), sdir)
+                        arcnave_kit::path::same(arcnave_kit::path::trim(fdir), sdir)
                     })
             })
         });

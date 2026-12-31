@@ -11,8 +11,8 @@ use std::ops::Range;
 use std::rc::Rc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use opencode_ui::video_overlay::{self, sound, speed, Effect, Event as OverlayEvent, Overlay};
-use opencode_ui::virtual_key::{format_index_key, format_u64};
+use arcnave_ui::video_overlay::{self, sound, speed, Effect, Event as OverlayEvent, Overlay};
+use arcnave_ui::virtual_key::{format_index_key, format_u64};
 use rune_markdown::{Event, Tag};
 use rune::{Direction, El, Player, PlayerState, Tx, WakeKey, col, el, icon, text};
 
@@ -189,7 +189,7 @@ impl Clips {
     #[inline(never)]
     fn view_in_gallery_inner(&self, s: &dyn ops::VideoOps, p: &Pal, a: GalleryVideoArgs<'_>) -> El {
         let (key, resolved) = s.resolve(self, a.session, a.gallery_key, a.index, a.path);
-        let name = opencode_kit::path::basename(a.path);
+        let name = arcnave_kit::path::basename(a.path);
         if let Some(clip) = resolved {
             return s.render_clip(self, p, a.index, a.path, name, clip).size(a.size.0, a.size.1);
         }
@@ -296,7 +296,7 @@ impl Clips {
             return s.render_clip(self, p, *at, href, name, clip);
         }
         let loading = self.slots.is_loading(&key, href);
-        let play = opencode_i18n::t!("rune.video.playInline");
+        let play = arcnave_i18n::t!("rune.video.playInline");
         let shown_path = middle_truncate(display_path, 56);
         let mut key_buf = [0u8; 20];
         let pill = inline_play_pill(
@@ -426,10 +426,10 @@ fn on_inline_load(s: &mut dyn ops::VideoOps, key: &ClipKey, href: &str, tx: &mut
 
 #[inline(never)]
 fn gallery_play_tile(p: &Pal, index: usize, display_path: &str, name: &str, loading: bool, size: (f32, f32)) -> El {
-    let play = opencode_i18n::t!("rune.video.playInline");
+    let play = arcnave_i18n::t!("rune.video.playInline");
     let shown_path = middle_truncate(display_path, 48);
     let badge = if loading {
-        opencode_ui::widgets::loader().size(16.0).color(p.text).build(&crate::palette::kit(p))
+        arcnave_ui::widgets::loader().size(16.0).color(p.text).build(&crate::palette::kit(p))
     } else {
         icon(&PLAY_ICON, 16.0).color(p.text)
     };
@@ -472,7 +472,7 @@ fn find_embeds(
     src: &str,
     reply_video_source: &dyn Fn(&str, &str) -> Option<String>,
 ) -> Option<(String, Vec<Embed>)> {
-    if !src.contains('[') || !opencode_kit::path::mentions_video(src) {
+    if !src.contains('[') || !arcnave_kit::path::mentions_video(src) {
         return None;
     }
     let parser = markdown_parser(src);
@@ -569,8 +569,8 @@ mod split_bridge {
     use std::ops::Range;
     use std::rc::Rc;
 
-    use opencode_ui::style::activity_ring_sized;
-    use opencode_ui::virtual_key::format_index_key;
+    use arcnave_ui::style::activity_ring_sized;
+    use arcnave_ui::virtual_key::format_index_key;
     use rune::{El, Tracked, Tx, col, el, row, text, text_static};
 
     use super::{Clips, GalleryVideoArgs, build_reply, find_embeds, reply_inner};
@@ -709,7 +709,7 @@ mod split_bridge {
             return (h.view_in_gallery)(clips, s, p, a);
         }
         mark_deferred_and_request();
-        unloaded_gallery_clip::<S>(p, a.index, opencode_kit::path::basename(a.path), a.size)
+        unloaded_gallery_clip::<S>(p, a.index, arcnave_kit::path::basename(a.path), a.size)
     }
 
     pub(super) fn reply<S: TimelineHost>(
@@ -731,7 +731,7 @@ mod split_bridge {
     }
 
     fn recovery_button<S: TimelineHost>(p: &Pal, stale: bool) -> El {
-        let action = if stale { opencode_i18n::t!("rune.plugins.reload") } else { opencode_i18n::t!("common.retry") };
+        let action = if stale { arcnave_i18n::t!("rune.plugins.reload") } else { arcnave_i18n::t!("common.retry") };
         row()
             .role("button").focusable(true).label_static(action)
             .h(20.0).px(6.0).center().radius(4.0)
@@ -750,7 +750,7 @@ mod split_bridge {
 
     fn unloaded_inline_clip<S: TimelineHost>(p: &Pal, at: usize, name: &str) -> El {
         let state = lightbox_state();
-        let inputs = (p.theme, p.generation, p.dark, opencode_i18n::locale().id(), opencode_i18n::direction() as u8, state_tag(state), name);
+        let inputs = (p.theme, p.generation, p.dark, arcnave_i18n::locale().id(), arcnave_i18n::direction() as u8, state_tag(state), name);
         let mut key_buf = [0u8; 32];
         let key = format_index_key(b"clip-split-", at, &mut key_buf);
         let key_str: &str = key.as_ref();
@@ -766,14 +766,14 @@ mod split_bridge {
                 LightboxLoadState::Idle | LightboxLoadState::Loading | LightboxLoadState::Ready => base
                     .child(activity_ring_sized(p, 14.0))
                     .child(text(name).key("title").font(UI).color(p.text).shrink().min_w(0.0).truncate_fade())
-                    .child(text_static(opencode_i18n::t!("common.loading")).key("status").font(UI_SMALL).color(p.muted)),
+                    .child(text_static(arcnave_i18n::t!("common.loading")).key("status").font(UI_SMALL).color(p.muted)),
             }
         })
     }
 
     fn unloaded_gallery_clip<S: TimelineHost>(p: &Pal, index: usize, name: &str, size: (f32, f32)) -> El {
         let state = lightbox_state();
-        let inputs = (p.theme, p.generation, p.dark, opencode_i18n::locale().id(), opencode_i18n::direction() as u8, state_tag(state), size.0.to_bits(), size.1.to_bits(), name);
+        let inputs = (p.theme, p.generation, p.dark, arcnave_i18n::locale().id(), arcnave_i18n::direction() as u8, state_tag(state), size.0.to_bits(), size.1.to_bits(), name);
         let mut key_buf = [0u8; 32];
         let key = format_index_key(b"gallery-clip-split-", index, &mut key_buf);
         let key_str: &str = key.as_ref();
@@ -788,7 +788,7 @@ mod split_bridge {
                 LightboxLoadState::Idle | LightboxLoadState::Loading | LightboxLoadState::Ready => base
                     .child(el().size(36.0, 36.0).radius(18.0).fill(p.layer3).center().child(activity_ring_sized(p, 16.0)))
                     .child(title)
-                    .child(text_static(opencode_i18n::t!("common.loading")).key("status").font(UI_SMALL).color(p.muted).max_w(max_w).truncate_fade()),
+                    .child(text_static(arcnave_i18n::t!("common.loading")).key("status").font(UI_SMALL).color(p.muted).max_w(max_w).truncate_fade()),
             }
         })
     }

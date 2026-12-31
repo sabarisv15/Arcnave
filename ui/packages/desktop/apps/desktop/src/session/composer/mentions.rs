@@ -1,4 +1,4 @@
-//! Desktop host adapter for `opencode-feature-mentions` (`features/mentions`).
+//! Desktop host adapter for `arcnave-feature-mentions` (`features/mentions`).
 //!
 //! `MENTIONS` and `SESSION_REFS` stay registered eagerly in `main.wasm` so unmodified callers
 //! reading them directly via `StateSlots` keep working without churn. Lightweight Frame-0 queries
@@ -23,23 +23,23 @@ use std::ops::Range;
 use std::rc::Rc;
 
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
-use opencode_feature_mentions::Skill;
-use opencode_feature_mentions::{
+use arcnave_feature_mentions::Skill;
+use arcnave_feature_mentions::{
     AttachedItem, ContextMenuPick, ContextMenuSpec, Mentions, SessionsStamp, Wire, title_of,
 };
-pub use opencode_feature_mentions::{
+pub use arcnave_feature_mentions::{
     Item, Kind, MentionsHost, active_mention_range, attachment_mention_labels, context_input,
     insert_attachment_mention, remove_attachment_pills, search, shown_path, whole_file_input,
 };
-use opencode_kernel::{AppEnv, Feature, KernelBuilder, OverlayRegistration, Slot};
-use opencode_kit::client::{Request, Server};
+use arcnave_kernel::{AppEnv, Feature, KernelBuilder, OverlayRegistration, Slot};
+use arcnave_kit::client::{Request, Server};
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
-use opencode_kit::mention::MentionKind;
-use opencode_kit::mention::UserMention;
+use arcnave_kit::mention::MentionKind;
+use arcnave_kit::mention::UserMention;
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
-use opencode_kit::model::{Assistant, Message, Notice, NoticeKind, Part};
-use opencode_kit::model::{SessionInfo, SharedStr};
-use opencode_kit::servers::ServerKey;
+use arcnave_kit::model::{Assistant, Message, Notice, NoticeKind, Part};
+use arcnave_kit::model::{SessionInfo, SharedStr};
+use arcnave_kit::servers::ServerKey;
 use rune::{KeyEvent, PointerPress, TextEdit, Tx};
 use session_view::session_chips::SessionRef;
 
@@ -50,14 +50,14 @@ pub(crate) static SESSION_REFS: Slot<refs::Lookups> = Slot::new();
 
 /// Pure wire helpers that stay in `main.wasm` without exposing `dyn MentionsHost` entrypoints.
 pub mod wire {
-    pub use opencode_feature_mentions::wire::session_id_ok;
+    pub use arcnave_feature_mentions::wire::session_id_ok;
 }
 
 /// Session chip resolution (synchronous, no `dyn MentionsHost`) and split-gated chip context menu.
 pub mod refs {
-    pub use opencode_feature_mentions::refs::Lookups;
-    use opencode_kernel::AppEnv;
-    use opencode_kit::client::Request;
+    pub use arcnave_feature_mentions::refs::Lookups;
+    use arcnave_kernel::AppEnv;
+    use arcnave_kit::client::Request;
     use rune::{PointerPress, Tx};
     use session_view::session_chips::SessionRef;
 
@@ -306,15 +306,15 @@ fn markdown_has_session_link(text: &str, id: &str) -> bool {
 
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
 fn markdown_has_session_ref(text: &str, id: &str) -> bool {
-    (text.contains("ses_") && opencode_kit::mention::find_session_ids(text).into_iter().any(|(_, sid)| sid == id))
+    (text.contains("ses_") && arcnave_kit::mention::find_session_ids(text).into_iter().any(|(_, sid)| sid == id))
         || markdown_has_session_link(text, id)
 }
 
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
 fn plain_has_session_ref(text: &str, id: &str) -> bool {
     text.contains("ses_")
-        && (opencode_kit::mention::session_tokens(text).into_iter().any(|(_, sid)| sid == id)
-            || opencode_kit::mention::plain_session_ids(text).into_iter().any(|(_, sid)| sid == id))
+        && (arcnave_kit::mention::session_tokens(text).into_iter().any(|(_, sid)| sid == id)
+            || arcnave_kit::mention::plain_session_ids(text).into_iter().any(|(_, sid)| sid == id))
 }
 
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
@@ -371,13 +371,13 @@ fn timeline_chip_present(s: &App, id: &str, tracked: bool) -> bool {
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
 fn attachment_mime<'a>(app: &'a App, att_id: &str) -> Option<&'a str> {
     let attach = &app.composer_ext.attach;
-    attach.files.iter().find(|f| opencode_kit::prompt::inline_attachment_key(f) == att_id).map(|f| f.mime.as_str())
-        .or_else(|| attach.paths.iter().find(|p| opencode_kit::prompt::path_attachment_key(&p.path) == att_id).map(|p| p.mime.as_str()))
+    attach.files.iter().find(|f| arcnave_kit::prompt::inline_attachment_key(f) == att_id).map(|f| f.mime.as_str())
+        .or_else(|| attach.paths.iter().find(|p| arcnave_kit::prompt::path_attachment_key(&p.path) == att_id).map(|p| p.mime.as_str()))
 }
 
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
 fn is_directory_attachment(app: &App, att_id: &str) -> bool {
-    attachment_mime(app, att_id) == Some(opencode_kit::prompt::DIRECTORY_MIME)
+    attachment_mime(app, att_id) == Some(arcnave_kit::prompt::DIRECTORY_MIME)
 }
 
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
@@ -385,14 +385,14 @@ fn patch_directory_marks(app: &App, text: &str, pills: &[(Range<usize>, &str)], 
     if !pills.iter().any(|(_, id)| id.strip_prefix("attachment:").is_some_and(|k| is_directory_attachment(app, k))) {
         return;
     }
-    let (_, _, inside) = opencode_feature_mentions::wire::inside_trimmed(text, pills);
+    let (_, _, inside) = arcnave_feature_mentions::wire::inside_trimmed(text, pills);
     let mut flat: Vec<(usize, Range<usize>, &str)> = inside.enumerate().map(|(i, (r, id))| (i, r.clone(), *id)).collect();
     if for_wire { flat.sort_unstable_by_key(|(idx, r, _)| (r.start, *idx)); }
     let (mut at, mut mark_idx) = (0usize, 0usize);
     for (_, range, id) in flat {
         if for_wire && range.start < at { continue; }
         let kind = id.split_once(':').map_or("", |(k, _)| k);
-        if (!for_wire || kind != "session") && opencode_kit::mention::mention_kind_for(id, &text[range.clone()]).is_some() {
+        if (!for_wire || kind != "session") && arcnave_kit::mention::mention_kind_for(id, &text[range.clone()]).is_some() {
             if let Some(att_id) = id.strip_prefix("attachment:")
                 && is_directory_attachment(app, att_id)
                 && let Some(mark) = marks.get_mut(mark_idx)
@@ -414,7 +414,7 @@ fn mention_wire_unloaded(app: &App) -> Wire {
     let pills: Vec<(Range<usize>, &str)> = app.composer.pills().collect();
     let dir = app.composer_directory();
     let skills = skills_for_scope(app, crate::servers::runtime::active(app), &dir);
-    let mut out = opencode_feature_mentions::wire::wire_with(
+    let mut out = arcnave_feature_mentions::wire::wire_with(
         &app.composer.text,
         &pills,
         &dir,
@@ -428,15 +428,15 @@ fn mention_wire_unloaded(app: &App) -> Wire {
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
 fn echo_mentions_unloaded(app: &App, id: &str) {
     if app.composer.pills().next().is_none() {
-        opencode_kit::mention::set_user_mentions(id, Vec::new());
+        arcnave_kit::mention::set_user_mentions(id, Vec::new());
         return;
     }
     let pills: Vec<(Range<usize>, &str)> = app.composer.pills().collect();
-    let mut marks = opencode_feature_mentions::badge::echo_with(&app.composer.text, &pills, |att_id| {
+    let mut marks = arcnave_feature_mentions::badge::echo_with(&app.composer.text, &pills, |att_id| {
         attachment_mime(app, att_id).is_some_and(|m| m.starts_with("image/"))
     });
     patch_directory_marks(app, &app.composer.text, &pills, &mut marks, false);
-    opencode_kit::mention::set_user_mentions(id, marks);
+    arcnave_kit::mention::set_user_mentions(id, marks);
 }
 
 impl MentionsHost for App {
@@ -452,7 +452,7 @@ impl MentionsHost for App {
     fn directory_home(&self, directory: &str) -> String {
         crate::servers::health::home(crate::servers::runtime::active(self))
             .filter(|home| !home.is_empty())
-            .unwrap_or_else(|| opencode_kit::path::infer_home(directory))
+            .unwrap_or_else(|| arcnave_kit::path::infer_home(directory))
     }
 
     fn session_info(&self, id: &str) -> Option<&SessionInfo> { self.session_untracked(id) }
@@ -536,13 +536,13 @@ impl MentionsHost for App {
         for f in &attach.files {
             let preview = attach.store.image_sized(f, 32.0).filter(|img| img.error().is_none()).map(|img| img.pixels().clone());
             out.push(AttachedItem {
-                id: opencode_kit::prompt::inline_attachment_key(f),
+                id: arcnave_kit::prompt::inline_attachment_key(f),
                 filename: f.name.clone(), detail: String::new(), mime: f.mime.clone(), preview,
             });
         }
         for p in &attach.paths {
             out.push(AttachedItem {
-                id: opencode_kit::prompt::path_attachment_key(&p.path),
+                id: arcnave_kit::prompt::path_attachment_key(&p.path),
                 filename: p.name.clone(), detail: p.path.clone(), mime: p.mime.clone(), preview: None,
             });
         }
@@ -676,7 +676,7 @@ impl App {
 
     /// Records `Wire::marks` for message `id`, whose echo shows `Wire::text`.
     pub fn echo_wire_mentions(&self, id: &str, marks: Vec<UserMention>) {
-        opencode_kit::mention::set_user_mentions(id, marks);
+        arcnave_kit::mention::set_user_mentions(id, marks);
     }
 
     /// Opens the session a prompt's badge mentions.
@@ -696,8 +696,8 @@ impl App {
     /// Message `id`'s rendered bubble text, borrowing `body` when it holds no `@` mentions.
     pub fn bubble_text<'a>(&self, id: &str, body: &'a str) -> Cow<'a, str> {
         if !body.contains('@') && !body.contains("ses_") { return Cow::Borrowed(body); }
-        let marks = opencode_kit::mention::user_mentions(id);
-        Cow::Owned(opencode_kit::mention::mention_bubble(body, &marks, |sid| self.mention_title(sid)).0)
+        let marks = arcnave_kit::mention::user_mentions(id);
+        Cow::Owned(arcnave_kit::mention::mention_bubble(body, &marks, |sid| self.mention_title(sid)).0)
     }
 
     /// What session `id` is, as loaded or as the `@` search found it.
@@ -743,7 +743,7 @@ mod chip_stories {
     //! as plain text and in inline code, one the server doesn't have, and the same id in a code
     //! block. The known ids read as the session's title; the rest stay as written. R replays.
 
-    use opencode_kit::model::Message;
+    use arcnave_kit::model::Message;
     use rune::Play;
 
     use crate::App;

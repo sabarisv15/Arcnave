@@ -11,7 +11,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
-use opencode_kit::{client::Server, model::WireMessagePage};
+use arcnave_kit::{client::Server, model::WireMessagePage};
 use rune::time::Instant;
 
 use super::{Fetch, FetchOpts};
@@ -69,7 +69,7 @@ impl Early {
             .spawn(move || {
                 procwatch::alloc::tag_thread("desktop.pages");
                 let _worker_guard = EarlyWorkerGuard(worker_ref);
-                let answer = opencode_kit::async_task::block_on_fast(server.read_early_message_page(&asked_path)).ok();
+                let answer = arcnave_kit::async_task::block_on_fast(server.read_early_message_page(&asked_path)).ok();
                 let ended = Instant::now();
                 let deliver = {
                     let mut guard = shared.lock().unwrap_or_else(PoisonError::into_inner);

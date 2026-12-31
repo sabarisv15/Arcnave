@@ -14,7 +14,7 @@ use rune::WindowPlacement;
 #[cfg(target_os = "linux")]
 use rune::{NativeDisplayId, WindowGeometry};
 
-use opencode_storage::WindowFrame as Frame;
+use arcnave_storage::WindowFrame as Frame;
 
 /// Desktop's window size, in points, when none was saved.
 const DEFAULT_SIZE: (f32, f32) = (1280.0, 800.0);

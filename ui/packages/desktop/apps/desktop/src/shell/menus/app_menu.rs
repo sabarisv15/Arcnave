@@ -4,7 +4,7 @@
 //! command's keys or the menu's own accelerator, and runs what Desktop's does.
 
 use crate::popup::MenuButton as _;
-use opencode_ui::focus::FocusExt;
+use arcnave_ui::focus::FocusExt;
 #[cfg(all(not(target_os = "macos"), not(target_arch = "wasm32")))]
 use rune::Modifier;
 use rune::{El, Key, KeyEvent, Mods, Tx, icon};
@@ -26,7 +26,7 @@ pub fn profile(s: &App, p: &Pal) -> El {
     static USER: rune::Icon = rune::Icon { name: "lucide-user", view: 24.0, body: r#"<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20a6 6 0 0 0-12 0" /> <circle cx="12" cy="10" r="4" /> <circle cx="12" cy="12" r="10" /></g>"# };
     let open = s.popup.open_at(PROFILE);
     rune::row().key(PROFILE).role("button").expanded(open)
-        .label_static(opencode_i18n::t!("desktop.menu.ariaLabel"))
+        .label_static(arcnave_i18n::t!("desktop.menu.ariaLabel"))
         .w_full().h(31.0).mt(6.0).px(6.0).gap(7.0).center_y().radius(9.0)
         .focus_inset(p).fill(if open { p.pressed } else { rune::Color::TRANSPARENT })
         .hover(p.hover).press(p.pressed).keeps_text_selection()
@@ -103,67 +103,67 @@ enum Keys {
 }
 
 /// One item, or a separator (`None`).
-type Row = Option<(opencode_i18n::Key, Act, Keys)>;
+type Row = Option<(arcnave_i18n::Key, Act, Keys)>;
 
-const fn it(title: opencode_i18n::Key, act: Act, keys: Keys) -> Row {
+const fn it(title: arcnave_i18n::Key, act: Act, keys: Keys) -> Row {
     Some((title, act, keys))
 }
 
 /// `DESKTOP_MENU`, as Windows shows it: the app menu is macOS's alone. A submenu's English
 /// name is what plugins' menubar items name it by.
-const MENUS: [(&str, opencode_i18n::Key, &[Row]); 6] = [
-    ("File", opencode_i18n::key!("desktop.menu.file"), &[
-        it(opencode_i18n::key!("desktop.menu.newSession"), Act::NewSession, Keys::Command(Bind::TabNew)),
-        it(opencode_i18n::key!("desktop.menu.settings"), Act::Settings, Keys::Command(Bind::Settings)),
-        it(opencode_i18n::key!("desktop.menu.newWindow"), Act::NewWindow, Keys::Command(Bind::WindowNew)),
+const MENUS: [(&str, arcnave_i18n::Key, &[Row]); 6] = [
+    ("File", arcnave_i18n::key!("desktop.menu.file"), &[
+        it(arcnave_i18n::key!("desktop.menu.newSession"), Act::NewSession, Keys::Command(Bind::TabNew)),
+        it(arcnave_i18n::key!("desktop.menu.settings"), Act::Settings, Keys::Command(Bind::Settings)),
+        it(arcnave_i18n::key!("desktop.menu.newWindow"), Act::NewWindow, Keys::Command(Bind::WindowNew)),
         None,
-        it(opencode_i18n::key!("desktop.menu.closeWindow"), Act::CloseWindow, Keys::Command(Bind::WindowClose)),
+        it(arcnave_i18n::key!("desktop.menu.closeWindow"), Act::CloseWindow, Keys::Command(Bind::WindowClose)),
         None,
-        it(opencode_i18n::key!("desktop.backgroundNotice.quit"), Act::Quit, Keys::Command(Bind::AppQuit)),
+        it(arcnave_i18n::key!("desktop.backgroundNotice.quit"), Act::Quit, Keys::Command(Bind::AppQuit)),
     ]),
-    ("Edit", opencode_i18n::key!("desktop.menu.edit"), &[
-        it(opencode_i18n::key!("desktop.menu.undo"), Act::Edit(EditKey::Undo), Keys::Fixed("Ctrl+Z")),
-        it(opencode_i18n::key!("desktop.menu.redo"), Act::Edit(EditKey::Redo), Keys::Fixed("Ctrl+Y")),
+    ("Edit", arcnave_i18n::key!("desktop.menu.edit"), &[
+        it(arcnave_i18n::key!("desktop.menu.undo"), Act::Edit(EditKey::Undo), Keys::Fixed("Ctrl+Z")),
+        it(arcnave_i18n::key!("desktop.menu.redo"), Act::Edit(EditKey::Redo), Keys::Fixed("Ctrl+Y")),
         None,
-        it(opencode_i18n::key!("desktop.menu.cut"), Act::Edit(EditKey::Cut), Keys::Fixed("Ctrl+X")),
-        it(opencode_i18n::key!("desktop.menu.copy"), Act::Edit(EditKey::Copy), Keys::Fixed("Ctrl+C")),
-        it(opencode_i18n::key!("desktop.menu.paste"), Act::Edit(EditKey::Paste), Keys::Fixed("Ctrl+V")),
-        it(opencode_i18n::key!("desktop.menu.delete"), Act::Edit(EditKey::Delete), Keys::None),
-        it(opencode_i18n::key!("desktop.menu.selectAll"), Act::Edit(EditKey::SelectAll), Keys::Fixed("Ctrl+A")),
+        it(arcnave_i18n::key!("desktop.menu.cut"), Act::Edit(EditKey::Cut), Keys::Fixed("Ctrl+X")),
+        it(arcnave_i18n::key!("desktop.menu.copy"), Act::Edit(EditKey::Copy), Keys::Fixed("Ctrl+C")),
+        it(arcnave_i18n::key!("desktop.menu.paste"), Act::Edit(EditKey::Paste), Keys::Fixed("Ctrl+V")),
+        it(arcnave_i18n::key!("desktop.menu.delete"), Act::Edit(EditKey::Delete), Keys::None),
+        it(arcnave_i18n::key!("desktop.menu.selectAll"), Act::Edit(EditKey::SelectAll), Keys::Fixed("Ctrl+A")),
     ]),
-    ("View", opencode_i18n::key!("desktop.menu.view"), &[
-        it(opencode_i18n::key!("desktop.menu.toggleSidebar"), Act::ToggleSidebar, Keys::Command(Bind::Sidebar)),
-        it(opencode_i18n::key!("desktop.menu.toggleTerminal"), Act::ToggleTerminal, Keys::Plugin(crate::keymap::TERMINAL_TOGGLE)),
+    ("View", arcnave_i18n::key!("desktop.menu.view"), &[
+        it(arcnave_i18n::key!("desktop.menu.toggleSidebar"), Act::ToggleSidebar, Keys::Command(Bind::Sidebar)),
+        it(arcnave_i18n::key!("desktop.menu.toggleTerminal"), Act::ToggleTerminal, Keys::Plugin(crate::keymap::TERMINAL_TOGGLE)),
         None,
-        it(opencode_i18n::key!("desktop.menu.reload"), Act::Reload, Keys::None),
-        it(opencode_i18n::key!("desktop.menu.toggleDeveloperTools"), Act::DevTools, Keys::Command(Bind::Knobs)),
+        it(arcnave_i18n::key!("desktop.menu.reload"), Act::Reload, Keys::None),
+        it(arcnave_i18n::key!("desktop.menu.toggleDeveloperTools"), Act::DevTools, Keys::Command(Bind::Knobs)),
         None,
-        it(opencode_i18n::key!("desktop.menu.actualSize"), Act::ActualSize, Keys::Command(Bind::ZoomReset)),
-        it(opencode_i18n::key!("desktop.menu.zoomIn"), Act::ZoomIn, Keys::Command(Bind::ZoomIn)),
-        it(opencode_i18n::key!("desktop.menu.zoomOut"), Act::ZoomOut, Keys::Command(Bind::ZoomOut)),
+        it(arcnave_i18n::key!("desktop.menu.actualSize"), Act::ActualSize, Keys::Command(Bind::ZoomReset)),
+        it(arcnave_i18n::key!("desktop.menu.zoomIn"), Act::ZoomIn, Keys::Command(Bind::ZoomIn)),
+        it(arcnave_i18n::key!("desktop.menu.zoomOut"), Act::ZoomOut, Keys::Command(Bind::ZoomOut)),
         None,
-        it(opencode_i18n::key!("desktop.menu.toggleFullScreen"), Act::FullScreen, Keys::None),
+        it(arcnave_i18n::key!("desktop.menu.toggleFullScreen"), Act::FullScreen, Keys::None),
     ]),
-    ("Go", opencode_i18n::key!("desktop.menu.go"), &[
-        it(opencode_i18n::key!("desktop.menu.back"), Act::Back, Keys::Command(Bind::GoBack)),
-        it(opencode_i18n::key!("desktop.menu.forward"), Act::Forward, Keys::Command(Bind::GoForward)),
+    ("Go", arcnave_i18n::key!("desktop.menu.go"), &[
+        it(arcnave_i18n::key!("desktop.menu.back"), Act::Back, Keys::Command(Bind::GoBack)),
+        it(arcnave_i18n::key!("desktop.menu.forward"), Act::Forward, Keys::Command(Bind::GoForward)),
         None,
-        it(opencode_i18n::key!("desktop.menu.previousSession"), Act::PreviousSession, Keys::Command(Bind::SessionPrev)),
-        it(opencode_i18n::key!("desktop.menu.nextSession"), Act::NextSession, Keys::Command(Bind::SessionNext)),
+        it(arcnave_i18n::key!("desktop.menu.previousSession"), Act::PreviousSession, Keys::Command(Bind::SessionPrev)),
+        it(arcnave_i18n::key!("desktop.menu.nextSession"), Act::NextSession, Keys::Command(Bind::SessionNext)),
     ]),
-    ("Window", opencode_i18n::key!("desktop.menu.window"), &[
-        it(opencode_i18n::key!("desktop.menu.minimize"), Act::Minimize, Keys::None),
-        it(opencode_i18n::key!("desktop.menu.maximize"), Act::Maximize, Keys::None),
+    ("Window", arcnave_i18n::key!("desktop.menu.window"), &[
+        it(arcnave_i18n::key!("desktop.menu.minimize"), Act::Minimize, Keys::None),
+        it(arcnave_i18n::key!("desktop.menu.maximize"), Act::Maximize, Keys::None),
         None,
-        it(opencode_i18n::key!("desktop.menu.closeWindow"), Act::CloseWindow, Keys::None),
+        it(arcnave_i18n::key!("desktop.menu.closeWindow"), Act::CloseWindow, Keys::None),
     ]),
-    ("Help", opencode_i18n::key!("desktop.menu.help"), &[
-        it(opencode_i18n::key!("desktop.menu.documentation"), Act::Open(DOCS_URL), Keys::None),
-        it(opencode_i18n::key!("desktop.menu.supportForum"), Act::Open(SUPPORT_URL), Keys::None),
-        it(opencode_i18n::key!("desktop.menu.exportLogs"), Act::ExportLogs, Keys::None),
+    ("Help", arcnave_i18n::key!("desktop.menu.help"), &[
+        it(arcnave_i18n::key!("desktop.menu.documentation"), Act::Open(DOCS_URL), Keys::None),
+        it(arcnave_i18n::key!("desktop.menu.supportForum"), Act::Open(SUPPORT_URL), Keys::None),
+        it(arcnave_i18n::key!("desktop.menu.exportLogs"), Act::ExportLogs, Keys::None),
         None,
-        it(opencode_i18n::key!("desktop.menu.shareFeedback"), Act::Open(FEEDBACK_URL), Keys::None),
-        it(opencode_i18n::key!("desktop.menu.reportBug"), Act::Open(BUG_URL), Keys::None),
+        it(arcnave_i18n::key!("desktop.menu.shareFeedback"), Act::Open(FEEDBACK_URL), Keys::None),
+        it(arcnave_i18n::key!("desktop.menu.reportBug"), Act::Open(BUG_URL), Keys::None),
     ]),
 ];
 
@@ -178,7 +178,7 @@ fn glyph_button(s: &App, p: &Pal) -> El {
     let el = rune::el()
         .key(KEY)
         .role("button")
-        .label_static(opencode_i18n::t!("desktop.menu.ariaLabel"))
+        .label_static(arcnave_i18n::t!("desktop.menu.ariaLabel"))
         .expanded(open)
         .size(28.0, 28.0)
         .radius(6.0)
@@ -282,7 +282,7 @@ const PLUGIN: &str = "app-menu-plugin-";
 fn menu(s: &App) -> Menu {
     let plugin_items = crate::plugin_host::menubar_items_in(Some(s));
     let menus = MENUS.iter().enumerate().map(|(m, (name, title, rows))| {
-        let title = opencode_i18n::I18N.text(*title);
+        let title = arcnave_i18n::I18N.text(*title);
         let theirs: Vec<_> = plugin_items.iter().filter(|e| e.menu.eq_ignore_ascii_case(name)).collect();
         let mut placed = vec![false; theirs.len()];
         let make_plugin_item = |e: &crate::plugin_host::contrib::MenubarEntry| {
@@ -325,7 +325,7 @@ fn menu(s: &App) -> Menu {
             match row {
                 None => sub = sub.separator(),
                 Some((row_title, act, keys)) => {
-                    sub = sub.item(Item::new(id(m, r), opencode_i18n::I18N.text(*row_title)).keycaps(caps(*keys)).shortcut(label(*keys)).enabled(enabled(s, *act)));
+                    sub = sub.item(Item::new(id(m, r), arcnave_i18n::I18N.text(*row_title)).keycaps(caps(*keys)).shortcut(label(*keys)).enabled(enabled(s, *act)));
                     let slug = act_slug(*act);
                     for (idx, entry) in theirs.iter().enumerate() {
                         if !placed[idx]
@@ -355,9 +355,9 @@ fn menu(s: &App) -> Menu {
         (m, title, sub)
     });
     let keys = Keys::Command(Bind::SettingsWindow);
-    let settings = if opencode_i18n::locale().tag().starts_with("en") { "All settings" } else { opencode_i18n::t!("desktop.menu.settings") };
-    let root = Menu::new(opencode_i18n::t!("desktop.menu.app")).standard(W).remembers_focus()
-        .group(opencode_i18n::t!("desktop.menu.app"))
+    let settings = if arcnave_i18n::locale().tag().starts_with("en") { "All settings" } else { arcnave_i18n::t!("desktop.menu.settings") };
+    let root = Menu::new(arcnave_i18n::t!("desktop.menu.app")).standard(W).remembers_focus()
+        .group(arcnave_i18n::t!("desktop.menu.app"))
         .item(Item::new("profile-settings", settings)
             .icon(&ic::SETTINGS_GEAR).keycaps(caps(keys)).shortcut(label(keys)).enabled(enabled(s, Act::Settings)))
         .separator();
@@ -436,14 +436,14 @@ fn caps(keys: Keys) -> Vec<String> {
         Keys::None => Vec::new(),
         Keys::Command(bind) => bind.keycaps(),
         Keys::Plugin(bind) => bind.keycaps(),
-        Keys::Fixed(keys) => opencode_ui::keycap::split_label(keys),
+        Keys::Fixed(keys) => arcnave_ui::keycap::split_label(keys),
     }
 }
 
 /// Whether a modal dialog currently owns keyboard shortcuts (including `⌘W` / `Ctrl+W`),
 /// so File › Close Tab must not close an underlying side or session tab behind it.
 fn close_tab_blocked_by_modal(s: &App) -> bool {
-    if s.kernel.overlays.has_kind(opencode_kernel::OverlayKind::Dialog)
+    if s.kernel.overlays.has_kind(arcnave_kernel::OverlayKind::Dialog)
         || crate::background_notice::is_open(s)
     {
         return true;

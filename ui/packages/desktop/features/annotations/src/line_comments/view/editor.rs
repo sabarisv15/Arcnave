@@ -2,7 +2,7 @@
 
 use std::rc::Rc;
 
-use opencode_ui::focus::{self, FocusExt};
+use arcnave_ui::focus::{self, FocusExt};
 use rune::{Color, El, KeyEvent, TextEdit, TextStyle, Tx, col, el, row, text};
 use session_view::dock::{Variant, button};
 use session_view::palette::{Elevate as _, Pal};
@@ -59,14 +59,14 @@ fn is_mod_only(mods: rune::Mods) -> bool {
 
 fn delivery_label(host: &dyn LineCommentsHost) -> &'static str {
     match (host.quote_session_busy(), host.quote_follow_up()) {
-        (false, _) => opencode_i18n::t!("rune.browser.comment.send"),
-        (true, crate::quote::FollowUp::Steer) => opencode_i18n::t!("rune.browser.comment.steer"),
-        (true, crate::quote::FollowUp::Queue) => opencode_i18n::t!("rune.browser.comment.queue"),
+        (false, _) => arcnave_i18n::t!("rune.browser.comment.send"),
+        (true, crate::quote::FollowUp::Steer) => arcnave_i18n::t!("rune.browser.comment.steer"),
+        (true, crate::quote::FollowUp::Queue) => arcnave_i18n::t!("rune.browser.comment.queue"),
     }
 }
 
 fn mod_enter_keys() -> [String; 2] {
-    let mod_key = if cfg!(target_os = "macos") { "⌘".to_owned() } else { opencode_i18n::t!("common.key.ctrl").to_owned() };
+    let mod_key = if cfg!(target_os = "macos") { "⌘".to_owned() } else { arcnave_i18n::t!("common.key.ctrl").to_owned() };
     [mod_key, "⏎".to_owned()]
 }
 
@@ -91,7 +91,7 @@ fn field_input_shell(host: &dyn LineCommentsHost, p: &Pal, spot: &Spot, draft: &
     let subs = rune::spell::system_substitution_prefs();
     session_view::style::field(&draft.text, style)
         .key(spot.field_key())
-        .label_static(opencode_i18n::t!("ui.lineComment.submit"))
+        .label_static(arcnave_i18n::t!("ui.lineComment.submit"))
         .color(p.text)
         .w_full()
         .placeholder(placeholder.to_owned(), p.faint)
@@ -278,7 +278,7 @@ fn editor_v2_inner(s: &dyn LineCommentsHost, p: &Pal, input: EditorInput<'_>, op
     let EditorInput { spot, draft, submit, editing } = input;
     // Scrollable four-line textarea (`packages/ui/src/data-display/line-comment/line-comment.tsx:311`,
     // `line-comment.css:131-147`): clips and scrolls inside 64 pt so long drafts never cover the footer.
-    let field = ops.field_input(p, spot, draft, V2_TEXT, opencode_i18n::t!("ui.lineComment.contextPlaceholder")).min_h(V2_FIELD_H);
+    let field = ops.field_input(p, spot, draft, V2_TEXT, arcnave_i18n::t!("ui.lineComment.contextPlaceholder")).min_h(V2_FIELD_H);
     let input = ops.scroll("line-comment-v2-scroll", p, col().w_full().h(V2_FIELD_H), field);
     let can = !draft.text.text.trim().is_empty();
     let alt = draft.field.alternate;
@@ -298,7 +298,7 @@ fn editor_v2_inner(s: &dyn LineCommentsHost, p: &Pal, input: EditorInput<'_>, op
         spot.clone(),
     );
     let cancel_btn = ops.wire_cancel(
-        small_button_shell(p, "line-comment-cancel", opencode_i18n::t!("ui.lineComment.cancel"), Variant::Ghost, true),
+        small_button_shell(p, "line-comment-cancel", arcnave_i18n::t!("ui.lineComment.cancel"), Variant::Ghost, true),
         spot.clone(),
     );
     let actions = row()
@@ -394,7 +394,7 @@ fn editor_v1_inner(
     // Scrollable textarea inside `field-box` (`packages/session-ui/src/components/line-comment.tsx:287`,
     // `line-comment-styles.ts:154-166`): clips and scrolls within the resizable box above the actions row.
     let inner_h = (height - 16.0).max(0.0);
-    let field = ops.field_input(p, spot, draft, V1_FIELD, opencode_i18n::t!("ui.lineComment.placeholder")).min_h(inner_h);
+    let field = ops.field_input(p, spot, draft, V1_FIELD, arcnave_i18n::t!("ui.lineComment.placeholder")).min_h(inner_h);
     let scroll = ops.scroll("line-comment-v1-scroll", p, col().w_full().grow(1.0).shrink().min_h(0.0), field);
     let mut input = col()
         .key("field-box")
@@ -408,7 +408,7 @@ fn editor_v1_inner(
         .child(scroll)
         .child(ops.grip(p, spot, height));
     if focused {
-        input = match opencode_ui::palette::kit(p).forced {
+        input = match arcnave_ui::palette::kit(p).forced {
             Some(highlight) => input.outline(focus::WIDTH, focus::OFFSET, highlight),
             None => input.box_shadow(Pal::ring_out(focus::color(p))),
         };
@@ -420,7 +420,7 @@ fn editor_v1_inner(
     let submit_label = if alt { delivery } else { submit };
     let submit_live = can && (!alt || can_send);
     let cancel_btn = ops.wire_cancel(
-        v1_action_shell(p, border, "line-comment-cancel", opencode_i18n::t!("ui.common.cancel"), false, true),
+        v1_action_shell(p, border, "line-comment-cancel", arcnave_i18n::t!("ui.common.cancel"), false, true),
         spot.clone(),
     );
     let submit_shell = ops.wire_submit_hover(
@@ -437,7 +437,7 @@ fn editor_v1_inner(
     } else {
         submit_shell
     };
-    let label = format!("{}{}{}", opencode_i18n::t!("ui.lineComment.editorLabel.prefix"), lines, opencode_i18n::t!("ui.lineComment.editorLabel.suffix"));
+    let label = format!("{}{}{}", arcnave_i18n::t!("ui.lineComment.editorLabel.prefix"), lines, arcnave_i18n::t!("ui.lineComment.editorLabel.suffix"));
     ops.swallow_press(
         col()
             .key(editing.map_or_else(|| "line-comment-draft".to_owned(), |id| format!("line-comment-edit-{id}")))

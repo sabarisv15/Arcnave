@@ -3,12 +3,12 @@
 //! between them; key and IME dispatch to the terminal that has the keyboard, and the server's
 //! `pty.*` events.
 
-use opencode_kit::persistent_pty::parse_persistent_pty_info;
-use opencode_ui::keymap::{Bind, overrides, sequence};
-use opencode_ui::virtual_key::with_prefixed_key;
+use arcnave_kit::persistent_pty::parse_persistent_pty_info;
+use arcnave_ui::keymap::{Bind, overrides, sequence};
+use arcnave_ui::virtual_key::with_prefixed_key;
 use rune::{Drag, El, Ime, Key, KeyEvent, KeyPlatform, PointerPress, Tx, icon, row, text};
 use serde_json::Value;
-use opencode_ui::palette::Pal;
+use arcnave_ui::palette::Pal;
 use terminal::ScrollOp;
 
 use crate::{
@@ -208,7 +208,7 @@ pub(crate) fn key_terminal_in(
     };
     #[cfg(target_arch = "wasm32")]
     if !force_send
-        && opencode_ui::keymap::is_bare_escape(ev, tx)
+        && arcnave_ui::keymap::is_bare_escape(ev, tx)
         && crate::split_bridge::cancel_pending_ephemeral(host, tx)
     {
         return true;

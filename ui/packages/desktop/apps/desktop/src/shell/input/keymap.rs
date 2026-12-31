@@ -1,6 +1,6 @@
-//! Desktop host adapter for `opencode_ui::keymap` (`crates/opencode-ui`).
+//! Desktop host adapter for `arcnave_ui::keymap` (`crates/arcnave-ui`).
 
-pub use opencode_ui::keymap::*;
+pub use arcnave_ui::keymap::*;
 
 impl KeymapHost for crate::App {
     fn default_command_chord(&self, id: &str) -> Option<Chord> {

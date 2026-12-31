@@ -17,8 +17,8 @@ use rune::{El, Tx};
 use rune_kit::diff::{FileDiff, LineKind, Side, parse};
 use serde_json::Value;
 
-use opencode_kit::model::ToolStatus;
-use opencode_ui::virtual_key::with_prefixed_key;
+use arcnave_kit::model::ToolStatus;
+use arcnave_ui::virtual_key::with_prefixed_key;
 
 use crate::App;
 use crate::palette::Pal;
@@ -44,9 +44,9 @@ impl Target {
 
     pub fn tooltip(&self) -> &'static str {
         match self {
-            Self::Change { .. } => opencode_i18n::t!("rune.timeline.openChangeInSidebar"),
-            Self::File { lines: Some(_), .. } => opencode_i18n::t!("rune.timeline.openLinesInSidebar"),
-            Self::File { .. } => opencode_i18n::t!("rune.timeline.openFileInSidebar"),
+            Self::Change { .. } => arcnave_i18n::t!("rune.timeline.openChangeInSidebar"),
+            Self::File { lines: Some(_), .. } => arcnave_i18n::t!("rune.timeline.openLinesInSidebar"),
+            Self::File { .. } => arcnave_i18n::t!("rune.timeline.openFileInSidebar"),
         }
     }
 }
@@ -104,7 +104,7 @@ pub(crate) fn relative(path: &str, directory: &str) -> Option<String> {
     {
         return None;
     }
-    let raw_rel = if opencode_kit::path::is_absolute(path) { opencode_kit::path::strip_dir(path, directory)? } else { path };
+    let raw_rel = if arcnave_kit::path::is_absolute(path) { arcnave_kit::path::strip_dir(path, directory)? } else { path };
     // Normalise separators and strip leading `./` / `.\` repeatedly BEFORE checking for drive
     // letters, `:`, absolute/UNC forms, or `..` so `./C:/...`, `.\D:\...`, `.\C:foo`, `./a:ads`
     // can never sneak past the relative-path check.
@@ -119,7 +119,7 @@ pub(crate) fn relative(path: &str, directory: &str) -> Option<String> {
     if s.is_empty()
         || s.starts_with('/')
         || s.contains(':')
-        || opencode_kit::path::is_absolute(s)
+        || arcnave_kit::path::is_absolute(s)
         || browser_policy::is_raw_unc_href(s)
         || browser_policy::is_unc_or_device_path_for(s, true)
         || s.split('/').any(bad_seg)
@@ -276,7 +276,7 @@ pub fn action(s: &App, p: &Pal, session: &str, call: &session_view::tools::Call)
 /// step's snapshot still names worktree paths (packages/core/src/session/runner/step.ts).
 /// Only use a unique match on a whole path segment, never a filename substring.
 fn snapshot_path<'a>(s: &'a App, session: &str, call: &str, rel: &str) -> Option<&'a str> {
-    use opencode_kit::model::{Message, Part};
+    use arcnave_kit::model::{Message, Part};
     let transcript = rune::Tracked::untracked(&s.transcripts).get(session)?;
     let step = transcript.messages.iter().rev().find_map(|msg| {
         let a = match msg {
@@ -303,7 +303,7 @@ fn snapshot_path<'a>(s: &'a App, session: &str, call: &str, rel: &str) -> Option
 /// Resolve on menu open: a session can move while its old timeline rows are cached.
 /// Snapshot.diff uses Git paths relative to the active worktree (packages/core/src/snapshot.ts).
 fn destination(s: &App, session: &str, file: &session_view::ChangedFile) -> Option<String> {
-    use opencode_kit::{machine_path, path};
+    use arcnave_kit::{machine_path, path};
     use session_view::ChangedFile;
     let info = s.session_untracked(session)?;
     let dir = info.directory.as_str();
@@ -338,8 +338,8 @@ fn destination(s: &App, session: &str, file: &session_view::ChangedFile) -> Opti
 /// including when the displayed patch is historical. Keep resolution and disk I/O off render.
 pub fn file_actions(s: &App, p: &Pal, session: &str, file: session_view::ChangedFile, row: &str) -> Option<El> {
     use crate::popup;
-    use opencode_i18n::t;
-    use opencode_ui::focus::FocusExt;
+    use arcnave_i18n::t;
+    use arcnave_ui::focus::FocusExt;
 
     let info = s.session_untracked(session)?;
     // Workspace-qualified paths use the machine file viewer. A server without
@@ -384,7 +384,7 @@ pub(crate) fn open_file_actions_impl(
     tx: &mut Tx,
 ) {
     use crate::popup::{self, Item, Menu};
-    use opencode_i18n::t;
+    use arcnave_i18n::t;
 
     let Some(path) = destination(s, session, file) else { return };
     let title = t!("plugin.file.view.actions");
@@ -436,8 +436,8 @@ pub(crate) fn tool_step_target_impl(s: &App, id: &str) -> Option<Target> {
     let sid = s.active_session_id()?;
     let directory = s.session(sid).map(|i| i.directory.as_str()).unwrap_or("");
     s.transcripts.get(sid)?.messages.iter().find_map(|m| match m {
-        opencode_kit::model::Message::Assistant(a) => a.parts.iter().find_map(|p| match p {
-            opencode_kit::model::Part::Tool(t) if &*t.id == id => {
+        arcnave_kit::model::Message::Assistant(a) => a.parts.iter().find_map(|p| match p {
+            arcnave_kit::model::Part::Tool(t) if &*t.id == id => {
                 target(&t.name, &t.status, &t.payload.input(), &t.payload.metadata(), directory)
             }
             _ => None,

@@ -510,8 +510,8 @@ pub fn collapse_in_row<S: TimelineHost>(key: String, default_open: bool, row: St
 #[inline]
 pub(crate) fn with_thought_key<R>(msg: &str, index: usize, f: impl FnOnce(&str) -> R) -> R {
     let mut idx_buf = [0u8; 32];
-    let idx = opencode_ui::virtual_key::format_index_key(b"-", index, &mut idx_buf);
-    opencode_ui::virtual_key::with_stack_key_parts(&["r-", msg, idx.as_ref()], f)
+    let idx = arcnave_ui::virtual_key::format_index_key(b"-", index, &mut idx_buf);
+    arcnave_ui::virtual_key::with_stack_key_parts(&["r-", msg, idx.as_ref()], f)
 }
 
 /// The timeline row a disclosure's body draws in, where the row key is not its own: a thought

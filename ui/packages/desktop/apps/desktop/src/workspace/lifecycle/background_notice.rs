@@ -7,14 +7,14 @@
 use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_i18n::t;
-use opencode_kernel::{Feature, KernelBuilder};
+use arcnave_i18n::t;
+use arcnave_kernel::{Feature, KernelBuilder};
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_kernel::{OverlayRegistration, Slot};
+use arcnave_kernel::{OverlayRegistration, Slot};
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_ui::palette::{Elevate as _, Pal, kit};
+use arcnave_ui::palette::{Elevate as _, Pal, kit};
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_ui::widgets::{self, DialogSize, Fit, dialog_window, sized};
+use arcnave_ui::widgets::{self, DialogSize, Fit, dialog_window, sized};
 #[cfg(not(target_arch = "wasm32"))]
 use rune::{Cx, El, Key, KeyEvent, TextStyle, Tx, col, row, spacer, text};
 #[cfg(not(target_arch = "wasm32"))]

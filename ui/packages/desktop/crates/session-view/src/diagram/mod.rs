@@ -12,7 +12,7 @@ use std::cell::Cell;
 use std::hash::{Hash, Hasher};
 use std::rc::Rc;
 
-use opencode_ui::widgets::{diagram_frame, zoomable};
+use arcnave_ui::widgets::{diagram_frame, zoomable};
 use rune::{El, Key, KeyEvent, Tx};
 use rune_kit::{DiagramFrame, MarkdownStyle};
 use rustc_hash::{FxHashMap, FxHashSet, FxHasher};
@@ -427,7 +427,7 @@ pub fn frame<S: TimelineHost>(p: &Pal, card: El, d: &DiagramFrame<'_>, style: &R
     let wrap = wrap.opacity(if SHOWN.get() == Some(id) { 0.0 } else { 1.0 });
     let drawing = Drawing { source: Rc::from(d.source), style: style.clone() };
     let card = wrap.radius(6.0)
-        .label_static(opencode_i18n::t!("rune.diagram.openFullSize"))
+        .label_static(arcnave_i18n::t!("rune.diagram.openFullSize"))
         .on_layout_tx(move |s: &mut S, rect, tx| {
             let unchanged = s.diagrams().seen.get(&id).is_some_and(|prev| {
                 prev.rect == rect
@@ -474,9 +474,9 @@ mod split_bridge {
     use std::any::Any;
     use std::cell::Cell;
 
-    use opencode_i18n::t;
-    use opencode_ui::style::activity_ring_sized;
-    use opencode_ui::widgets::{BODY, BODY_MED, button, modal};
+    use arcnave_i18n::t;
+    use arcnave_ui::style::activity_ring_sized;
+    use arcnave_ui::widgets::{BODY, BODY_MED, button, modal};
     use rune::{El, Key, KeyEvent, Tracked, Tx, col, row, text};
     use rune_kit::ButtonVariant;
 

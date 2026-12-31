@@ -1,12 +1,12 @@
 //! Pure restoration state, route/tab/notice DTOs, Home's automation fold, and organized-sidebar
-//! serialization for `opencode-feature-restore`.
+//! serialization for `arcnave-feature-restore`.
 
 use std::cell::{Cell, RefCell};
 use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 
-use opencode_kit::servers::{ServerKey, TabKey};
+use arcnave_kit::servers::{ServerKey, TabKey};
 use serde_json::{Value, json};
 
 use crate::{Parked, copies, draft_doc, preview, undo};
@@ -456,7 +456,7 @@ impl Restore {
     }
 
     /// Returns all in-flight and retained unhydrated `(slot, stub)` entries for `key`, sorted by slot.
-    pub fn draft_stub_files(&self, key: &str) -> Vec<(usize, opencode_runtime::DehydratedFile)> {
+    pub fn draft_stub_files(&self, key: &str) -> Vec<(usize, arcnave_runtime::DehydratedFile)> {
         self.blobs.all_stub_files_slotted(key)
     }
 

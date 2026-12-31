@@ -3,7 +3,7 @@
 //! prompt back in the composer without rewinding the session, provided the user has not started
 //! typing something else.
 
-use opencode_kit::model::{Message, NoticeKind};
+use arcnave_kit::model::{Message, NoticeKind};
 use serde_json::Value;
 
 use super::{RewindHost, draft_from_message};

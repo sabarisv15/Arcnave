@@ -19,7 +19,7 @@ use crate::palette::Pal;
 use crate::style::UI;
 use crate::user_markdown::UserMarkdownScan;
 
-/// Load lifecycle mirrored from `opencode-desktop`'s `prompt_folds` split driver.
+/// Load lifecycle mirrored from `arcnave-desktop`'s `prompt_folds` split driver.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum PromptFoldsLoadState {
     #[default]
@@ -496,9 +496,9 @@ pub(super) fn flip<S: TimelineHost>(s: &mut S, id: &str, past: bool, tx: &mut Tx
 
 fn unloaded_quotes_failed<S: TimelineHost>(p: &Pal, stale: bool) -> El {
     let label = if stale {
-        opencode_i18n::t!("rune.plugins.reload")
+        arcnave_i18n::t!("rune.plugins.reload")
     } else {
-        opencode_i18n::t!("common.retry")
+        arcnave_i18n::t!("common.retry")
     };
     row()
         .key("quotes")
@@ -535,7 +535,7 @@ pub(crate) fn user_quotes_view<S: TimelineHost>(
     if let Some(h) = HOOKS.get() {
         return (h.user_quotes_view)(s, p, session, id, pending);
     }
-    if opencode_kit::model::user_comments(id).is_empty() {
+    if arcnave_kit::model::user_comments(id).is_empty() {
         return None;
     }
     defer_load();

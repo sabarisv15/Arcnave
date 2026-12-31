@@ -1,10 +1,10 @@
 //! Delete automation confirmation dialog (packages/app/src/automations/route.tsx:confirmDelete).
 
-use opencode_i18n::t;
-use opencode_kit::servers::ServerKey;
-use opencode_ui::dialog::TITLE;
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::widgets::{
+use arcnave_i18n::t;
+use arcnave_kit::servers::ServerKey;
+use arcnave_ui::dialog::TITLE;
+use arcnave_ui::palette::{Pal, kit};
+use arcnave_ui::widgets::{
     BODY, DialogKind, DialogSize, Fit, button, danger_surface, dialog_card, dialog_window,
     sized_modal,
 };

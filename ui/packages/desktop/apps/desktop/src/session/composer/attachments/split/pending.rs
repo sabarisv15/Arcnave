@@ -6,9 +6,9 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
-use opencode_i18n::t;
-use opencode_kernel::SlashComplete;
-use opencode_ui::palette::Elevate;
+use arcnave_i18n::t;
+use arcnave_kernel::SlashComplete;
+use arcnave_ui::palette::Elevate;
 use rune::lazy::{LazyError, LazyView};
 use rune::split::SplitError;
 use rune::{
@@ -410,7 +410,7 @@ fn finish_builtin_slash(s: &mut App, trimmed: &str, typed: bool, tx: &mut Tx) {
             && !session_view::TimelineHost::reduced_motion(s)
         {
             tx.animated();
-            tx.motion(opencode_ui::roll::SLIDE);
+            tx.motion(arcnave_ui::roll::SLIDE);
             tx.follow_edge();
         } else {
             tx.instant();
@@ -539,7 +539,7 @@ pub(super) fn render_popover(split: &ComposerInputSplit, p: &Pal, cx: &Cx<App>, 
         .ready(|_| skeleton(p, skel_key))
         .finish().w_full();
     let frame = col()
-        .elevate(p.raised).key(frame_key).radius(10.0).fill(opencode_ui::style::composer_fill(p))
+        .elevate(p.raised).key(frame_key).radius(10.0).fill(arcnave_ui::style::composer_fill(p))
         .role("listbox").label(title).above("composer", 8.0)
         .w(if width > 0.0 { width } else { 280.0 }).clip_soft(0.0).transition(Transition::none())
         .preserve_focus_on_press(true).on_press(|_: &mut App| {}).child(body);

@@ -12,7 +12,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 #[cfg(not(target_arch = "wasm32"))]
 use std::time::Duration;
 
-use opencode_kit::servers::link::Link;
+use arcnave_kit::servers::link::Link;
 use rune::time::Instant;
 use rune::{Tracked, Tx, WakeKey};
 

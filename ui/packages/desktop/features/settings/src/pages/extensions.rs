@@ -13,15 +13,15 @@ use std::collections::HashSet;
 #[cfg(target_arch = "wasm32")]
 use std::marker::PhantomData;
 
-use opencode_i18n::t;
-use opencode_kit::integration::{McpServer, McpStatus};
-use opencode_kit::model::{PluginInfo, SkillInfo};
-use opencode_kit::servers::ServerKey;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::popup::PopupHost;
-use opencode_ui::virtual_key::with_prefixed_key;
-use opencode_ui::widgets;
+use arcnave_i18n::t;
+use arcnave_kit::integration::{McpServer, McpStatus};
+use arcnave_kit::model::{PluginInfo, SkillInfo};
+use arcnave_kit::servers::ServerKey;
+use arcnave_ui::focus::FocusExt;
+use arcnave_ui::palette::{Pal, kit};
+use arcnave_ui::popup::PopupHost;
+use arcnave_ui::virtual_key::with_prefixed_key;
+use arcnave_ui::widgets;
 use rune::{El, Span, TextStyle, Tx, col, icon, row, rule, text};
 use rune_kit::{Button, ButtonVariant, ControlSize};
 use rune_theme_opencode::icons as ic;

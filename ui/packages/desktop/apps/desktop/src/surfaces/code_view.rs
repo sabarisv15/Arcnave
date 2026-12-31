@@ -1,18 +1,18 @@
-//! Desktop host adapter for `opencode-code-view` (`crates/opencode-code-view`).
+//! Desktop host adapter for `arcnave-code-view` (`crates/arcnave-code-view`).
 
 // `deny` instead of `forbid`: `#[rune::split]` expands `#[allow(unsafe_code)]` with
 // `#[unsafe(link_section)]` / `extern "C"` under `all(target_arch = "wasm32", rune_wasm_split)`.
 #![deny(unsafe_code)]
 
-pub use opencode_code_view::*;
-pub use opencode_code_view::diff::{find as diff_find, state as diff_state, view as diff_view};
-pub use opencode_code_view::file::{state as file_state, view as file_view};
+pub use arcnave_code_view::*;
+pub use arcnave_code_view::diff::{find as diff_find, state as diff_state, view as diff_view};
+pub use arcnave_code_view::file::{state as file_state, view as file_view};
 
 use rune::{KeyEvent, Tx};
 
 use crate::keymap::Bind;
 
-/// Desktop keybinding adapter for `opencode_code_view::KeyMatch`.
+/// Desktop keybinding adapter for `arcnave_code_view::KeyMatch`.
 #[derive(Clone, Copy, Default)]
 pub struct DesktopKeys;
 
@@ -26,14 +26,14 @@ impl KeyMatch for DesktopKeys {
     }
 }
 
-/// Synchronously installs `opencode-code-view`'s core, diff, overview, and file hook tables before Frame 0 on unsplit web.
+/// Synchronously installs `arcnave-code-view`'s core, diff, overview, and file hook tables before Frame 0 on unsplit web.
 #[cfg(all(target_arch = "wasm32", not(rune_wasm_split)))]
 #[inline]
 pub(super) fn install_eager() {
-    opencode_code_view::core_ops::install_core_ops();
-    opencode_code_view::diff::overview::split_bridge::install_hooks::<crate::App>();
-    opencode_code_view::diff::split_bridge::install_eager::<crate::App>();
-    opencode_code_view::file::split_bridge::install_eager::<crate::App>();
+    arcnave_code_view::core_ops::install_core_ops();
+    arcnave_code_view::diff::overview::split_bridge::install_hooks::<crate::App>();
+    arcnave_code_view::diff::split_bridge::install_eager::<crate::App>();
+    arcnave_code_view::file::split_bridge::install_eager::<crate::App>();
 }
 
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
@@ -47,27 +47,27 @@ mod workspace_code_core_ops {
     mod loader {
         #[rune::split("workspace_code", symbol = "code_view_core_ops")]
         pub(in super::super) async fn load_workspace_code_core_ops() {
-            opencode_code_view::core_ops::install_core_ops();
+            arcnave_code_view::core_ops::install_core_ops();
         }
     }
 
     pub(super) use loader::load_workspace_code_core_ops;
 }
 
-/// Installs `opencode-code-view`'s `workspace_code`-owned core hook table synchronously once
+/// Installs `arcnave-code-view`'s `workspace_code`-owned core hook table synchronously once
 /// `workspace_code` is already loaded (without starting a fetch). On the `false -> true`
 /// transition, wakes both the diff and file split drivers if either has a pending request so a
 /// deferred sibling never loses its wake regardless of which entrypoint installs first.
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
 fn install_workspace_code_core_ops_when_loaded() -> bool {
-    if opencode_code_view::core_ops::has_core_ops() {
+    if arcnave_code_view::core_ops::has_core_ops() {
         return true;
     }
     if rune::split::is_chunk_loaded("workspace_code")
-        && let Some(Ok(())) = opencode_kit::async_task::try_block_on_ready(
+        && let Some(Ok(())) = arcnave_kit::async_task::try_block_on_ready(
             workspace_code_core_ops::load_workspace_code_core_ops(),
         )
-        && opencode_code_view::core_ops::has_core_ops()
+        && arcnave_code_view::core_ops::has_core_ops()
     {
         imp::wake_if_requested();
         file_imp::wake_if_requested();
@@ -77,7 +77,7 @@ fn install_workspace_code_core_ops_when_loaded() -> bool {
 }
 
 /// Requests the lazy `search_unicode` chunk once `workspace_code` is already loaded and installs
-/// `opencode-code-view`'s core hook table synchronously (without starting a `workspace_code` fetch
+/// `arcnave-code-view`'s core hook table synchronously (without starting a `workspace_code` fetch
 /// or editing `surfaces/files/split.rs`).
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
 pub(crate) fn install_workspace_code_unicode_when_loaded() {
@@ -87,8 +87,8 @@ pub(crate) fn install_workspace_code_unicode_when_loaded() {
 
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
 mod imp {
-    use opencode_code_view::diff::split_bridge::{self, WorkspaceDiffLoadState};
-    use opencode_kernel::Slot;
+    use arcnave_code_view::diff::split_bridge::{self, WorkspaceDiffLoadState};
+    use arcnave_kernel::Slot;
     use rune::{Tx, WakeKey, Waker};
 
     use crate::App;
@@ -137,7 +137,7 @@ mod imp {
     };
 
     fn install_hooks(s: &mut App, tx: &mut Tx) {
-        opencode_code_view::diff::overview::split_bridge::install_hooks::<App>();
+        arcnave_code_view::diff::overview::split_bridge::install_hooks::<App>();
         let deferred = split_bridge::install_hooks::<App>();
         let deferred_narrow = split_bridge::take_deferred_narrow();
         let mut refound = false;
@@ -215,8 +215,8 @@ mod imp {
 
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
 mod file_imp {
-    use opencode_code_view::file::split_bridge::{self, WorkspaceFileLoadState};
-    use opencode_kernel::Slot;
+    use arcnave_code_view::file::split_bridge::{self, WorkspaceFileLoadState};
+    use arcnave_kernel::Slot;
     use rune::{Tx, WakeKey, Waker};
 
     use crate::App;

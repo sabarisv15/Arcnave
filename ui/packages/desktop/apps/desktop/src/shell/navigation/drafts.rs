@@ -5,8 +5,8 @@ use std::cell::{Cell, RefCell};
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::rc::Rc;
 
-use opencode_feature_settings::new_navigation::NavigationSettings;
-use opencode_kit::servers::ServerKey;
+use arcnave_feature_settings::new_navigation::NavigationSettings;
+use arcnave_kit::servers::ServerKey;
 use rustc_hash::FxHashMap;
 
 use super::model::{ListView, NavDraft, SharedSlice, ViewInput};
@@ -71,7 +71,7 @@ fn ensure_rest_hook() {
 /// `text.trim().is_empty()`.
 fn first_line_title_hash(text: &str) -> Option<u64> {
     let line = text
-        .split(opencode_ui::style::is_line_break)
+        .split(arcnave_ui::style::is_line_break)
         .map(str::trim)
         .find(|l| !l.is_empty())?;
     let mut h = DefaultHasher::new();

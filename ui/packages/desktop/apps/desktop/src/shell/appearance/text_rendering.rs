@@ -11,7 +11,7 @@
 use rune::machine::Effects;
 use rune::{FontSmoothing, SmoothingSupport, Tx};
 
-pub use opencode_feature_settings::{HardwareGpu, TextRenderer};
+pub use arcnave_feature_settings::{HardwareGpu, TextRenderer};
 
 pub(crate) use super::adapter::text_rendering_note_renderer as note_renderer;
 pub use super::adapter::text_rendering_poll as poll;
@@ -150,7 +150,7 @@ pub(super) fn set_text_renderer_host(host: &mut dyn AppearanceHost, r: TextRende
         } else {
             [r.label(), " (", reason, ")"].concat()
         };
-        host.announce_text_renderer(opencode_i18n::t!("rune.textRendering.toast", name = text));
+        host.announce_text_renderer(arcnave_i18n::t!("rune.textRendering.toast", name = text));
         return;
     }
     host::change_settings(host, |s| s.text_renderer = r);
@@ -162,7 +162,7 @@ fn apply_rendering(host: &mut dyn AppearanceHost, effects: Effects<RenderingEffe
     for e in effects {
         match e {
             RenderingEffect::Announce(name) => {
-                host.announce_text_renderer(opencode_i18n::t!("rune.textRendering.toast", name = name));
+                host.announce_text_renderer(arcnave_i18n::t!("rune.textRendering.toast", name = name));
             }
             RenderingEffect::Log(line) => eprintln!("{line}"),
         }

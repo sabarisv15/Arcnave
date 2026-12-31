@@ -15,7 +15,7 @@ use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender, TryRecvError};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard};
 use std::time::Duration;
 
-use opencode_storage::FlushReason;
+use arcnave_storage::FlushReason;
 use serde_json::Value;
 
 type StateKey = (String, String);
@@ -148,7 +148,7 @@ fn spawn_worker() -> Option<Sender<Job>> {
     {
         Ok(_) => Some(tx),
         Err(e) => {
-            eprintln!("opencode-storage: couldn't start json serializer thread: {e}");
+            eprintln!("arcnave-storage: couldn't start json serializer thread: {e}");
             None
         }
     }

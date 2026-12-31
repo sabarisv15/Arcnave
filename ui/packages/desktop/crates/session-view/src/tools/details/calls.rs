@@ -7,8 +7,8 @@ use std::hash::{Hash, Hasher};
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::{fmt, io, rc::Rc};
 
-use opencode_kit::json::lenient::{KeyStr, LenientStr, map_visitor, seq_visitor};
-use opencode_ui::virtual_key::{format_index_key, format_u64};
+use arcnave_kit::json::lenient::{KeyStr, LenientStr, map_visitor, seq_visitor};
+use arcnave_ui::virtual_key::{format_index_key, format_u64};
 use rune::{El, Tx, col, el, icon, row, text};
 use serde::de::{self, DeserializeSeed, Deserializer, IgnoredAny, MapAccess, SeqAccess, Visitor};
 use serde_json::{Map, Number, Value, ser::{Formatter, PrettyFormatter}, value::RawValue};
@@ -317,7 +317,7 @@ fn list_stamp(p: &Pal, key_prefix: &str) -> u64 {
     let mut h = DefaultHasher::new();
     (p.theme, p.generation, p.dark, p.forced, p.readable).hash(&mut h);
     (p.text, p.muted, p.danger, p.v2.border_focus, p.timeline_selection).hash(&mut h);
-    (opencode_ui::readability::stamp(), rune::text::font_epoch(), opencode_i18n::locale().id(), opencode_i18n::direction() as u8, key_prefix).hash(&mut h);
+    (arcnave_ui::readability::stamp(), rune::text::font_epoch(), arcnave_i18n::locale().id(), arcnave_i18n::direction() as u8, key_prefix).hash(&mut h);
     h.finish()
 }
 
@@ -410,5 +410,5 @@ fn viewport_face(max_h: f32) -> El {
     col()
         .w_full().max_h(max_h).shrink().min_h(0.0)
         .focusable(true).tab_index(-1).no_focus_ring().role("region")
-        .label_static(opencode_i18n::t!("rune.execute.calls"))
+        .label_static(arcnave_i18n::t!("rune.execute.calls"))
 }

@@ -46,10 +46,10 @@ mod imp {
 mod imp {
     use std::cell::Cell;
 
-    use opencode_i18n::t;
-    use opencode_kernel::Slot;
-    use opencode_ui::style::UI_SMALL;
-    use opencode_ui::widgets;
+    use arcnave_i18n::t;
+    use arcnave_kernel::Slot;
+    use arcnave_ui::style::UI_SMALL;
+    use arcnave_ui::widgets;
     use rune::tracked::Paused;
     use rune::{El, Tracked, Tx, WakeKey, row, text};
     use rune_kit::ButtonVariant;

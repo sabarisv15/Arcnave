@@ -11,10 +11,10 @@ use std::cell::{Cell, RefCell};
 use std::collections::HashSet;
 use std::time::Duration;
 
-use opencode_i18n::t;
-use opencode_kit::model::Model;
-use opencode_ui::palette::Pal;
-use opencode_ui::popup::PopupHost;
+use arcnave_i18n::t;
+use arcnave_kit::model::Model;
+use arcnave_ui::palette::Pal;
+use arcnave_ui::popup::PopupHost;
 use rune::{Cursor, El, TextEdit, Tx, WakeKey, row, text};
 use serde_json::{Value, json};
 
@@ -269,7 +269,7 @@ impl Folds {
         let srv = server(s);
         if let Some(base) = srv.as_deref() {
             let collapsed: serde_json::Map<String, Value> = shut.iter().map(|p| (p.clone(), Value::Bool(true))).collect();
-            opencode_platform::storage::update_json(stored::GLOBAL, KEY, |all| {
+            arcnave_platform::storage::update_json(stored::GLOBAL, KEY, |all| {
                 all.insert(base.to_owned(), json!({ "collapsed": collapsed }));
             });
         }
@@ -280,7 +280,7 @@ impl Folds {
 const KEY: &str = "settings-v2.models.providers";
 
 fn read() -> Value {
-    opencode_platform::storage::read_json(stored::GLOBAL, KEY).unwrap_or_else(|| json!({}))
+    arcnave_platform::storage::read_json(stored::GLOBAL, KEY).unwrap_or_else(|| json!({}))
 }
 
 /// The server the folds are kept for; none while nothing persists (headless, a fixture).
@@ -298,7 +298,7 @@ pub(super) fn group_models<'a>(models: &'a [Model], query: &str) -> Vec<(String,
     if models.is_empty() {
         return Vec::new();
     }
-    let query = opencode_search::model_search::Query::new(query);
+    let query = arcnave_search::model_search::Query::new(query);
     let order = cache::sorted_non_speed_order(models);
     let mut out: Vec<(String, Vec<&Model>)> = Vec::new();
     for &idx in order.iter() {

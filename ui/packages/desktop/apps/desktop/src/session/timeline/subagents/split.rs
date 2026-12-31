@@ -1,4 +1,4 @@
-//! Lazy Wasm split boundary (`#[rune::split("subagents")]`) for `opencode-feature-subagents`
+//! Lazy Wasm split boundary (`#[rune::split("subagents")]`) for `arcnave-feature-subagents`
 //! (activity popover, shell/job polling and wire requests, failure marks, and reply status bar).
 //!
 //! Lightweight state slots (`SHELLS`, `WORKING_JOBS`, `ACTIVITY_CLOCK`, `SUBAGENT_FAILURES`),
@@ -18,7 +18,7 @@ mod sync;
 #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]
 use std::sync::OnceLock;
 
-use opencode_kernel::Slot;
+use arcnave_kernel::Slot;
 use rune::split::{SplitSlot, slot};
 use rune::{Cx, El, Transition, Tx, Waker, el};
 
@@ -146,11 +146,11 @@ pub(super) mod lazy {
     use std::cell::Cell;
     use std::sync::Arc;
 
-    use opencode_feature_subagents::activity::{self, MediaCount};
-    use opencode_i18n::t;
-    use opencode_kit::model::Message;
-    use opencode_kit::servers::ServerKey;
-    use opencode_ui::popover::{self, MENU};
+    use arcnave_feature_subagents::activity::{self, MediaCount};
+    use arcnave_i18n::t;
+    use arcnave_kit::model::Message;
+    use arcnave_kit::servers::ServerKey;
+    use arcnave_ui::popover::{self, MENU};
     use rune::lazy::{LazyError, LazyView};
     use rune::split::SplitError;
     use rune::{Align, Cx, El, Side, Tracked, Tx, Waker, col, row, text};

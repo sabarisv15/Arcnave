@@ -1,4 +1,4 @@
-//! Desktop host adapter for `opencode-feature-timeline-extras::todos`
+//! Desktop host adapter for `arcnave-feature-timeline-extras::todos`
 //! (`features/timeline-extras`) and kernel registration for `TimelineExtrasFeature`.
 //!
 //! `TODO_TICKS`, `Status`, `Todo`, `current`, and the empty-todos `O(1)` fast path stay eager in
@@ -25,10 +25,10 @@ mod prose_split;
 mod working_split;
 pub(crate) mod split;
 
-use opencode_feature_timeline_extras::todos::TodosHost;
-pub use opencode_feature_timeline_extras::todos::{Status, Ticks, Todo, current};
-use opencode_kernel::{CommandEntry, CommandTitle, EscapeLayer, Feature, KernelBuilder, OverlayRegistration, Slot};
-use opencode_kit::model::Transcript;
+use arcnave_feature_timeline_extras::todos::TodosHost;
+pub use arcnave_feature_timeline_extras::todos::{Status, Ticks, Todo, current};
+use arcnave_kernel::{CommandEntry, CommandTitle, EscapeLayer, Feature, KernelBuilder, OverlayRegistration, Slot};
+use arcnave_kit::model::Transcript;
 use rune::{El, Tx};
 use rune_knobs::Knobs;
 use session_view::palette::Pal;
@@ -73,7 +73,7 @@ impl TodosHost for App {
     }
 
     fn session_revert(&self, id: &str) -> Option<&str> {
-        self.session_untracked(id).and_then(opencode_kit::model::SessionInfo::revert)
+        self.session_untracked(id).and_then(arcnave_kit::model::SessionInfo::revert)
     }
 
     fn knobs(&self) -> &Knobs {
@@ -146,7 +146,7 @@ impl Feature<App> for TimelineExtrasFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "auto-accept",
-                opencode_i18n::key!("command.permissions.autoaccept.enable"),
+                arcnave_i18n::key!("command.permissions.autoaccept.enable"),
                 crate::commands::order::AUTO_ACCEPT,
                 |s, tx| s.toggle_auto_accept(tx),
             )
@@ -158,9 +158,9 @@ impl Feature<App> for TimelineExtrasFeature {
                             .and_then(|id| s.session(id).and_then(|i| s.project_for_session(i)))
                             .is_some(),
                 ) {
-                    (true, _) => opencode_i18n::key!("command.permissions.autoaccept.disable"),
-                    (false, true) => opencode_i18n::key!("command.permissions.autoaccept.project"),
-                    (false, false) => opencode_i18n::key!("command.permissions.autoaccept.enable"),
+                    (true, _) => arcnave_i18n::key!("command.permissions.autoaccept.disable"),
+                    (false, true) => arcnave_i18n::key!("command.permissions.autoaccept.project"),
+                    (false, false) => arcnave_i18n::key!("command.permissions.autoaccept.enable"),
                 })
             })
             .bind_id(Bind::AutoAccept.id())
@@ -270,7 +270,7 @@ impl Feature<App> for TimelineExtrasFeature {
 mod approval_dock_split {
     use std::cell::Cell;
 
-    use opencode_kernel::Slot;
+    use arcnave_kernel::Slot;
     use rune::{Tx, WakeKey, Waker};
     use session_view::dock::{self, DockLoadState};
     use session_view::question_row::{self, QuestionRowLoadState};

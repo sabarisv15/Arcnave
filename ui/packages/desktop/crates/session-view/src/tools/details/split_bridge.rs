@@ -10,9 +10,9 @@
 use std::any::Any;
 use std::cell::Cell;
 
-use opencode_i18n::t;
-use opencode_ui::style::activity_ring_sized;
-use opencode_ui::widgets::{BODY, BODY_MED, button, modal};
+use arcnave_i18n::t;
+use arcnave_ui::style::activity_ring_sized;
+use arcnave_ui::widgets::{BODY, BODY_MED, button, modal};
 use rune::{Cx, El, Tracked, Tx, col, row, text};
 use rune_kit::ButtonVariant;
 

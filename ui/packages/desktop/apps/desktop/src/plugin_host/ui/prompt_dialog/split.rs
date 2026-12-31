@@ -17,7 +17,7 @@
 mod imp {
     use std::rc::Rc;
 
-    use opencode_ui::palette::Pal;
+    use arcnave_ui::palette::Pal;
     use rune::{Cx, El, KeyEvent, Tx, Waker};
 
     use super::super::{
@@ -57,8 +57,8 @@ mod imp {
     use std::collections::VecDeque;
     use std::rc::Rc;
 
-    use opencode_kernel::Slot;
-    use opencode_ui::palette::Pal;
+    use arcnave_kernel::Slot;
+    use arcnave_ui::palette::Pal;
     use rune::{Cx, El, Key, KeyEvent, Tracked, Tx, WakeKey, Waker};
 
     use super::super::{

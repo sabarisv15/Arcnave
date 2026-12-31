@@ -3,7 +3,7 @@
 //! keeping its own busy, stopped and blocking predicates, so they never disagree. A stopped run
 //! can't show Move to background, and a finished one can't show Working.
 
-use opencode_kit::model::{Assistant, Message, Part, Retry, ToolStatus, Transcript};
+use arcnave_kit::model::{Assistant, Message, Part, Retry, ToolStatus, Transcript};
 
 use crate::TimelineHost;
 use crate::working::Waiting;
@@ -53,14 +53,14 @@ impl LiveActivity {
     pub fn words(self) -> &'static str {
         match self {
             LiveActivity::Preparing(words) => words,
-            LiveActivity::Thinking => opencode_i18n::t!("ui.sessionTurn.status.thinking"),
-            LiveActivity::WaitingUser(Waiting::Approval) => opencode_i18n::t!("session.timeline.status.waitingApproval"),
-            LiveActivity::WaitingUser(Waiting::Answer) => opencode_i18n::t!("session.timeline.status.waitingAnswer"),
-            LiveActivity::WaitingShell => opencode_i18n::t!("session.timeline.status.waitingShell"),
-            LiveActivity::WaitingSubagents { count: 1 } => opencode_i18n::t!("rune.session.status.waitingSubagent"),
-            LiveActivity::WaitingSubagents { count: 2.. } => opencode_i18n::t!("rune.session.status.waitingSubagents"),
+            LiveActivity::Thinking => arcnave_i18n::t!("ui.sessionTurn.status.thinking"),
+            LiveActivity::WaitingUser(Waiting::Approval) => arcnave_i18n::t!("session.timeline.status.waitingApproval"),
+            LiveActivity::WaitingUser(Waiting::Answer) => arcnave_i18n::t!("session.timeline.status.waitingAnswer"),
+            LiveActivity::WaitingShell => arcnave_i18n::t!("session.timeline.status.waitingShell"),
+            LiveActivity::WaitingSubagents { count: 1 } => arcnave_i18n::t!("rune.session.status.waitingSubagent"),
+            LiveActivity::WaitingSubagents { count: 2.. } => arcnave_i18n::t!("rune.session.status.waitingSubagents"),
             LiveActivity::Working | LiveActivity::WaitingScript | LiveActivity::WaitingSubagents { count: 0 } | LiveActivity::Retrying => {
-                opencode_i18n::t!("session.timeline.status.working")
+                arcnave_i18n::t!("session.timeline.status.working")
             }
         }
     }
@@ -125,7 +125,7 @@ pub fn current_step<'a>(t: &'a Transcript, revert: Option<&str>) -> Option<(&'a 
     let end = t.visible_len(revert);
     let start = t.prev_turn_boundary_before(end).unwrap_or(0);
     let last = t.messages[start..end].iter().rev().find(|m| {
-        !matches!(m, Message::Notice(n) if !matches!(n.kind, opencode_kit::model::NoticeKind::Idle(_)))
+        !matches!(m, Message::Notice(n) if !matches!(n.kind, arcnave_kit::model::NoticeKind::Idle(_)))
     });
     match last {
         Some(Message::Assistant(a)) if a.completed.is_none() && (!a.has_error() || a.retry().is_some()) => {
@@ -141,7 +141,7 @@ pub fn open_retry<'a>(t: &'a Transcript, revert: Option<&str>) -> Option<&'a Ret
 }
 
 mod ops {
-    use opencode_kit::model::Transcript;
+    use arcnave_kit::model::Transcript;
 
     use crate::TimelineHost;
     use crate::detail::Detail;
@@ -267,7 +267,7 @@ fn thought_folded_in_transcript(
 ) -> bool {
     use crate::detail::{Placement, notice_placement};
     use crate::turns::{Block, Entry, Step, all_thoughts, fold_with_flags, step_halted};
-    use opencode_kit::model::NoticeKind;
+    use arcnave_kit::model::NoticeKind;
     let start = t.messages.iter().enumerate().rposition(|(i, m)| match m {
         Message::User { .. } | Message::Note { .. } | Message::Compaction(_) => true,
         Message::Notice(n) if matches!(n.kind, NoticeKind::Idle(_)) => turn_diffs() && t.messages[..i].iter().rev()

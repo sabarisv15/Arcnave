@@ -1,12 +1,12 @@
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_kit::model::Message;
+use arcnave_kit::model::Message;
 
 #[cfg(any(not(target_arch = "wasm32"), feature = "web-preview"))]
 use crate::{App, Route};
 
 #[cfg(any(not(target_arch = "wasm32"), feature = "web-preview"))]
 pub(crate) fn open_scene(s: &mut App) {
-    opencode_ui::readability::reset_table_look();
+    arcnave_ui::readability::reset_table_look();
     let id = s.fixture_run.fixture["open"].as_str().map(str::to_owned).or_else(|| s.sessions.first().map(|x| x.id.to_string()));
     if let Some(id) = id {
         *s.route = Route::here(id.clone());
@@ -141,13 +141,13 @@ pub(crate) fn seed_subagents(
     let (project, directory) = s
         .session(parent)
         .map(|from| (from.project.clone(), from.directory.share()))
-        .unwrap_or_else(|| (Default::default(), opencode_kit::model::intern_directory(&s.default_dir)));
-    let agent = opencode_kit::model::intern_agent_opt(agent);
+        .unwrap_or_else(|| (Default::default(), arcnave_kit::model::intern_directory(&s.default_dir)));
+    let agent = arcnave_kit::model::intern_agent_opt(agent);
     for &(id, title, created, updated) in specs {
         if !s.sessions.iter().any(|info| info.id == id) {
-            s.sessions.push(opencode_kit::model::SessionInfo {
+            s.sessions.push(arcnave_kit::model::SessionInfo {
                 id: id.into(),
-                parent: opencode_kit::model::intern_parent(parent),
+                parent: arcnave_kit::model::intern_parent(parent),
                 project: project.clone(),
                 directory: directory.share(),
                 title: title.into(),
@@ -290,7 +290,7 @@ rune_register::register!(SCENE_LIST: Scene = [
     }),
     ("sidebar-rows-time-actions", |s| {
         sidebar_rows(s, true, false, false);
-        s.settings.new_navigation.row_actions = opencode_feature_settings::new_navigation::RowAction::ALL.to_vec();
+        s.settings.new_navigation.row_actions = arcnave_feature_settings::new_navigation::RowAction::ALL.to_vec();
     }),
     ("sidebar-manual-pinned-time-project", |s| {
         manual_rows(s, true, true, false);
@@ -314,7 +314,7 @@ rune_register::register!(SCENE_LIST: Scene = [
     }),
     ("sidebar-manual-time-actions", |s| {
         manual_rows(s, true, false, false);
-        s.settings.new_navigation.row_actions = opencode_feature_settings::new_navigation::RowAction::ALL.to_vec();
+        s.settings.new_navigation.row_actions = arcnave_feature_settings::new_navigation::RowAction::ALL.to_vec();
     }),
     ("sidebar-manual-time-project", |s| manual_rows(s, true, true, false)),
     ("sidebar-manual-project-server", |s| manual_rows(s, false, true, true)),
@@ -335,14 +335,14 @@ rune_register::register!(SCENE_LIST: Scene = [
     // Every action turned on, shown on the second tab as while its menu is open.
     ("sidebar-manual-actions", |s| {
         manual_rows(s, true, true, false);
-        s.settings.new_navigation.row_actions = opencode_feature_settings::new_navigation::RowAction::ALL.to_vec();
+        s.settings.new_navigation.row_actions = arcnave_feature_settings::new_navigation::RowAction::ALL.to_vec();
         let target = s.tabs.get(1).map(|t| crate::view::tab_strip::target(s, t));
         s.kernel.slots.get_mut(&crate::session_menu::MENUS).on = target;
     }),
     // Actions on, a single line: the default row with its hover's buttons.
     ("sidebar-manual-actions-plain", |s| {
         manual_rows(s, false, false, false);
-        s.settings.new_navigation.row_actions = opencode_feature_settings::new_navigation::RowAction::ALL.to_vec();
+        s.settings.new_navigation.row_actions = arcnave_feature_settings::new_navigation::RowAction::ALL.to_vec();
         let target = s.tabs.get(1).map(|t| crate::view::tab_strip::target(s, t));
         s.kernel.slots.get_mut(&crate::session_menu::MENUS).on = target;
     }),
@@ -404,10 +404,10 @@ rune_register::register!(SCENE_LIST: Scene = [
         let id = crate::stories::sid(s);
         let msg_id = "msg_quote_long_selector";
         let selector = r#"div.tp-x.3.py-2\.5 > div.flex.items-center > a.p-1\.5.min-w-\[44px\] > span.material-symbols-outlined"#;
-        opencode_kit::model::set_user_comments(
+        arcnave_kit::model::set_user_comments(
             msg_id,
             vec![
-                opencode_kit::model::NoteComment {
+                arcnave_kit::model::NoteComment {
                     origin: "browser".into(),
                     label: "Selected element".into(),
                     title: Some(selector.into()),
@@ -418,7 +418,7 @@ rune_register::register!(SCENE_LIST: Scene = [
                     ..Default::default()
                 }
                 .into(),
-                opencode_kit::model::FileComment {
+                arcnave_kit::model::FileComment {
                     path: "packages/session-ui/src/components/navigation/header_action_toolbar_button_layout.tsx".into(),
                     lines: Some((118, 142)),
                     comment: "Keep the icon alignment consistent with the toolbar button styles.".into(),
@@ -433,10 +433,10 @@ rune_register::register!(SCENE_LIST: Scene = [
                     id: msg_id.into(),
                     text: "Normal paragraph text in the same user bubble wraps cleanly across multiple lines while the attached browser element selector and file reference below truncate inside the bubble width.".into(),
                 },
-                Message::Assistant(opencode_kit::model::Assistant {
+                Message::Assistant(arcnave_kit::model::Assistant {
                     id: "msg_quote_long_selector_reply".into(),
                     completed: Some(1).into(),
-                    parts: vec![opencode_kit::model::Part::Text {
+                    parts: vec![arcnave_kit::model::Part::Text {
                         text: "Updated the button alignment and verified the 44px minimum target size.".into(),
                     }]
                     .into(),

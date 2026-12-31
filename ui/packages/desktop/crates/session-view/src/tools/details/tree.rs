@@ -6,7 +6,7 @@ use std::borrow::Cow;
 use std::fmt::Write;
 use std::rc::Rc;
 
-use opencode_ui::virtual_key::with_u64_key;
+use arcnave_ui::virtual_key::with_u64_key;
 use rune::{Color, ColorSpan, Direction, El, GrowthSpec, col, row, text};
 use serde_json::{Number, Value};
 
@@ -248,7 +248,7 @@ pub(super) fn build_tree_lines<S: TimelineHost>(p: &Pal, lines: &Rc<[TreeLine]>,
         .virtual_rows_key_with(
             lines.len(),
             LINE_H,
-            |_: &S, idx, emit| opencode_ui::virtual_key::emit_index_key("l-", idx, emit),
+            |_: &S, idx, emit| arcnave_ui::virtual_key::emit_index_key("l-", idx, emit),
             move |_: &S, idx| tree_row(&pal, &lines[idx], layout),
         )
         .virtual_rows_version(version)

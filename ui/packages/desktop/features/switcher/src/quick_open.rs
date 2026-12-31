@@ -3,11 +3,11 @@
 //! used first, most recent first; with a query, each one whose name or folder holds it. Choosing
 //! a project shows its sessions, a new session there first (`scope::drill`).
 
-use opencode_i18n::t;
-use opencode_kit::model::Project;
-use opencode_kit::servers::ServerKey;
-use opencode_search::case_fold::LowerQuery;
-use opencode_ui::keymap::Bind;
+use arcnave_i18n::t;
+use arcnave_kit::model::Project;
+use arcnave_kit::servers::ServerKey;
+use arcnave_search::case_fold::LowerQuery;
+use arcnave_ui::keymap::Bind;
 use rune::{KeyEvent, Tx};
 
 use crate::entries::{Action, Entry};
@@ -124,7 +124,7 @@ pub(crate) fn title_str(p: &Project) -> &str {
     if !p.name.is_empty() {
         return &p.name;
     }
-    let base = opencode_kit::path::basename(&p.directory);
+    let base = arcnave_kit::path::basename(&p.directory);
     if base.is_empty() { &p.directory } else { base }
 }
 

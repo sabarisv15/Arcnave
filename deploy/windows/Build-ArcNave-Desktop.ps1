@@ -97,12 +97,12 @@ if ($DesktopExe) {
         $env:OPENCODE_RUNE_BUILD_CHANNEL = "stable"
         $env:OPENCODE_RUNE_VERSION = "$Version"
         $env:OPENCODE_VERSION = "$Version"
-        cargo build -p opencode-desktop --bin opencode-desktop --profile release-quick --locked
+        cargo build -p arcnave-desktop --bin arcnave-desktop --profile release-quick --locked
         if ($LASTEXITCODE -ne 0) { throw "cargo build failed with exit code $LASTEXITCODE" }
     } finally {
         Pop-Location
     }
-    $BuiltExe = Join-Path $DesktopDir "target\release-quick\opencode-desktop.exe"
+    $BuiltExe = Join-Path $DesktopDir "target\release-quick\arcnave-desktop.exe"
     if ($env:CARGO_TARGET_DIR) { $BuiltExe = Join-Path $env:CARGO_TARGET_DIR "release-quick\opencode-desktop.exe" }
     if (-not (Test-Path $BuiltExe)) { throw "Build finished but the binary is missing: $BuiltExe" }
 }

@@ -141,7 +141,7 @@ fn fold_bracket_cached_impl(
         hash,
         len,
         geom,
-        opencode_ui::readability::stamp(),
+        arcnave_ui::readability::stamp(),
         rune::text::font_epoch(),
         wrap_code,
     );
@@ -175,13 +175,13 @@ pub(crate) fn cache_bytes_impl() -> usize {
         .saturating_add(crate::user_quotes::cache_bytes())
 }
 
-/// Like [`viewport_for`] for settled [`opencode_kit::model::ProseText`], avoiding `ColdStr`
+/// Like [`viewport_for`] for settled [`arcnave_kit::model::ProseText`], avoiding `ColdStr`
 /// decompression whenever `FOLD_THRESHOLDS` hits.
 #[inline]
 pub(crate) fn viewport_for_prose<S: TimelineHost>(
     s: &S,
     session: &str,
-    text: &opencode_kit::model::ProseText,
+    text: &arcnave_kit::model::ProseText,
     scan: crate::user_markdown::UserMarkdownScan,
 ) -> f32 {
     #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
@@ -396,7 +396,7 @@ pub(crate) fn one_line_bubble(text: &str, width: f32) -> Option<f32> {
         (w <= width && h <= crate::style::bubble_font(dark).line_px() + 0.5).then_some(w)
     };
     let w = measure(true)?;
-    let widest = if opencode_ui::readability::active() { w.max(measure(false)?) } else { w };
+    let widest = if arcnave_ui::readability::active() { w.max(measure(false)?) } else { w };
     Some(widest + 24.0)
 }
 
@@ -678,8 +678,8 @@ fn veil(surface: Color, height: f32, above: f32) -> El {
 fn toggle<S: TimelineHost>(p: &Pal, session: &str, id: &str, open: bool) -> El {
     let session = session.to_owned();
     let id = id.to_owned();
-    let more = opencode_i18n::t!("ui.message.readMore");
-    let less = opencode_i18n::t!("ui.message.showLess");
+    let more = arcnave_i18n::t!("ui.message.readMore");
+    let less = arcnave_i18n::t!("ui.message.showLess");
     let label = if open { less } else { more };
     // Keep the instant flip from packages/session-ui/src/components/message-part.css,
     // but reserve both translations' advances so the chevron rotates in place.

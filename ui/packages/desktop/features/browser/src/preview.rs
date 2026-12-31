@@ -23,8 +23,8 @@ use browser_pane::policy::preview::{
 };
 use browser_pane::protocol::RemoteScope;
 use browser_pane::{EngineStatus, PreviewAlive, PreviewSpec};
-use opencode_kit::client::PreviewAbort;
-use opencode_servers::ServerKey;
+use arcnave_kit::client::PreviewAbort;
+use arcnave_servers::ServerKey;
 
 pub use fetch::{
     bind_preview_tab, bind_preview_tab_for, has_pending_preview_work, pump_preview_fetches,
@@ -40,7 +40,7 @@ use super::host::{BrowserPaneTarget, BrowserSurfaceHost, browser_panel_key};
 /// concurrent-fetch counter.
 pub struct PreviewTabBinding {
     pub server_key: ServerKey,
-    pub server: opencode_kit::client::Server,
+    pub server: arcnave_kit::client::Server,
     pub generation: u64,
     pub alive: PreviewAlive,
     pub abort: PreviewAbort,
@@ -71,7 +71,7 @@ pub fn browser_preview_supported(app: &dyn BrowserSurfaceHost) -> bool {
 
 /// Resolves `(ServerKey, Server)` for `sid` using `App::browser_server_for_session`'s
 /// active-first precedence (never substituting `active` for a known parked-only session).
-pub fn preview_server_for(app: &dyn BrowserSurfaceHost, sid: Option<&str>) -> Option<(ServerKey, opencode_kit::client::Server)> {
+pub fn preview_server_for(app: &dyn BrowserSurfaceHost, sid: Option<&str>) -> Option<(ServerKey, arcnave_kit::client::Server)> {
     preview_server_for_owner(app, None, sid)
 }
 
@@ -81,7 +81,7 @@ pub fn preview_server_for_owner(
     app: &dyn BrowserSurfaceHost,
     owner: Option<&ServerKey>,
     sid: Option<&str>,
-) -> Option<(ServerKey, opencode_kit::client::Server)> {
+) -> Option<(ServerKey, arcnave_kit::client::Server)> {
     let key = owner.cloned().unwrap_or_else(|| app.browser_server_for_session(sid));
     app.live_server_for_owner( &key).map(|srv| (key, srv))
 }
@@ -340,11 +340,11 @@ fn resolve_remote_workspace_target(
 /// (features/files/src/data.rs), even on the local sidecar. Never add their parent
 /// to the browser's roots or let a pasted URL or a tool request mint this grant.
 pub fn outside_html_preview(app: &dyn BrowserSurfaceHost, sid: &str, path: &str) -> Option<(String, PreviewSpec)> {
-    let root = opencode_kit::path::parent(path);
-    let document = opencode_kit::path::basename(path);
+    let root = arcnave_kit::path::parent(path);
+    let document = arcnave_kit::path::basename(path);
     let windows = root_is_windows(root);
     if !app.opens_as_page(path)
-        || !opencode_kit::path::is_absolute(path)
+        || !arcnave_kit::path::is_absolute(path)
         || browser_pane::policy::is_unc_or_device_path_for(path, windows)
         || !preview_path_valid(document, windows)
         || !preview_allowed(root, document, document, true, None)

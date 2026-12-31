@@ -1,5 +1,5 @@
 //! Lazy Wasm split loader (`#[rune::split("theme_icons")]`) for `rune_theme_opencode::icons::ALL`
-//! (`151` deferred icons beyond the `16` eager Frame-0 entries in `opencode_plugin_runtime::icons`).
+//! (`151` deferred icons beyond the `16` eager Frame-0 entries in `arcnave_plugin_runtime::icons`).
 //!
 //! Compiled strictly under `all(target_arch = "wasm32", rune_wasm_split)`. Native desktop and
 //! unsplit web builds register `lookup_all_theme_icons` synchronously without this module.
@@ -13,8 +13,8 @@
 
 use std::{cell::RefCell, sync::Arc};
 
-use opencode_kernel::Slot;
-use opencode_plugin_runtime::icons::{
+use arcnave_kernel::Slot;
+use arcnave_plugin_runtime::icons::{
     ThemeIconLoadState, has_theme_icon_lookup, has_theme_icon_request, register_theme_icon_waker,
     set_theme_icon_load_state, take_theme_icon_request,
 };
@@ -44,7 +44,7 @@ thread_local! {
 struct ThemeIconsModule { install: fn() }
 
 mod loader {
-    use opencode_plugin_runtime::icons::{lookup_all_theme_icons, register_theme_icon_lookup};
+    use arcnave_plugin_runtime::icons::{lookup_all_theme_icons, register_theme_icon_lookup};
     use super::ThemeIconsModule;
 
     fn install_impl() { register_theme_icon_lookup(lookup_all_theme_icons); }

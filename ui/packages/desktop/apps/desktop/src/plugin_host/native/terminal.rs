@@ -10,14 +10,14 @@ use std::rc::Rc;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use opencode_plugin_runtime::bindings::{
+use arcnave_plugin_runtime::bindings::{
     Encoded, HostHandle, TypedCompleter, services::terminal as binding,
 };
-use opencode_plugin_runtime::js::{
+use arcnave_plugin_runtime::js::{
     HostCtx, JsError, JsObj, JsResult, Session, Val, arg_str, method,
 };
-use opencode_plugin_spec as spec;
-use opencode_ui::virtual_key::with_prefixed_key;
+use arcnave_plugin_spec as spec;
+use arcnave_ui::virtual_key::with_prefixed_key;
 use rune::{El, Ime, KeyEvent, Tx};
 use rune_psychoscript::NodeArgs;
 

@@ -8,7 +8,7 @@ mod view;
 
 use std::sync::Arc;
 
-use opencode_kernel::Slot;
+use arcnave_kernel::Slot;
 use rune::Tx;
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -418,7 +418,7 @@ pub fn sync_preview(app: &mut App, sid: &str, path: &str, bytes: Arc<[u8]>) {
             None
         };
         if let Some((tid, url)) = stalled {
-            let from = navigate_pdf_tab(app, tid, &url, opencode_kit::path::basename(path));
+            let from = navigate_pdf_tab(app, tid, &url, arcnave_kit::path::basename(path));
             let ev = from.map_or(PdfPhaseEvent::NavigationCleared, |_| PdfPhaseEvent::NavigationResetRetries);
             let pdfs = app.kernel.slots.get_mut(&PDF_PREVIEWS);
             if let Some(e) = pdfs.get_mut(sid, path) { e.step(ev); }
@@ -460,7 +460,7 @@ pub fn sync_preview(app: &mut App, sid: &str, path: &str, bytes: Arc<[u8]>) {
                 let (opened_tab, nav_from, recovering) = if let Some(tid) = existing_tab
                     && let Some(recovering) = app.workspace_panes.browser.host.tab(tid).map(|t| t.load_error.is_some())
                 {
-                    (None, navigate_pdf_tab(app, tid, &url, opencode_kit::path::basename(path)), recovering)
+                    (None, navigate_pdf_tab(app, tid, &url, arcnave_kit::path::basename(path)), recovering)
                 } else {
                     (can_open_pdf_tab(app).then(|| open_pdf_tab(app, &url, path)), None, false)
                 };
@@ -704,7 +704,7 @@ pub fn doc_version_stamp(app: &App, sid: &str, path: &str) -> u64 {
     }
     #[cfg(not(target_arch = "wasm32"))]
     {
-        if !opencode_feature_files::pdf::is_pdf(path) {
+        if !arcnave_feature_files::pdf::is_pdf(path) {
             return 0;
         }
         let mut h = std::collections::hash_map::DefaultHasher::new();
@@ -744,7 +744,7 @@ fn open_pdf_tab(app: &mut App, url: &str, path: &str) -> u64 {
         .host
         .focused_tab_id()
         .filter(|&id| !crate::plugin_host::native::embeds::is_embed_tab(app, id));
-    let title = opencode_kit::path::basename(path);
+    let title = arcnave_kit::path::basename(path);
     let tab_id = if app.use_mock_browser() {
         let id = app
             .workspace_panes

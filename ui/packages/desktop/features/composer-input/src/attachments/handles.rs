@@ -11,10 +11,10 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 use std::sync::mpsc::Sender;
 
-use opencode_kit::async_task::spawn_async;
-use opencode_kit::client::Server;
-use opencode_kit::model::Attachment;
-use opencode_kit::servers::ServerKey;
+use arcnave_kit::async_task::spawn_async;
+use arcnave_kit::client::Server;
+use arcnave_kit::model::Attachment;
+use arcnave_kit::servers::ServerKey;
 use rune::Waker;
 use rune::machine::Attempt;
 use session_view::composer::attachments::audio;
@@ -170,7 +170,7 @@ fn canonical_native_mime(raw: &str) -> Option<&'static str> {
 fn native_mime_for_handle(
     name: &str,
     raw_mime: Option<&str>,
-    input: opencode_kit::model::AttachmentInput,
+    input: arcnave_kit::model::AttachmentInput,
 ) -> Option<&'static str> {
     if let Some(mime) = native_mime_for(Path::new(name), input) {
         return Some(mime);
@@ -488,7 +488,7 @@ fn spawn_handle_batch(
                                     let source = Arc::new(handle.into_upload_source(Some(fallback_mime.clone())));
                                     (fallback_mime, size, source)
                                 };
-                                let id = opencode_kit::client::message_id();
+                                let id = arcnave_kit::client::message_id();
                                 let tag = format!("upload:{id}");
                                 let stop = Arc::new(AtomicBool::new(false));
                                 guard.track_attempt(fallback_attempt);
@@ -558,8 +558,8 @@ fn spawn_handle_batch(
         }
         if had_non_upload {
             host.toast_fail(
-                opencode_i18n::t!("rune.attach.failed").into(),
-                opencode_ui::toast::plain(&err.to_string()),
+                arcnave_i18n::t!("rune.attach.failed").into(),
+                arcnave_ui::toast::plain(&err.to_string()),
             );
         }
     }

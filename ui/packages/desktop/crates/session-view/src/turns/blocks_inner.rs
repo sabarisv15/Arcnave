@@ -4,7 +4,7 @@
 use std::collections::HashSet;
 use std::rc::Rc;
 
-use opencode_kit::model::{
+use arcnave_kit::model::{
     Attachment, Message, Notice, Part, ToolFileSummary, ToolPayload, Transcript,
 };
 use rune::{El, col};

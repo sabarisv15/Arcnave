@@ -9,11 +9,919 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "683d7910e743518b0e34f1186f92494becacb047c7b6bf616c96772180fef923"
 
 [[package]]
+name = "arcnave-code-view"
+version = "0.0.1"
+dependencies = [
+ "arcnave-i18n",
+ "arcnave-icons",
+ "arcnave-kit",
+ "arcnave-search",
+ "arcnave-ui",
+ "rune",
+ "rune-kit-core",
+ "serde_json",
+]
+
+[[package]]
+name = "arcnave-desktop"
+version = "0.0.1"
+dependencies = [
+ "arcnave-code-view",
+ "arcnave-feature-annotations",
+ "arcnave-feature-automations",
+ "arcnave-feature-browser",
+ "arcnave-feature-cold-pack",
+ "arcnave-feature-composer-input",
+ "arcnave-feature-connect",
+ "arcnave-feature-diag",
+ "arcnave-feature-export-logs",
+ "arcnave-feature-files",
+ "arcnave-feature-find",
+ "arcnave-feature-history",
+ "arcnave-feature-inbox",
+ "arcnave-feature-mcp",
+ "arcnave-feature-mcp-apps",
+ "arcnave-feature-mentions",
+ "arcnave-feature-narrow",
+ "arcnave-feature-notifications",
+ "arcnave-feature-office",
+ "arcnave-feature-open-in",
+ "arcnave-feature-panels",
+ "arcnave-feature-plugin-boot",
+ "arcnave-feature-plugin-dormancy",
+ "arcnave-feature-projects",
+ "arcnave-feature-restore",
+ "arcnave-feature-review",
+ "arcnave-feature-session-menu",
+ "arcnave-feature-settings",
+ "arcnave-feature-subagents",
+ "arcnave-feature-switcher",
+ "arcnave-feature-tab-preview",
+ "arcnave-feature-terminal-surface",
+ "arcnave-feature-tick-cadence",
+ "arcnave-feature-timeline-extras",
+ "arcnave-feature-windows",
+ "arcnave-feature-workspace-tools",
+ "arcnave-i18n",
+ "arcnave-icons",
+ "arcnave-kernel",
+ "arcnave-kit",
+ "arcnave-pickers",
+ "arcnave-platform",
+ "arcnave-plugin-runtime",
+ "arcnave-plugin-spec",
+ "arcnave-runtime",
+ "arcnave-search",
+ "arcnave-servers",
+ "arcnave-storage",
+ "arcnave-ui",
+ "base64",
+ "browser-extensions",
+ "browser-pane",
+ "browser-policy",
+ "getrandom 0.4.3",
+ "harness-log",
+ "jpeg-encoder",
+ "js-sys",
+ "libc",
+ "mimalloc",
+ "net-trust",
+ "procwatch",
+ "project-icon",
+ "rqrr",
+ "rune",
+ "rune-codecs",
+ "rune-deflate",
+ "rune-drive",
+ "rune-jpeg",
+ "rune-kit-core",
+ "rune-knobs",
+ "rune-mac",
+ "rune-notify",
+ "rune-parts",
+ "rune-perf-monitor",
+ "rune-psychoscript",
+ "rune-register",
+ "rune-sha",
+ "rune-toml",
+ "rustc-hash",
+ "serde",
+ "serde_json",
+ "session-view",
+ "terminal",
+ "ureq",
+ "ureq-web",
+ "url",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-sys",
+ "win-install",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "arcnave-desktop-library"
+version = "0.0.1"
+dependencies = [
+ "arcnave-desktop",
+ "procwatch",
+ "win-install",
+]
+
+[[package]]
+name = "arcnave-desktop-thin"
+version = "0.0.1"
+dependencies = [
+ "win-install",
+]
+
+[[package]]
+name = "arcnave-feature-annotations"
+version = "0.0.1"
+dependencies = [
+ "arcnave-code-view",
+ "arcnave-i18n",
+ "arcnave-icons",
+ "arcnave-kernel",
+ "arcnave-kit",
+ "arcnave-runtime",
+ "arcnave-ui",
+ "rune",
+ "rune-kit-core",
+ "rune-knobs",
+ "serde_json",
+ "session-view",
+]
+
+[[package]]
+name = "arcnave-feature-automations"
+version = "0.0.1"
+dependencies = [
+ "arcnave-i18n",
+ "arcnave-icons",
+ "arcnave-kernel",
+ "arcnave-kit",
+ "arcnave-runtime",
+ "arcnave-ui",
+ "js-sys",
+ "rune",
+ "rune-kit-core",
+ "rustc-hash",
+ "serde_json",
+ "session-view",
+ "wasm-bindgen",
+]
+
+[[package]]
+name = "arcnave-feature-browser"
+version = "0.0.1"
+dependencies = [
+ "arcnave-i18n",
+ "arcnave-icons",
+ "arcnave-kernel",
+ "arcnave-kit",
+ "arcnave-platform",
+ "arcnave-servers",
+ "arcnave-storage",
+ "arcnave-ui",
+ "base64",
+ "browser-extensions",
+ "browser-pane",
+ "browser-policy",
+ "getrandom 0.4.3",
+ "jpeg-encoder",
+ "procwatch",
+ "rune",
+ "rune-codecs",
+ "rune-deflate",
+ "rune-jpeg",
+ "rune-kit-core",
+ "rune-psychoscript",
+ "rustc-hash",
+ "serde",
+ "serde_json",
+ "url",
+]
+
+[[package]]
+name = "arcnave-feature-cold-pack"
+version = "0.0.1"
+dependencies = [
+ "arcnave-kit",
+ "rune",
+ "rustc-hash",
+ "session-view",
+]
+
+[[package]]
+name = "arcnave-feature-composer-input"
+version = "0.0.1"
+dependencies = [
+ "arcnave-i18n",
+ "arcnave-icons",
+ "arcnave-kernel",
+ "arcnave-kit",
+ "arcnave-platform",
+ "arcnave-runtime",
+ "arcnave-search",
+ "arcnave-ui",
+ "rune",
+ "rune-kit-core",
+ "serde_json",
+ "session-view",
+]
+
+[[package]]
+name = "arcnave-feature-connect"
+version = "0.0.1"
+dependencies = [
+ "arcnave-i18n",
+ "arcnave-icons",
+ "arcnave-kernel",
+ "arcnave-kit",
+ "arcnave-ui",
+ "harness-log",
+ "rune",
+ "rune-kit-core",
+ "rustc-hash",
+ "serde_json",
+]
+
+[[package]]
+name = "arcnave-feature-diag"
+version = "0.0.1"
+dependencies = [
+ "arcnave-i18n",
+ "arcnave-icons",
+ "arcnave-kernel",
+ "arcnave-platform",
+ "arcnave-ui",
+ "rune",
+ "rune-kit-core",
+ "rustc-hash",
+ "serde_json",
+ "session-view",
+]
+
+[[package]]
+name = "arcnave-feature-export-logs"
+version = "0.0.1"
+dependencies = [
+ "arcnave-i18n",
+ "arcnave-plugin-spec",
+ "arcnave-servers",
+ "arcnave-storage",
+ "browser-pane",
+ "harness-log",
+ "libc",
+ "net-trust",
+ "procwatch",
+ "rune",
+ "rune-deflate",
+ "rune-perf-monitor",
+ "serde_json",
+]
+
+[[package]]
+name = "arcnave-feature-files"
+version = "0.0.1"
+dependencies = [
+ "arcnave-code-view",
+ "arcnave-i18n",
+ "arcnave-icons",
+ "arcnave-kernel",
+ "arcnave-kit",
+ "arcnave-search",
+ "arcnave-ui",
+ "browser-policy",
+ "harness-log",
+ "rune",
+ "rune-kit-core",
+ "rustc-hash",
+ "serde_json",
+]
+
+[[package]]
+name = "arcnave-feature-find"
+version = "0.0.1"
+dependencies = [
+ "arcnave-i18n",
+ "arcnave-kernel",
+ "arcnave-kit",
+ "arcnave-search",
+ "arcnave-ui",
+ "memchr",
+ "rune",
+ "rune-kit-core",
+ "session-view",
+]
+
+[[package]]
+name = "arcnave-feature-history"
+version = "0.0.1"
+dependencies = [
+ "arcnave-i18n",
+ "arcnave-icons",
+ "arcnave-kernel",
+ "arcnave-kit",
+ "arcnave-runtime",
+ "arcnave-search",
+ "arcnave-ui",
+ "rune",
+ "rune-kit-core",
+ "serde_json",
+ "session-view",
+]
+
+[[package]]
+name = "arcnave-feature-inbox"
+version = "0.0.1"
+dependencies = [
+ "arcnave-i18n",
+ "arcnave-icons",
+ "arcnave-kernel",
+ "arcnave-kit",
+ "arcnave-platform",
+ "arcnave-runtime",
+ "arcnave-storage",
+ "arcnave-ui",
+ "rune",
+ "rune-kit-core",
+ "serde_json",
+]
+
+[[package]]
+name = "arcnave-feature-mcp"
+version = "0.0.1"
+dependencies = [
+ "arcnave-i18n",
+ "arcnave-icons",
+ "arcnave-kernel",
+ "arcnave-kit",
+ "arcnave-ui",
+ "harness-log",
+ "rune",
+ "rune-kit-core",
+]
+
+[[package]]
+name = "arcnave-feature-mcp-apps"
+version = "0.0.1"
+dependencies = [
+ "arcnave-i18n",
+ "arcnave-icons",
+ "arcnave-kernel",
+ "arcnave-kit",
+ "arcnave-ui",
+ "base64",
+ "browser-pane",
+ "getrandom 0.4.3",
+ "rune",
+ "rune-kit-core",
+ "rustc-hash",
+ "serde_json",
+ "session-view",
+ "url",
+]
+
+[[package]]
+name = "arcnave-feature-mentions"
+version = "0.0.1"
+dependencies = [
+ "arcnave-i18n",
+ "arcnave-icons",
+ "arcnave-kernel",
+ "arcnave-kit",
+ "arcnave-search",
+ "arcnave-ui",
+ "rune",
+ "serde_json",
+]
+
+[[package]]
+name = "arcnave-feature-narrow"
+version = "0.0.1"
+dependencies = [
+ "arcnave-i18n",
+ "arcnave-icons",
+ "arcnave-kernel",
+ "arcnave-runtime",
+ "arcnave-ui",
+ "harness-log",
+ "rune",
+ "rune-kit-core",
+ "serde_json",
+]
+
+[[package]]
+name = "arcnave-feature-notifications"
+version = "0.0.1"
+dependencies = [
+ "arcnave-i18n",
+ "arcnave-kernel",
+ "arcnave-kit",
+ "arcnave-runtime",
+ "rune",
+ "rune-notify",
+ "serde_json",
+ "win-install",
+]
+
+[[package]]
+name = "arcnave-feature-office"
+version = "0.0.1"
+dependencies = [
+ "arcnave-i18n",
+ "arcnave-icons",
+ "arcnave-kernel",
+ "arcnave-ui",
+ "authenticode",
+ "browser-policy",
+ "getrandom 0.4.3",
+ "harness-log",
+ "net-trust",
+ "office-protocol",
+ "rune",
+ "rune-sha",
+ "rustc-hash",
+ "serde_json",
+ "tar-zst",
+ "ureq",
+ "ureq-web",
+ "windows",
+]
+
+[[package]]
+name = "arcnave-feature-open-in"
+version = "0.0.1"
+dependencies = [
+ "arcnave-i18n",
+ "arcnave-kernel",
+ "arcnave-kit",
+ "browser-policy",
+ "harness-log",
+ "rune",
+ "serde",
+ "serde_json",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "arcnave-feature-panels"
+version = "0.0.1"
+dependencies = [
+ "arcnave-i18n",
+ "arcnave-icons",
+ "arcnave-kernel",
+ "arcnave-runtime",
+ "arcnave-ui",
+ "rune",
+ "rune-kit-core",
+ "rune-knobs",
+ "rustc-hash",
+ "serde_json",
+]
+
+[[package]]
+name = "arcnave-feature-plugin-boot"
+version = "0.0.1"
+dependencies = [
+ "arcnave-plugin-runtime",
+ "arcnave-plugin-spec",
+ "rune",
+ "rune-psychoscript",
+]
+
+[[package]]
+name = "arcnave-feature-plugin-dormancy"
+version = "0.0.1"
+dependencies = [
+ "arcnave-i18n",
+ "arcnave-plugin-runtime",
+ "arcnave-plugin-spec",
+ "arcnave-runtime",
+ "rune",
+ "serde_json",
+]
+
+[[package]]
+name = "arcnave-feature-projects"
+version = "0.0.1"
+dependencies = [
+ "arcnave-i18n",
+ "arcnave-icons",
+ "arcnave-kernel",
+ "arcnave-kit",
+ "arcnave-platform",
+ "arcnave-runtime",
+ "arcnave-servers",
+ "arcnave-ui",
+ "rune",
+ "rune-kit-core",
+ "serde_json",
+]
+
+[[package]]
+name = "arcnave-feature-restore"
+version = "0.0.1"
+dependencies = [
+ "arcnave-i18n",
+ "arcnave-kernel",
+ "arcnave-kit",
+ "arcnave-runtime",
+ "arcnave-servers",
+ "arcnave-storage",
+ "arcnave-ui",
+ "rune",
+ "rustc-hash",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "arcnave-feature-review"
+version = "0.0.1"
+dependencies = [
+ "arcnave-code-view",
+ "arcnave-i18n",
+ "arcnave-icons",
+ "arcnave-kernel",
+ "arcnave-kit",
+ "arcnave-search",
+ "arcnave-ui",
+ "rune",
+ "rune-kit-core",
+ "serde_json",
+]
+
+[[package]]
+name = "arcnave-feature-session-menu"
+version = "0.0.1"
+dependencies = [
+ "arcnave-i18n",
+ "arcnave-kernel",
+ "arcnave-kit",
+ "arcnave-runtime",
+ "arcnave-ui",
+ "rune",
+ "rune-kit-core",
+ "serde_json",
+]
+
+[[package]]
+name = "arcnave-feature-settings"
+version = "0.0.1"
+dependencies = [
+ "arcnave-i18n",
+ "arcnave-icons",
+ "arcnave-kernel",
+ "arcnave-kit",
+ "arcnave-platform",
+ "arcnave-runtime",
+ "arcnave-search",
+ "arcnave-servers",
+ "arcnave-ui",
+ "harness-log",
+ "rune",
+ "rune-kit-core",
+ "serde_json",
+]
+
+[[package]]
+name = "arcnave-feature-subagents"
+version = "0.0.1"
+dependencies = [
+ "arcnave-i18n",
+ "arcnave-icons",
+ "arcnave-kernel",
+ "arcnave-kit",
+ "rune",
+ "rune-kit-core",
+ "rune-knobs",
+ "rustc-hash",
+ "serde_json",
+ "session-view",
+]
+
+[[package]]
+name = "arcnave-feature-switcher"
+version = "0.0.1"
+dependencies = [
+ "arcnave-i18n",
+ "arcnave-icons",
+ "arcnave-kernel",
+ "arcnave-kit",
+ "arcnave-search",
+ "arcnave-ui",
+ "rune",
+ "rune-kit-core",
+ "rustc-hash",
+]
+
+[[package]]
+name = "arcnave-feature-tab-preview"
+version = "0.0.1"
+dependencies = [
+ "arcnave-ui",
+ "rune",
+ "rune-knobs",
+]
+
+[[package]]
+name = "arcnave-feature-terminal-surface"
+version = "0.0.1"
+dependencies = [
+ "arcnave-i18n",
+ "arcnave-icons",
+ "arcnave-kernel",
+ "arcnave-kit",
+ "arcnave-ui",
+ "browser-policy",
+ "rune",
+ "rune-kit-core",
+ "rune-knobs",
+ "rustc-hash",
+ "serde_json",
+ "terminal",
+]
+
+[[package]]
+name = "arcnave-feature-tick-cadence"
+version = "0.0.1"
+dependencies = [
+ "rune",
+ "session-view",
+]
+
+[[package]]
+name = "arcnave-feature-timeline-extras"
+version = "0.0.1"
+dependencies = [
+ "arcnave-i18n",
+ "arcnave-kernel",
+ "arcnave-kit",
+ "rune",
+ "rune-knobs",
+ "serde_json",
+ "session-view",
+]
+
+[[package]]
+name = "arcnave-feature-windows"
+version = "0.0.1"
+dependencies = [
+ "arcnave-i18n",
+ "arcnave-kit",
+ "arcnave-platform",
+ "arcnave-runtime",
+ "arcnave-servers",
+ "arcnave-storage",
+ "js-sys",
+ "rune",
+ "rune-notify",
+ "serde",
+ "serde_json",
+ "session-view",
+ "url",
+ "wasm-bindgen",
+ "web-sys",
+]
+
+[[package]]
+name = "arcnave-feature-workspace-tools"
+version = "0.0.1"
+dependencies = [
+ "arcnave-i18n",
+ "arcnave-icons",
+ "arcnave-kernel",
+ "arcnave-kit",
+ "arcnave-search",
+ "arcnave-storage",
+ "arcnave-ui",
+ "rune",
+ "rustc-hash",
+]
+
+[[package]]
+name = "arcnave-i18n"
+version = "0.0.1"
+dependencies = [
+ "rune-i18n",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-sys",
+]
+
+[[package]]
 name = "arcnave-icons"
 version = "0.0.1"
 dependencies = [
  "rune",
  "rune-theme-opencode",
+]
+
+[[package]]
+name = "arcnave-kernel"
+version = "0.0.1"
+dependencies = [
+ "arcnave-i18n",
+ "rune",
+]
+
+[[package]]
+name = "arcnave-kit"
+version = "0.0.1"
+dependencies = [
+ "base64",
+ "getrandom 0.4.3",
+ "js-sys",
+ "memchr",
+ "net-trust",
+ "polling",
+ "rune-core",
+ "rune-deflate",
+ "rune-text",
+ "rustc-hash",
+ "serde",
+ "serde_json",
+ "socket2",
+ "tungstenite",
+ "twox-hash",
+ "ureq",
+ "ureq-web",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-sys",
+ "windows-sys 0.61.2",
+ "zstd",
+]
+
+[[package]]
+name = "arcnave-pickers"
+version = "0.0.1"
+dependencies = [
+ "arcnave-i18n",
+ "arcnave-icons",
+ "arcnave-kit",
+ "arcnave-search",
+ "arcnave-ui",
+ "rune",
+ "rune-kit-core",
+ "rune-knobs",
+ "rustc-hash",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "arcnave-platform"
+version = "0.0.1"
+dependencies = [
+ "arcnave-kit",
+ "browser-policy",
+ "net-trust",
+ "otlp-lite",
+ "rune",
+ "serde",
+ "serde_json",
+ "ureq",
+ "ureq-web",
+]
+
+[[package]]
+name = "arcnave-plugin-runtime"
+version = "0.0.1"
+dependencies = [
+ "arcnave-i18n",
+ "arcnave-icons",
+ "arcnave-kit",
+ "arcnave-platform",
+ "arcnave-plugin-spec",
+ "arcnave-ui",
+ "base64",
+ "browser-policy",
+ "getrandom 0.4.3",
+ "harness-log",
+ "libc",
+ "net-trust",
+ "notify",
+ "qrcode",
+ "rune",
+ "rune-kit-core",
+ "rune-psychoscript",
+ "rune-sha",
+ "rune-toml",
+ "serde",
+ "serde_json",
+ "tungstenite",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "arcnave-plugin-spec"
+version = "1.0.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "arcnave-runtime"
+version = "0.0.1"
+dependencies = [
+ "arcnave-i18n",
+ "arcnave-kit",
+ "http",
+ "rune",
+ "rustc-hash",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "arcnave-search"
+version = "0.0.1"
+dependencies = [
+ "icu_normalizer",
+ "icu_properties",
+ "memchr",
+ "unicode-segmentation",
+]
+
+[[package]]
+name = "arcnave-servers"
+version = "0.0.1"
+dependencies = [
+ "arcnave-kit",
+ "rune-core",
+ "serde_json",
+]
+
+[[package]]
+name = "arcnave-setup"
+version = "0.0.1"
+dependencies = [
+ "tar-zst",
+ "win-install",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "arcnave-storage"
+version = "0.0.1"
+dependencies = [
+ "arcnave-kit",
+ "arcnave-search",
+ "arcnave-servers",
+ "base64",
+ "indexmap",
+ "js-sys",
+ "leveldb-ro",
+ "libc",
+ "memmap2",
+ "rune-core",
+ "rune-sha",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "twox-hash",
+ "url",
+ "wasm-bindgen",
+ "web-sys",
+ "windows-sys 0.61.2",
+ "zstd",
+]
+
+[[package]]
+name = "arcnave-ui"
+version = "0.0.1"
+dependencies = [
+ "arcnave-i18n",
+ "arcnave-icons",
+ "arcnave-kit",
+ "rune",
+ "rune-kit-core",
+ "rune-knobs",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "arcnave-web"
+version = "0.0.1"
+dependencies = [
+ "arcnave-desktop",
+ "arcnave-i18n",
+ "arcnave-icons",
+ "arcnave-kit",
+ "arcnave-storage",
+ "arcnave-ui",
+ "js-sys",
+ "rune",
+ "rune-kit-core",
+ "rune-text-raster",
+ "wasm-bindgen",
+ "web-sys",
 ]
 
 [[package]]
@@ -93,6 +1001,7 @@ dependencies = [
 name = "browser-pane"
 version = "0.0.1"
 dependencies = [
+ "arcnave-i18n",
  "authenticode",
  "base64",
  "browser-extensions",
@@ -101,7 +1010,6 @@ dependencies = [
  "libc",
  "memchr",
  "net-trust",
- "opencode-i18n",
  "ring",
  "rune",
  "rune-dbus",
@@ -954,914 +1862,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
-name = "opencode-code-view"
-version = "0.0.1"
-dependencies = [
- "arcnave-icons",
- "opencode-i18n",
- "opencode-kit",
- "opencode-search",
- "opencode-ui",
- "rune",
- "rune-kit-core",
- "serde_json",
-]
-
-[[package]]
-name = "opencode-desktop"
-version = "0.0.1"
-dependencies = [
- "arcnave-icons",
- "base64",
- "browser-extensions",
- "browser-pane",
- "browser-policy",
- "getrandom 0.4.3",
- "harness-log",
- "jpeg-encoder",
- "js-sys",
- "libc",
- "mimalloc",
- "net-trust",
- "opencode-code-view",
- "opencode-feature-annotations",
- "opencode-feature-automations",
- "opencode-feature-browser",
- "opencode-feature-cold-pack",
- "opencode-feature-composer-input",
- "opencode-feature-connect",
- "opencode-feature-diag",
- "opencode-feature-export-logs",
- "opencode-feature-files",
- "opencode-feature-find",
- "opencode-feature-history",
- "opencode-feature-inbox",
- "opencode-feature-mcp",
- "opencode-feature-mcp-apps",
- "opencode-feature-mentions",
- "opencode-feature-narrow",
- "opencode-feature-notifications",
- "opencode-feature-office",
- "opencode-feature-open-in",
- "opencode-feature-panels",
- "opencode-feature-plugin-boot",
- "opencode-feature-plugin-dormancy",
- "opencode-feature-projects",
- "opencode-feature-restore",
- "opencode-feature-review",
- "opencode-feature-session-menu",
- "opencode-feature-settings",
- "opencode-feature-subagents",
- "opencode-feature-switcher",
- "opencode-feature-tab-preview",
- "opencode-feature-terminal-surface",
- "opencode-feature-tick-cadence",
- "opencode-feature-timeline-extras",
- "opencode-feature-windows",
- "opencode-feature-workspace-tools",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-pickers",
- "opencode-platform",
- "opencode-plugin-runtime",
- "opencode-plugin-spec",
- "opencode-runtime",
- "opencode-search",
- "opencode-servers",
- "opencode-storage",
- "opencode-ui",
- "procwatch",
- "project-icon",
- "rqrr",
- "rune",
- "rune-codecs",
- "rune-deflate",
- "rune-drive",
- "rune-jpeg",
- "rune-kit-core",
- "rune-knobs",
- "rune-mac",
- "rune-notify",
- "rune-parts",
- "rune-perf-monitor",
- "rune-psychoscript",
- "rune-register",
- "rune-sha",
- "rune-toml",
- "rustc-hash",
- "serde",
- "serde_json",
- "session-view",
- "terminal",
- "ureq",
- "ureq-web",
- "url",
- "wasm-bindgen",
- "wasm-bindgen-futures",
- "web-sys",
- "win-install",
- "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "opencode-desktop-library"
-version = "0.0.1"
-dependencies = [
- "opencode-desktop",
- "procwatch",
- "win-install",
-]
-
-[[package]]
-name = "opencode-desktop-thin"
-version = "0.0.1"
-dependencies = [
- "win-install",
-]
-
-[[package]]
-name = "opencode-feature-annotations"
-version = "0.0.1"
-dependencies = [
- "arcnave-icons",
- "opencode-code-view",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-runtime",
- "opencode-ui",
- "rune",
- "rune-kit-core",
- "rune-knobs",
- "serde_json",
- "session-view",
-]
-
-[[package]]
-name = "opencode-feature-automations"
-version = "0.0.1"
-dependencies = [
- "arcnave-icons",
- "js-sys",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-runtime",
- "opencode-ui",
- "rune",
- "rune-kit-core",
- "rustc-hash",
- "serde_json",
- "session-view",
- "wasm-bindgen",
-]
-
-[[package]]
-name = "opencode-feature-browser"
-version = "0.0.1"
-dependencies = [
- "arcnave-icons",
- "base64",
- "browser-extensions",
- "browser-pane",
- "browser-policy",
- "getrandom 0.4.3",
- "jpeg-encoder",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-platform",
- "opencode-servers",
- "opencode-storage",
- "opencode-ui",
- "procwatch",
- "rune",
- "rune-codecs",
- "rune-deflate",
- "rune-jpeg",
- "rune-kit-core",
- "rune-psychoscript",
- "rustc-hash",
- "serde",
- "serde_json",
- "url",
-]
-
-[[package]]
-name = "opencode-feature-cold-pack"
-version = "0.0.1"
-dependencies = [
- "opencode-kit",
- "rune",
- "rustc-hash",
- "session-view",
-]
-
-[[package]]
-name = "opencode-feature-composer-input"
-version = "0.0.1"
-dependencies = [
- "arcnave-icons",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-platform",
- "opencode-runtime",
- "opencode-search",
- "opencode-ui",
- "rune",
- "rune-kit-core",
- "serde_json",
- "session-view",
-]
-
-[[package]]
-name = "opencode-feature-connect"
-version = "0.0.1"
-dependencies = [
- "arcnave-icons",
- "harness-log",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-ui",
- "rune",
- "rune-kit-core",
- "rustc-hash",
- "serde_json",
-]
-
-[[package]]
-name = "opencode-feature-diag"
-version = "0.0.1"
-dependencies = [
- "arcnave-icons",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-platform",
- "opencode-ui",
- "rune",
- "rune-kit-core",
- "rustc-hash",
- "serde_json",
- "session-view",
-]
-
-[[package]]
-name = "opencode-feature-export-logs"
-version = "0.0.1"
-dependencies = [
- "browser-pane",
- "harness-log",
- "libc",
- "net-trust",
- "opencode-i18n",
- "opencode-plugin-spec",
- "opencode-servers",
- "opencode-storage",
- "procwatch",
- "rune",
- "rune-deflate",
- "rune-perf-monitor",
- "serde_json",
-]
-
-[[package]]
-name = "opencode-feature-files"
-version = "0.0.1"
-dependencies = [
- "arcnave-icons",
- "browser-policy",
- "harness-log",
- "opencode-code-view",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-search",
- "opencode-ui",
- "rune",
- "rune-kit-core",
- "rustc-hash",
- "serde_json",
-]
-
-[[package]]
-name = "opencode-feature-find"
-version = "0.0.1"
-dependencies = [
- "memchr",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-search",
- "opencode-ui",
- "rune",
- "rune-kit-core",
- "session-view",
-]
-
-[[package]]
-name = "opencode-feature-history"
-version = "0.0.1"
-dependencies = [
- "arcnave-icons",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-runtime",
- "opencode-search",
- "opencode-ui",
- "rune",
- "rune-kit-core",
- "serde_json",
- "session-view",
-]
-
-[[package]]
-name = "opencode-feature-inbox"
-version = "0.0.1"
-dependencies = [
- "arcnave-icons",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-platform",
- "opencode-runtime",
- "opencode-storage",
- "opencode-ui",
- "rune",
- "rune-kit-core",
- "serde_json",
-]
-
-[[package]]
-name = "opencode-feature-mcp"
-version = "0.0.1"
-dependencies = [
- "arcnave-icons",
- "harness-log",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-ui",
- "rune",
- "rune-kit-core",
-]
-
-[[package]]
-name = "opencode-feature-mcp-apps"
-version = "0.0.1"
-dependencies = [
- "arcnave-icons",
- "base64",
- "browser-pane",
- "getrandom 0.4.3",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-ui",
- "rune",
- "rune-kit-core",
- "rustc-hash",
- "serde_json",
- "session-view",
- "url",
-]
-
-[[package]]
-name = "opencode-feature-mentions"
-version = "0.0.1"
-dependencies = [
- "arcnave-icons",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-search",
- "opencode-ui",
- "rune",
- "serde_json",
-]
-
-[[package]]
-name = "opencode-feature-narrow"
-version = "0.0.1"
-dependencies = [
- "arcnave-icons",
- "harness-log",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-runtime",
- "opencode-ui",
- "rune",
- "rune-kit-core",
- "serde_json",
-]
-
-[[package]]
-name = "opencode-feature-notifications"
-version = "0.0.1"
-dependencies = [
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-runtime",
- "rune",
- "rune-notify",
- "serde_json",
- "win-install",
-]
-
-[[package]]
-name = "opencode-feature-office"
-version = "0.0.1"
-dependencies = [
- "arcnave-icons",
- "authenticode",
- "browser-policy",
- "getrandom 0.4.3",
- "harness-log",
- "net-trust",
- "office-protocol",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-ui",
- "rune",
- "rune-sha",
- "rustc-hash",
- "serde_json",
- "tar-zst",
- "ureq",
- "ureq-web",
- "windows",
-]
-
-[[package]]
-name = "opencode-feature-open-in"
-version = "0.0.1"
-dependencies = [
- "browser-policy",
- "harness-log",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "rune",
- "serde",
- "serde_json",
- "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "opencode-feature-panels"
-version = "0.0.1"
-dependencies = [
- "arcnave-icons",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-runtime",
- "opencode-ui",
- "rune",
- "rune-kit-core",
- "rune-knobs",
- "rustc-hash",
- "serde_json",
-]
-
-[[package]]
-name = "opencode-feature-plugin-boot"
-version = "0.0.1"
-dependencies = [
- "opencode-plugin-runtime",
- "opencode-plugin-spec",
- "rune",
- "rune-psychoscript",
-]
-
-[[package]]
-name = "opencode-feature-plugin-dormancy"
-version = "0.0.1"
-dependencies = [
- "opencode-i18n",
- "opencode-plugin-runtime",
- "opencode-plugin-spec",
- "opencode-runtime",
- "rune",
- "serde_json",
-]
-
-[[package]]
-name = "opencode-feature-projects"
-version = "0.0.1"
-dependencies = [
- "arcnave-icons",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-platform",
- "opencode-runtime",
- "opencode-servers",
- "opencode-ui",
- "rune",
- "rune-kit-core",
- "serde_json",
-]
-
-[[package]]
-name = "opencode-feature-restore"
-version = "0.0.1"
-dependencies = [
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-runtime",
- "opencode-servers",
- "opencode-storage",
- "opencode-ui",
- "rune",
- "rustc-hash",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "opencode-feature-review"
-version = "0.0.1"
-dependencies = [
- "arcnave-icons",
- "opencode-code-view",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-search",
- "opencode-ui",
- "rune",
- "rune-kit-core",
- "serde_json",
-]
-
-[[package]]
-name = "opencode-feature-session-menu"
-version = "0.0.1"
-dependencies = [
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-runtime",
- "opencode-ui",
- "rune",
- "rune-kit-core",
- "serde_json",
-]
-
-[[package]]
-name = "opencode-feature-settings"
-version = "0.0.1"
-dependencies = [
- "arcnave-icons",
- "harness-log",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-platform",
- "opencode-runtime",
- "opencode-search",
- "opencode-servers",
- "opencode-ui",
- "rune",
- "rune-kit-core",
- "serde_json",
-]
-
-[[package]]
-name = "opencode-feature-subagents"
-version = "0.0.1"
-dependencies = [
- "arcnave-icons",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "rune",
- "rune-kit-core",
- "rune-knobs",
- "rustc-hash",
- "serde_json",
- "session-view",
-]
-
-[[package]]
-name = "opencode-feature-switcher"
-version = "0.0.1"
-dependencies = [
- "arcnave-icons",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-search",
- "opencode-ui",
- "rune",
- "rune-kit-core",
- "rustc-hash",
-]
-
-[[package]]
-name = "opencode-feature-tab-preview"
-version = "0.0.1"
-dependencies = [
- "opencode-ui",
- "rune",
- "rune-knobs",
-]
-
-[[package]]
-name = "opencode-feature-terminal-surface"
-version = "0.0.1"
-dependencies = [
- "arcnave-icons",
- "browser-policy",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-ui",
- "rune",
- "rune-kit-core",
- "rune-knobs",
- "rustc-hash",
- "serde_json",
- "terminal",
-]
-
-[[package]]
-name = "opencode-feature-tick-cadence"
-version = "0.0.1"
-dependencies = [
- "rune",
- "session-view",
-]
-
-[[package]]
-name = "opencode-feature-timeline-extras"
-version = "0.0.1"
-dependencies = [
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "rune",
- "rune-knobs",
- "serde_json",
- "session-view",
-]
-
-[[package]]
-name = "opencode-feature-windows"
-version = "0.0.1"
-dependencies = [
- "js-sys",
- "opencode-i18n",
- "opencode-kit",
- "opencode-platform",
- "opencode-runtime",
- "opencode-servers",
- "opencode-storage",
- "rune",
- "rune-notify",
- "serde",
- "serde_json",
- "session-view",
- "url",
- "wasm-bindgen",
- "web-sys",
-]
-
-[[package]]
-name = "opencode-feature-workspace-tools"
-version = "0.0.1"
-dependencies = [
- "arcnave-icons",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-search",
- "opencode-storage",
- "opencode-ui",
- "rune",
- "rustc-hash",
-]
-
-[[package]]
-name = "opencode-i18n"
-version = "0.0.1"
-dependencies = [
- "rune-i18n",
- "wasm-bindgen",
- "wasm-bindgen-futures",
- "web-sys",
-]
-
-[[package]]
-name = "opencode-kernel"
-version = "0.0.1"
-dependencies = [
- "opencode-i18n",
- "rune",
-]
-
-[[package]]
-name = "opencode-kit"
-version = "0.0.1"
-dependencies = [
- "base64",
- "getrandom 0.4.3",
- "js-sys",
- "memchr",
- "net-trust",
- "polling",
- "rune-core",
- "rune-deflate",
- "rune-text",
- "rustc-hash",
- "serde",
- "serde_json",
- "socket2",
- "tungstenite",
- "twox-hash",
- "ureq",
- "ureq-web",
- "wasm-bindgen",
- "wasm-bindgen-futures",
- "web-sys",
- "windows-sys 0.61.2",
- "zstd",
-]
-
-[[package]]
-name = "opencode-pickers"
-version = "0.0.1"
-dependencies = [
- "arcnave-icons",
- "opencode-i18n",
- "opencode-kit",
- "opencode-search",
- "opencode-ui",
- "rune",
- "rune-kit-core",
- "rune-knobs",
- "rustc-hash",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "opencode-platform"
-version = "0.0.1"
-dependencies = [
- "browser-policy",
- "net-trust",
- "opencode-kit",
- "otlp-lite",
- "rune",
- "serde",
- "serde_json",
- "ureq",
- "ureq-web",
-]
-
-[[package]]
-name = "opencode-plugin-runtime"
-version = "0.0.1"
-dependencies = [
- "arcnave-icons",
- "base64",
- "browser-policy",
- "getrandom 0.4.3",
- "harness-log",
- "libc",
- "net-trust",
- "notify",
- "opencode-i18n",
- "opencode-kit",
- "opencode-platform",
- "opencode-plugin-spec",
- "opencode-ui",
- "qrcode",
- "rune",
- "rune-kit-core",
- "rune-psychoscript",
- "rune-sha",
- "rune-toml",
- "serde",
- "serde_json",
- "tungstenite",
- "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "opencode-plugin-spec"
-version = "1.0.0"
-dependencies = [
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "opencode-rune-setup"
-version = "0.0.1"
-dependencies = [
- "tar-zst",
- "win-install",
- "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "opencode-runtime"
-version = "0.0.1"
-dependencies = [
- "http",
- "opencode-i18n",
- "opencode-kit",
- "rune",
- "rustc-hash",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "opencode-search"
-version = "0.0.1"
-dependencies = [
- "icu_normalizer",
- "icu_properties",
- "memchr",
- "unicode-segmentation",
-]
-
-[[package]]
-name = "opencode-servers"
-version = "0.0.1"
-dependencies = [
- "opencode-kit",
- "rune-core",
- "serde_json",
-]
-
-[[package]]
-name = "opencode-storage"
-version = "0.0.1"
-dependencies = [
- "base64",
- "indexmap",
- "js-sys",
- "leveldb-ro",
- "libc",
- "memmap2",
- "opencode-kit",
- "opencode-search",
- "opencode-servers",
- "rune-core",
- "rune-sha",
- "rusqlite",
- "serde",
- "serde_json",
- "twox-hash",
- "url",
- "wasm-bindgen",
- "web-sys",
- "windows-sys 0.61.2",
- "zstd",
-]
-
-[[package]]
-name = "opencode-ui"
-version = "0.0.1"
-dependencies = [
- "arcnave-icons",
- "opencode-i18n",
- "opencode-kit",
- "rune",
- "rune-kit-core",
- "rune-knobs",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "opencode-web"
-version = "0.0.1"
-dependencies = [
- "arcnave-icons",
- "js-sys",
- "opencode-desktop",
- "opencode-i18n",
- "opencode-kit",
- "opencode-storage",
- "opencode-ui",
- "rune",
- "rune-kit-core",
- "rune-text-raster",
- "wasm-bindgen",
- "web-sys",
-]
-
-[[package]]
 name = "openssl-probe"
 version = "0.2.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2215,7 +2215,7 @@ name = "project-icon"
 version = "0.0.1"
 dependencies = [
  "arcnave-icons",
- "opencode-kit",
+ "arcnave-kit",
  "rune",
  "rune-jpeg",
  "serde_json",
@@ -3546,14 +3546,14 @@ dependencies = [
 name = "session-view"
 version = "0.0.1"
 dependencies = [
+ "arcnave-i18n",
  "arcnave-icons",
+ "arcnave-kit",
+ "arcnave-runtime",
+ "arcnave-ui",
  "browser-policy",
  "harness-log",
  "memchr",
- "opencode-i18n",
- "opencode-kit",
- "opencode-runtime",
- "opencode-ui",
  "rune",
  "rune-kit-core",
  "rune-knobs",
@@ -3708,10 +3708,10 @@ dependencies = [
 name = "terminal"
 version = "0.0.1"
 dependencies = [
+ "arcnave-kit",
  "js-sys",
  "memchr",
  "net-trust",
- "opencode-kit",
  "polling",
  "rune-core",
  "rune-sha",

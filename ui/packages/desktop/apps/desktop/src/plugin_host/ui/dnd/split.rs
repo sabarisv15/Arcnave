@@ -43,7 +43,7 @@ mod imp {
 mod imp {
     use std::cell::Cell;
 
-    use opencode_kernel::Slot;
+    use arcnave_kernel::Slot;
     use rune::{El, Phase, Tracked, Tx, WakeKey};
 
     use super::super::{

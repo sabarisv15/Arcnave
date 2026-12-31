@@ -8,18 +8,18 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 
-use opencode_kit::async_task::sleep_async;
-use opencode_kit::client::{PluginEndpoint, Server};
-use opencode_kit::model::{PluginInfo, PluginSource, PluginState};
-use opencode_kit::path::same_directory_key;
-use opencode_kit::servers::ServerKey;
-use opencode_kit::wire_error::WireError;
-use opencode_plugin_runtime::sidecar_gui::{
+use arcnave_kit::async_task::sleep_async;
+use arcnave_kit::client::{PluginEndpoint, Server};
+use arcnave_kit::model::{PluginInfo, PluginSource, PluginState};
+use arcnave_kit::path::same_directory_key;
+use arcnave_kit::servers::ServerKey;
+use arcnave_kit::wire_error::WireError;
+use arcnave_plugin_runtime::sidecar_gui::{
     PackageReloadRequest, SidecarGuiContent, SidecarGuiEffect, SidecarGuiEntry, SidecarGuiEvent,
     SidecarGuiMachine, SidecarGuiState,
 };
-use opencode_plugin_runtime::sources::Found;
-use opencode_plugin_spec::Manifest;
+use arcnave_plugin_runtime::sources::Found;
+use arcnave_plugin_spec::Manifest;
 use rune_psychoscript::LogLevel;
 
 use super::super::sources_host::PluginSourcesEnv;
@@ -551,7 +551,7 @@ fn load_descriptor(
     }));
     let mut found = if let Some(error) = err {
         Found {
-            manifest: opencode_plugin_runtime::sources::placeholder_manifest(&sanitize_id(server_id), server_id),
+            manifest: arcnave_plugin_runtime::sources::placeholder_manifest(&sanitize_id(server_id), server_id),
             origin: Origin::Dir { dir: dir.clone(), files: Arc::from([]) },
             tier: Tier::Package, error: Some(error), hash: None, options: None, provenance: None, server: None,
         }
@@ -561,7 +561,7 @@ fn load_descriptor(
             error: None, hash: hash.clone(), options: None, provenance: None, server: None,
         }
     } else {
-        opencode_plugin_runtime::sources::from_files(Tier::Package, dir.clone(), files, &sanitize_id(server_id))
+        arcnave_plugin_runtime::sources::from_files(Tier::Package, dir.clone(), files, &sanitize_id(server_id))
     };
     if found.error.is_none() && found.tier.needs_trust() {
         found.hash = Some(found.origin.content_hash());
@@ -579,7 +579,7 @@ fn read_package_folder(
     dir: &Path,
     options: &serde_json::Value,
 ) -> Found {
-    if let Some(mut found) = opencode_plugin_runtime::sources::read(Tier::Package, dir) {
+    if let Some(mut found) = arcnave_plugin_runtime::sources::read(Tier::Package, dir) {
         if found.error.is_none() && found.tier.needs_trust() {
             found.hash = Some(found.origin.content_hash());
         }
@@ -588,7 +588,7 @@ fn read_package_folder(
         return found;
     }
     Found {
-        manifest: opencode_plugin_runtime::sources::placeholder_manifest(
+        manifest: arcnave_plugin_runtime::sources::placeholder_manifest(
             &sanitize_id(server_id),
             server_id,
         ),

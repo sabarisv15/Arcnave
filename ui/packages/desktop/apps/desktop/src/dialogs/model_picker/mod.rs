@@ -1,6 +1,6 @@
-//! Desktop host boundary for `opencode_pickers` overlays and stories.
+//! Desktop host boundary for `arcnave_pickers` overlays and stories.
 //!
-//! Toolbar triggers (`opencode_pickers::view::triggers` and `presets::view::trigger`) stay
+//! Toolbar triggers (`arcnave_pickers::view::triggers` and `presets::view::trigger`) stay
 //! synchronous in `main.wasm`; the open overlay layer (`view::layer`), flyout hover polling
 //! (`hover::poll`), and open-picker entrypoints (including the Manage models modal) sit behind
 //! `#[rune::split("pickers_overlay")]` in [`split`].
@@ -15,7 +15,7 @@ mod preset_story;
 #[cfg(all(not(target_arch = "wasm32"), feature = "stories"))]
 mod story;
 
-use opencode_kernel::{KernelBuilder, OverlayRegistration};
+use arcnave_kernel::{KernelBuilder, OverlayRegistration};
 
 use crate::App;
 

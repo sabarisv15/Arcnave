@@ -13,22 +13,22 @@ mod runtime;
 #[cfg(target_arch = "wasm32")]
 pub mod split_bridge;
 
-use opencode_i18n::t;
-use opencode_kit::model::SessionInfo;
-use opencode_kit::path;
+use arcnave_i18n::t;
+use arcnave_kit::model::SessionInfo;
+use arcnave_kit::path;
 #[cfg(target_arch = "wasm32")]
 use std::any::Any;
 #[cfg(target_arch = "wasm32")]
 use std::marker::PhantomData;
 
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_ui::popup::MenuButton as _;
-use opencode_ui::popup::{self, Item, Menu, PopupHost};
-use opencode_ui::virtual_key::with_prefixed_key;
+use arcnave_ui::popup::MenuButton as _;
+use arcnave_ui::popup::{self, Item, Menu, PopupHost};
+use arcnave_ui::virtual_key::with_prefixed_key;
 use rune::{Align, El, TextStyle, Tx, col, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::Pal;
+use arcnave_ui::focus::FocusExt;
+use arcnave_ui::palette::Pal;
 
 pub use self::delete::{Effect, Event, Inspection, Machine, Phase, Preflight, Run, Scope, Skip, Target};
 #[cfg(not(target_arch = "wasm32"))]
@@ -55,7 +55,7 @@ pub fn relative_time(now: i64, then: i64) -> String {
 /// Server-side worktree inspection (delegates through `split_bridge` on `wasm32`).
 #[cfg(target_arch = "wasm32")]
 pub(crate) async fn inspect_on_server(
-    srv: &opencode_kit::client::Server,
+    srv: &arcnave_kit::client::Server,
     directory: &str,
     project_worktree: &str,
     active: Option<&str>,
@@ -325,7 +325,7 @@ fn toolbar(s: &dyn SettingsHost, ops: &dyn WorktreesOps, p: &Pal, list: &[Worktr
     } else {
         ops.wire_bulk_menu(dots, unused, all, active)
     };
-    let count = text(opencode_i18n::plural!("settings.workspaces.count", list.len())).font(NAME).color(p.text);
+    let count = text(arcnave_i18n::plural!("settings.workspaces.count", list.len())).font(NAME).color(p.text);
     let filter_el = filter.and_then(|f| ops.project_menu(p, f));
     if is_rows_wrap() {
         let mut actions = row().key("settings-workspaces-toolbar-actions").w_full().gap(4.0).center_y();
@@ -399,9 +399,9 @@ fn worktree_row_inner(
         ops.wire_delete(delete.hover(p.hover).press(p.pressed), active_dir, target)
     };
     let meta = if filtered {
-        row().child(text(opencode_i18n::plural!("settings.workspaces.sessions.filtered", linked.len())).font(BODY).color(p.faint))
+        row().child(text(arcnave_i18n::plural!("settings.workspaces.sessions.filtered", linked.len())).font(BODY).color(p.faint))
     } else {
-        let label = opencode_i18n::plural!("settings.workspaces.sessions", linked.len(), project = w.name);
+        let label = arcnave_i18n::plural!("settings.workspaces.sessions", linked.len(), project = w.name);
         let (before, after) = label.rfind(&w.name).map_or((label.as_str(), ""), |at| (&label[..at], &label[at + w.name.len()..]));
         row()
             .gap(0.0)

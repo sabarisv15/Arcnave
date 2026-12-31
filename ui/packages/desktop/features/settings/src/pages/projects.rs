@@ -9,18 +9,18 @@ use std::borrow::Cow;
 #[cfg(target_arch = "wasm32")]
 use std::marker::PhantomData;
 
-use opencode_i18n::t;
-use opencode_kit::model::Project;
-use opencode_kit::path;
-use opencode_search::case_fold::{contains_fold, lower_query};
-use opencode_ui::focus::FocusExt;
-use opencode_ui::popup::PopupHost;
-use opencode_ui::virtual_key::with_prefixed_key;
-use opencode_ui::widgets;
+use arcnave_i18n::t;
+use arcnave_kit::model::Project;
+use arcnave_kit::path;
+use arcnave_search::case_fold::{contains_fold, lower_query};
+use arcnave_ui::focus::FocusExt;
+use arcnave_ui::popup::PopupHost;
+use arcnave_ui::virtual_key::with_prefixed_key;
+use arcnave_ui::widgets;
 use rune::{Align, Color, El, Key, KeyEvent, TextEdit, TextStyle, Tx, col, el, icon, row, text};
 use rune_kit::{Button, ButtonVariant};
 use rune_theme_opencode::icons as ic;
-use opencode_ui::palette::{Pal, kit};
+use arcnave_ui::palette::{Pal, kit};
 
 #[cfg(target_arch = "wasm32")]
 use super::project::split_bridge;
@@ -323,7 +323,7 @@ fn card(s: &dyn SettingsHost, ops: &dyn ProjectsOps, p: &Pal, x: &Project, _othe
         .hover(p.layer2);
     if renaming {
         let field = ops.wire_rename(
-            opencode_ui::style::field(&st.rename, NAME)
+            arcnave_ui::style::field(&st.rename, NAME)
                 .key("settings-project-rename")
                 .spellcheck(s.settings().spellcheck)
                 .single_line()

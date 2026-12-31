@@ -80,9 +80,9 @@ else
     OPENCODE_RUNE_BUILD_CHANNEL="stable" \
     OPENCODE_RUNE_VERSION="$VERSION" \
     OPENCODE_VERSION="$VERSION" \
-    cargo build -p opencode-desktop --bin opencode-desktop --profile release-quick --locked
+    cargo build -p arcnave-desktop --bin arcnave-desktop --profile release-quick --locked
   )
-  BUILT="${CARGO_TARGET_DIR:-$DESKTOP/target}/release-quick/opencode-desktop"
+  BUILT="${CARGO_TARGET_DIR:-$DESKTOP/target}/release-quick/arcnave-desktop"
   [[ -f "$BUILT" ]] || die "Build finished but the binary is missing: $BUILT"
 fi
 

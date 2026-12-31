@@ -4,8 +4,8 @@
 //! `v2.5.1` web (`packages/app/src/runtime/persistence/storage.ts:366,496`) stored all tabs in the
 //! single `opencode.window.browser.dat` namespace, while `v2.6.0+` isolates tabs per server under
 //! `browser.<fnv1a64>` (and `browser.<fnv1a64>.<sub8>` for concurrent sibling tabs). This mirrors
-//! the native seed normalization in `opencode-storage/src/native/seed/{panels,server}.rs` (which
-//! depends on native-only `url`, `opencode-kit`, and `opencode-servers` crates there) and leaves
+//! the native seed normalization in `arcnave-storage/src/native/seed/{panels,server}.rs` (which
+//! depends on native-only `url`, `arcnave-kit`, and `arcnave-servers` crates there) and leaves
 //! `opencode.window.browser.dat` untouched for other `?server=` targets or rollback.
 
 #![forbid(unsafe_code)]
@@ -13,9 +13,9 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::Arc;
 
-use opencode_kit::json::lenient::StrictIgnored;
-use opencode_kit::servers::key::{Route, ServerKey, TabKey, base64_url_encode, normalize_server_url};
-use opencode_servers::tabs::Tab;
+use arcnave_kit::json::lenient::StrictIgnored;
+use arcnave_kit::servers::key::{Route, ServerKey, TabKey, base64_url_encode, normalize_server_url};
+use arcnave_servers::tabs::Tab;
 use serde_json::{Map, Value, json};
 
 use super::host;
@@ -100,7 +100,7 @@ pub(super) fn rows_have_protected_data(rows: &BTreeMap<String, Arc<str>>) -> boo
 /// are preserved.
 pub(super) fn copy_missing_window_rows(dst_id: &str, existing: &BTreeMap<String, Arc<str>>, src: BTreeMap<String, Arc<str>>) {
     if src.is_empty() { return; }
-    let dst_ns = opencode_storage::window_namespace(dst_id);
+    let dst_ns = arcnave_storage::window_namespace(dst_id);
     for (k, v) in src {
         let keep_existing = match k.as_str() {
             "tabs" => rows_have_tabs(existing),
@@ -220,7 +220,7 @@ pub(super) fn maybe_migrate_legacy_browser_window(base_id: &str, canonical_serve
         canonical_ref,
     );
 
-    let dst_ns = opencode_storage::window_namespace(base_id);
+    let dst_ns = arcnave_storage::window_namespace(base_id);
     let mut wrote_any = false;
     if let Some(tabs) = final_tabs_raw {
         host::storage_set(&dst_ns, "tabs", tabs);

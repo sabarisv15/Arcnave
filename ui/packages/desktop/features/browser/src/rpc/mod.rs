@@ -27,13 +27,13 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::mpsc::{self, Receiver, Sender};
 
 use super::host::BrowserRpcHost;
-use opencode_kit::browser_rpc::{
+use arcnave_kit::browser_rpc::{
     AttachEffect, AttachEvent, AttachOutcome, Command, Outcome, RpcCallError, RpcCallErrorKind,
     decode_control,
     failure_code,
 };
-use opencode_kit::client::Server;
-use opencode_kit::servers::ServerKey;
+use arcnave_kit::client::Server;
+use arcnave_kit::servers::ServerKey;
 use rune::{Tx, Waker, time::Instant};
 use serde_json::Value;
 

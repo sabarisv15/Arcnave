@@ -1,4 +1,4 @@
-//! Desktop host adapter for `opencode-feature-automations` (`features/automations`).
+//! Desktop host adapter for `arcnave-feature-automations` (`features/automations`).
 //!
 //! Lightweight constants (`CLOCK`, `DELETE_OVERLAY_ID`) stay eager; the screen, dialogs, polling
 //! source, `State` slot, and `Cron` humanizer (`describe_cron`) sit behind
@@ -22,9 +22,9 @@ use crate::App;
 #[cfg(all(not(target_arch = "wasm32"), feature = "stories"))]
 pub(crate) use adapter::AUTOMATIONS;
 pub use adapter::AutomationsFeature;
-pub use opencode_feature_automations::{CLOCK, DELETE_OVERLAY_ID};
+pub use arcnave_feature_automations::{CLOCK, DELETE_OVERLAY_ID};
 #[cfg(all(not(target_arch = "wasm32"), feature = "stories"))]
-use opencode_feature_automations::{ask_delete, detail, edit, fold, parts, samples};
+use arcnave_feature_automations::{ask_delete, detail, edit, fold, parts, samples};
 
 /// Split-aware Automations screen view facade.
 pub mod view {
@@ -41,7 +41,7 @@ pub mod view {
 
 /// Trigger schedule formatter used synchronously by the permission approval dock.
 ///
-/// Re-exports `opencode_feature_automations::format::pending_trigger_label` directly on native and
+/// Re-exports `arcnave_feature_automations::format::pending_trigger_label` directly on native and
 /// unsplit web builds. On split `wasm32` builds, `At`, `Every`, and `Event` format inline while
 /// `Cron` delegates to the `automations` chunk once loaded so `describe_cron` stays out of
 /// `shared.wasm` (falling back to the raw cron expression and trimmed timezone while unloaded).
@@ -50,12 +50,12 @@ pub mod format {
     use std::cell::Cell;
 
     #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
-    use opencode_i18n::t;
+    use arcnave_i18n::t;
     #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
-    use opencode_kit::model::AutomationTrigger;
+    use arcnave_kit::model::AutomationTrigger;
 
     #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]
-    pub use opencode_feature_automations::format::pending_trigger_label;
+    pub use arcnave_feature_automations::format::pending_trigger_label;
 
     #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
     thread_local! {
@@ -118,12 +118,12 @@ pub mod format {
 
 /// Split-aware Automations data-source hooks (no-ops until the split chunk initializes `AUTOMATIONS`).
 pub mod source {
-    use opencode_kit::servers::ServerKey;
+    use arcnave_kit::servers::ServerKey;
 
     use crate::App;
 
     #[cfg(all(not(target_arch = "wasm32"), feature = "stories"))]
-    pub(super) use opencode_feature_automations::source::{entries, entry_key, seed_fixture};
+    pub(super) use arcnave_feature_automations::source::{entries, entry_key, seed_fixture};
 
     /// Drops cached automations and open dialogs for `server` when the Automations chunk is loaded.
     pub fn forget_server(s: &mut App, server: &ServerKey, permanent: bool) {

@@ -5,15 +5,15 @@
 //! and mutations sit behind `#[rune::split("shell_dialogs")]` in
 //! `crate::view::move_recovery::split`.
 
-use opencode_feature_settings::new_navigation::RowDetails;
-use opencode_feature_settings::row_layout::{FormItem, ItemForm, Lane, RowItem, RowLayout};
-use opencode_i18n::{plural, t};
-use opencode_ui::focus::FocusExt;
-use opencode_kernel::AppOverlays as _;
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::popup::{self, Item, Menu, MenuButton as _};
-use opencode_ui::virtual_key::with_prefixed_key;
-use opencode_ui::widgets::{BODY, DialogSize, Fit, button, dialog_window, sized_modal};
+use arcnave_feature_settings::new_navigation::RowDetails;
+use arcnave_feature_settings::row_layout::{FormItem, ItemForm, Lane, RowItem, RowLayout};
+use arcnave_i18n::{plural, t};
+use arcnave_ui::focus::FocusExt;
+use arcnave_kernel::AppOverlays as _;
+use arcnave_ui::palette::{Pal, kit};
+use arcnave_ui::popup::{self, Item, Menu, MenuButton as _};
+use arcnave_ui::virtual_key::with_prefixed_key;
+use arcnave_ui::widgets::{BODY, DialogSize, Fit, button, dialog_window, sized_modal};
 use rune::{Align, Color, Cx, El, TextStyle, Tx, col, el, icon, row, spacer, text};
 use rune_kit::ButtonVariant;
 use rune_theme_opencode::icons as ic;
@@ -291,7 +291,7 @@ pub(crate) fn view_impl(s: &App, p: &Pal, cx: &Cx<App>) -> Vec<El> {
         .child(text(t!("navigation.layout.title")).font(TITLE_FONT).color(p.text))
         .child(text(t!("navigation.layout.description")).font(BODY).color(p.muted));
 
-    let content = opencode_ui::scroller::scroller("nle-scroll").hidden(
+    let content = arcnave_ui::scroller::scroller("nle-scroll").hidden(
         col().w_full().grow(1.0).shrink().min_h(0.0),
         col().w_full().px(20.0).pb(16.0).gap(16.0).child(preview).child(lanes),
     );

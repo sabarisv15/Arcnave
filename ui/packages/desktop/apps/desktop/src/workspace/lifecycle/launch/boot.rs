@@ -11,8 +11,8 @@ pub(super) mod prewarm;
 #[cfg(target_arch = "wasm32")]
 mod web;
 
-use opencode_kit::client::{Request, Server};
-use opencode_kit::project::{WireProject, commit_projects, parse_active_session_ids_bytes, parse_projects_wire_bytes};
+use arcnave_kit::client::{Request, Server};
+use arcnave_kit::project::{WireProject, commit_projects, parse_active_session_ids_bytes, parse_projects_wire_bytes};
 use rune::Tx;
 use rune::time::Instant;
 use rustc_hash::FxHashSet;
@@ -37,7 +37,7 @@ pub fn write_profile() {
     }
 }
 
-/// `opencode-desktop --warm-gpu`: what the setup runs once after an install, in a process nobody
+/// `arcnave-desktop --warm-gpu`: what the setup runs once after an install, in a process nobody
 /// waits for (`apps/installer` `first_start`). It makes the GPU device and Rune's pipelines
 /// with no window (`rune::warm_gpu_cache`) and exits. Direct3D keeps what that leaves (its
 /// shader-cache databases, made with 184 flushed commits inside `D3D12CreateDevice`, and the
@@ -55,7 +55,7 @@ pub fn warm_gpu_if_asked() {
     std::process::exit(code);
 }
 
-/// `opencode-desktop --version`: the version and the release channel it was built for.
+/// `arcnave-desktop --version`: the version and the release channel it was built for.
 /// On Linux, when `RUNE_STAGE_WARM=1` or `OPENCODE_STAGE_WARM=1` is also set by background
 /// update staging, `rune::handoff::stage_warm_linux_on_version_if_asked` prints and flushes the
 /// banner and warms fontconfig and headless GPU caches under a hard 3 s `_exit(0)` watchdog.
@@ -74,7 +74,7 @@ pub fn print_version_if_asked() {
     }
 }
 
-/// `opencode-desktop --unwind-check`: panics 17 frames deep, each frame holding a destructor,
+/// `arcnave-desktop --unwind-check`: panics 17 frames deep, each frame holding a destructor,
 /// once under `catch_unwind` and once on a thread, and says whether both ended as panics do and
 /// every destructor ran; exit 0 when they did. The packaged macOS build changes how its
 /// functions' unwind entries are stored (`scripts/rustc-compact-unwind.sh`), and the app relies
@@ -227,9 +227,9 @@ pub fn initial_server() -> Server {
     // This connection is also cloned by restore, prefetch and reconnect. Negotiating media
     // references can initialize a server location and count it as a project visit. A shared
     // reader must therefore take ordinary message payloads, including for the initial page.
-    let server = Server::new(&explicit.unwrap_or_else(opencode_kit::client::default_server));
+    let server = Server::new(&explicit.unwrap_or_else(arcnave_kit::client::default_server));
     if !crate::servers::has_explicit_server() && !crate::servers::local_server_disabled() && !deferred() {
-        opencode_kit::local_service::discover_local_server(&server)
+        arcnave_kit::local_service::discover_local_server(&server)
     } else {
         server
     }
@@ -242,7 +242,7 @@ pub fn deferred() -> bool { DEFERRED.load(Ordering::Relaxed) }
 
 /// Tier-0 reads for Home and routed sessions: pure SQLite/memory endpoints with zero
 /// `LocationMiddleware` fan-out. The projects' answer says whether the server is ArcNave's.
-const TIER0_READS: [&str; 3] = ["/api/project", opencode_kit::client::SESSION_INDEX_PATH, "/api/session/active"];
+const TIER0_READS: [&str; 3] = ["/api/project", arcnave_kit::client::SESSION_INDEX_PATH, "/api/session/active"];
 
 /// Telemetry path labels for Tier-1 boot catalogs (matched 1:1 with `PickerList::ALL`).
 #[cfg(not(target_arch = "wasm32"))]
@@ -279,21 +279,21 @@ pub fn start_first_reads() {
 /// staged catalogs (synchronous for headless snapshots; non-blocking after connect otherwise).
 pub struct First {
     projects: Vec<WireProject>,
-    sessions: Option<Vec<opencode_kit::model::SessionInfo>>,
+    sessions: Option<Vec<arcnave_kit::model::SessionInfo>>,
     active: Option<HashSet<String>>,
     tier1: Option<[Option<Value>; 4]>,
 }
 
-fn optional_index<T>(r: Result<T, opencode_kit::wire_error::WireError>) -> Result<Option<T>, String> {
+fn optional_index<T>(r: Result<T, arcnave_kit::wire_error::WireError>) -> Result<Option<T>, String> {
     match r { Ok(v) => Ok(Some(v)), Err(e) if e.transient() => Err(e.to_string()), Err(_) => Ok(None) }
 }
 
 impl First {
     pub fn fetch_sync(server: &Server) -> Result<First, String> {
         #[cfg(not(target_arch = "wasm32"))]
-        { opencode_kit::async_task::block_on_fast(Self::fetch(server)) }
+        { arcnave_kit::async_task::block_on_fast(Self::fetch(server)) }
         #[cfg(target_arch = "wasm32")]
-        { opencode_kit::async_task::try_block_on_ready(Self::fetch(server)).unwrap_or_else(|| Err("deferred on wasm32".to_owned())) }
+        { arcnave_kit::async_task::try_block_on_ready(Self::fetch(server)).unwrap_or_else(|| Err("deferred on wasm32".to_owned())) }
     }
 
     pub async fn fetch(server: &Server) -> Result<First, String> { Self::fetch_with_tier1(server, !deferred()).await }
@@ -331,7 +331,7 @@ impl First {
         // drain retries cleanly instead of committing an empty session list.
         #[cfg(not(target_arch = "wasm32"))]
         let (projects, sessions, active, tier1) = {
-            use opencode_kit::async_task::block_on_fast;
+            use arcnave_kit::async_task::block_on_fast;
             fn join<T>(t: std::thread::ScopedJoinHandle<'_, T>) -> Result<T, String> { t.join().map_err(|_| "first read panicked".to_owned()) }
             std::thread::scope(|scope| {
                 let s = scope.spawn(move || block_on_fast(get_sessions(sessions_path)));
@@ -421,15 +421,15 @@ pub fn head_start() {
     let (read, first) = std::sync::mpsc::channel();
     let work = move || {
         procwatch::alloc::tag_thread("desktop.server_sse");
-        let default = Server::new(&opencode_kit::client::default_server());
-        let candidate = opencode_kit::local_service::registered(&default)
+        let default = Server::new(&arcnave_kit::client::default_server());
+        let candidate = arcnave_kit::local_service::registered(&default)
             .filter(|c| !crate::servers::sidecar::managed() || crate::servers::sidecar::head_start_matches(c))
             .filter(Server::reachable);
         reached.send(candidate.clone()).ok();
         let Some(candidate) = candidate else { return };
         REACHED.store(true, Ordering::Relaxed);
         rune::marks::mark("reads.head.asked");
-        read.send(opencode_kit::async_task::block_on_fast(First::fetch_with_tier1(&candidate, false))).ok();
+        read.send(arcnave_kit::async_task::block_on_fast(First::fetch_with_tier1(&candidate, false))).ok();
         rune::marks::mark("reads.head.in");
     };
     if std::thread::Builder::new().name("opencode-first-head".into()).spawn(work).is_ok() {
@@ -468,7 +468,7 @@ fn probe(server: &Server, discover: bool, grace: Duration, mut registered_up: Op
     loop {
         let tried = Instant::now();
         // Finding the server tried its address: it isn't tried again here.
-        let (actual, up) = if discover { opencode_kit::local_service::discover_local_reach(server, registered_up.take()) } else { (server.clone(), None) };
+        let (actual, up) = if discover { arcnave_kit::local_service::discover_local_reach(server, registered_up.take()) } else { (server.clone(), None) };
         if up.unwrap_or_else(|| actual.reachable()) { return (actual, true); }
         let left = grace.saturating_sub(start.elapsed());
         if left.is_zero() { return (actual, false); }
@@ -496,7 +496,7 @@ pub(super) fn supersede_stale_sidecar(s: &mut App, ready: &Ready, grace: Duratio
     }
     s.launch.early_page = None;
     if let Source::Live { server, .. } = &mut *s.source {
-        *server = published.clone().with_scope(opencode_kit::servers::ServerKey::SIDECAR);
+        *server = published.clone().with_scope(arcnave_kit::servers::ServerKey::SIDECAR);
     }
     crate::servers::runtime::moved(s, &published);
     s.open_outbox();
@@ -536,13 +536,13 @@ pub(super) fn spawn_probe_waking(s: &App, beta_tabs: bool, fallback_fixture: boo
         // page's next turn, after that frame.
         if !discover_local
             && server.gets_in(&TIER0_READS)
-            && let Some(first) = opencode_kit::async_task::try_block_on_ready(First::fetch(&server))
+            && let Some(first) = arcnave_kit::async_task::try_block_on_ready(First::fetch(&server))
         {
             out.send(Ready { server: Some(server), first: Some(first), ..Default::default() }).ok();
             if let Some(w) = &wake { w(); }
             return (rx, accepted);
         }
-        if let Err(e) = opencode_kit::async_task::spawn_async("opencode-first", async move {
+        if let Err(e) = arcnave_kit::async_task::spawn_async("opencode-first", async move {
             let first = First::fetch(&server).await;
             out.send(Ready { server: Some(server), first: Some(first), ..Default::default() }).ok();
             if let Some(w) = &wake { w(); }
@@ -567,7 +567,7 @@ pub(super) fn spawn_probe_waking(s: &App, beta_tabs: bool, fallback_fixture: boo
                 let managed = crate::servers::sidecar::managed();
                 if !managed { registered_up = Some(reach.is_some()); }
                 let candidate = reach.and_then(|head_srv| {
-                    opencode_kit::local_service::registered(&server)
+                    arcnave_kit::local_service::registered(&server)
                         .filter(|c| c.base == head_srv.base && c.auth_header() == head_srv.auth_header())
                         .filter(|c| !managed || crate::servers::sidecar::head_start_matches(c))
                 });
@@ -622,7 +622,7 @@ pub(super) fn spawn_probe_waking(s: &App, beta_tabs: bool, fallback_fixture: boo
                 }
                 let beta_tabs = beta_tabs.then(crate::tabs::from_beta).flatten();
                 let page = ask_page(&actual, page);
-                let first = opencode_kit::async_task::block_on_fast(First::fetch(&actual));
+                let first = arcnave_kit::async_task::block_on_fast(First::fetch(&actual));
                 Ready { server: Some(actual), beta_tabs, first: Some(first), page }
             };
             out.send(ready).ok();
@@ -639,7 +639,7 @@ impl App {
     /// Home shows server `key` (a server picked in Settings' switcher, a plugin's `Servers:Connect`):
     /// every server stays connected, and the window's tabs stay, as Desktop never switches a
     /// window to a server (`notes/multi-server.md` §5.1).
-    pub(crate) fn focus_server(&mut self, key: &opencode_kit::servers::ServerKey, tx: &mut Tx) {
+    pub(crate) fn focus_server(&mut self, key: &arcnave_kit::servers::ServerKey, tx: &mut Tx) {
         if !self.live() { return; }
         tx.instant();
         crate::projects::home::focus(self, key);
@@ -671,13 +671,13 @@ impl App {
                     if let Some(item) = browser_policy::preview::artifact_address(&path) {
                         return files.get_bytes(&browser_policy::preview::artifact_view_path(&item)).await.map_err(|e| e.kind.to_string());
                     }
-                    if opencode_kit::machine_path::is_machine_path(&path) {
+                    if arcnave_kit::machine_path::is_machine_path(&path) {
                         return files.machine_file(&path).await.map_err(|e| e.kind.to_string());
                     }
                     #[cfg(not(target_arch = "wasm32"))]
                     if files.is_local() {
-                        let root = opencode_feature_open_in::pinned_local_root(&directory, home.as_deref()).unwrap_or_else(|| directory.clone());
-                        let abs = opencode_kit::path::absolute(&root, &path);
+                        let root = arcnave_feature_open_in::pinned_local_root(&directory, home.as_deref()).unwrap_or_else(|| directory.clone());
+                        let abs = arcnave_kit::path::absolute(&root, &path);
                         if !browser_policy::verify_local_path(&abs).is_ok_and(|v| v.is_file) {
                             return Err("refused non-local or unsafe image path".to_owned());
                         }

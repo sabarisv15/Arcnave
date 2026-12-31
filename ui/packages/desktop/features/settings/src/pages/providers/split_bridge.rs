@@ -1,9 +1,9 @@
 //! Safe function-pointer hook table and [`ProvidersCoreOps`] vtable for `pages::providers` on
 //! WebAssembly (view, removal confirmation modal, and account-action effects).
 //!
-//! Compiled strictly under `target_arch = "wasm32"` because `opencode-feature-settings` has no
+//! Compiled strictly under `target_arch = "wasm32"` because `arcnave-feature-settings` has no
 //! `build.rs` check-cfg for split web builds. Native builds bypass this module completely.
-//! `opencode-desktop` installs [`ProvidersCoreOps`] (via [`build_core_for`] / [`install_core_ops`])
+//! `arcnave-desktop` installs [`ProvidersCoreOps`] (via [`build_core_for`] / [`install_core_ops`])
 //! and calls [`install_for`] together before Frame 0 on unsplit web builds, and inside the
 //! `settings` split loader (`load_settings_module`) on split builds; entry points fall back to
 //! empty/no-op behavior (while preserving inline `Close`/`Cancel`) until installed.
@@ -13,8 +13,8 @@
 use std::any::Any;
 use std::cell::Cell;
 
-use opencode_ui::palette::Pal;
-use opencode_ui::popup::{Menu, PopupHost};
+use arcnave_ui::palette::Pal;
+use arcnave_ui::popup::{Menu, PopupHost};
 use rune::machine::Effects;
 use rune::{Cx, El, TextEdit, Tx, el};
 
@@ -166,8 +166,8 @@ pub(super) fn step_accounts(s: &mut dyn SettingsHost, event: Event, tx: &mut Tx)
 mod core_cold {
     use std::any::Any;
 
-    use opencode_ui::palette::Pal;
-    use opencode_ui::popup::{self, Menu, MenuButton as _, PopupHost};
+    use arcnave_ui::palette::Pal;
+    use arcnave_ui::popup::{self, Menu, MenuButton as _, PopupHost};
     use rune::machine::Effects;
     use rune::{El, Tx};
 
@@ -221,7 +221,7 @@ mod core_cold {
 mod cold {
     use std::any::Any;
 
-    use opencode_ui::palette::Pal;
+    use arcnave_ui::palette::Pal;
     use rune::{Cx, El};
 
     use super::ProvidersHooks;

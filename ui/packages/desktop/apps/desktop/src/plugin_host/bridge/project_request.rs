@@ -1,8 +1,8 @@
 //! `Layout:OpenProject(serverKey, title)` (Desktop's `layout.project`, `ProjectRequestState` in
 //! `runtime/plugin/host-layout-machine.ts`): desktop wiring over
-//! `opencode_plugin_runtime::machines::ProjectRequest`.
+//! `arcnave_plugin_runtime::machines::ProjectRequest`.
 
-pub use opencode_plugin_runtime::machines::{
+pub use arcnave_plugin_runtime::machines::{
     ProjectRequest as State, ProjectRequestEffect as Effect, ProjectRequestEvent as Event,
     step_project_request as step,
 };
@@ -15,7 +15,7 @@ const PROJECT_REQ_WAKE_KEY: WakeKey = WakeKey::new(0x7072_6f6a_5f72_7170);
 
 /// Per-window deadline currently armed under `PROJECT_REQ_WAKE_KEY`, kept in a lazy untracked
 /// kernel slot so idle windows allocate nothing and `App` stays unchanged.
-static ARMED_WAKE: opencode_kernel::Slot<Option<f64>> = opencode_kernel::Slot::new_untracked_mut();
+static ARMED_WAKE: arcnave_kernel::Slot<Option<f64>> = arcnave_kernel::Slot::new_untracked_mut();
 
 fn waiting_due(app: &App) -> Option<f64> {
     match &Tracked::untracked(&app.plugins).project {
@@ -42,8 +42,8 @@ fn sync_wake(app: &mut App, now: f64, due: Option<f64>, tx: &mut Tx) {
 }
 
 /// The server key a plugin names: `local` is the app's own.
-fn server_key(key: &str) -> opencode_kit::servers::ServerKey {
-    if key == opencode_kit::servers::ServerScope::LOCAL { opencode_kit::servers::ServerKey::sidecar() } else { opencode_kit::servers::ServerKey::new(key) }
+fn server_key(key: &str) -> arcnave_kit::servers::ServerKey {
+    if key == arcnave_kit::servers::ServerScope::LOCAL { arcnave_kit::servers::ServerKey::sidecar() } else { arcnave_kit::servers::ServerKey::new(key) }
 }
 
 fn listed(key: &str) -> bool {
@@ -110,8 +110,8 @@ fn run(app: &mut App, now: f64, effects: Vec<Effect>, tx: &mut Tx) {
 /// `useDirectoryPicker` (`projects::remote_picker`): this machine's folder dialog for a server
 /// that shares its files, the server's own folder browser for another; the folder picked opens
 /// as a project there, with a draft in it (`projects.add`, `tabs.newDraft`).
-fn open_picker(app: &mut App, key: &opencode_kit::servers::ServerKey, title: String, tx: &mut Tx) {
-    let title = if title.is_empty() { opencode_i18n::t!("command.project.open").to_owned() } else { title };
+fn open_picker(app: &mut App, key: &arcnave_kit::servers::ServerKey, title: String, tx: &mut Tx) {
+    let title = if title.is_empty() { arcnave_i18n::t!("command.project.open").to_owned() } else { title };
     let server = key.clone();
     crate::projects::remote_picker::pick_with(app, key, title, tx, move |h, dir, tx| {
         tx.instant();

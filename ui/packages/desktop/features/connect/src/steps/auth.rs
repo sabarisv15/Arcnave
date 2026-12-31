@@ -1,11 +1,11 @@
 //! Sign-in steps: API key entry, OAuth code entry, browser OAuth wait (with optional redirect
 //! URL paste), and server-side command execution output.
 
-use opencode_ui::focus::FocusExt;
+use arcnave_ui::focus::FocusExt;
 use rune::{Cursor, El, Link, LinkPaint, Span, TextStyle, Tx, col, el, icon, row, spacer, text};
 use rune_kit::{Button, ButtonVariant, TextInput};
 use rune_theme_opencode::icons as ic;
-use opencode_ui::palette::{Pal, kit};
+use arcnave_ui::palette::{Pal, kit};
 
 use super::{current, input, open_url, provider_id, step_text};
 use crate::machine::{self as conn, Event as Input, State as Conn};
@@ -23,9 +23,9 @@ fn entry_error(c: &Conn, code: bool) -> Option<String> {
         Conn::Entering(_, _, Some(conn::EntryError::Rejected(m))) => Some(m.to_string()),
         Conn::Entering(_, _, Some(conn::EntryError::Required)) => Some(
             if code {
-                opencode_i18n::t!("provider.connect.oauth.code.required")
+                arcnave_i18n::t!("provider.connect.oauth.code.required")
             } else {
-                opencode_i18n::t!("provider.connect.apiKey.required")
+                arcnave_i18n::t!("provider.connect.apiKey.required")
             }
             .into(),
         ),
@@ -72,7 +72,7 @@ pub(super) fn confirmation_code(c: &Conn) -> Option<String> {
 /// `icon_muted` before its words, 6 in from the left (`!ps-1.5`), 6 apart.
 pub(super) fn wait_button(p: &Pal, title: &str) -> El {
     let label = title.to_owned();
-    let spinner = opencode_ui::style::activity_ring_sized(p, 16.0);
+    let spinner = arcnave_ui::style::activity_ring_sized(p, 16.0);
     ui::button(title.to_owned(), ButtonVariant::Loading)
         .label_with(move |font, ink| {
             row().gap(6.0).center_y().child(spinner).child(text(label).key("label").font(font.features("\"tnum\"")).color(ink))
@@ -86,7 +86,7 @@ pub(super) fn wait_button(p: &Pal, title: &str) -> El {
 }
 
 fn open_browser<H: ConnectHost + 'static>(p: &Pal) -> El {
-    ui::button(opencode_i18n::t!("provider.connect.oauth.openBrowser"), ButtonVariant::Ghost)
+    ui::button(arcnave_i18n::t!("provider.connect.oauth.openBrowser"), ButtonVariant::Ghost)
         .on_press(|s: &mut H, tx: &mut Tx| input(s, Input::BrowserOpen, tx))
         .build(&kit(p))
         .key("connect-open-browser")
@@ -94,7 +94,7 @@ fn open_browser<H: ConnectHost + 'static>(p: &Pal) -> El {
 
 #[inline(never)]
 fn copy_button_face(p: &Pal) -> El {
-    el().key("copy").role("button").label_static(opencode_i18n::t!("ui.message.copy"))
+    el().key("copy").role("button").label_static(arcnave_i18n::t!("ui.message.copy"))
         .size(24.0, 24.0).mt(4.0).radius(6.0).center().hover(p.hover).press(p.pressed)
         .child(icon(&ic::COPY, 16.0).color(p.v1_text_weak))
 }
@@ -109,7 +109,7 @@ pub(super) fn copy_field<H: ConnectHost + 'static>(
     let copy = value.clone();
     let copy_btn = copy_button_face(p).on_press(move |s: &mut H, tx: &mut Tx| {
         tx.copy(copy.clone());
-        s.toast_succeed(opencode_i18n::t!("common.copied").into(), copy.clone());
+        s.toast_succeed(arcnave_i18n::t!("common.copied").into(), copy.clone());
     });
     build_copy_field_layout(p, key, label, aria_label.or(label), description, value, copy_btn)
 }
@@ -193,7 +193,7 @@ fn entry_form<H: ConnectHost + 'static>(
     if error.is_some() {
         field = field.described_by("connect-entry-error");
     }
-    let mut cont = ui::button(opencode_i18n::t!("common.continue"), ButtonVariant::Submit)
+    let mut cont = ui::button(arcnave_i18n::t!("common.continue"), ButtonVariant::Submit)
         .disabled(submitting)
         .on_press(|s: &mut H, tx: &mut Tx| submit_entry(s, tx))
         .build(&kit(p))
@@ -221,7 +221,7 @@ fn build_entry_form_layout(p: &Pal, label: String, field: El, error: Option<Stri
 #[inline(never)]
 fn key_step_frame(p: &Pal, name: &str, form: El) -> El {
     col().key("connect-key").px(8.0).gap(20.0)
-        .child(step_text(p, opencode_i18n::t!("provider.connect.apiKey.description", provider = name)))
+        .child(step_text(p, arcnave_i18n::t!("provider.connect.apiKey.description", provider = name)))
         .child(form)
 }
 
@@ -229,8 +229,8 @@ pub(super) fn key<H: ConnectHost + 'static>(s: &H, p: &Pal) -> El {
     let c = current(s);
     let name = crate::provider_name(s, &provider_id(s));
     let form = entry_form(
-        s, p, opencode_i18n::t!("provider.connect.apiKey.label", provider = name),
-        opencode_i18n::t!("provider.connect.apiKey.placeholder"), entry_error(c, false), conn::submitting(c), true, false, None,
+        s, p, arcnave_i18n::t!("provider.connect.apiKey.label", provider = name),
+        arcnave_i18n::t!("provider.connect.apiKey.placeholder"), entry_error(c, false), conn::submitting(c), true, false, None,
     );
     key_step_frame(p, &name, form)
 }
@@ -238,7 +238,7 @@ pub(super) fn key<H: ConnectHost + 'static>(s: &H, p: &Pal) -> El {
 #[inline(never)]
 fn console_key_frame(p: &Pal, form: El) -> El {
     let about = row().w_full().gap(4.0).center_y().wrap()
-        .child(text(opencode_i18n::t!("provider.connect.console.serviceKeyDescription")).font(BODY).color(p.muted).wrap());
+        .child(text(arcnave_i18n::t!("provider.connect.console.serviceKeyDescription")).font(BODY).color(p.muted).wrap());
     col().key("connect-console-key").px(8.0).gap(20.0).pb(4.0).child(about).child(form)
 }
 
@@ -247,15 +247,15 @@ pub(super) fn console_key<H: ConnectHost + 'static>(s: &H, p: &Pal, sign_in: Opt
     let c = current(s);
     let submitting = conn::submitting(c);
     let sign_in_btn = sign_in.map(|idx| {
-        ui::button(opencode_i18n::t!("provider.connect.console.key.signIn"), ButtonVariant::Ghost)
+        ui::button(arcnave_i18n::t!("provider.connect.console.key.signIn"), ButtonVariant::Ghost)
             .disabled(submitting)
             .on_press(move |s: &mut H, tx: &mut Tx| input(s, Input::MethodSelected(idx), tx))
             .build(&kit(p))
             .key("console-sign-in")
     });
     let form = entry_form(
-        s, p, opencode_i18n::t!("provider.connect.console.key.label").into(),
-        opencode_i18n::t!("provider.connect.apiKey.placeholder"), entry_error(c, false), submitting, true, true, sign_in_btn,
+        s, p, arcnave_i18n::t!("provider.connect.console.key.label").into(),
+        arcnave_i18n::t!("provider.connect.apiKey.placeholder"), entry_error(c, false), submitting, true, true, sign_in_btn,
     );
     console_key_frame(p, form)
 }
@@ -304,7 +304,7 @@ fn format_notice<'a>(raw: &'a str, more: &str) -> (String, Vec<(std::ops::Range<
 #[inline(never)]
 fn auth_notice_face(c: &Conn, p: &Pal) -> Option<(El, bool)> {
     let notice = conn::authorization(c)?.notice.as_deref().filter(|n| !n.is_empty())?;
-    let more = opencode_i18n::t!("common.learnMore");
+    let more = arcnave_i18n::t!("common.learnMore");
     let (full, links) = format_notice(notice, more);
     if links.is_empty() {
         return Some((step_text(p, full).key("connect-notice"), false));
@@ -329,7 +329,7 @@ fn auth_notice<H: ConnectHost + 'static>(c: &Conn, p: &Pal) -> Option<El> {
 #[inline(never)]
 fn code_step_frame(p: &Pal, name: &str, notice: Option<El>, form: El) -> El {
     col().key("connect-code").px(8.0).gap(20.0)
-        .child(step_text(p, opencode_i18n::t!("provider.connect.oauth.code.description", provider = name)))
+        .child(step_text(p, arcnave_i18n::t!("provider.connect.oauth.code.description", provider = name)))
         .children(notice)
         .child(form)
 }
@@ -340,15 +340,15 @@ pub(super) fn code<H: ConnectHost + 'static>(s: &H, p: &Pal) -> El {
     let method = conn::method(c).map(|m| m.title()).unwrap_or_default();
     let browser_btn = matches!(conn::signin(c), Some(conn::Signin::Code { .. })).then(|| open_browser::<H>(p));
     let form = entry_form(
-        s, p, opencode_i18n::t!("provider.connect.oauth.code.label", method = method),
-        opencode_i18n::t!("provider.connect.oauth.code.placeholder"), entry_error(c, true), conn::submitting(c), false, false, browser_btn,
+        s, p, arcnave_i18n::t!("provider.connect.oauth.code.label", method = method),
+        arcnave_i18n::t!("provider.connect.oauth.code.placeholder"), entry_error(c, true), conn::submitting(c), false, false, browser_btn,
     );
     code_step_frame(p, &name, auth_notice::<H>(c, p), form)
 }
 
 #[inline(never)]
 fn paste_toggle_face(p: &Pal, shown: bool) -> El {
-    let toggle = opencode_i18n::t!("provider.connect.oauth.paste.toggle");
+    let toggle = arcnave_i18n::t!("provider.connect.oauth.paste.toggle");
     row().key("connect-paste-toggle").role("button").label_static(toggle).expanded(shown)
         .h(48.0).gap(6.0).center_y().radius(6.0).focus_inset(p)
         .child(icon(if shown { &ic::CHEVRON_DOWN } else { &ic::CHEVRON_RIGHT }, 14.0).mirror_in_rtl().color(p.icon_muted))
@@ -360,9 +360,9 @@ fn paste_block_frame(p: &Pal, toggle: El, expanded: Option<(El, Option<&str>)>) 
     // `border-y border-v2-border-border-muted` (`dialog.tsx:1068`, `#63829`).
     let mut block = col().w_full().child(el().w_full().h(0.5).fill(p.border_muted)).child(toggle);
     if let Some((field, message)) = expanded {
-        let label = opencode_i18n::t!("ui.redirectPaste.label");
+        let label = arcnave_i18n::t!("ui.redirectPaste.label");
         let mut expanded_body = col().w_full().gap(16.0).pb(20.0)
-            .child(step_text(p, opencode_i18n::t!("provider.connect.oauth.paste.description").into()).mt(-8.0))
+            .child(step_text(p, arcnave_i18n::t!("provider.connect.oauth.paste.description").into()).mt(-8.0))
             .child(col().w_full().gap(8.0).child(text(label).font(LABEL).color(p.text)).child(field.key("connect-redirect")));
         if let Some(msg) = message {
             expanded_body = expanded_body.child(
@@ -391,11 +391,11 @@ struct BrowserStepSlots {
 #[inline(never)]
 fn browser_step_frame(p: &Pal, name: &str, slots: BrowserStepSlots) -> El {
     let mut e = col().key("connect-browser").px(8.0).gap(20.0)
-        .child(step_text(p, opencode_i18n::t!("provider.connect.oauth.auto.description", provider = name)))
+        .child(step_text(p, arcnave_i18n::t!("provider.connect.oauth.auto.description", provider = name)))
         .children(slots.notice)
         .children(slots.confirmation);
     if slots.failed {
-        e = e.child(text(opencode_i18n::t!("provider.connect.oauth.browserFailed")).role("alert").font(BODY).color(p.danger).wrap());
+        e = e.child(text(arcnave_i18n::t!("provider.connect.oauth.browserFailed")).role("alert").font(BODY).color(p.danger).wrap());
     }
     e.children(slots.paste_block).child(ui::step_actions().child(slots.open_btn).child(slots.trailing_btn))
 }
@@ -417,7 +417,7 @@ impl<H: ConnectHost + 'static> BrowserStepOps for H {
     }
 
     fn confirmation_field(&self, p: &Pal, code: String) -> El {
-        copy_field::<H>(p, "connect-confirmation", Some(opencode_i18n::t!("provider.connect.oauth.auto.confirmationCode")), None, None, code)
+        copy_field::<H>(p, "connect-confirmation", Some(arcnave_i18n::t!("provider.connect.oauth.auto.confirmationCode")), None, None, code)
     }
 
     fn wire_paste_toggle(&self, el: El, locked: bool, shown: bool) -> El {
@@ -463,14 +463,14 @@ fn browser_inner(s: &dyn ConnectHost, p: &Pal, ops: &dyn BrowserStepOps) -> El {
             };
             let toggle = ops.wire_paste_toggle(paste_toggle_face(p, shown), locked, shown);
             let expanded = shown.then(|| {
-                let label = opencode_i18n::t!("ui.redirectPaste.label");
+                let label = arcnave_i18n::t!("ui.redirectPaste.label");
                 let message = err.map(|e| match e {
-                    conn::EntryError::Required => opencode_i18n::t!("ui.redirectPaste.required"),
+                    conn::EntryError::Required => arcnave_i18n::t!("ui.redirectPaste.required"),
                     conn::EntryError::Rejected(m) => m,
                 });
                 let field = ops.wire_paste_input(
                     TextInput::new(&open.entry)
-                        .large().width(None).label(label).placeholder(opencode_i18n::t!("ui.redirectPaste.placeholder"))
+                        .large().width(None).label(label).placeholder(arcnave_i18n::t!("ui.redirectPaste.placeholder"))
                         .spellcheck(false).disabled(locked).selection_style(p.field_selection).invalid(err.is_some()),
                 );
                 let field = if let Some(msg) = message { field.description(msg) } else { field };
@@ -483,7 +483,7 @@ fn browser_inner(s: &dyn ConnectHost, p: &Pal, ops: &dyn BrowserStepOps) -> El {
             paste_block = Some(paste_block_frame(p, toggle, expanded));
             if shown && !open.entry.text.trim().is_empty() && *paste != conn::Paste::Accepted {
                 submit_btn = Some(
-                    ops.wire_submit_btn(ui::button(opencode_i18n::t!("common.continue"), ButtonVariant::Submit).disabled(locked))
+                    ops.wire_submit_btn(ui::button(arcnave_i18n::t!("common.continue"), ButtonVariant::Submit).disabled(locked))
                         .build(&kit(p))
                         .key("connect-paste-submit")
                         .busy(locked),
@@ -491,7 +491,7 @@ fn browser_inner(s: &dyn ConnectHost, p: &Pal, ops: &dyn BrowserStepOps) -> El {
             }
         }
     }
-    let trailing_btn = submit_btn.unwrap_or_else(|| wait_button(p, opencode_i18n::t!("provider.connect.status.waiting")));
+    let trailing_btn = submit_btn.unwrap_or_else(|| wait_button(p, arcnave_i18n::t!("provider.connect.status.waiting")));
     browser_step_frame(p, &name, BrowserStepSlots { notice, confirmation, failed: failed_flag, paste_block, open_btn: ops.open_browser(p), trailing_btn })
 }
 
@@ -507,7 +507,7 @@ fn command_output_parts(p: &Pal, output: String) -> (El, El) {
 fn command_step_frame(p: &Pal, output_el: Option<El>) -> El {
     col().key("connect-command").px(8.0).gap(16.0)
         .children(output_el)
-        .child(row().w_full().child(spacer()).child(wait_button(p, opencode_i18n::t!("provider.connect.command.waiting"))))
+        .child(row().w_full().child(spacer()).child(wait_button(p, arcnave_i18n::t!("provider.connect.command.waiting"))))
 }
 
 pub(super) fn command<H: ConnectHost + 'static>(s: &H, p: &Pal) -> El {
@@ -517,7 +517,7 @@ pub(super) fn command<H: ConnectHost + 'static>(s: &H, p: &Pal) -> El {
     };
     let output_el = (!output.is_empty()).then(|| {
         let (viewport, content) = command_output_parts(p, output);
-        opencode_ui::scroller::scroller("connect-command-output").stick_bottom().build::<H>(p, viewport, content)
+        arcnave_ui::scroller::scroller("connect-command-output").stick_bottom().build::<H>(p, viewport, content)
     });
     command_step_frame(p, output_el)
 }

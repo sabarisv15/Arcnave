@@ -81,7 +81,7 @@ impl App {
     /// Returns the root session ID for active-server session tab `t` when it should be collapsed
     /// or promoted, or `None` when it is already a root (including cyclic lineages, where
     /// [`Self::root_of`] returns `t.id` unchanged) or targets a known-missing root with no tab.
-    fn child_tab_root<'a>(&'a self, here: &opencode_kit::servers::ServerKey, all_tabs: &[Tab], t: &'a Tab) -> Option<&'a str> {
+    fn child_tab_root<'a>(&'a self, here: &arcnave_kit::servers::ServerKey, all_tabs: &[Tab], t: &'a Tab) -> Option<&'a str> {
         if t.kind != TabKind::Session || t.server != *here {
             return None;
         }
@@ -173,7 +173,7 @@ impl App {
 
     /// Updates server visibility and immediately leaves any session/draft/preview on a hidden
     /// server (`packages/app/src/shell/tabs/tabs.tsx:373-398`, `opencode#67520`).
-    pub(crate) fn set_server_hidden_tx(&mut self, key: &opencode_kit::servers::ServerKey, hidden: bool, tx: &mut Tx) {
+    pub(crate) fn set_server_hidden_tx(&mut self, key: &arcnave_kit::servers::ServerKey, hidden: bool, tx: &mut Tx) {
         if hidden && !crate::servers::registry::can_hide(self, key) {
             return;
         }
@@ -185,7 +185,7 @@ impl App {
 
     /// Leaves any preview, session route, or draft route belonging to a hidden or disabled server.
     pub(crate) fn leave_hidden_server(&mut self, tx: &mut Tx) {
-        let excluded = |s: &App, key: &opencode_kit::servers::ServerKey| {
+        let excluded = |s: &App, key: &arcnave_kit::servers::ServerKey| {
             (key.is_sidecar() && crate::servers::local_server_disabled())
                 || crate::servers::registry::is_hidden(s, key)
         };
@@ -560,7 +560,7 @@ impl App {
 
     /// A start failed: session `id`'s tab on `server` turns back into draft `draft` in its place
     /// (the promotion's rollback), or comes back at the end while its page is still showing.
-    pub(crate) fn demote_session(&mut self, server: &opencode_kit::servers::ServerKey, id: &str, draft: &str, directory: &str) {
+    pub(crate) fn demote_session(&mut self, server: &arcnave_kit::servers::ServerKey, id: &str, draft: &str, directory: &str) {
         let back = Tab::draft(draft, directory).on(server.clone());
         match self.tabs.iter_mut().find(|t| !t.is_draft() && t.server == *server && t.id == id) {
             Some(tab) => *tab = back,
@@ -570,7 +570,7 @@ impl App {
         self.save_tabs();
     }
 
-    fn record_closed_or_dispose_tab(&mut self, tab: Tab, index: usize, group: Option<ClosedGroup>, was_shown: bool) -> Option<(opencode_kit::servers::ServerKey, String)> {
+    fn record_closed_or_dispose_tab(&mut self, tab: Tab, index: usize, group: Option<ClosedGroup>, was_shown: bool) -> Option<(arcnave_kit::servers::ServerKey, String)> {
         crate::tabs::sections::on_tab_closed(self, &tab);
         let (id, server) = (tab.id.clone(), tab.server.clone());
         match tab.kind {
@@ -591,7 +591,7 @@ impl App {
                 let now = *self.now_ms;
                 self.gestures.closed.push_draft(ClosedTab { tab, index, prompted: false, group }, now);
                 *self.gestures.tab_closed_ms = Some(now);
-                crate::undo::offer(self, opencode_i18n::t!("rune.undo.draftClosed"), crate::undo::Undoable::DraftTab { draft: id });
+                crate::undo::offer(self, arcnave_i18n::t!("rune.undo.draftClosed"), crate::undo::Undoable::DraftTab { draft: id });
                 None
             }
             // An empty one just goes.
@@ -603,7 +603,7 @@ impl App {
         }
     }
 
-    fn finish_close_tabs(&mut self, shown: bool, next: Option<String>, closed_sessions: impl IntoIterator<Item = (opencode_kit::servers::ServerKey, String)>, tx: &mut Tx) {
+    fn finish_close_tabs(&mut self, shown: bool, next: Option<String>, closed_sessions: impl IntoIterator<Item = (arcnave_kit::servers::ServerKey, String)>, tx: &mut Tx) {
         if shown {
             match next {
                 Some(next) => self.select_tab(&next, tx),
@@ -716,7 +716,7 @@ impl App {
 
     /// Puts closed tab `target` back at its old index without showing it: the page stays where
     /// it is. Its uid, if it was kept.
-    pub(crate) fn put_back_closed(&mut self, server: &opencode_kit::servers::ServerKey, target: &str) -> Option<String> {
+    pub(crate) fn put_back_closed(&mut self, server: &arcnave_kit::servers::ServerKey, target: &str) -> Option<String> {
         let entry = self.gestures.closed.take_on(&self.tabs, server, target)?;
         let (_, uid) = self.insert_closed_entry(entry, false, false, false);
         self.save_tabs();
@@ -738,7 +738,7 @@ impl App {
     }
 
     /// Open window tabs in strip order as canonical pure-data descriptors.
-    pub(crate) fn tab_summaries(&self) -> Vec<opencode_runtime::TabSummary> {
+    pub(crate) fn tab_summaries(&self) -> Vec<arcnave_runtime::TabSummary> {
         self.tabs.iter().map(Tab::summary).collect()
     }
 

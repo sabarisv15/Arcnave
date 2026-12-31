@@ -12,8 +12,8 @@ use std::cell::Cell;
 use std::collections::HashMap;
 use std::hash::{DefaultHasher, Hash, Hasher};
 
-use opencode_kit::servers::key::Route as Page;
-use opencode_servers::tabs::ClosedTab;
+use arcnave_kit::servers::key::Route as Page;
+use arcnave_servers::tabs::ClosedTab;
 use serde_json::{Value, json};
 
 pub use self::drafts::{
@@ -457,7 +457,7 @@ fn draft_dirty(r: &crate::Restore, prev: RestoreVersions, full: (u64, u64, u64, 
 /// (leaving `draft_debounce` pending until the caller flushes and resets it).
 fn step_active_draft_debounce(
     r: &crate::Restore, prev: RestoreVersions, composer: (u64, u64, u64, u64),
-    now: f64, server: impl FnOnce() -> opencode_kit::servers::ServerKey, tx: &mut rune::Tx,
+    now: f64, server: impl FnOnce() -> arcnave_kit::servers::ServerKey, tx: &mut rune::Tx,
 ) -> bool {
     RouteDraftDebounce::reset(&r.route_draft_debounce);
     r.undo.route_draft_wake.cancel(tx, RESTORE_ROUTE_DRAFT_WAKE_KEY);
@@ -476,7 +476,7 @@ fn step_active_draft_debounce(
 /// for [`flush_pending_active_draft`]); schedules a keyed next-frame wake on transition edge cases.
 pub fn arm_draft_persist(
     r: &crate::Restore, composer: (u64, u64, u64, u64), full: (u64, u64, u64, u64),
-    server: &opencode_kit::servers::ServerKey, now: f64, tx: &mut rune::Tx,
+    server: &arcnave_kit::servers::ServerKey, now: f64, tx: &mut rune::Tx,
 ) -> bool {
     let Some(prev) = r.versions.get().filter(|p| {
         p.hydrated == r.hydrated() && now.is_finite()
@@ -701,7 +701,7 @@ fn flush_persisted_with(host: &mut dyn RestoreHost, flush_snapshots: fn(&mut dyn
 pub fn save_on_close_with(host: &mut dyn RestoreHost, flush_snapshots: fn(&mut dyn RestoreHost)) {
     host.before_close(); host.commit_pending_undos();
     flush_persisted_with(host, flush_snapshots);
-    host.after_close(); host.storage_flush(opencode_storage::FlushReason::Close, false);
+    host.after_close(); host.storage_flush(arcnave_storage::FlushReason::Close, false);
 }
 
 /// Flushes persisted state on app quit, running `flush_snapshots` when `host.persists()`.

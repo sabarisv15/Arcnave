@@ -4,7 +4,7 @@
 use std::collections::HashMap;
 use std::ops::Range;
 
-use opencode_kit::model::{Attachment, Message, Part, Transcript};
+use arcnave_kit::model::{Attachment, Message, Part, Transcript};
 
 use crate::detail::{self, Detail, Placement as DetailPlacement};
 use crate::media::knobs::{Config, Dedupe};
@@ -96,7 +96,7 @@ pub(super) fn turn_id_impl(t: &Transcript, idx: usize) -> &str {
         .map_or("", Message::id)
 }
 
-fn assistant_texts(messages: &[Message]) -> impl Iterator<Item = &opencode_kit::model::ProseText> {
+fn assistant_texts(messages: &[Message]) -> impl Iterator<Item = &arcnave_kit::model::ProseText> {
     messages.iter().flat_map(|m| match m {
         Message::Assistant(a) => &*a.parts,
         _ => &[],
@@ -149,7 +149,7 @@ pub fn turn_media_folders(messages: &[Message]) -> HashMap<String, String> {
 }
 
 /// Whether tool call `t` has a visible row under timeline detail `detail`.
-fn tool_shows(t: &opencode_kit::model::ToolPart, detail: Detail) -> bool {
+fn tool_shows(t: &arcnave_kit::model::ToolPart, detail: Detail) -> bool {
     let cat = detail::tool_category(&t.name);
     detail.placement(cat) != DetailPlacement::Hidden
         || detail::failed_summary(&t.name, &t.status, t.payload.summary())
@@ -349,7 +349,7 @@ pub(super) fn turn_media_stamp_impl<S: crate::TimelineHost>(
     media_cfg: u64,
     detail: Detail,
 ) -> u64 {
-    let last_text = crate::timeline::parts::last_reply_text(&t.messages[idx]).filter(|p| p.may_have_inline_media() || s.reply_index(&t.session).is_some()).map_or(std::borrow::Cow::Borrowed(""), opencode_kit::model::ProseText::as_cow);
+    let last_text = crate::timeline::parts::last_reply_text(&t.messages[idx]).filter(|p| p.may_have_inline_media() || s.reply_index(&t.session).is_some()).map_or(std::borrow::Cow::Borrowed(""), arcnave_kit::model::ProseText::as_cow);
     let cfg = Config::read(true, s.knobs());
     let paths = gallery_for_turn_impl(turn_id_impl(t, idx), &t.messages[turn_range_impl(t, idx)], &last_text, &cfg, detail, s.reply_index(&t.session))
         .map(|g| g.paths);

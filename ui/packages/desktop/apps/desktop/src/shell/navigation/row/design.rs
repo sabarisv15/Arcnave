@@ -1,9 +1,9 @@
 //! One session row design per combination of the sidebar's Show on row options (Time, Project,
 //! Server), as picked from the sidebar row permutations review.
 
-use opencode_feature_settings::new_navigation::NavigationSettings;
-use opencode_ui::metrics_cache::StampCache;
-use opencode_ui::palette::Pal;
+use arcnave_feature_settings::new_navigation::NavigationSettings;
+use arcnave_ui::metrics_cache::StampCache;
+use arcnave_ui::palette::Pal;
 use rune::{Color, El, TextStyle, row, text};
 
 use super::items::SUB_META;

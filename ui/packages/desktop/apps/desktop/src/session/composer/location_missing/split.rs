@@ -23,7 +23,7 @@ mod vtable;
 #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]
 use std::sync::OnceLock;
 
-use opencode_kernel::Slot;
+use arcnave_kernel::Slot;
 use rune::Waker;
 use rune::split::{SplitSlot, slot};
 

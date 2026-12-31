@@ -6,7 +6,7 @@
 
 use std::cell::Cell;
 
-use opencode_kit::path::basename;
+use arcnave_kit::path::basename;
 use rune::{El, Tx, WakeKey};
 
 use super::{
@@ -217,7 +217,7 @@ fn on_load(s: &mut dyn ops::AudioOps, key: &ClipKey, path: &str, folder: Option<
 
 #[inline(never)]
 fn unloaded_pill(p: &Pal, index: usize, display_path: &str, name: String, loading: bool) -> El {
-    let play = opencode_i18n::t!("lab.play");
+    let play = arcnave_i18n::t!("lab.play");
     let shown_path = middle_truncate(display_path, 56);
     inline_play_pill(
         p,

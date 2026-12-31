@@ -8,12 +8,12 @@ use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
-use opencode_kit::servers::{HttpBase, ServerKey};
-use opencode_plugin_runtime::server_sources::ServerRec;
-use opencode_plugin_spec::ServerState;
-use opencode_servers::ServerConn;
-use opencode_servers::plugin_server::{PluginStage, PluginStatus};
-use opencode_servers::registry::{server_hint, server_label};
+use arcnave_kit::servers::{HttpBase, ServerKey};
+use arcnave_plugin_runtime::server_sources::ServerRec;
+use arcnave_plugin_spec::ServerState;
+use arcnave_servers::ServerConn;
+use arcnave_servers::plugin_server::{PluginStage, PluginStatus};
+use arcnave_servers::registry::{server_hint, server_label};
 
 pub use super::adapter::{
     registry_can_hide as can_hide, registry_is_hidden as is_hidden,
@@ -39,7 +39,7 @@ impl Entry {
 /// lowercases scheme & ASCII host and strips default `:80`/`:443` and trailing `/`, while keeping
 /// distinct base paths and distinct ports/hosts strictly separate.
 pub(super) fn canonical_endpoint_url(url: &str) -> Option<String> {
-    let norm = opencode_kit::servers::key::normalize_server_url(url)?;
+    let norm = arcnave_kit::servers::key::normalize_server_url(url)?;
     let (scheme, rest) = norm.split_once("://")?;
     let (authority, path) = match rest.find(['/', '?', '#']) {
         Some(idx) => (&rest[..idx], &rest[idx..]),
@@ -54,20 +54,20 @@ pub(super) fn canonical_endpoint_url(url: &str) -> Option<String> {
     Some(format!("{scheme}://{authority_norm}{path}"))
 }
 
-/// Whether two resolved [`opencode_kit::client::Server`] transports target the exact same
+/// Whether two resolved [`arcnave_kit::client::Server`] transports target the exact same
 /// `(canonical_endpoint_url, auth_header)` endpoint (used to deduplicate sidebar server views and,
 /// on `wasm32`, to alias duplicate health probes and SSE streams without dropping logical
 /// `servers.json` entries from Settings/tabs).
-pub(super) fn same_server_endpoint(a: &opencode_kit::client::Server, b: &opencode_kit::client::Server) -> bool {
+pub(super) fn same_server_endpoint(a: &arcnave_kit::client::Server, b: &arcnave_kit::client::Server) -> bool {
     a.auth_header() == b.auth_header()
         && canonical_endpoint_url(&a.base).is_some_and(|ca| canonical_endpoint_url(&b.base).as_deref() == Some(ca.as_str()))
 }
 
 fn resolve_listed<'a>(
     listed: &'a [super::runtime::Listed],
-    own: Option<&'a opencode_kit::client::Server>,
+    own: Option<&'a arcnave_kit::client::Server>,
     key: &ServerKey,
-) -> Option<&'a opencode_kit::client::Server> {
+) -> Option<&'a arcnave_kit::client::Server> {
     listed
         .iter()
         .find(|l| l.key == *key)
@@ -90,7 +90,7 @@ pub(crate) fn dedup_endpoint_keys(keys: &mut Vec<ServerKey>, preferred: &ServerK
             .any(|k| k == preferred)
             .then(|| resolve_listed(listed, own, preferred))
             .flatten();
-        let mut kept: Vec<&opencode_kit::client::Server> = Vec::with_capacity(keys.len());
+        let mut kept: Vec<&arcnave_kit::client::Server> = Vec::with_capacity(keys.len());
         keys.retain(|key| {
             let Some(srv) = resolve_listed(listed, own, key) else {
                 return true;
@@ -260,7 +260,7 @@ fn current_list_stamp(
 
 fn build_full_entries(
     host: &dyn ServerRuntimeHost,
-    own: Option<&opencode_kit::client::Server>,
+    own: Option<&arcnave_kit::client::Server>,
     has_sidecar: bool,
 ) -> (Vec<Entry>, u64, u64) {
     let mut out = Vec::new();
@@ -549,12 +549,12 @@ pub(super) fn can_hide_host(host: &dyn ServerRuntimeHost, key: &ServerKey) -> bo
 pub fn label(conn: &ServerConn) -> String {
     let local = conn.is_local_builtin();
     let hostname = local.then(|| super::health::hostname(&conn.key())).flatten();
-    server_label(conn, local, hostname.as_deref(), opencode_i18n::t!("server.thisComputer"))
+    server_label(conn, local, hostname.as_deref(), arcnave_i18n::t!("server.thisComputer"))
 }
 
 /// "This computer" beside the app's own local server, unless its name says it (`servers.hint`).
 pub fn hint(conn: &ServerConn) -> Option<String> {
-    server_hint(conn.is_local_builtin(), &label(conn), opencode_i18n::t!("server.thisComputer"))
+    server_hint(conn.is_local_builtin(), &label(conn), arcnave_i18n::t!("server.thisComputer"))
 }
 
 /// `label` for the server keyed `key`.
@@ -583,19 +583,19 @@ pub(super) fn tag_of_host(host: &dyn ServerRuntimeHost, key: &ServerKey) -> Opti
 
 /// The connection to `conn`'s server the probes and the folder picker use: the app's own as
 /// launch found it, another with its password.
-pub fn server_for(conn: &ServerConn) -> Option<opencode_kit::client::Server> {
+pub fn server_for(conn: &ServerConn) -> Option<arcnave_kit::client::Server> {
     let key = conn.key();
     if conn.builtin() {
         return super::runtime::own_server().map(|s| s.with_scope(key.as_str()));
     }
     let http = conn.http()?;
-    let expected = http.apply_auth(opencode_kit::client::Server::anonymous(&http.url));
+    let expected = http.apply_auth(arcnave_kit::client::Server::anonymous(&http.url));
     let (reused, local) = super::runtime::with_runtime_listed(|listed, own| {
         let local = conn.local(own.map(|o| o.base.as_str()));
         let found = listed.iter().find_map(|item| {
             let s = &item.server;
             let same_local =
-                s.is_local() == (local && opencode_kit::servers::loopback_origin(&s.base).is_some());
+                s.is_local() == (local && arcnave_kit::servers::loopback_origin(&s.base).is_some());
             (item.key == key && s.base == expected.base && s.auth_header() == expected.auth_header() && same_local)
                 .then(|| {
                     let s = s.clone().with_scope(key.as_str());

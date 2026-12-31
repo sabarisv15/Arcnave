@@ -3,7 +3,7 @@
 //! deduplicated per-window toast with a direct "Restart local server" action.
 //!
 //! Two explicit state machines separate process-wide service observations ([`GlobalState`]) from
-//! per-window toast presentation ([`WindowState`]), stored in `opencode_kernel::StateSlots`
+//! per-window toast presentation ([`WindowState`]), stored in `arcnave_kernel::StateSlots`
 //! ([`VERSION_NOTICE`]) with zero fields added to the host.
 
 #![forbid(unsafe_code)]
@@ -12,7 +12,7 @@ use std::cell::RefCell;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use opencode_i18n::t;
+use arcnave_i18n::t;
 use rune::Tx;
 
 use super::host::{NoticeToast, NoticeToastKind, SidecarHost};
@@ -356,8 +356,8 @@ pub struct WindowNotice {
 }
 
 /// Per-window kernel state slot registered by the host.
-pub static VERSION_NOTICE: opencode_kernel::Slot<RefCell<WindowNotice>> =
-    opencode_kernel::Slot::new();
+pub static VERSION_NOTICE: arcnave_kernel::Slot<RefCell<WindowNotice>> =
+    arcnave_kernel::Slot::new();
 
 enum WindowEvent<'a> {
     Sync(&'a GlobalState),
@@ -647,7 +647,7 @@ fn sync_window(host: &mut dyn SidecarHost, tx: &mut Tx, global: &GlobalState, ge
             let toast = restarted_toast(&version);
             let replace = (toast_id != 0).then_some(toast_id);
             let _ = host.show_notice_toast(replace, toast);
-            opencode_kit::client::Server::wake_reconnects();
+            arcnave_kit::client::Server::wake_reconnects();
             host.nudge_sidecar_health(tx);
             tx.animated();
         }

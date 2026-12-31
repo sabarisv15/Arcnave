@@ -12,7 +12,7 @@ use std::cell::{Cell, RefCell};
 use std::sync::Arc;
 use std::time::Duration;
 
-use opencode_kit::model::{Project, SessionInfo};
+use arcnave_kit::model::{Project, SessionInfo};
 use rune::time::Instant;
 use rune::{Latest, Tx, WakeKey, Waker};
 
@@ -107,7 +107,7 @@ impl SessionSearchHost for SwitcherSearchHost<'_> {
 
 /// Load lifecycle mirrored from the host's `session_search` split driver.
 ///
-/// Compiled strictly under `target_arch = "wasm32"` because `opencode-feature-switcher` has no
+/// Compiled strictly under `target_arch = "wasm32"` because `arcnave-feature-switcher` has no
 /// `build.rs` `check-cfg` for `rune_wasm_split`. Native builds bypass the hook cell completely.
 #[cfg(target_arch = "wasm32")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

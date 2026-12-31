@@ -2,8 +2,8 @@
 
 use std::cell::Cell;
 
-use opencode_i18n::t;
-use opencode_kit::path;
+use arcnave_i18n::t;
+use arcnave_kit::path;
 use rune::{Tx, WakeKey};
 
 use super::COLLAPSE;

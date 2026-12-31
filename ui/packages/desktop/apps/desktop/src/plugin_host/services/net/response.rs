@@ -1,11 +1,11 @@
 //! `Server.RequestAsync` dispatch: routes a request to the target server and settles the
 //! promise with the normalized response.
 
-use opencode_kit::client::Server;
-use opencode_kit::model::ModelRef;
-use opencode_plugin_runtime::bindings::EncodeData as _;
-use opencode_plugin_runtime::js::{Completer, Data, JsError, JsResult, encode_uri, json_into_data, map};
-use opencode_plugin_spec as spec;
+use arcnave_kit::client::Server;
+use arcnave_kit::model::ModelRef;
+use arcnave_plugin_runtime::bindings::EncodeData as _;
+use arcnave_plugin_runtime::js::{Completer, Data, JsError, JsResult, encode_uri, json_into_data, map};
+use arcnave_plugin_spec as spec;
 
 use super::ServerReqParams;
 use super::super::fs_net_adapter::{fs_net_env, with_host_opt};
@@ -70,7 +70,7 @@ pub(super) fn dispatch_server_response(
             let clean = stripped.unwrap_or(path);
             match host.live_server_for_target(&target) {
                 Some(srv) => {
-                    opencode_plugin_runtime::tasks::run_async(finish_server_request(
+                    arcnave_plugin_runtime::tasks::run_async(finish_server_request(
                         PendingServerRequest {
                             srv, resolve_local: super::is_local_alias(&target), method, path: clean,
                             body, params, done, goal_probe: None, resume_choice: None,
@@ -92,7 +92,7 @@ pub(super) fn dispatch_server_response(
         let stripped = path.strip_prefix("local:").map(str::to_owned);
         match (stripped, own) {
             (Some(local), Some(own)) => {
-                opencode_plugin_runtime::tasks::run_async(finish_server_request(
+                arcnave_plugin_runtime::tasks::run_async(finish_server_request(
                     PendingServerRequest {
                         srv: own, resolve_local: true, method, path: local, body, params, done,
                         goal_probe: None, resume_choice: None,
@@ -133,7 +133,7 @@ pub(super) fn dispatch_server_response(
                                 return;
                             }
                         };
-                        opencode_plugin_runtime::tasks::run_async(finish_server_request(
+                        arcnave_plugin_runtime::tasks::run_async(finish_server_request(
                             PendingServerRequest {
                                 srv, resolve_local, method, path, body, params, done,
                                 goal_probe: None, resume_choice: choice,
@@ -160,7 +160,7 @@ pub(super) fn dispatch_server_response(
                     Some((srv_id, sid, epoch, queue))
                 })
                 .flatten();
-                opencode_plugin_runtime::tasks::run_async(finish_server_request(
+                arcnave_plugin_runtime::tasks::run_async(finish_server_request(
                     PendingServerRequest {
                         srv, resolve_local, method, path, body, params, done,
                         goal_probe, resume_choice: None,
@@ -289,12 +289,12 @@ fn fail_resume_choice(on_switch_fail: Option<SwitchFailHook>, error: String, don
 
 #[inline(never)]
 fn complete_get_response(
-    answer: Result<String, opencode_kit::wire_error::WireError>,
+    answer: Result<String, arcnave_kit::wire_error::WireError>,
     done: Completer,
 ) {
     done.complete(match answer {
         Ok(text) => {
-            let json = opencode_kit::json::from_str::<serde_json::Value>(&text).ok();
+            let json = arcnave_kit::json::from_str::<serde_json::Value>(&text).ok();
             map([
                 ("ok", Data::Bool(true)),
                 ("status", Data::Integer(200)),

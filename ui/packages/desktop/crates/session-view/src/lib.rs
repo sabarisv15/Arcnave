@@ -1,6 +1,6 @@
 //! Shared OpenCode session timeline (`p255`).
 //!
-//! Renders an [`opencode_kit::model::Transcript`] in a virtualized, bottom-following timeline with
+//! Renders an [`arcnave_kit::model::Transcript`] in a virtualized, bottom-following timeline with
 //! user bubbles (long-prompt folding, `@` mention badges, quote cards, images, hover copy),
 //! assistant turns (Markdown, `genui`, Mermaid diagrams, reasoning, folded tool groups, subagent
 //! cards, question rows, inline images, turn errors/retries, compactions, notices, streamed line
@@ -9,9 +9,9 @@
 
 #![forbid(unsafe_code)]
 
-pub use opencode_runtime::detail;
-pub use opencode_ui::keymap::base as keymap;
-pub use opencode_ui::{dialog, focus, inline, keycap, odometer, palette, portal, roll, scroller, sheet, themes, virtual_key};
+pub use arcnave_runtime::detail;
+pub use arcnave_ui::keymap::base as keymap;
+pub use arcnave_ui::{dialog, focus, inline, keycap, odometer, palette, portal, roll, scroller, sheet, themes, virtual_key};
 
 pub mod activity;
 pub mod arrivals;
@@ -83,7 +83,7 @@ pub mod user_parts;
 pub mod user_quotes;
 pub mod working;
 
-use opencode_kit::model::Transcript;
+use arcnave_kit::model::Transcript;
 use rune::{Cx, El, Tx, col};
 
 mod host;

@@ -4,8 +4,8 @@
 
 #![forbid(unsafe_code)]
 
-use opencode_plugin_runtime::dormant::Wait;
-use opencode_plugin_runtime::sources::{Found, Tier};
+use arcnave_plugin_runtime::dormant::Wait;
+use arcnave_plugin_runtime::sources::{Found, Tier};
 use rune::{KeyEvent, KeyPlatform, Tx};
 
 use super::core::{adopt, doze_owed, ensure_records_known};
@@ -457,7 +457,7 @@ pub fn merge_fresh_dormant_records(host: &mut dyn PluginBootHost) {
     let Some(existing) = host.read_fresh_dormant_records() else {
         return;
     };
-    let parsed = opencode_plugin_runtime::dormant::parse_records(&existing);
+    let parsed = arcnave_plugin_runtime::dormant::parse_records(&existing);
     if !parsed.is_empty() {
         host.run(BootAction::MergeDormantRecords(parsed));
     }

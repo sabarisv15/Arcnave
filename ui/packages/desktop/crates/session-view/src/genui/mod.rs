@@ -24,7 +24,7 @@ pub(crate) use width::{
 
 use std::ops::Range;
 
-use opencode_ui::virtual_key::{format_index_key, with_u64_key};
+use arcnave_ui::virtual_key::{format_index_key, with_u64_key};
 use rune::{El, col};
 use rune_kit::markdown::{self, Block, Case};
 use rune_parts::Node;
@@ -154,7 +154,7 @@ fn split_impl(body: &str, streaming: bool) -> Option<Vec<Seg>> {
 
 /// Case folding as the interface's language searches (Turkish dotless i).
 fn folded() -> Case {
-    Case::Folded(rune_kit::search::Fold::for_language(opencode_i18n::locale().tag()))
+    Case::Folded(rune_kit::search::Fold::for_language(arcnave_i18n::locale().tag()))
 }
 
 /// Function pointer matching `rune_kit::markdown::find_with`, supplied by `find` on `wasm32`.
@@ -379,7 +379,7 @@ fn reply_in_inner(s: &dyn reply_ops::GenuiReplyOps, p: &Pal, a: ReplyInArgs<'_>,
                 let marks: Vec<inline::Mark> = hits_in(hits, &at).into_iter().map(|(i, m, on)| (ordinal(i), shift(m, at.start), on)).collect();
                 let lines: Vec<(usize, u64)> = nodes_lines(&nodes);
                 let ui_fade = if animate && (!streaming || (open && i + 1 == count)) { fade } else { 0.0 };
-                let ver = (lines, src_at, width.to_bits(), ui_fade.to_bits(), p.dark, (p.theme, p.generation, opencode_ui::readability::stamp()), &marks);
+                let ver = (lines, src_at, width.to_bits(), ui_fade.to_bits(), p.dark, (p.theme, p.generation, arcnave_ui::readability::stamp()), &marks);
                 let version = {
                     use std::hash::{Hash, Hasher};
                     let mut h = std::hash::DefaultHasher::new();
@@ -518,7 +518,7 @@ mod split_bridge {
     use std::hash::{Hash, Hasher};
     use std::ops::Range;
     use std::rc::Rc;
-    use opencode_ui::virtual_key::with_u64_key;
+    use arcnave_ui::virtual_key::with_u64_key;
     use rune::{El, Tracked, Tx, col, row, text};
     use super::{MarkdownFindFn, ReplyInArgs, Seg, find_impl, folded, has_ui_fence, reply_in_impl, split_impl, standalone_impl};
     use crate::focus::FocusExt;
@@ -658,7 +658,7 @@ mod split_bridge {
     /// Subscribes inside `rune::region_with` because enclosing row `rune::memo` scopes pause
     /// `Tracked` recording; the nested region propagates readiness outward so rows repaint on load.
     fn status_region<S: TimelineHost>(p: &Pal, key: &str, state: GenuiLoadState, show_loading: bool) -> El {
-        let inputs = (p.theme, p.generation, p.dark, opencode_i18n::locale().id(), opencode_i18n::direction() as u8, state, show_loading);
+        let inputs = (p.theme, p.generation, p.dark, arcnave_i18n::locale().id(), arcnave_i18n::direction() as u8, state, show_loading);
         rune::region_with(key, inputs, || {
             subscribe_ready();
             status_bar::<S>(p, state, show_loading)
@@ -671,13 +671,13 @@ mod split_bridge {
                 .child(recovery_button::<S>(p, stale).key("action")),
             GenuiLoadState::Idle | GenuiLoadState::Loading | GenuiLoadState::Ready if show_loading => row()
                 .w_full().h(20.0).center_y()
-                .child(text(opencode_i18n::t!("common.loading")).key("status").font(UI).color(p.faint)),
+                .child(text(arcnave_i18n::t!("common.loading")).key("status").font(UI).color(p.faint)),
             GenuiLoadState::Idle | GenuiLoadState::Loading | GenuiLoadState::Ready => rune::el(),
         }
     }
 
     fn recovery_button<S: TimelineHost>(p: &Pal, stale: bool) -> El {
-        let action_label = if stale { opencode_i18n::t!("rune.plugins.reload") } else { opencode_i18n::t!("common.retry") };
+        let action_label = if stale { arcnave_i18n::t!("rune.plugins.reload") } else { arcnave_i18n::t!("common.retry") };
         row().role("button").label_static(action_label).h(20.0).px(6.0).center().radius(4.0)
             .hover(p.hover).press(p.pressed).focus_default(p)
             .on_press(move |s: &mut S, tx: &mut Tx| {

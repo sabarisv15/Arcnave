@@ -5,9 +5,9 @@
 
 use std::sync::Weak;
 
-use opencode_kernel::AppOverlays;
-use opencode_kit::model::Project;
-use opencode_kit::servers::ServerKey;
+use arcnave_kernel::AppOverlays;
+use arcnave_kit::model::Project;
+use arcnave_kit::servers::ServerKey;
 use rune::tracked::Paused;
 use rune::{Key, KeyEvent, Tracked, Tx};
 

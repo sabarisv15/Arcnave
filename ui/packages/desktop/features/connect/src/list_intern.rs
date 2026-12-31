@@ -5,11 +5,11 @@
 //! compact UTF-8 JSON bytes and one monotonic `content_id`. Dead `Weak` entries are swept on every
 //! new insert so evicted or disconnected servers leak zero memory.
 //!
-//! Storing compact UTF-8 bytes (compressed via `opencode-kit`'s shared `ColdStr` zstd/deflate
+//! Storing compact UTF-8 bytes (compressed via `arcnave-kit`'s shared `ColdStr` zstd/deflate
 //! contexts when `>= 512 B`) instead of live `serde_json::Value` (`preserve_order` `IndexMap`)
 //! trees avoids keeping tens of thousands of pointer-heavy DOM allocations resident after parsing.
 //! `Providers`, `Models`, and `Agents` are additionally slimmed in fixed key order to the exact
-//! field subset read by `crates/opencode-pickers/src/parse_stream.rs`
+//! field subset read by `crates/arcnave-pickers/src/parse_stream.rs`
 //! (`parse_providers_str`, `parse_models_stream`, `parse_agents_str`). `Config` keeps only `model`
 //! (for `parse_config_str`) and `plugin_options`/`pluginOptions`/`plugin`/`plugins` (with
 //! `preserve_order` key order intact for `app_meta::update_from_config_str`). `Integrations` is never projected onto `Pickers` (it is parsed
@@ -22,7 +22,7 @@ use std::hash::{Hash, Hasher};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock, PoisonError, Weak};
 
-use opencode_kit::model::{ReasoningText, content_hash_bytes};
+use arcnave_kit::model::{ReasoningText, content_hash_bytes};
 use rustc_hash::FxHashMap;
 use serde_json::{Number, Value};
 
@@ -46,7 +46,7 @@ fn next_content_id() -> u64 {
 struct InternedBytes {
     kind: u8,
     /// Compact UTF-8 slim JSON payload; payloads `>= 512 B` are `zstd -1` compressed on native
-    /// (`flate2` fast deflate on `wasm32`) using `opencode-kit`'s shared `ColdStr` TLS contexts
+    /// (`flate2` fast deflate on `wasm32`) using `arcnave-kit`'s shared `ColdStr` TLS contexts
     /// (released on worker idle by `release_tls_zstd_contexts`).
     payload: ReasoningText,
     content_id: u64,
@@ -237,7 +237,7 @@ impl<'a> ObjWriter<'a> {
 
     fn str(&mut self, key: &str, val: &str) -> serde_json::Result<()> {
         self.key(key);
-        opencode_kit::json::to_writer_dyn(&mut *self.out, val)
+        arcnave_kit::json::to_writer_dyn(&mut *self.out, val)
     }
 
     fn bool(&mut self, key: &str, val: bool) {
@@ -247,17 +247,17 @@ impl<'a> ObjWriter<'a> {
 
     fn u64(&mut self, key: &str, val: u64) -> serde_json::Result<()> {
         self.key(key);
-        opencode_kit::json::to_writer_dyn(&mut *self.out, &val)
+        arcnave_kit::json::to_writer_dyn(&mut *self.out, &val)
     }
 
     fn number(&mut self, key: &str, val: &Number) -> serde_json::Result<()> {
         self.key(key);
-        opencode_kit::json::to_writer_dyn(&mut *self.out, val)
+        arcnave_kit::json::to_writer_dyn(&mut *self.out, val)
     }
 
     fn value(&mut self, key: &str, val: &Value) -> serde_json::Result<()> {
         self.key(key);
-        opencode_kit::json::to_writer_dyn(&mut *self.out, val)
+        arcnave_kit::json::to_writer_dyn(&mut *self.out, val)
     }
 
     fn opt_str(&mut self, key: &str, val: Option<&str>) -> JsonResult {
@@ -307,7 +307,7 @@ impl<'a> ArrWriter<'a> {
     }
 
     fn str(&mut self, val: &str) -> serde_json::Result<()> {
-        self.item(|out| opencode_kit::json::to_writer_dyn(out, val))
+        self.item(|out| arcnave_kit::json::to_writer_dyn(out, val))
     }
 
     pub(crate) fn finish(self) {
@@ -396,7 +396,7 @@ pub(crate) fn write_slim_config_item(arr: &mut ArrWriter<'_>, is_doc: bool, kept
 /// preserving key insertion order inside plugin option values (`serde_json` `preserve_order`).
 fn write_slim_config(raw: &Value, out: &mut Vec<u8>) -> JsonResult {
     let Some(items) = raw.as_array() else {
-        return opencode_kit::json::to_writer_dyn(out, raw);
+        return arcnave_kit::json::to_writer_dyn(out, raw);
     };
     let mut arr = ArrWriter::start(out);
     for entry in items {
@@ -424,7 +424,7 @@ pub(crate) fn write_slim_provider_item(arr: &mut ArrWriter<'_>, id: &str, name: 
 }
 
 /// Keeps only `id`, `name`, and `integrationID` in fixed key order
-/// (mirrors `parse_providers_value` in `crates/opencode-pickers/src/parse_stream.rs`; `catalog::parse_providers`
+/// (mirrors `parse_providers_value` in `crates/arcnave-pickers/src/parse_stream.rs`; `catalog::parse_providers`
 /// always reads the raw unslimmed `&Value` before storage).
 fn write_slim_providers(raw: &Value, out: &mut Vec<u8>) -> JsonResult {
     let items = raw.as_array().map_or(&[][..], Vec::as_slice);
@@ -461,7 +461,7 @@ pub(crate) fn write_slim_agent_item(arr: &mut ArrWriter<'_>, a: &RawAgent<'_>) -
 
 /// Drops subagents, hidden agents, system prompts, and tool schemas; keeps only `id` (or fallback
 /// `name`), `native`, and `model.{id,providerID,variant}` in fixed key order
-/// (mirrors `parse_agents_value` in `crates/opencode-pickers/src/parse_stream.rs`).
+/// (mirrors `parse_agents_value` in `crates/arcnave-pickers/src/parse_stream.rs`).
 fn write_slim_agents(raw: &Value, out: &mut Vec<u8>) -> JsonResult {
     let items = raw.as_array().map_or(&[][..], Vec::as_slice);
     let mut arr = ArrWriter::start(out);

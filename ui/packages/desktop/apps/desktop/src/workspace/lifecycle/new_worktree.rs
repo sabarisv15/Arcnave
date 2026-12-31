@@ -1,4 +1,4 @@
-//! Desktop host adapter for `opencode-feature-workspace-tools::new_worktree`
+//! Desktop host adapter for `arcnave-feature-workspace-tools::new_worktree`
 //! (`features/workspace-tools`) and kernel registration for `WorkspaceToolsFeature`.
 //!
 //! On split `wasm32` builds, `new_worktree`, `home_search`, and `shell/view/home/browse` sit
@@ -6,14 +6,14 @@
 
 pub(crate) mod split;
 
-pub use opencode_feature_workspace_tools::new_worktree::{NewWorktree, TriggerBranch};
-use opencode_feature_workspace_tools::new_worktree::NewWorktreeHost;
+pub use arcnave_feature_workspace_tools::new_worktree::{NewWorktree, TriggerBranch};
+use arcnave_feature_workspace_tools::new_worktree::NewWorktreeHost;
 
 use std::cell::Cell;
 
-use opencode_kernel::{CommandEntry, Feature, KernelBuilder, Slot};
-use opencode_kit::client::{Prompt, Request, Write};
-use opencode_kit::model::{Project, SessionInfo};
+use arcnave_kernel::{CommandEntry, Feature, KernelBuilder, Slot};
+use arcnave_kit::client::{Prompt, Request, Write};
+use arcnave_kit::model::{Project, SessionInfo};
 use rune::{El, KeyEvent, Tracked, Tx};
 use session_view::palette::Pal;
 
@@ -58,9 +58,9 @@ fn draft_worktree_stamp(s: &App) -> DraftWorktreeStamp {
         checkout: (Tracked::id(s.checkout.tracked()), s.checkout.version()),
         project_state: s.project_state.state_version(),
         projects: (Tracked::id(&s.projects), Tracked::version(&s.projects)),
-        project_git: opencode_kit::model::project_git_version(),
+        project_git: arcnave_kit::model::project_git_version(),
         new_worktree: (slots.cell_id(&NEW_WORKTREE), slots.version(&NEW_WORKTREE)),
-        sandboxes: opencode_kit::model::project_sandboxes_version(),
+        sandboxes: arcnave_kit::model::project_sandboxes_version(),
     }
 }
 
@@ -298,10 +298,10 @@ impl App {
         let Route::Draft(draft) = &*self.route else { return };
         let Some(project) = self.draft_project() else { return };
         let Some(saved) = self.last_used_checkout(&project.id) else { return };
-        if !opencode_kit::path::is_absolute(saved) { return; }
+        if !arcnave_kit::path::is_absolute(saved) { return; }
         // A specific checkout supplied by the caller wins over the project's default.
         let dir = self.draft_dir();
-        if dir != saved && !opencode_kit::path::same_directory(dir, &project.directory) { return; }
+        if dir != saved && !arcnave_kit::path::same_directory(dir, &project.directory) { return; }
         let pid = project.id.clone();
         let root = project.directory.clone();
         let restore = (draft.clone(), saved.to_owned());
@@ -377,7 +377,7 @@ impl App {
         match split::lazy::ready_tracked(self) {
             Some(m) => (m.worktree_at)(self, project, dir),
             None => split::stash::stashed_worktree_at(self, project, dir)
-                .or_else(|| opencode_kit::project::project_sandbox_at(project, dir)),
+                .or_else(|| arcnave_kit::project::project_sandbox_at(project, dir)),
         }
     }
 
@@ -448,12 +448,12 @@ impl App {
         let Some(info) = self.session(session_id) else { return };
         let dir = self.queue.starts.directory(&info.id).unwrap_or(&info.directory);
         let Some(project) = self.project_for_session_in(info, dir) else { return };
-        if project.id == "global" || !opencode_kit::model::project_git(&project.id) {
+        if project.id == "global" || !arcnave_kit::model::project_git(&project.id) {
             return;
         }
         let pid = project.id.clone();
         let root = project.directory.clone();
-        let in_root = opencode_kit::path::same(opencode_kit::path::trim(&root), opencode_kit::path::trim(dir));
+        let in_root = arcnave_kit::path::same(arcnave_kit::path::trim(&root), arcnave_kit::path::trim(dir));
         let known = in_root || crate::view::location::worktree_name(self, Some(project), dir).is_some();
         if !nw(self).is_listed(&pid) {
             self.list_worktrees(&pid);
@@ -473,7 +473,7 @@ impl App {
             let listed = if srv.write("POST", "/api/worktree/refresh", Some(body)).await.is_ok() {
                 srv.get_json_with(
                     &format!("/api/worktree?projectID={}", crate::switcher::encode(&pid)),
-                    |bytes| opencode_kit::project::parse_worktrees_pair_bytes(bytes, &root),
+                    |bytes| arcnave_kit::project::parse_worktrees_pair_bytes(bytes, &root),
                 )
                 .await
                 .ok()
@@ -506,7 +506,7 @@ impl App {
     }
 
     pub(crate) fn ensure_project_worktrees(&mut self, pid: &str) {
-        if !opencode_kit::model::project_git(pid) || nw(self).is_listed(pid) {
+        if !arcnave_kit::model::project_git(pid) || nw(self).is_listed(pid) {
             return;
         }
         let key = crate::servers::runtime::active(self).clone();
@@ -541,7 +541,7 @@ impl App {
             return;
         }
         let raw_dir = self.draft_dir();
-        let dir = opencode_kit::path::trim(raw_dir.trim());
+        let dir = arcnave_kit::path::trim(raw_dir.trim());
         if dir.is_empty() {
             record_draft_worktree_stamp(self, stamp);
             return;
@@ -555,11 +555,11 @@ impl App {
         if let Some(pid) = self
             .projects
             .iter()
-            .find(|p| opencode_kit::path::same(opencode_kit::path::trim(&p.directory), dir))
+            .find(|p| arcnave_kit::path::same(arcnave_kit::path::trim(&p.directory), dir))
             .or_else(|| self.projects.iter().find(|p| self.has_worktree_at(p, dir)))
             .map(|p| p.id.as_str())
         {
-            if pid == "global" || nw(self).is_listed(pid) || !opencode_kit::model::project_git(pid) {
+            if pid == "global" || nw(self).is_listed(pid) || !arcnave_kit::model::project_git(pid) {
                 record_draft_worktree_stamp(self, stamp);
                 return;
             }
@@ -587,8 +587,8 @@ impl App {
                         return;
                     }
                     let root = if loc.canonical.is_empty() { &loc.project_directory } else { &loc.canonical };
-                    if !root.is_empty() && !opencode_kit::path::same(opencode_kit::path::trim(root), opencode_kit::path::trim(&dir_owned)) {
-                        opencode_kit::model::add_project_sandbox(&loc.project_id, dir_owned.clone());
+                    if !root.is_empty() && !arcnave_kit::path::same(arcnave_kit::path::trim(root), arcnave_kit::path::trim(&dir_owned)) {
+                        arcnave_kit::model::add_project_sandbox(&loc.project_id, dir_owned.clone());
                     }
                     if s.project(&loc.project_id).is_none() {
                         send_request_live(s, Request::Projects { epoch: 0 });
@@ -596,7 +596,7 @@ impl App {
                         s.ensure_project_worktrees(&loc.project_id);
                     }
                     if matches!(*s.route, Route::Draft(_))
-                        && opencode_kit::path::same(opencode_kit::path::trim(s.draft_dir()), opencode_kit::path::trim(&dir_owned))
+                        && arcnave_kit::path::same(arcnave_kit::path::trim(s.draft_dir()), arcnave_kit::path::trim(&dir_owned))
                     {
                         s.touch_project(&loc.project_id);
                     }
@@ -672,7 +672,7 @@ pub fn picker(s: &App, p: &Pal) -> Option<[El; 2]> {
 #[cfg(not(target_arch = "wasm32"))]
 rune_register::register!(crate::scenes::SCENE_LIST: crate::scenes::Scene = [
     ("worktree-draft", |s| {
-        let Some(project) = opencode_kit::model::parse_project(&serde_json::json!({
+        let Some(project) = arcnave_kit::model::parse_project(&serde_json::json!({
             "id":"rune", "name":"Rune", "canonical":"/workspace/rune", "vcs":"git"
         })) else { return };
         s.projects.push(project.clone());
@@ -683,7 +683,7 @@ rune_register::register!(crate::scenes::SCENE_LIST: crate::scenes::Scene = [
 ]);
 
 fn git_draft(s: &App) -> bool {
-    matches!(*s.route, Route::Draft(_)) && s.draft_project().is_some_and(|p| opencode_kit::model::project_git(&p.id))
+    matches!(*s.route, Route::Draft(_)) && s.draft_project().is_some_and(|p| arcnave_kit::model::project_git(&p.id))
 }
 
 /// Kernel feature registration for new-worktree branch picker, client MCP, and Home session search.
@@ -708,7 +708,7 @@ impl Feature<App> for WorkspaceToolsFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "session.location.select",
-                opencode_i18n::key!("session.location.worktree"),
+                arcnave_i18n::key!("session.location.worktree"),
                 crate::commands::order::SESSION_LOCATION_SELECT,
                 |s, tx| s.open_git_location(false, tx),
             )
@@ -718,14 +718,14 @@ impl Feature<App> for WorkspaceToolsFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "session.branch.choose",
-                opencode_i18n::key!("command.session.branch.choose"),
+                arcnave_i18n::key!("command.session.branch.choose"),
                 crate::commands::order::SESSION_BRANCH_CHOOSE,
                 |s, tx| s.open_git_location(true, tx),
             )
             .bind_id(Bind::BranchChoose.id())
             .when(git_draft),
         );
-        let worktree_overlay = opencode_kernel::OverlayRegistration::<App>::new("overlay.worktree_picker")
+        let worktree_overlay = arcnave_kernel::OverlayRegistration::<App>::new("overlay.worktree_picker")
             .with_render(crate::overlays::layer::SURFACE_POPOVER, |s, cx| {
                 let p = &crate::palette::pal(s.dark(cx));
                 picker(s, p).into_iter().flatten().collect()

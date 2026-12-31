@@ -7,7 +7,7 @@
 #![deny(unsafe_code)]
 
 use std::{any::Any, cell::{Cell, RefCell}, pin::Pin, sync::Arc, thread::LocalKey};
-use opencode_kernel::Slot;
+use arcnave_kernel::Slot;
 use rune::{Tracked, Tx, WakeKey, Waker, split::{SplitError, SplitSlot, slot}, tracked::Paused};
 use super::{WakeGate, arm_deadline, build_poll_waker, reload_browser_page, slot_failed_stale, toast_load_failure, wake_app};
 use crate::App;

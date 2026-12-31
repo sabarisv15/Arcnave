@@ -5,9 +5,9 @@ mod pane;
 mod region;
 mod strip;
 
-use opencode_ui::focus::FocusExt;
-use opencode_ui::keymap::Bind;
-use opencode_ui::palette::Pal;
+use arcnave_ui::focus::FocusExt;
+use arcnave_ui::keymap::Bind;
+use arcnave_ui::palette::Pal;
 use rune::{Anim, Cursor, Drag, El, Icon, Phase, Spring, Tx, el, icon};
 
 use crate::SessionPane;
@@ -106,13 +106,13 @@ fn side_toggle_shell(host: &dyn PanelsHost, p: &Pal) -> Option<El> {
     } else {
         0.0
     };
-    let sw = opencode_ui::style::settled_software();
+    let sw = arcnave_ui::style::settled_software();
     let icon_fade: Anim = if sw { INSTANT } else { SIDE_SPRING.into() };
     let mut toggle = el()
         .key("side-toggle")
         .pin(None, Some(host.panel_chrome().top + 10.0), Some(20.0 + side_offset), None)
         .motion(if sw { Spring::NONE } else { SIDE_SPRING })
-        .help(opencode_i18n::t!("command.review.toggle"))
+        .help(arcnave_i18n::t!("command.review.toggle"))
         .help_keys(Bind::SideToggle.keycaps())
         .size(28.0, 28.0)
         .radius(6.0)
@@ -125,15 +125,15 @@ fn side_toggle_shell(host: &dyn PanelsHost, p: &Pal) -> Option<El> {
             .a11y_hidden()
             .focus_ring_for(
                 "side-toggle-slot",
-                opencode_ui::focus::WIDTH,
-                opencode_ui::focus::INSET,
-                opencode_ui::focus::color(p),
+                arcnave_ui::focus::WIDTH,
+                arcnave_ui::focus::INSET,
+                arcnave_ui::focus::color(p),
             )
     } else {
         toggle
             .role("button")
             // `SessionHeaderActions`: "Toggle review" and its keybind in the tooltip under it.
-            .label_static(opencode_i18n::t!("command.review.toggle"))
+            .label_static(arcnave_i18n::t!("command.review.toggle"))
             .expanded(open)
             .focus_inset(p)
     };
@@ -327,7 +327,7 @@ fn on_chat_resize_drag(host: &mut dyn PanelsHost, chat: f32, max: f32, d: &Drag,
             }
         }
     }
-    let rtl = opencode_i18n::direction() == opencode_i18n::Direction::Rtl;
+    let rtl = arcnave_i18n::direction() == arcnave_i18n::Direction::Rtl;
     let event = match d.phase {
         Phase::Down => ResizeEvent::Down { size: chat, min: lo_w, max: hi_w, stored, clicks: d.clicks },
         // The chat grows toward the side region: right, or left in a right-to-left window.

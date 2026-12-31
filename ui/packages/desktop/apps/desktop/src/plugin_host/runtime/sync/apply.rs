@@ -59,7 +59,7 @@ fn sync_dir_origin(app: &mut App, idx: usize, files: Option<&DirFiles>) -> bool 
 pub(super) fn stop_plugin_in_window(app: &mut App, id: &str, auth: &PluginAuth) -> bool {
     let mut changed = false;
     let invalidated = matches!(auth.trust, TrustSync::Invalidated { .. });
-    let rec_key = opencode_plugin_runtime::sources::record_key(id, auth.server.as_deref()).into_owned();
+    let rec_key = arcnave_plugin_runtime::sources::record_key(id, auth.server.as_deref()).into_owned();
     if auth.disabled {
         changed |= app.plugins.disabled.insert(rec_key.clone());
     }
@@ -90,7 +90,7 @@ pub(super) fn apply_settled_state(app: &mut App, id: &str, auth: &PluginAuth) ->
     if auth.disabled {
         return stop_plugin_in_window(app, id, auth);
     }
-    let rec_key = opencode_plugin_runtime::sources::record_key(id, auth.server.as_deref()).into_owned();
+    let rec_key = arcnave_plugin_runtime::sources::record_key(id, auth.server.as_deref()).into_owned();
     let mut changed = app.plugins.disabled.remove(&rec_key);
     let matches_server = |app: &App, i: usize| app.plugins.list[i].half.server.as_deref() == auth.server.as_deref();
     match &auth.trust {

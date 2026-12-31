@@ -1,5 +1,5 @@
 //! Lazy WebAssembly code-splitting boundary (`#[rune::split("subagent_shells")]`) for
-//! `opencode-feature-subagents`' shell view, wire execution, capsule hold tracker, output
+//! `arcnave-feature-subagents`' shell view, wire execution, capsule hold tracker, output
 //! followers, tail state machine, and activity state machine. Unsplit `wasm32` calls
 //! [`install_eager`] before Frame 0; split `wasm32` drives loads via `HookSplitSpec` (`0` new
 //! `App` fields, `0` new scheduled systems, piggybacking on `subagents.shells` while pending).
@@ -9,8 +9,8 @@
 #[cfg(all(target_arch = "wasm32", not(rune_wasm_split)))]
 #[inline]
 pub(super) fn install_eager() {
-    opencode_feature_subagents::shells::split_bridge::install_core_for::<crate::App>();
-    opencode_feature_subagents::shells::split_bridge::install_for::<crate::App>();
+    arcnave_feature_subagents::shells::split_bridge::install_core_for::<crate::App>();
+    arcnave_feature_subagents::shells::split_bridge::install_for::<crate::App>();
 }
 
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
@@ -19,12 +19,12 @@ pub(super) use imp::{ANCHOR_SENTINEL, anchor_capsule, cancel_for_server, dismiss
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
 mod imp {
     use std::cell::{Cell, RefCell};
-    use opencode_feature_subagents::{SubagentRequest, shells::{execute_shell_request, split_bridge::{self, LoadState, PendingUi}}};
-    use opencode_i18n::t;
-    use opencode_kernel::Slot;
-    use opencode_kit::servers::ServerKey;
-    use opencode_search::query::percent_encode;
-    use opencode_ui::popover::{self, MENU};
+    use arcnave_feature_subagents::{SubagentRequest, shells::{execute_shell_request, split_bridge::{self, LoadState, PendingUi}}};
+    use arcnave_i18n::t;
+    use arcnave_kernel::Slot;
+    use arcnave_kit::servers::ServerKey;
+    use arcnave_search::query::percent_encode;
+    use arcnave_ui::popover::{self, MENU};
     use rune::{Align, Cx, El, Side, Tracked, Transition, Tx, WakeKey, Waker, col, el, row, text, tracked::Paused};
     use rune_kit::ButtonVariant;
     use serde_json::Value;

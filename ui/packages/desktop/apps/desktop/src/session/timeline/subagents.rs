@@ -1,4 +1,4 @@
-//! Desktop host adapter for `opencode-feature-subagents` (`features/subagents`).
+//! Desktop host adapter for `arcnave-feature-subagents` (`features/subagents`).
 //!
 //! `SHELLS`, `WORKING_JOBS`, `ACTIVITY_CLOCK`, and `SUBAGENT_FAILURES` stay registered eagerly in
 //! `main.wasm` so unmodified callers reading them via `StateSlots::get` / `untracked` / `version`
@@ -24,19 +24,19 @@ use std::cell::Cell;
 use std::collections::HashSet;
 use std::hash::{Hash, Hasher};
 
-pub use opencode_feature_subagents::activity;
-use opencode_feature_subagents::shells::PollChange;
+pub use arcnave_feature_subagents::activity;
+use arcnave_feature_subagents::shells::PollChange;
 #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]
-use opencode_feature_subagents::execute_request;
+use arcnave_feature_subagents::execute_request;
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
-use opencode_feature_subagents::{JobListReply, SubagentReply, SubagentRequest};
-use opencode_feature_subagents::{
+use arcnave_feature_subagents::{JobListReply, SubagentReply, SubagentRequest};
+use arcnave_feature_subagents::{
     Running, Shells, SubagentFailures, SubagentJob, SubagentModel, SubagentsHost, apply_reply,
 };
-use opencode_kernel::{CommandEntry, EscapeLayer, Feature, KernelBuilder, Slot};
-use opencode_kit::client::{Prompt, Write};
-use opencode_kit::model::{JobInfo, JobKind, JobTracker, SessionInfo, Transcript};
-use opencode_kit::servers::ServerKey;
+use arcnave_kernel::{CommandEntry, EscapeLayer, Feature, KernelBuilder, Slot};
+use arcnave_kit::client::{Prompt, Write};
+use arcnave_kit::model::{JobInfo, JobKind, JobTracker, SessionInfo, Transcript};
+use arcnave_kit::servers::ServerKey;
 use rune::{El, Tracked, Tx};
 use rune_knobs::Knobs;
 use session_view::activity::events::SubagentTarget;
@@ -150,7 +150,7 @@ fn resolve_poll_stamp(s: &App, quick: QuickStamp, prev: Option<CachedPollStamp>)
 /// Shared composer pill shell, routed through `chip_with_knobs` so callers stay in `main.wasm`
 /// without materializing the `dyn SubagentsHost` vtable.
 pub fn chip(host: &App, p: &Pal, key: &str, label: String, open: bool) -> El {
-    opencode_feature_subagents::chip_with_knobs(&host.diag.knobs, p, key, label, open)
+    arcnave_feature_subagents::chip_with_knobs(&host.diag.knobs, p, key, label, open)
 }
 
 pub(crate) fn fallback_visual_tag(s: &App, id: &str) -> u8 {
@@ -184,7 +184,7 @@ pub fn capsule(s: &App, p: &Pal, id: &str) -> Option<El> {
 
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
 fn is_known_child_unloaded(s: &App, parent: &str, child: &str) -> bool {
-    use opencode_kit::model::{Message, NoticeKind, Part};
+    use arcnave_kit::model::{Message, NoticeKind, Part};
     if let Some(info) = s.session_untracked(child) {
         if info.parent.as_deref() != Some(parent) { return false; }
         if info.created > 0 || info.updated > 0 || server_scope_of(s).is_empty() { return true; }
@@ -263,8 +263,8 @@ pub mod shells {
     }
 
     #[cfg(all(not(target_arch = "wasm32"), feature = "stories"))]
-    pub fn dispatch(s: &mut App, event: opencode_feature_subagents::activity::Event) {
-        opencode_feature_subagents::shells::dispatch(s, event);
+    pub fn dispatch(s: &mut App, event: arcnave_feature_subagents::activity::Event) {
+        arcnave_feature_subagents::shells::dispatch(s, event);
     }
 }
 
@@ -304,13 +304,13 @@ pub mod jobs {
     }
 
     #[cfg(all(not(target_arch = "wasm32"), feature = "stories"))]
-    pub fn scripts(s: &App, id: &str) -> Vec<opencode_feature_subagents::jobs::Script> {
-        opencode_feature_subagents::jobs::scripts(s, id)
+    pub fn scripts(s: &App, id: &str) -> Vec<arcnave_feature_subagents::jobs::Script> {
+        arcnave_feature_subagents::jobs::scripts(s, id)
     }
 }
 
 pub mod marks {
-    use opencode_kit::model::Message;
+    use arcnave_kit::model::Message;
     use serde_json::Value;
     use super::split;
     use crate::App;
@@ -370,10 +370,10 @@ fn open_subagent_session_impl(s: &mut App, parent: &str, child: &str, title: &st
     } else if s.session(child).is_none() {
         let from = s.session(parent).cloned().unwrap_or_default();
         s.sessions.push(SessionInfo {
-            id: opencode_kit::model::SharedStr::new(child),
-            parent: opencode_kit::model::intern_parent(parent),
+            id: arcnave_kit::model::SharedStr::new(child),
+            parent: arcnave_kit::model::intern_parent(parent),
             project: from.project, directory: from.directory, title: Box::from(title),
-            agent: opencode_kit::model::intern_agent_opt(agent), ..Default::default()
+            agent: arcnave_kit::model::intern_agent_opt(agent), ..Default::default()
         });
         s.fetch_info(child);
     }
@@ -414,7 +414,7 @@ impl SubagentsHost for App {
         let m = session_view::TimelineHost::subagent_model_ref(self, id)?;
         Some(SubagentModel {
             provider: self.composer_ext.pickers.provider_label(m),
-            provider_icon: opencode_pickers::mark::icon_for(&m.provider, None, Some(&m.id)),
+            provider_icon: arcnave_pickers::mark::icon_for(&m.provider, None, Some(&m.id)),
             name: self.composer_ext.pickers.model_name(m),
             variant: (!m.variant.is_empty() && m.variant != "default").then(|| m.variant.clone()),
         })
@@ -444,7 +444,7 @@ impl SubagentsHost for App {
         if sync_if_headless && crate::headless() && !crate::harness_writes() {
             if let Source::Live { server, .. } = &*self.source {
                 let srv = server.clone();
-                let reply = opencode_kit::async_task::block_on_fast(execute_request(&srv, request));
+                let reply = arcnave_kit::async_task::block_on_fast(execute_request(&srv, request));
                 apply_reply(self, reply);
             }
             return;
@@ -455,8 +455,8 @@ impl SubagentsHost for App {
         match request {
             SubagentRequest::ListJobs { attempt, scope } => self.job_async(move |srv| async move {
                 let result = match srv.list_jobs(&scope.query()).await {
-                    Ok(opencode_kit::client::JobEndpoint::Supported(jobs)) => JobListReply::Supported(jobs),
-                    Ok(opencode_kit::client::JobEndpoint::Unsupported) => JobListReply::Unsupported,
+                    Ok(arcnave_kit::client::JobEndpoint::Supported(jobs)) => JobListReply::Supported(jobs),
+                    Ok(arcnave_kit::client::JobEndpoint::Unsupported) => JobListReply::Unsupported,
                     Err(_) => JobListReply::Failed,
                 };
                 Box::new(move |s: &mut App, _tx: &mut Tx| apply_reply(s, SubagentReply::Jobs { attempt, result })) as Apply
@@ -475,7 +475,7 @@ impl SubagentsHost for App {
             && crate::servers::runtime::same_peer_key(&server, crate::servers::runtime::active(self))
             && !self.queue.starts.has(&id)
         {
-            opencode_feature_subagents::jobs::list(self, &id);
+            arcnave_feature_subagents::jobs::list(self, &id);
         }
     }
     fn server_scope(&self) -> &str { server_scope_of(self) }
@@ -603,11 +603,11 @@ impl App {
 
     pub(crate) fn delivery_prompt(&self, mut prompt: Prompt) -> Prompt {
         if prompt.command.is_none() && crate::servers::runtime::is_local_sidecar(crate::servers::runtime::active(self))
-            && !prompt.text.contains(opencode_kit::prompt::EXPORT_TAG)
-            && let Some(format) = opencode_kit::prompt::export_format(&prompt.text)
+            && !prompt.text.contains(arcnave_kit::prompt::EXPORT_TAG)
+            && let Some(format) = arcnave_kit::prompt::export_format(&prompt.text)
         {
             prompt.display_text.get_or_insert_with(|| prompt.text.clone());
-            prompt.text.push_str(opencode_kit::prompt::EXPORT_TAG);
+            prompt.text.push_str(arcnave_kit::prompt::EXPORT_TAG);
             prompt.text.push_str(&format!("Return the document content directly. No tools or filesystem access. ArcNave builds the actual file when Download is clicked. For each requested attachment output a separate fenced block with a distinct filename and the requested extension, defaulting to {format}. Each block starts with ```arcnave:meaningful-name.{format} (choose a suitable short filename), then newline and the complete readable content, then the closing fence. For pptx separate slides with a line containing --- and put a slide title on each first line. For xlsx use CSV. No code to generate files, paths, base64 or extra explanation."));
         }
         prompt
@@ -624,7 +624,7 @@ impl Feature<App> for SubagentsFeature {
         // Neither has a `/name` in Desktop (`use-session-commands.tsx:476-482`, `session-identity-header.tsx`).
         builder.add_command(
             CommandEntry::<App>::from_key(
-                "background", opencode_i18n::key!("command.session.background"), crate::commands::order::BACKGROUND,
+                "background", arcnave_i18n::key!("command.session.background"), crate::commands::order::BACKGROUND,
                 |s, tx| { s.move_to_background(tx); },
             )
             .bind_id(Bind::Background.id())
@@ -657,7 +657,7 @@ impl Feature<App> for SubagentsFeature {
         builder.register_slot(&SUBAGENT_FAILURES);
         builder.register_slot(&POLL_STAMP);
         builder.register_overlay(
-            opencode_kernel::OverlayRegistration::<App>::new("overlay.subagents")
+            arcnave_kernel::OverlayRegistration::<App>::new("overlay.subagents")
                 .with_is_open(|s| {
                     if !matches!(*s.route, Route::Session { .. }) { return false; }
                     if split::is_open(s) { return true; }

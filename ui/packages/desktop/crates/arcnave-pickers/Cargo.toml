@@ -1,0 +1,23 @@
+[package]
+name = "arcnave-pickers"
+version = "0.0.1"
+description = "Embeddable OpenCode composer agent, model, preset, effort, speed, and project pickers for Rune apps"
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+arcnave-i18n = { path = "../arcnave-i18n" }
+arcnave-kit = { path = "../arcnave-kit" }
+arcnave-search = { path = "../arcnave-search" }
+arcnave-ui = { path = "../arcnave-ui" }
+rune.workspace = true
+rune-kit.workspace = true
+rune-knobs.workspace = true
+rune-theme-opencode.workspace = true
+rustc-hash.workspace = true
+serde = "1"
+serde_json.workspace = true
+
+[lints]
+workspace = true

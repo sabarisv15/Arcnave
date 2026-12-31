@@ -4,13 +4,13 @@
 //! `resume`, as Desktop's composer asks (`session/composer/adapter.ts:56-60`; `composer/machine.ts`
 //! `stop` → `interrupt`), so steers already waiting run next. Its execution end, already-idle
 //! reply or idle snapshot confirms the stop. An interrupt that fails, or that the server hasn't
-//! confirmed within `opencode_runtime::machines::stop::CONFIRM_SECS`, puts the run back and says so. Each stop has its attempt,
+//! confirmed within `arcnave_runtime::machines::stop::CONFIRM_SECS`, puts the run back and says so. Each stop has its attempt,
 //! which its interrupt's answer carries back (`Ticket`), so the answer to an earlier stop never
 //! touches a later one.
 
-use opencode_kit::client::{Ticket, TicketKind, Write};
-use opencode_kit::model::Message;
-use opencode_runtime::machines::stop::{Effect, Event, HeldReconcile, Readiness, StopMachine, epoch_reaches};
+use arcnave_kit::client::{Ticket, TicketKind, Write};
+use arcnave_kit::model::Message;
+use arcnave_runtime::machines::stop::{Effect, Event, HeldReconcile, Readiness, StopMachine, epoch_reaches};
 use rune::machine::Attempt;
 use serde_json::json;
 
@@ -476,13 +476,13 @@ pub(crate) fn send_failed(s: &mut App, sid: &str, prompt_id: &str) {
 
 /// Stop `attempt`'s interrupt failed (`Incoming::Settled`): when it's still the session's stop,
 /// the run shows again and the toast says why.
-pub fn failed(s: &mut App, sid: &str, attempt: u32, e: &opencode_kit::wire_error::WireError) {
+pub fn failed(s: &mut App, sid: &str, attempt: u32, e: &arcnave_kit::wire_error::WireError) {
     for effect in s.stops.step(sid, Event::Failed { attempt: Attempt(attempt) }) {
         if effect == (Effect::Resume { failed: true }) {
             s.running.insert(sid.to_owned());
             s.tail_moves(sid);
             crate::windows::peer::touch(s);
-            crate::status_toast::failed_wire(s, opencode_i18n::t!("rune.stop.failed"), e);
+            crate::status_toast::failed_wire(s, arcnave_i18n::t!("rune.stop.failed"), e);
         }
     }
 }
@@ -513,7 +513,7 @@ pub fn poll(s: &mut App) -> bool {
                     late = true;
                     s.running.insert(sid.clone());
                     s.tail_moves(&sid);
-                    let why = if crate::reconnect::down(s) { opencode_i18n::t!("rune.stop.unreachable") } else { opencode_i18n::t!("rune.stop.unconfirmed") };
+                    let why = if crate::reconnect::down(s) { arcnave_i18n::t!("rune.stop.unreachable") } else { arcnave_i18n::t!("rune.stop.unconfirmed") };
                     crate::status_toast::fail(s, why, "");
                 }
                 Effect::HoldExpired => {
@@ -526,7 +526,7 @@ pub fn poll(s: &mut App) -> bool {
                         )
                     });
                     if still_in_flight {
-                        let why = if crate::reconnect::down(s) { opencode_i18n::t!("rune.stop.unreachable") } else { opencode_i18n::t!("rune.stop.unconfirmed") };
+                        let why = if crate::reconnect::down(s) { arcnave_i18n::t!("rune.stop.unreachable") } else { arcnave_i18n::t!("rune.stop.unconfirmed") };
                         crate::status_toast::fail(s, why, "");
                     }
                 }

@@ -6,11 +6,11 @@
 
 use std::rc::Rc;
 
-use opencode_i18n::{plural, t};
-use opencode_kit::model::ToolStatus;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::style::{UI, UI_SMALL, hover_reveal};
+use arcnave_i18n::{plural, t};
+use arcnave_kit::model::ToolStatus;
+use arcnave_ui::focus::FocusExt;
+use arcnave_ui::palette::{Pal, kit};
+use arcnave_ui::style::{UI, UI_SMALL, hover_reveal};
 use rune::{El, Icon, Tx, col, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
 

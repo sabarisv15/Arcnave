@@ -514,7 +514,7 @@ fn render<S: TimelineHost>(
     let list = begin_virtual_log().virtual_rows_key_with(
         row_count,
         height * 4.0,
-        |_: &S, i, emit| opencode_ui::virtual_key::emit_index_key("", i, emit),
+        |_: &S, i, emit| arcnave_ui::virtual_key::emit_index_key("", i, emit),
         move |_: &S, i| render_chunk_row(&chunks, &p, i, &show),
     );
     finish_virtual_log(list)

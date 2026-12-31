@@ -8,7 +8,7 @@ use std::sync::OnceLock;
 
 use rune::{FontSmoothing, SmoothingSupport};
 
-pub use opencode_runtime::{DockPlacement, NotifyKind, NotifyKinds, ZOOM_LEVELS, ZOOM_MAX, ZOOM_MIN, step_zoom};
+pub use arcnave_runtime::{DockPlacement, NotifyKind, NotifyKinds, ZOOM_LEVELS, ZOOM_MAX, ZOOM_MIN, step_zoom};
 
 /// Default, minimum, and maximum UI font size in px (`settings.v3` -> `appearance.fontSize`).
 pub const FONT_SIZE_DEFAULT: u16 = 14;
@@ -239,7 +239,7 @@ impl HardwareGpu {
         render_tier: Option<rune::RenderTier>,
         launch_cpu_only: bool,
     ) -> Self {
-        if launch_cpu_only || opencode_ui::style::permanent_cpu_canvas() {
+        if launch_cpu_only || arcnave_ui::style::permanent_cpu_canvas() {
             return Self::Unavailable;
         }
         match (active_renderer, render_tier) {
@@ -315,7 +315,7 @@ impl TextRenderer {
     }
 
     pub fn label(self) -> &'static str {
-        use opencode_i18n::t;
+        use arcnave_i18n::t;
         match self {
             Self::Default if Self::mac_default() => t!("rune.textRendering.default.mac"),
             Self::Default => t!("rune.textRendering.default"),
@@ -362,14 +362,14 @@ impl TextRenderer {
     pub fn support(self, hardware_gpu: HardwareGpu) -> SmoothingSupport {
         match self.mode() {
             Some(FontSmoothing::ClearType) if !cfg!(target_os = "windows") => {
-                SmoothingSupport::No(opencode_i18n::t!("rune.textRendering.reason.windowsOnly"))
+                SmoothingSupport::No(arcnave_i18n::t!("rune.textRendering.reason.windowsOnly"))
             }
             // `CpuPainter` leaves Rune's global outline-shader status untried (`MasksOnly`), so
             // `FontSmoothing::Slug::support()` still reports `Yes` without a GPU. Gate Slug on a
             // settled hardware GPU so it never emits non-degradable `NeedsGpu::SlugText` on
             // `CpuPainter` or escalates `SoftwareDeferred` into a software GPU such as WARP.
             Some(FontSmoothing::Slug) if !hardware_gpu.is_ready() => {
-                SmoothingSupport::No(opencode_i18n::t!("rune.textRendering.reason.hardwareGpu"))
+                SmoothingSupport::No(arcnave_i18n::t!("rune.textRendering.reason.hardwareGpu"))
             }
             Some(mode) => mode.support(),
             None => SmoothingSupport::No(""),

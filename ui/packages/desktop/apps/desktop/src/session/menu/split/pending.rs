@@ -6,10 +6,10 @@
 use std::collections::VecDeque;
 use std::sync::Weak;
 
-use opencode_feature_session_menu::{DELETE_OVERLAY_ID, RENAME_OVERLAY_ID, Spot, Target};
-use opencode_i18n::t;
-use opencode_kernel::AppOverlays;
-use opencode_kit::servers::ServerKey;
+use arcnave_feature_session_menu::{DELETE_OVERLAY_ID, RENAME_OVERLAY_ID, Spot, Target};
+use arcnave_i18n::t;
+use arcnave_kernel::AppOverlays;
+use arcnave_kit::servers::ServerKey;
 use rune::{PopupAnchor, Tracked, Tx};
 
 use super::super::MENUS;

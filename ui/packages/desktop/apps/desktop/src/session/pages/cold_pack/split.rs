@@ -1,4 +1,4 @@
-//! Lazy Wasm split loader (`#[rune::split("cold_pack")]`) for `opencode-feature-cold-pack`.
+//! Lazy Wasm split loader (`#[rune::split("cold_pack")]`) for `arcnave-feature-cold-pack`.
 //!
 //! Compiled strictly under `all(target_arch = "wasm32", rune_wasm_split)`. Native desktop runs
 //! eagerly; unsplit `wasm32` calls `super::install_eager`. `BackgroundNoticeFeature::register`
@@ -12,11 +12,11 @@
 
 use std::{cell::{Cell, RefCell}, sync::Arc, time::Duration};
 
-use opencode_feature_cold_pack::split::{
+use arcnave_feature_cold_pack::split::{
     has_request, mark_failed_stale, mark_loading, mark_retry_backoff, mark_retryable,
     register_wake, take_request,
 };
-use opencode_kernel::{KernelBuilder, Slot};
+use arcnave_kernel::{KernelBuilder, Slot};
 use rune::{Tracked, Tx, WakeKey, Waker, split::{SplitSlot, slot}};
 
 use super::super::poll::ColdPackProbe;
@@ -42,7 +42,7 @@ thread_local! {
 pub(super) struct ColdPackModule { install_hooks: fn() }
 
 mod loader {
-    use opencode_feature_cold_pack::split::install_hooks;
+    use arcnave_feature_cold_pack::split::install_hooks;
     use super::ColdPackModule;
 
     fn build_module() -> ColdPackModule { ColdPackModule { install_hooks } }

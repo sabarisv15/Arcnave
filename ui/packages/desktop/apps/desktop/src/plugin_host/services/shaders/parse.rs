@@ -5,7 +5,7 @@ use std::rc::Rc;
 #[cfg(not(target_arch = "wasm32"))]
 use std::sync::OnceLock;
 
-use opencode_plugin_spec as spec;
+use arcnave_plugin_spec as spec;
 use rune::ColorMatrix;
 #[cfg(not(target_arch = "wasm32"))]
 use rune::{MAX_SHADER_TEXTURES, MAX_SHADER_UNIFORM_FLOATS, Pixels, ShaderPending, SurfaceFit};

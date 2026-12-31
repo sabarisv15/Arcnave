@@ -10,8 +10,8 @@ use std::any::Any;
 use std::cell::Cell;
 use std::rc::Rc;
 
-use opencode_i18n::t;
-use opencode_ui::virtual_key::with_prefixed_key;
+use arcnave_i18n::t;
+use arcnave_ui::virtual_key::with_prefixed_key;
 use rune::{El, KeyEvent, Tracked, Tx, row, spacer, text};
 
 use super::{DockHost, ops, question};
@@ -22,7 +22,7 @@ use crate::style::UI;
 
 const ROW_H: f32 = 28.0;
 
-/// Load lifecycle mirrored from `opencode-desktop`'s `approval_dock` split driver.
+/// Load lifecycle mirrored from `arcnave-desktop`'s `approval_dock` split driver.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum DockLoadState {
     #[default]

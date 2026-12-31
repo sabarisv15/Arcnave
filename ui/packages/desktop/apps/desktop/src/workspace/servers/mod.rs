@@ -194,7 +194,7 @@ pub struct Server {
 impl std::fmt::Debug for Server {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("Server")
-            .field("url", &opencode_kit::servers::redact_url_userinfo(&self.url))
+            .field("url", &arcnave_kit::servers::redact_url_userinfo(&self.url))
             .field("username", &self.username.as_ref().map(|_| "[REDACTED]"))
             .field("password", &self.password.as_ref().map(|_| "[REDACTED]"))
             .field("name", &self.name)
@@ -205,9 +205,9 @@ impl std::fmt::Debug for Server {
 }
 
 impl Server {
-    fn into_conn(self) -> opencode_servers::registry::ServerConn {
-        opencode_servers::registry::ServerConn::Http {
-            http: opencode_kit::servers::HttpBase { url: self.url, username: self.username, password: self.password },
+    fn into_conn(self) -> arcnave_servers::registry::ServerConn {
+        arcnave_servers::registry::ServerConn::Http {
+            http: arcnave_kit::servers::HttpBase { url: self.url, username: self.username, password: self.password },
             display_name: self.name,
             label: self.label,
             auth_token: self.auth_token,
@@ -273,10 +273,10 @@ pub fn list() -> Vec<Server> {
     with(|r| r.list.clone())
 }
 
-/// Canonical [`ServerKey`](opencode_kit::servers::ServerKey) for a saved HTTP server `url`.
-pub(super) fn key_for_url(url: &str) -> opencode_kit::servers::ServerKey {
-    opencode_servers::ServerConn::http_server(url)
-        .map_or_else(|| opencode_kit::servers::ServerKey::new(url), |conn| conn.key())
+/// Canonical [`ServerKey`](arcnave_kit::servers::ServerKey) for a saved HTTP server `url`.
+pub(super) fn key_for_url(url: &str) -> arcnave_kit::servers::ServerKey {
+    arcnave_servers::ServerConn::http_server(url)
+        .map_or_else(|| arcnave_kit::servers::ServerKey::new(url), |conn| conn.key())
 }
 
 /// Borrows the saved server at `url` without cloning every server's credentials.
@@ -295,10 +295,10 @@ pub(super) fn any(f: impl FnMut(&Server) -> bool) -> bool {
 /// The saved list: Desktop's global `server.list`, each `{type: "http", http: {url, username?, password?}, displayName}`.
 fn load() -> Vec<Server> {
     let Some(raw) = (adapter::server_env().storage_text)("opencode.global.dat", "server") else { return Vec::new() };
-    opencode_servers::registry::parse_server_list_str(&raw)
+    arcnave_servers::registry::parse_server_list_str(&raw)
         .into_iter()
         .filter_map(|conn| {
-            let opencode_servers::registry::ServerConn::Http { http, display_name, label, auth_token } = conn else { return None };
+            let arcnave_servers::registry::ServerConn::Http { http, display_name, label, auth_token } = conn else { return None };
             Some(Server { url: http.url, username: http.username, password: http.password, name: display_name.filter(|s| !s.is_empty()), label, auth_token })
         })
         .collect()
@@ -307,14 +307,14 @@ fn load() -> Vec<Server> {
 fn save(list: &[Server]) {
     let list: Vec<Value> = list
         .iter()
-        .map(|s| opencode_servers::registry::saved_http_json(&s.url, s.username.as_deref(), s.password.as_deref(), s.name.as_deref(), s.label.as_deref(), s.auth_token))
+        .map(|s| arcnave_servers::registry::saved_http_json(&s.url, s.username.as_deref(), s.password.as_deref(), s.name.as_deref(), s.label.as_deref(), s.auth_token))
         .collect();
     (adapter::server_env().save_server_list)(list);
 }
 
 #[cfg_attr(target_arch = "wasm32", inline(never))]
-fn build_check_http(url: &str, username: Option<&str>, password: Option<String>) -> opencode_kit::servers::HttpBase {
-    opencode_kit::servers::HttpBase {
+fn build_check_http(url: &str, username: Option<&str>, password: Option<String>) -> arcnave_kit::servers::HttpBase {
+    arcnave_kit::servers::HttpBase {
         url: url.to_owned(),
         username: username.map(str::trim).filter(|u| !u.is_empty()).map(str::to_owned),
         password,
@@ -328,15 +328,15 @@ fn expose_secret_password(password: Option<&machine::SecretString>) -> Option<St
 
 #[cfg_attr(target_arch = "wasm32", inline(never))]
 fn finish_check(
-    mut http: opencode_kit::servers::HttpBase,
-    res: Result<opencode_kit::servers::probe::ServerInfo, opencode_kit::servers::probe::RequestError>,
+    mut http: arcnave_kit::servers::HttpBase,
+    res: Result<arcnave_kit::servers::probe::ServerInfo, arcnave_kit::servers::probe::RequestError>,
 ) -> Health {
     if let Some(pw) = http.password.as_mut() {
         machine::wipe_string(pw);
     }
     match res {
         Ok(_) => Health::Healthy,
-        Err(opencode_kit::servers::probe::RequestError::Status(401 | 403)) => Health::Unauthorized,
+        Err(arcnave_kit::servers::probe::RequestError::Status(401 | 403)) => Health::Unauthorized,
         Err(_) => Health::Unreachable,
     }
 }
@@ -346,7 +346,7 @@ fn finish_check(
 /// redirects to isn't a server. Blocks: off the app's thread only.
 pub async fn check(url: &str, username: Option<&str>, password: Option<&str>, timeout: Duration) -> Health {
     let http = build_check_http(url, username, password.map(str::to_owned));
-    let res = opencode_kit::servers::probe::info(&http, timeout).await;
+    let res = arcnave_kit::servers::probe::info(&http, timeout).await;
     finish_check(http, res)
 }
 
@@ -355,7 +355,7 @@ pub(super) async fn check_secret(url: &str, username: Option<&str>, password: Op
         None => check(url, username, None, timeout).await,
         Some(pw) => {
             let http = build_check_http(url, username, Some(pw));
-            let res = opencode_kit::servers::probe::info(&http, timeout).await;
+            let res = arcnave_kit::servers::probe::info(&http, timeout).await;
             finish_check(http, res)
         }
     }
@@ -364,7 +364,7 @@ pub(super) async fn check_secret(url: &str, username: Option<&str>, password: Op
 /// `servers.add`: by address, replacing the one saved there; `servers::health` picks up the
 /// version bump and checks it afresh.
 pub(super) fn add_saved(server: machine::Saved) {
-    let Some(url) = opencode_kit::servers::key::normalize_server_url(&server.http.url) else { return };
+    let Some(url) = arcnave_kit::servers::key::normalize_server_url(&server.http.url) else { return };
     let mut entry = Server {
         url: url.clone(),
         username: server.http.username.as_deref().map(str::trim).filter(|u| !u.is_empty()).map(str::to_owned),
@@ -427,8 +427,8 @@ pub(super) fn remove_offering_host(host: &mut dyn ServerRuntimeHost, url: &str) 
 /// Unpackaged dev fallback loopback server (`DEFAULT_SERVER` plus optional
 /// `OPENCODE_SERVER_PASSWORD`) probed when managed sidecar startup fails without a bundled CLI.
 #[cfg(not(target_arch = "wasm32"))]
-pub(crate) fn dev_fallback_server() -> opencode_kit::client::Server {
-    let mut plain = opencode_kit::client::Server::anonymous(opencode_kit::client::DEFAULT_SERVER);
+pub(crate) fn dev_fallback_server() -> arcnave_kit::client::Server {
+    let mut plain = arcnave_kit::client::Server::anonymous(arcnave_kit::client::DEFAULT_SERVER);
     if let Some(pw) = std::env::var_os("OPENCODE_SERVER_PASSWORD")
         .and_then(|v| v.into_string().ok())
         .filter(|p| !p.is_empty())

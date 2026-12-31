@@ -9,8 +9,8 @@ use std::rc::Rc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, mpsc};
 
-use opencode_kit::model::ToolStatus;
-use opencode_kit::servers::ServerKey;
+use arcnave_kit::model::ToolStatus;
+use arcnave_kit::servers::ServerKey;
 use rune::time::Instant;
 use rune::{Tx, Waker};
 use rustc_hash::{FxHashMap, FxHashSet};
@@ -283,7 +283,7 @@ impl McpApps {
                 *total = total.saturating_add(call.estimated_bytes());
             }
             if seen_rc.insert(Rc::as_ptr(input).addr()) {
-                *total = total.saturating_add(opencode_kit::json::value_heap_bytes(input));
+                *total = total.saturating_add(arcnave_kit::json::value_heap_bytes(input));
             }
         };
         if let Ok(cache) = self.extracted_cache.try_borrow() {
@@ -374,7 +374,7 @@ pub(super) fn focused_ime_stamp(
         Placement::SidePanel => PANEL_SURFACE_PREFIX,
     };
     let browser = host.browser_host_untracked();
-    let ime = opencode_ui::virtual_key::with_prefixed_key(prefix, &key.tab_id, |k| {
+    let ime = arcnave_ui::virtual_key::with_prefixed_key(prefix, &key.tab_id, |k| {
         browser.surface_ime_stamp(k, tid)
     });
     Some((tid, ime))
@@ -426,14 +426,14 @@ struct McpAppsQuietStamp {
 fn quiet_stamp(host: &dyn McpAppsHost, status_seq: u64) -> McpAppsQuietStamp {
     let appearance_bits = u8::from(host.dark_untracked())
         | (u8::from(rune::theme::blends_srgb()) << 1)
-        | (u8::from(opencode_ui::themes::raised_contrast()) << 2)
-        | (u8::from(opencode_ui::readability::active()) << 3);
+        | (u8::from(arcnave_ui::themes::raised_contrast()) << 2)
+        | (u8::from(arcnave_ui::readability::active()) << 3);
     McpAppsQuietStamp {
         cells: host.quiet_host_cells(),
         status_seq,
-        theme: opencode_ui::themes::active(),
-        theme_gen: opencode_ui::themes::generation(),
-        locale: opencode_i18n::I18N.locale_untracked(),
+        theme: arcnave_ui::themes::active(),
+        theme_gen: arcnave_ui::themes::generation(),
+        locale: arcnave_i18n::I18N.locale_untracked(),
         zoom_bits: host.zoom().to_bits(),
         appearance_bits,
     }
@@ -524,8 +524,8 @@ pub(super) fn pending_work(host: &dyn McpAppsHost) -> PendingWork {
         PendingWork::WithContext(ctx)
     } else {
         let settled = cacheable
-            && opencode_ui::themes::generation() == stamp.theme_gen
-            && opencode_ui::themes::active() == stamp.theme;
+            && arcnave_ui::themes::generation() == stamp.theme_gen
+            && arcnave_ui::themes::active() == stamp.theme;
         state.quiet_stamp.set(settled.then_some(stamp));
         PendingWork::Idle
     }

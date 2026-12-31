@@ -5,9 +5,9 @@ use std::collections::HashSet;
 #[cfg(feature = "perf-monitor")]
 use std::sync::Arc;
 
-use opencode_kit::model::{Project, SessionInfo};
+use arcnave_kit::model::{Project, SessionInfo};
 #[cfg(feature = "perf-monitor")]
-use opencode_kit::servers::ServerKey;
+use arcnave_kit::servers::ServerKey;
 use rustc_hash::FxHashMap;
 
 #[cfg(feature = "perf-monitor")]
@@ -31,12 +31,12 @@ impl<'a> ProjectResolver<'a> {
     }
 
     pub(super) fn resolve(&mut self, s: &'a App, info: &'a SessionInfo) -> Option<&'a Project> {
-        let dir = opencode_kit::path::trim(info.directory.trim());
+        let dir = arcnave_kit::path::trim(info.directory.trim());
         if !dir.is_empty()
             && !info.project.is_empty()
             && info.project != "global"
             && let Some(&p) = self.by_id.get(info.project.as_str())
-            && opencode_kit::path::same(opencode_kit::path::trim(&p.directory), dir)
+            && arcnave_kit::path::same(arcnave_kit::path::trim(&p.directory), dir)
         {
             return Some(p);
         }

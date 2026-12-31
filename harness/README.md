@@ -64,8 +64,8 @@ harness/
 │       └── arcsand.ts                     # ArcSand HTTP backend (Windows/macOS: commands run in a container)
 ├── sandbox/
 │   ├── install.sh                         # One-command installer (--muse15 | --vllm | --adaption)
-│   ├── install-opencode.sh                # Version-pinned, SHA-256 verified runtime CLI installer
-│   ├── opencode-cli.sha256                # Pinned digests of the runtime CLI release assets
+│   ├── install-runtime.sh                # Version-pinned, SHA-256 verified runtime CLI installer
+│   ├── runtime-cli.sha256                # Pinned digests of the runtime CLI release assets
 │   ├── run-chat.sh                        # Per-chat fresh Bubblewrap launcher
 │   ├── run-server.sh                      # Multi-chat ArcNave server launcher with per-session isolation
 │   └── Dockerfile                         # Reproducible Ubuntu sandbox image
@@ -144,7 +144,7 @@ OPENCODE_BIN=~/.opencode/bin/opencode ARCSAND_DIR=/path/to/arcsand bash tests/ar
 
 ## Runtime CLI supply chain
 
-The OpenCode runtime is never installed by piping a script from the network into a shell. `sandbox/install-opencode.sh` downloads the release archive for the version pinned in `sandbox/opencode-cli.sha256`, verifies its SHA-256 against that file, and only then installs it (`--archive FILE` verifies and installs an offline copy). `sandbox/install.sh`, `sandbox/Dockerfile` and `windows/wsl-bootstrap.sh` all use it. `sandbox/opencode-cli.sha256` and `deploy/windows/cli-sha256.txt` are kept identical by `scripts/update-cli-pins.sh`.
+The OpenCode runtime is never installed by piping a script from the network into a shell. `sandbox/install-runtime.sh` downloads the release archive for the version pinned in `sandbox/runtime-cli.sha256`, verifies its SHA-256 against that file, and only then installs it (`--archive FILE` verifies and installs an offline copy). `sandbox/install.sh`, `sandbox/Dockerfile` and `windows/wsl-bootstrap.sh` all use it. `sandbox/runtime-cli.sha256` and `deploy/windows/cli-sha256.txt` are kept identical by `scripts/update-cli-pins.sh`.
 
 ---
 

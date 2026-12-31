@@ -5,7 +5,7 @@
 
 use std::sync::Weak;
 
-use opencode_kit::servers::ServerKey;
+use arcnave_kit::servers::ServerKey;
 use rune::Tracked;
 use rune::tracked::Paused;
 

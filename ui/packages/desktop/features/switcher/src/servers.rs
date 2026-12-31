@@ -13,13 +13,13 @@ use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use opencode_kit::async_task::AsyncLatest;
+use arcnave_kit::async_task::AsyncLatest;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_kit::async_task::block_on_fast;
-use opencode_kit::client::Server;
-use opencode_kit::model::{OptTimestamp, Project, SessionInfo, SharedStr};
-use opencode_kit::servers::ServerKey;
-use opencode_search::query::upsert_latest;
+use arcnave_kit::async_task::block_on_fast;
+use arcnave_kit::client::Server;
+use arcnave_kit::model::{OptTimestamp, Project, SessionInfo, SharedStr};
+use arcnave_kit::servers::ServerKey;
+use arcnave_search::query::upsert_latest;
 use rune::{Tx, WakeKey};
 
 use crate::entries::{Action, Entry, FoldQuery, Listed, MATCHES, RECENT_SESSIONS, asks_sessions};
@@ -371,7 +371,7 @@ pub(crate) fn own_tag(host: &dyn SwitcherHost) -> Option<String> {
 /// "<project> · <server>".
 pub(crate) fn located(project: &str, tag: Option<&str>) -> String {
     match tag {
-        Some(server) => opencode_i18n::t!("palette.session.location", project = project, server = server),
+        Some(server) => arcnave_i18n::t!("palette.session.location", project = project, server = server),
         None => project.to_owned(),
     }
 }
@@ -385,7 +385,7 @@ pub(crate) fn remote_matches(host: &dyn SwitcherHost, q: &str, group: &'static s
     let trimmed = q.trim();
     let query = FoldQuery::new(trimmed);
     let exact_id = crate::parse_session_id(q);
-    let untitled = if trimmed.is_empty() { "" } else { opencode_i18n::t!("rune.session.untitled") };
+    let untitled = if trimmed.is_empty() { "" } else { arcnave_i18n::t!("rune.session.untitled") };
     let recent = crate::entries::recent_limit(host);
     let limit = (if trimmed.is_empty() { recent } else { MATCHES }).saturating_mul(remotes.len());
     // Match only title or session ID (`shell/commands/palette.ts:412-416`, `opencode#67779`),
@@ -399,7 +399,7 @@ pub(crate) fn remote_matches(host: &dyn SwitcherHost, q: &str, group: &'static s
             return !is_automation(&s.title);
         }
         exact
-            || query.matches(&opencode_ui::style::single_line_title(&s.title, untitled))
+            || query.matches(&arcnave_ui::style::single_line_title(&s.title, untitled))
             || query.matches(s.id.as_str())
     };
     let cmp = |a: &(i64, &SessionInfo), b: &(i64, &SessionInfo)| b.0.cmp(&a.0).then_with(|| a.1.id.as_str().cmp(b.1.id.as_str()));
@@ -413,7 +413,7 @@ pub(crate) fn remote_matches(host: &dyn SwitcherHost, q: &str, group: &'static s
         let mut by_dir: HashMap<&str, &Project> = HashMap::with_capacity(r.projects.len());
         for p in r.projects.iter() {
             // Preserve `Iterator::find`'s first-match semantics on duplicate directories.
-            by_dir.entry(opencode_kit::path::trim(p.directory.trim())).or_insert(p);
+            by_dir.entry(arcnave_kit::path::trim(p.directory.trim())).or_insert(p);
         }
         let keep = |s: &SessionInfo| matched(s) && filter.is_none_or(|f| in_project(&by_dir, s, &f.id));
         let rows: Vec<(i64, &SessionInfo)> = if trimmed.is_empty() {
@@ -731,7 +731,7 @@ pub(crate) async fn found(server: &Server, q: &str, asked: Listed, project: Opti
 
 /// Whether `ses` is project `id`'s, as [`project_of`] names its project.
 fn in_project(by_dir: &HashMap<&str, &Project>, ses: &SessionInfo, id: &str) -> bool {
-    match by_dir.get(opencode_kit::path::trim(ses.directory.trim())) {
+    match by_dir.get(arcnave_kit::path::trim(ses.directory.trim())) {
         Some(p) => p.id == id,
         None => ses.project != "global" && ses.project.as_str() == id,
     }
@@ -747,7 +747,7 @@ fn project_of<'r>(
 ) -> (String, String) {
     // Keep `crate::clean_dir` referenced while `lib.rs` stays untouched in this change.
     let _: fn(&str) -> String = clean_dir;
-    let dir = opencode_kit::path::trim(ses.directory.trim());
+    let dir = arcnave_kit::path::trim(ses.directory.trim());
     let project = by_dir.get(dir).copied().or_else(|| {
         if ses.project == "global" {
             return None;

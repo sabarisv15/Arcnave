@@ -5,7 +5,7 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 use std::ops::Range;
 use std::rc::Rc;
 
-use opencode_kit::model::{ToolPayload, ToolStatus, Transcript};
+use arcnave_kit::model::{ToolPayload, ToolStatus, Transcript};
 use rune::{El, col};
 
 use super::super::super::group_hash::plan::Dependencies;
@@ -280,7 +280,7 @@ fn memo_group_row(
                     .t
                     .messages
                     .get(start)
-                    .map(opencode_kit::model::Message::id)
+                    .map(arcnave_kit::model::Message::id)
                     .filter(|id| !id.is_empty())
                 {
                     Some(id) if !g.group.is_empty() => {

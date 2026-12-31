@@ -1,8 +1,8 @@
-//! Desktop host adapter for `opencode-feature-narrow` (`features/narrow`).
+//! Desktop host adapter for `arcnave-feature-narrow` (`features/narrow`).
 //!
 //! `machine::{BREAKPOINT, is_narrow_viewport}`, `CONVERSATION`, `Narrow` state (held on `App::layout.narrow`),
 //! `NarrowFeature::register`, and `O(1)` `!s.narrow()` fast paths stay eager on `main.wasm`. On
-//! split `wasm32` builds (`all(target_arch = "wasm32", rune_wasm_split)`), `opencode-feature-narrow`
+//! split `wasm32` builds (`all(target_arch = "wasm32", rune_wasm_split)`), `arcnave-feature-narrow`
 //! views, handlers, and the `<App as NarrowHost>` vtable sit behind `#[rune::split("narrow")]` in
 //! [`split`] so desktop-width browser tabs never download mobile narrow chrome.
 
@@ -15,11 +15,11 @@ mod split;
 
 use std::fmt::Write;
 
-pub use opencode_feature_narrow::{CONVERSATION, MoreEvent, Narrow, NarrowHost, TabsEvent, machine};
-use opencode_feature_narrow::{Kind, NarrowChrome, NarrowTab, NarrowTabStatus, NarrowView};
-use opencode_kernel::{Feature, KernelBuilder};
-use opencode_kit::servers::ServerKey;
-use opencode_plugin_spec::PanelMobileKind;
+pub use arcnave_feature_narrow::{CONVERSATION, MoreEvent, Narrow, NarrowHost, TabsEvent, machine};
+use arcnave_feature_narrow::{Kind, NarrowChrome, NarrowTab, NarrowTabStatus, NarrowView};
+use arcnave_kernel::{Feature, KernelBuilder};
+use arcnave_kit::servers::ServerKey;
+use arcnave_plugin_spec::PanelMobileKind;
 use rune::{Cx, El, KeyEvent, PointerPress, Tx};
 use session_view::palette::Pal;
 
@@ -266,17 +266,17 @@ impl NarrowHost for App {
                 self.kernel.slots.cell_id(&crate::new_worktree::NEW_WORKTREE),
                 self.kernel.slots.version(&crate::new_worktree::NEW_WORKTREE),
             ),
-            opencode_kit::model::project_sandboxes_version(),
+            arcnave_kit::model::project_sandboxes_version(),
             popup_open,
             crate::view::chrome(),
-            opencode_ui::scroller::device_scale().to_bits(),
-            opencode_ui::style::touch_controls(),
-            opencode_i18n::locale().id(),
+            arcnave_ui::scroller::device_scale().to_bits(),
+            arcnave_ui::style::touch_controls(),
+            arcnave_i18n::locale().id(),
         )
             .hash(&mut h);
         if let Some(info) = self.session_untracked(session_id) {
             let project = self.project_for_session(info);
-            let name = (!opencode_kit::path::is_scratch(&info.directory)).then(|| crate::view::project_or_dir(project, &info.directory));
+            let name = (!arcnave_kit::path::is_scratch(&info.directory)).then(|| crate::view::project_or_dir(project, &info.directory));
             let worktree = info
                 .parent
                 .is_none()
@@ -310,7 +310,7 @@ impl NarrowHost for App {
     fn location_trigger(&self, p: &Pal, session_id: &str) -> Option<El> {
         let info = self.session_untracked(session_id)?;
         let project = self.project_for_session(info);
-        let name = (!opencode_kit::path::is_scratch(&info.directory)).then(|| crate::view::project_or_dir(project, &info.directory));
+        let name = (!arcnave_kit::path::is_scratch(&info.directory)).then(|| crate::view::project_or_dir(project, &info.directory));
         let worktree = info
             .parent
             .is_none()
@@ -364,7 +364,7 @@ impl NarrowHost for App {
             project_id: &reg.project_id,
             pane: crate::panels::SessionPane::Side,
             pane_size: size,
-            env_scale: opencode_ui::scroller::device_scale(),
+            env_scale: arcnave_ui::scroller::device_scale(),
             tab,
             visible: true,
             focused: self.kernel.slots.get(&crate::panels::SIDE).focus.is_focused(),
@@ -452,21 +452,21 @@ fn is_narrow_untracked(s: &App) -> bool {
         && rune::Tracked::untracked(&s.fixture_run.stage).is_none()
 }
 
-fn narrow_view_impl(s: &App) -> &str { opencode_feature_narrow::narrow_view(s) }
-fn select_narrow_view_impl(s: &mut App, session: &str, view: &str, tx: &mut Tx) { opencode_feature_narrow::select_narrow_view(s, session, view, tx); }
-fn place_narrow_impl(s: &mut App, session: &str, key: &str) -> bool { opencode_feature_narrow::place_narrow(s, session, key) }
-fn tabs_drawer_impl(s: &mut App, event: TabsEvent, tx: &mut Tx) { opencode_feature_narrow::tabs_drawer(s, event, tx); }
-fn more_drawer_impl(s: &mut App, event: MoreEvent, tx: &mut Tx) { opencode_feature_narrow::more_drawer(s, event, tx); }
-fn settle_impl(s: &mut App, tx: &mut Tx) -> bool { opencode_feature_narrow::settle(s, tx) }
-fn follow_route_impl(s: &mut App, tx: &mut Tx) -> bool { opencode_feature_narrow::follow_route(s, tx) }
-fn poll_impl(s: &mut App, now: f64, tx: &mut Tx) -> bool { opencode_feature_narrow::poll(s, now, tx) }
-fn key_impl(s: &mut App, ev: &KeyEvent, tx: &mut Tx) -> bool { opencode_feature_narrow::key(s, ev, tx) }
-fn sheet_layer_impl(s: &App, p: &Pal, cx: &Cx<App>) -> Vec<El> { opencode_feature_narrow::sheet::layer(s, p, cx) }
-fn tabs_trigger_impl(s: &App, p: &Pal) -> El { opencode_feature_narrow::tabs::trigger(s, p) }
+fn narrow_view_impl(s: &App) -> &str { arcnave_feature_narrow::narrow_view(s) }
+fn select_narrow_view_impl(s: &mut App, session: &str, view: &str, tx: &mut Tx) { arcnave_feature_narrow::select_narrow_view(s, session, view, tx); }
+fn place_narrow_impl(s: &mut App, session: &str, key: &str) -> bool { arcnave_feature_narrow::place_narrow(s, session, key) }
+fn tabs_drawer_impl(s: &mut App, event: TabsEvent, tx: &mut Tx) { arcnave_feature_narrow::tabs_drawer(s, event, tx); }
+fn more_drawer_impl(s: &mut App, event: MoreEvent, tx: &mut Tx) { arcnave_feature_narrow::more_drawer(s, event, tx); }
+fn settle_impl(s: &mut App, tx: &mut Tx) -> bool { arcnave_feature_narrow::settle(s, tx) }
+fn follow_route_impl(s: &mut App, tx: &mut Tx) -> bool { arcnave_feature_narrow::follow_route(s, tx) }
+fn poll_impl(s: &mut App, now: f64, tx: &mut Tx) -> bool { arcnave_feature_narrow::poll(s, now, tx) }
+fn key_impl(s: &mut App, ev: &KeyEvent, tx: &mut Tx) -> bool { arcnave_feature_narrow::key(s, ev, tx) }
+fn sheet_layer_impl(s: &App, p: &Pal, cx: &Cx<App>) -> Vec<El> { arcnave_feature_narrow::sheet::layer(s, p, cx) }
+fn tabs_trigger_impl(s: &App, p: &Pal) -> El { arcnave_feature_narrow::tabs::trigger(s, p) }
 
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
 fn session_page_impl(s: &App, p: &Pal, id: &str, conversation: &mut dyn FnMut() -> Option<El>) -> El {
-    opencode_feature_narrow::session::page(s, p, id, || conversation().unwrap_or_else(rune::el))
+    arcnave_feature_narrow::session::page(s, p, id, || conversation().unwrap_or_else(rune::el))
 }
 
 /// The window is below Desktop's 768 px breakpoint (and no Storybook stage covers it).
@@ -572,7 +572,7 @@ pub mod session {
 
     pub fn page(s: &App, p: &Pal, id: &str, conversation: impl FnOnce() -> El) -> El {
         #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]
-        { opencode_feature_narrow::session::page(s, p, id, conversation) }
+        { arcnave_feature_narrow::session::page(s, p, id, conversation) }
         #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
         {
             if let Some(m) = super::split::ready_tracked(s) {
@@ -720,7 +720,7 @@ impl Feature<App> for NarrowFeature {
             builder.add_close("narrow.close", split::on_close);
         }
         builder.register_overlay(
-            opencode_kernel::OverlayRegistration::<App>::new("narrow.sheet")
+            arcnave_kernel::OverlayRegistration::<App>::new("narrow.sheet")
                 .with_is_open(|s| crate::narrow::narrow(s))
                 .with_render(crate::overlays::layer::SURFACE_POPOVER, |s, cx| {
                     let p = &crate::palette::pal(s.dark(cx));

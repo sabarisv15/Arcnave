@@ -1,9 +1,9 @@
 //! The displayed session alone owns a snapshot. Requests run in server jobs, never during paint.
 //! A failed, disabled, oversized or unsupported listing leaves the existing client resolver in charge.
 
-use opencode_kernel::Slot;
-use opencode_kit::{client::Server, servers::ServerKey};
-use opencode_search::query::percent_encode;
+use arcnave_kernel::Slot;
+use arcnave_kit::{client::Server, servers::ServerKey};
+use arcnave_search::query::percent_encode;
 use session_view::media::index::{ReplyAsset, ReplyIndex};
 
 use crate::{App, servers::runtime};
@@ -274,7 +274,7 @@ mod split {
     use std::cell::Cell;
     use std::rc::Rc;
 
-    use opencode_kit::servers::ServerKey;
+    use arcnave_kit::servers::ServerKey;
     use rune::Tracked;
     use session_view::diagram::{LightboxLoadState, lightbox_state, request_lightbox_load};
     use session_view::media::index::ReplyIndex;

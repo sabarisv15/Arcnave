@@ -1,5 +1,5 @@
 //! Lazy Wasm split boundary (`#[rune::split("annotations")]`) for
-//! `opencode-feature-annotations::line_comments` (code/diff line comments and selection toolbar).
+//! `arcnave-feature-annotations::line_comments` (code/diff line comments and selection toolbar).
 //! Timeline/Markdown/terminal quoting lives in `#[rune::split("composer_quote")]` via
 //! `crate::quote::split`.
 //!
@@ -22,10 +22,10 @@ pub(crate) mod vtable;
 #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]
 use std::sync::OnceLock;
 
-use opencode_feature_annotations::line_comments::{Discarded, Range, Spot, machine, selection};
-use opencode_feature_annotations::quote::comment::{Config, FieldEvent};
-use opencode_kernel::Slot;
-use opencode_kit::servers::ServerKey;
+use arcnave_feature_annotations::line_comments::{Discarded, Range, Spot, machine, selection};
+use arcnave_feature_annotations::quote::comment::{Config, FieldEvent};
+use arcnave_kernel::Slot;
+use arcnave_kit::servers::ServerKey;
 use rune::split::{SplitSlot, slot};
 use rune::{Cx, El, KeyEvent, Mods, Tx, Waker};
 
@@ -75,7 +75,7 @@ mod loader {
     #[rune::split("annotations")]
     pub(super) async fn load_annotations_module() -> AnnotationsModule {
         #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
-        if !opencode_feature_annotations::line_comments::saved_bridge::has_core_ops() { opencode_feature_annotations::line_comments::saved_bridge::install_core_for::<crate::App>(); }
+        if !arcnave_feature_annotations::line_comments::saved_bridge::has_core_ops() { arcnave_feature_annotations::line_comments::saved_bridge::install_core_for::<crate::App>(); }
         build_module()
     }
 }
@@ -112,9 +112,9 @@ pub(super) fn setup_waker(s: &mut App, w: Waker) {
     {
         #[cfg(target_arch = "wasm32")]
         {
-            opencode_feature_annotations::line_comments::install_default_cards_hooks();
-            opencode_feature_annotations::line_comments::saved_bridge::install_core_for::<App>();
-            opencode_feature_annotations::line_comments::saved_bridge::install();
+            arcnave_feature_annotations::line_comments::install_default_cards_hooks();
+            arcnave_feature_annotations::line_comments::saved_bridge::install_core_for::<App>();
+            arcnave_feature_annotations::line_comments::saved_bridge::install();
             s.kernel.slots.get_mut(&LINE_COMMENTS).set_ui_ready();
         }
         s.kernel.slots.get_or_default_mut_untracked(&ANNOTATIONS_SPLIT).slot.set_waker(w.clone());
@@ -299,7 +299,7 @@ pub(super) fn line_comment_config(s: &App, spot: &Spot) -> Config {
     { (eager_module().lc_config)(s, spot) }
     #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
     if let Some(m) = ready_module(s) { (m.lc_config)(s, spot) }
-    else { Config { alternate: Some(!opencode_feature_annotations::quote::QuoteHost::can_send_comment(s)), submitting: false, allow_empty: false, blank: true } }
+    else { Config { alternate: Some(!arcnave_feature_annotations::quote::QuoteHost::can_send_comment(s)), submitting: false, allow_empty: false, blank: true } }
 }
 pub(super) fn line_comments_modifiers(s: &mut App, mods: Mods, tx: &mut Tx) -> bool {
     #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]
@@ -340,8 +340,8 @@ pub(super) fn selection_dispatch(s: &mut App, event: selection::Event, tx: &mut 
 pub(crate) mod lazy {
     use std::sync::Arc;
 
-    use opencode_feature_annotations::line_comments::{Discarded, Spot, machine, selection};
-    use opencode_kit::servers::ServerKey;
+    use arcnave_feature_annotations::line_comments::{Discarded, Spot, machine, selection};
+    use arcnave_kit::servers::ServerKey;
     use rune::{Tracked, Tx, Waker};
     use rune_kit::diff::Side;
 

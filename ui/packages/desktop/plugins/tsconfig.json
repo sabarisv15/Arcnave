@@ -19,7 +19,7 @@
     }
   },
   "include": [
-    "opencode.d.ts",
+    "arcnave.d.ts",
     "types/**/*.d.ts",
     "*/*.js",
     "*/*/*.js",

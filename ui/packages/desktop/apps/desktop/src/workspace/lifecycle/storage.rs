@@ -1,8 +1,8 @@
 //! The app's own state in one SQLite database, as Desktop keeps its (`packages/desktop/AGENTS.md:22`,
-//! `src/main/storage/index.ts`): `opencode_storage` opens `opencode.sqlite` on its own thread as
+//! `src/main/storage/index.ts`): `arcnave_storage` opens `opencode.sqlite` on its own thread as
 //! the first thing `main` does, hands the first frame its state in one read (the boot packet),
 //! and from then on every read comes from memory and every write goes behind, coalesced on the
-//! storage thread by `opencode_storage`'s write-behind timers (`STATE_MS`/`DOCS_MS`/`WINDOWS_MS`).
+//! storage thread by `arcnave_storage`'s write-behind timers (`STATE_MS`/`DOCS_MS`/`WINDOWS_MS`).
 //! Unjournaled drafts, draft hand-offs, and forgotten windows still call `Storage::commit_soon`;
 //! hide, close, and quit flush explicitly. Nothing here names a file: the web build backs the
 //! same calls with browser storage.
@@ -27,8 +27,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 
-#[cfg(not(target_arch = "wasm32"))] use opencode_storage::Opening;
-use opencode_storage::{AppStorage, BootPacket, FlushReason, ImportGroup, Lookup, PluginRecord, Storage, StorageConfig};
+#[cfg(not(target_arch = "wasm32"))] use arcnave_storage::Opening;
+use arcnave_storage::{AppStorage, BootPacket, FlushReason, ImportGroup, Lookup, PluginRecord, Storage, StorageConfig};
 use rune::Waker;
 use serde_json::Value;
 
@@ -134,8 +134,8 @@ fn step(phase: Phase, event: Event) -> (Phase, Option<Effect>) {
             rune::marks::mark("storage.boot");
             if boot.source.held() {
                 let notice = match boot.source {
-                    opencode_storage::BootSource::Checkpoint | opencode_storage::BootSource::Denied if opencode_storage::held_by_another_copy() => Notice::Waiting,
-                    opencode_storage::BootSource::Checkpoint => Notice::Checkpoint,
+                    arcnave_storage::BootSource::Checkpoint | arcnave_storage::BootSource::Denied if arcnave_storage::held_by_another_copy() => Notice::Waiting,
+                    arcnave_storage::BootSource::Checkpoint => Notice::Checkpoint,
                     _ => Notice::FirstRun,
                 };
                 told().boot.step(BootNoticeEvent::Held(notice));
@@ -205,7 +205,7 @@ fn send(event: Event) {
         // concurrent writer (including `opencode-storage-json`), preserving strict write ordering.
         if let Some(Effect::Adopt(storage, queued, opened, _)) = &mut effect {
             let was_opened = std::mem::replace(opened, Opened::Saving { drafts_replayed: false, dropped_drafts: None, seed_failed: None });
-            let held_by_another_copy = matches!(was_opened, Opened::Memory(_)) && opencode_storage::held_by_another_copy();
+            let held_by_another_copy = matches!(was_opened, Opened::Memory(_)) && arcnave_storage::held_by_another_copy();
             told().boot.step(BootNoticeEvent::Adopted { opened: was_opened, held_by_another_copy });
             queued.apply_rows(storage);
         }
@@ -219,7 +219,7 @@ fn send(event: Event) {
     match effect {
         Some(Effect::Join(opening)) => {
             if let Err(e) = std::thread::Builder::new().name("opencode-storage-join".into()).spawn(move || joined(opening)) {
-                eprintln!("opencode-storage: couldn't start the join thread: {e}");
+                eprintln!("arcnave-storage: couldn't start the join thread: {e}");
                 send(Event::JoinFailed(format!("couldn't start the join thread: {e}")));
             }
         }
@@ -242,7 +242,7 @@ fn send(event: Event) {
 #[cfg(not(target_arch = "wasm32"))] impl Drop for JoinGuard {
     fn drop(&mut self) {
         if !self.delivered {
-            eprintln!("opencode-storage: join thread exited before delivering storage");
+            eprintln!("arcnave-storage: join thread exited before delivering storage");
             send(Event::JoinFailed("storage join failed unexpectedly".to_owned()));
             READY.notify_all();
         }
@@ -313,7 +313,7 @@ pub fn start() {
 /// scratch root); none keeps the run in memory.
 fn config() -> Option<StorageConfig> {
     if !crate::attended() || crate::arg("--fixture").is_some() || crate::demo::requested() { return None; }
-    let mut sidecar = vec![opencode_kit::client::DEFAULT_SERVER.to_owned()];
+    let mut sidecar = vec![arcnave_kit::client::DEFAULT_SERVER.to_owned()];
     sidecar.extend(crate::arg("--server"));
     // Every group of legacy files is cut over: the app reads and writes none of them.
     let groups = ImportGroup::ALL.to_vec();
@@ -466,17 +466,17 @@ pub fn json_cold(name: &str, key: &str) -> ColdJson {
     let cold = with_phase!(
         |s| s.state().read_cold(name, key),
         |boot, queued| match queued.current_state(boot, name, key) {
-            Some(v) => opencode_storage::ColdRead::Present(v),
-            None => opencode_storage::ColdRead::Unavailable,
+            Some(v) => arcnave_storage::ColdRead::Present(v),
+            None => arcnave_storage::ColdRead::Unavailable,
         },
     );
     match cold {
-        opencode_storage::ColdRead::Present(raw) => match serde_json::from_str(&raw) {
+        arcnave_storage::ColdRead::Present(raw) => match serde_json::from_str(&raw) {
             Ok(v) => ColdJson::Present(v),
             Err(_) => ColdJson::Absent,
         },
-        opencode_storage::ColdRead::Absent => ColdJson::Absent,
-        opencode_storage::ColdRead::Unavailable => ColdJson::Unavailable,
+        arcnave_storage::ColdRead::Absent => ColdJson::Absent,
+        arcnave_storage::ColdRead::Unavailable => ColdJson::Unavailable,
     }
 }
 /// Sets `name`/`key` to `value` (JSON text). An unchanged value writes nothing.
@@ -504,9 +504,9 @@ pub fn try_claim(
     key: &str,
     value: String,
     can_claim: impl FnOnce(Option<&str>) -> bool + Send + 'static,
-) -> opencode_storage::StateClaim {
+) -> arcnave_storage::StateClaim {
     let Some(storage) = ready_storage() else {
-        return opencode_storage::StateClaim::Unavailable;
+        return arcnave_storage::StateClaim::Unavailable;
     };
     storage.state().try_claim(name, key, value, can_claim)
 }
@@ -637,7 +637,7 @@ pub fn plugin_records() -> Option<(BTreeMap<String, bool>, BTreeMap<String, Stri
 
 /// Writes plugin `id`'s enabled override and trust in one durable commit; `done` runs on the
 /// storage thread once it is (or with why not).
-pub fn plugin_record(id: &str, record: PluginRecord, done: opencode_storage::Done) {
+pub fn plugin_record(id: &str, record: PluginRecord, done: arcnave_storage::Done) {
     let id = id.to_owned();
     with_storage(move |s| s.plugins().record(&id, record, Some(done)));
 }
@@ -707,7 +707,7 @@ fn prepare_flush(reason: FlushReason, wait: bool) -> Option<Storage> {
             .unwrap_or_else(std::sync::PoisonError::into_inner);
         if wait_res.timed_out() && matches!(&*guard, Some(Phase::Joining { .. })) {
             eprintln!(
-                "opencode-storage: timed out after {}s waiting for storage join on quit",
+                "arcnave-storage: timed out after {}s waiting for storage join on quit",
                 QUIT_JOIN_TIMEOUT.as_secs()
             );
         }
@@ -749,7 +749,7 @@ pub fn flush_confirmed(reason: FlushReason) -> bool {
     }
     let Some(storage) = ready_storage() else { return false };
     let report = storage.flush(reason, Duration::from_secs(2));
-    !report.timed_out && opencode_storage::write_trouble().is_none() && (report.clean || report.rows > 0)
+    !report.timed_out && arcnave_storage::write_trouble().is_none() && (report.clean || report.rows > 0)
 }
 
 /// The app is ending: every queued row lands, the WAL is checkpointed when it holds writes, and

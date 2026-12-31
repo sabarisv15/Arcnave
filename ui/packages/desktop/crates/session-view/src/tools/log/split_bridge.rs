@@ -571,9 +571,9 @@ fn estimate_log_box(raw: &str, line_h: f32) -> (usize, f32) {
 
 fn recovery_button(p: &Pal, stale: bool) -> El {
     let label = if stale {
-        opencode_i18n::t!("rune.plugins.reload")
+        arcnave_i18n::t!("rune.plugins.reload")
     } else {
-        opencode_i18n::t!("common.retry")
+        arcnave_i18n::t!("common.retry")
     };
     let btn = row()
         .role("button")
@@ -600,7 +600,7 @@ fn unloaded_log_box(p: &Pal, key: &'static str, lines: usize, est_h: f32, line_h
     head = match state {
         ConsoleLogsLoadState::Failed { stale } => head
             .child(
-                text(opencode_i18n::t!("ui.toolErrorCard.failed"))
+                text(arcnave_i18n::t!("ui.toolErrorCard.failed"))
                     .key("status")
                     .font(UI)
                     .color(p.muted)
@@ -613,7 +613,7 @@ fn unloaded_log_box(p: &Pal, key: &'static str, lines: usize, est_h: f32, line_h
         ConsoleLogsLoadState::Idle
         | ConsoleLogsLoadState::Loading
         | ConsoleLogsLoadState::Ready => head.child(
-            text(opencode_i18n::t!("common.loading"))
+            text(arcnave_i18n::t!("common.loading"))
                 .key("status")
                 .font(UI)
                 .color(p.faint),

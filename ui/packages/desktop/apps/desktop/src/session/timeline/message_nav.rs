@@ -1,13 +1,13 @@
-//! Desktop host adapter for `opencode-feature-history::message_nav` (`features/history`) and
+//! Desktop host adapter for `arcnave-feature-history::message_nav` (`features/history`) and
 //! kernel feature registration for `HistoryFeature`.
 
-pub use opencode_feature_history::message_nav::{Cursor, JUMP_OVERLAY_ID, JumpState, MessageNav, Seek};
+pub use arcnave_feature_history::message_nav::{Cursor, JUMP_OVERLAY_ID, JumpState, MessageNav, Seek};
 
 use std::rc::Rc;
 
-use opencode_feature_history::message_nav::{MessageNavHost, jump};
-use opencode_kernel::{CommandEntry, Feature, KernelBuilder, OverlayRegistration, Slot};
-use opencode_kit::model::Transcript;
+use arcnave_feature_history::message_nav::{MessageNavHost, jump};
+use arcnave_kernel::{CommandEntry, Feature, KernelBuilder, OverlayRegistration, Slot};
+use arcnave_kit::model::Transcript;
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
 use rune::Key;
 use rune::{KeyEvent, LiveRegion, Tx};
@@ -95,7 +95,7 @@ impl MessageNavHost for App {
     }
 
     fn session_revert(&self, session: &str) -> Option<&str> {
-        self.session(session).and_then(opencode_kit::model::SessionInfo::revert)
+        self.session(session).and_then(arcnave_kit::model::SessionInfo::revert)
     }
 
     fn timeline_at_end(&self, session: &str) -> bool {
@@ -124,7 +124,7 @@ impl MessageNavHost for App {
         App::read_toward_place(self, session, tx);
     }
 
-    fn active_server(&self) -> opencode_kit::servers::ServerKey {
+    fn active_server(&self) -> arcnave_kit::servers::ServerKey {
         crate::servers::runtime::active(self).clone()
     }
 
@@ -134,7 +134,7 @@ impl MessageNavHost for App {
         let expected_server = request.server.clone();
         let expected_base = server.base.clone();
         let deliver = self.deliverer();
-        opencode_kit::async_task::spawn_async("jump-history", async move {
+        arcnave_kit::async_task::spawn_async("jump-history", async move {
             let reply = jump::fetch_history(&server, &request).await;
             deliver(Box::new(move |s: &mut App, tx: &mut Tx| {
                 let same_source = matches!(&*s.source, Source::Live { server, .. } if server.base == expected_base);
@@ -247,20 +247,20 @@ impl Feature<App> for HistoryFeature {
             rune::split::set_stale_build_waker(w.clone());
             s.kernel.slots.get_or_default_mut_untracked(&HISTORY_SPLIT).set_waker(w);
             #[cfg(all(target_arch = "wasm32", not(rune_wasm_split)))]
-            opencode_kit::client::install_rewind_write_hook();
+            arcnave_kit::client::install_rewind_write_hook();
             #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]
             split::init_eager(s);
         });
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "session.undo",
-                opencode_i18n::key!("command.session.undo"),
+                arcnave_i18n::key!("command.session.undo"),
                 crate::commands::order::UNDO,
                 |s, tx| {
                     let _undone = s.undo_last(tx);
                 },
             )
-            .describe(opencode_i18n::key!("command.session.undo.description"))
+            .describe(arcnave_i18n::key!("command.session.undo.description"))
             .slash("undo")
             .section("session")
             .when(App::can_undo_session),
@@ -268,13 +268,13 @@ impl Feature<App> for HistoryFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "session.redo",
-                opencode_i18n::key!("command.session.redo"),
+                arcnave_i18n::key!("command.session.redo"),
                 crate::commands::order::REDO,
                 |s, tx| {
                     let _redone = s.redo_revert(tx);
                 },
             )
-            .describe(opencode_i18n::key!("command.session.redo.description"))
+            .describe(arcnave_i18n::key!("command.session.redo.description"))
             .slash("redo")
             .section("session")
             .when(App::can_redo_session),
@@ -282,13 +282,13 @@ impl Feature<App> for HistoryFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "session.fork",
-                opencode_i18n::key!("command.session.fork"),
+                arcnave_i18n::key!("command.session.fork"),
                 crate::commands::order::FORK,
                 |s, tx| {
                     let _opened = s.open_fork_dialog(tx);
                 },
             )
-            .describe(opencode_i18n::key!("command.session.fork.description"))
+            .describe(arcnave_i18n::key!("command.session.fork.description"))
             .slash("fork")
             .section("session")
             .when(App::can_fork_session),
@@ -297,13 +297,13 @@ impl Feature<App> for HistoryFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "session.jumpToMessage",
-                opencode_i18n::key!("dialog.jump.title"),
+                arcnave_i18n::key!("dialog.jump.title"),
                 crate::commands::order::SESSION_JUMP_TO_MESSAGE,
                 |s, tx| {
                     let _opened = s.open_jump_dialog(tx);
                 },
             )
-            .describe(opencode_i18n::key!("command.session.jumpToMessage.description"))
+            .describe(arcnave_i18n::key!("command.session.jumpToMessage.description"))
             .bind_id(Bind::JumpToMessage.id())
             .when(|s| s.active_session_id().is_some()),
         );
@@ -311,22 +311,22 @@ impl Feature<App> for HistoryFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "message.previous",
-                opencode_i18n::key!("command.message.previous"),
+                arcnave_i18n::key!("command.message.previous"),
                 crate::commands::order::MESSAGE_PREVIOUS,
                 |s, tx| s.navigate_message(-1, tx),
             )
-            .describe(opencode_i18n::key!("command.message.previous.description"))
+            .describe(arcnave_i18n::key!("command.message.previous.description"))
             .bind_id(Bind::MessagePrev.id())
             .when(|s| s.active_session_id().is_some()),
         );
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "message.next",
-                opencode_i18n::key!("command.message.next"),
+                arcnave_i18n::key!("command.message.next"),
                 crate::commands::order::MESSAGE_NEXT,
                 |s, tx| s.navigate_message(1, tx),
             )
-            .describe(opencode_i18n::key!("command.message.next.description"))
+            .describe(arcnave_i18n::key!("command.message.next.description"))
             .bind_id(Bind::MessageNext.id())
             .when(|s| s.active_session_id().is_some()),
         );

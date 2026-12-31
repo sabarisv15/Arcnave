@@ -2,7 +2,7 @@
 //! `#[rune::split("cold_pack")]` loading.
 //!
 //! Compiled strictly under `target_arch = "wasm32"`. Native builds bypass this module completely.
-//! `opencode-desktop` calls [`install_hooks`] synchronously on unsplit `wasm32` and exclusively
+//! `arcnave-desktop` calls [`install_hooks`] synchronously on unsplit `wasm32` and exclusively
 //! inside `#[rune::split("cold_pack")]` on split `wasm32` so active packing, cold-chunk unpacking,
 //! and `Transcript::prepare_pack_prefix` compression stay off Frame 0 (plus `ColdPackInspector`
 //! when `perf-monitor` is disabled, the default for production web builds).
@@ -13,7 +13,7 @@ use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 use std::time::Duration;
 
-use opencode_kit::model::Transcript;
+use arcnave_kit::model::Transcript;
 use rune::Tx;
 
 use super::cold_pack::{

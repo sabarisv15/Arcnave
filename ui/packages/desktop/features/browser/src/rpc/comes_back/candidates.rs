@@ -6,8 +6,8 @@
 
 use std::collections::BTreeMap;
 
-use opencode_kit::model::BrowserGrant;
-use opencode_kit::servers::ServerKey;
+use arcnave_kit::model::BrowserGrant;
+use arcnave_kit::servers::ServerKey;
 
 use super::super::reconcile::{session_browser_grant_on, session_running_on};
 use super::super::super::host::BrowserRpcHost;

@@ -11,13 +11,13 @@
 //!   stationary in the focused window (and restarts if `fits()` transitions).
 
 use browser_policy::{AppSchemeAction, AppSchemeSource};
-use opencode_i18n::t;
+use arcnave_i18n::t;
 use rune::time::Instant;
 use rune::{Direction, El, Family, TextStyle, col, icon, row, text};
 use rune_theme_opencode::icons as ic;
 
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::style::UI_SMALL;
+use arcnave_ui::palette::{Pal, kit};
+use arcnave_ui::style::UI_SMALL;
 
 use super::super::host::BrowserSurfaceHost;
 use super::super::links::{
@@ -31,7 +31,7 @@ const MONO_SMALL: TextStyle = TextStyle::new(12.0, 400.0).family(Family::Mono).l
 const TARGET_MAX_H: f32 = 80.0;
 
 mod ops {
-    use opencode_ui::palette::Pal;
+    use arcnave_ui::palette::Pal;
     use rune::{El, Tx, col};
     use rune_kit::{ButtonVariant, ControlSize};
 
@@ -55,7 +55,7 @@ mod ops {
     impl<H: BrowserSurfaceHost + 'static> AppLinkOps for H {
         fn action_btn(&self, k: &rune_kit::Kit, label: &str, token: String) -> El {
             let down_token = token.clone();
-            opencode_ui::widgets::button(label, ButtonVariant::Neutral)
+            arcnave_ui::widgets::button(label, ButtonVariant::Neutral)
                 .control_size(ControlSize::Regular)
                 .on_press(move |app: &mut H, tx: &mut Tx| {
                     confirm_app_link_review(app, &token, tx);
@@ -86,7 +86,7 @@ mod ops {
             })
         }
         fn target_scroller(&self, p: &Pal, content: El) -> El {
-            opencode_ui::scroller::scroller("browser-refusal-target-scroll").build::<H>(
+            arcnave_ui::scroller::scroller("browser-refusal-target-scroll").build::<H>(
                 p,
                 col().w_full().max_h(TARGET_MAX_H),
                 content,

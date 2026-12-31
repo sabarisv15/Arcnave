@@ -1,4 +1,4 @@
-//! Desktop host adapter for `opencode-feature-projects` (`features/projects`).
+//! Desktop host adapter for `arcnave-feature-projects` (`features/projects`).
 //!
 //! Frame-0 state slots (`HOME_STATE`, `REMOTE_PICKER`), `ProjectsState`, `SavedProjects`, project
 //! ordering/activity helpers, `apply_project_opened` (so `ensure_project_worktrees` sees newly
@@ -10,23 +10,23 @@
 //! `#[rune::split("switcher")]` via [`super::search::split`].
 
 #[cfg(not(target_arch = "wasm32"))]
-pub use opencode_feature_projects::folder_name;
-pub use opencode_feature_projects::{
+pub use arcnave_feature_projects::folder_name;
+pub use arcnave_feature_projects::{
     ProjectSeed, ProjectsHost, ProjectsState, SavedProjects, clean_dir, cmp_projects_at, home,
     on_server, open_project_dir, preserve_project_activity, registration_finished,
     same_project_entry, unique_projects,
 };
-use opencode_feature_projects::{
+use arcnave_feature_projects::{
     DefaultSelection, FileDialogDone, FolderDialogDone, ListedServer, ProjectsJob,
     REMOTE_PICKER_OVERLAY_ID, TabSummary, init_used_projects, is_project_closed, last_used_project,
     other_projects, project_at, project_for_session, touch_project, used_projects,
 };
 
-use opencode_kernel::{CommandEntry, EscapeLayer, Feature, KernelBuilder, OverlayRegistration, Slot};
-use opencode_kit::client::{Request, Server};
-use opencode_kit::model::{LocationInfo, Project, SessionInfo};
-use opencode_kit::servers::{Route as KitRoute, ServerKey};
-use opencode_servers::ServerConn;
+use arcnave_kernel::{CommandEntry, EscapeLayer, Feature, KernelBuilder, OverlayRegistration, Slot};
+use arcnave_kit::client::{Request, Server};
+use arcnave_kit::model::{LocationInfo, Project, SessionInfo};
+use arcnave_kit::servers::{Route as KitRoute, ServerKey};
+use arcnave_servers::ServerConn;
 use rune::{FileDialogOptions, Tracked, Tx};
 
 use super::search::split::{self, Target};
@@ -37,17 +37,17 @@ use crate::{App, Route, Source};
 /// `#[rune::split("switcher")]`.
 #[cfg(feature = "perf-monitor")]
 pub mod import {
-    pub use opencode_feature_projects::import::State;
+    pub use arcnave_feature_projects::import::State;
 }
 
 /// Remote directory picker types and split-aware entrypoints behind `#[rune::split("switcher")]`.
 pub mod remote_picker {
     use std::rc::Rc;
 
-    use opencode_feature_projects::ProjectsHost;
-    pub(super) use opencode_feature_projects::remote_picker::Picker;
-    pub use opencode_feature_projects::remote_picker::{OnCancel, OnPick};
-    use opencode_kit::servers::ServerKey;
+    use arcnave_feature_projects::ProjectsHost;
+    pub(super) use arcnave_feature_projects::remote_picker::Picker;
+    pub use arcnave_feature_projects::remote_picker::{OnCancel, OnPick};
+    use arcnave_kit::servers::ServerKey;
     use rune::Tx;
 
     use super::split;
@@ -236,7 +236,7 @@ impl ProjectsHost for App {
         use rune::Tracked;
         let mut h = std::collections::hash_map::DefaultHasher::new();
         self.home_topology_stamp().hash(&mut h);
-        opencode_i18n::I18N.locale().hash(&mut h);
+        arcnave_i18n::I18N.locale().hash(&mut h);
         if let Source::Live { server, .. } = Tracked::untracked(&self.source) {
             server.base.as_str().hash(&mut h);
         }
@@ -418,7 +418,7 @@ impl App {
     }
 
     pub fn project_for_session_in(&self, s: &SessionInfo, dir: &str) -> Option<&Project> {
-        opencode_feature_projects::project_for_session_in(self, s, dir)
+        arcnave_feature_projects::project_for_session_in(self, s, dir)
     }
 
     pub fn open_project_dialog(&mut self, tx: &mut Tx) {
@@ -441,9 +441,9 @@ impl App {
         let opened_root = clean_dir(if location.canonical.is_empty() { &opened_dir } else { &location.canonical });
         let pid = location.project_id.clone();
         let reply_server = crate::servers::runtime::active(self).clone();
-        opencode_feature_projects::apply_project_opened(self, requested, location, projects, session, tx);
+        arcnave_feature_projects::apply_project_opened(self, requested, location, projects, session, tx);
         // The worktree setting only applies to a known project, which a just-added folder is from here.
-        if opencode_kit::path::same(self.draft_dir(), &opened_dir) {
+        if arcnave_kit::path::same(self.draft_dir(), &opened_dir) {
             self.apply_default_destination();
         }
         let settings_matches = self.settings_open()
@@ -462,10 +462,10 @@ impl App {
                 opened_dir.clone()
             };
             if !target.is_empty()
-                && ((!requested.is_empty() && opencode_kit::path::same(opencode_kit::path::trim(&cur_dir), opencode_kit::path::trim(requested)))
-                    || opencode_kit::path::same(opencode_kit::path::trim(&cur_dir), opencode_kit::path::trim(&opened_dir))
-                    || opencode_kit::path::same(opencode_kit::path::trim(&cur_dir), opencode_kit::path::trim(&target))
-                    || (pid != "global" && opencode_kit::path::contains(&target, &cur_dir)))
+                && ((!requested.is_empty() && arcnave_kit::path::same(arcnave_kit::path::trim(&cur_dir), arcnave_kit::path::trim(requested)))
+                    || arcnave_kit::path::same(arcnave_kit::path::trim(&cur_dir), arcnave_kit::path::trim(&opened_dir))
+                    || arcnave_kit::path::same(arcnave_kit::path::trim(&cur_dir), arcnave_kit::path::trim(&target))
+                    || (pid != "global" && arcnave_kit::path::contains(&target, &cur_dir)))
             {
                 let project_st = &mut self.kernel.slots.get_mut(&crate::settings::SETTINGS_PAGES).project;
                 project_st.server = None;
@@ -530,8 +530,8 @@ pub(crate) fn open_settings_project_impl(s: &mut App, dir: &str, tx: &mut Tx) {
 #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]
 pub(crate) fn spawn_job_impl(s: &mut App, job: ProjectsJob) {
     #[cfg(not(target_arch = "wasm32"))]
-    use opencode_feature_projects::execute_local;
-    use opencode_feature_projects::{apply_reply, execute_import, execute_remote};
+    use arcnave_feature_projects::execute_local;
+    use arcnave_feature_projects::{apply_reply, execute_import, execute_remote};
     match job {
         ProjectsJob::ImportSession { attempt, payload, token } => {
             s.job_async(move |srv| async move {
@@ -560,7 +560,7 @@ pub(crate) fn spawn_job_impl(s: &mut App, job: ProjectsJob) {
 pub(crate) fn hide_project_impl(s: &mut App, id: &str, tx: &mut Tx) {
     let removed_dir = s.project(id).map(|p| p.directory.clone());
     let server = crate::plugin_host::services::session::server_id(crate::servers::runtime::active(s));
-    opencode_feature_projects::hide_project(s, id, tx);
+    arcnave_feature_projects::hide_project(s, id, tx);
     rune::Tracked::touch(&s.projects);
     if let Some(dir) = removed_dir {
         crate::plugin_host::workspace_removed(&server, &dir);
@@ -571,15 +571,15 @@ pub(crate) fn close_project_impl(s: &mut App, server: &ServerKey, id: &str, tx: 
     let Some(proj_dir) = crate::servers::runtime::with_server(s, server, |s| s.project(id).map(|p| p.directory.clone())).flatten() else {
         return;
     };
-    let target_key = opencode_servers::home::same_directory_key(&proj_dir);
+    let target_key = arcnave_servers::home::same_directory_key(&proj_dir);
     let matching_uids: Vec<String> = s
         .tabs
         .iter()
         .filter(|t| t.server == *server)
         .filter(|t| {
             let face = crate::view::tab_strip::face(s, t);
-            face.project.is_some_and(|p| p.id == id || opencode_servers::home::same_directory_key(&p.directory) == target_key)
-                || opencode_servers::home::same_directory_key(&t.directory) == target_key
+            face.project.is_some_and(|p| p.id == id || arcnave_servers::home::same_directory_key(&p.directory) == target_key)
+                || arcnave_servers::home::same_directory_key(&t.directory) == target_key
         })
         .map(|t| t.uid())
         .collect();
@@ -622,7 +622,7 @@ impl Feature<App> for ProjectsFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "open-project",
-                opencode_i18n::key!("command.project.open"),
+                arcnave_i18n::key!("command.project.open"),
                 crate::commands::order::OPEN_PROJECT,
                 |s, tx| s.open_project_dialog(tx),
             ),
@@ -630,7 +630,7 @@ impl Feature<App> for ProjectsFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "project.copyID",
-                opencode_i18n::key!("command.project.copyID"),
+                arcnave_i18n::key!("command.project.copyID"),
                 crate::commands::order::COPY_PROJECT,
                 |s, tx| {
                     let id = s.active_session_id().and_then(|id| s.session(id)).map(|i| i.project.as_str().to_owned());
@@ -689,5 +689,5 @@ impl Feature<App> for ProjectsFeature {
 
 #[cfg(not(target_arch = "wasm32"))]
 rune_register::register!(crate::scenes::SCENE_LIST: crate::scenes::Scene = [
-    ("remote-folders", |s| opencode_feature_projects::remote_picker::open_preview(s)),
+    ("remote-folders", |s| arcnave_feature_projects::remote_picker::open_preview(s)),
 ]);

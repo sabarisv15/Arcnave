@@ -10,9 +10,9 @@ use std::any::Any;
 use std::cell::Cell;
 use std::rc::Rc;
 
-use opencode_i18n::t;
-use opencode_kit::model::{ToolPayload, ToolStatus};
-use opencode_ui::virtual_key::with_prefixed_key;
+use arcnave_i18n::t;
+use arcnave_kit::model::{ToolPayload, ToolStatus};
+use arcnave_ui::virtual_key::with_prefixed_key;
 use rune::{El, Tracked, Tx, col, row, spacer, text};
 
 use crate::TimelineHost;
@@ -22,7 +22,7 @@ use crate::style::UI;
 
 const ROW_H: f32 = 28.0;
 
-/// Load lifecycle mirrored from `opencode-desktop`'s `question_row` split driver.
+/// Load lifecycle mirrored from `arcnave-desktop`'s `question_row` split driver.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum QuestionRowLoadState {
     #[default]

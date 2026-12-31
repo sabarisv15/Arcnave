@@ -8,11 +8,11 @@
 use std::cell::Cell;
 use std::collections::HashMap;
 
-use opencode_kit::async_task::AsyncLatest;
-use opencode_kit::client::Server;
-use opencode_kit::model::{Project, SessionInfo};
-use opencode_kit::servers::ServerKey;
-use opencode_search::query::{Highlight, cycle};
+use arcnave_kit::async_task::AsyncLatest;
+use arcnave_kit::client::Server;
+use arcnave_kit::model::{Project, SessionInfo};
+use arcnave_kit::servers::ServerKey;
+use arcnave_search::query::{Highlight, cycle};
 use rune::machine::Attempt;
 use rune::{Key, KeyEvent, TextEdit, Tx, WakeKey, Waker};
 
@@ -78,7 +78,7 @@ impl HomeHold {
 }
 
 /// Object-safe host boundary for Home's session search state machine, lookup worker, and key navigation.
-pub trait HomeSearchHost: opencode_kernel::AppEnv {
+pub trait HomeSearchHost: arcnave_kernel::AppEnv {
     fn home_search(&self) -> &HomeSearch;
     fn home_search_mut(&mut self) -> &mut HomeSearch;
 
@@ -194,7 +194,7 @@ impl HomeSearch {
     }
 
     pub fn is_activated(&self, id: &str) -> bool {
-        matches!(&self.active, Highlight::Chosen { key, by: opencode_search::query::Lit::Keys } if key == id)
+        matches!(&self.active, Highlight::Chosen { key, by: arcnave_search::query::Lit::Keys } if key == id)
     }
 
     pub fn activate(&mut self, id: String) {
@@ -332,7 +332,7 @@ pub fn home_search_results<'a>(host: &'a dyn HomeSearchHost, selected: Option<&P
     }
     let archived = host.search_archived();
     let (scope, _) = host.home_search_scope();
-    let fold = opencode_search::SearchFold::for_query(q);
+    let fold = arcnave_search::SearchFold::for_query(q);
     let needle = fold.fold(q);
     let project_id = selected.map(|p| p.id.as_str());
     // Multiple non-git folders share `id == "global"`: fetch a wider slice before directory filtering.
@@ -340,7 +340,7 @@ pub fn home_search_results<'a>(host: &'a dyn HomeSearchHost, selected: Option<&P
     let mut records: Vec<&'a SessionInfo> = host
         .find_home_sessions(project_id, q, limit)
         .into_iter()
-        .filter(|(score, _, _)| *score >= opencode_search::SUBSTRING)
+        .filter(|(score, _, _)| *score >= arcnave_search::SUBSTRING)
         .filter_map(|(_, _, id)| host.search_session(&id))
         .filter(|s| (archived || !s.is_archived()) && selected.is_none_or(|proj| host.session_in_project(s, proj)))
         .take(50)
@@ -488,7 +488,7 @@ pub fn home_search_key(host: &mut dyn HomeSearchHost, ev: &KeyEvent, tx: &mut Tx
         }
     }
     if home_search_open(host) {
-        let nav_step = opencode_ui::popover::nav_step_tx(ev, false, tx);
+        let nav_step = arcnave_ui::popover::nav_step_tx(ev, false, tx);
         let is_enter = !m.alt && !m.cmd && !m.ctrl && !m.shift && ev.key == Key::Enter;
         if nav_step.is_some() || is_enter {
             let selected = host.home_selected().cloned();

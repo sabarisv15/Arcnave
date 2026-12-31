@@ -20,11 +20,11 @@ use std::cell::RefCell;
 use std::collections::VecDeque;
 use std::sync::{Arc, OnceLock};
 
-use opencode_feature_connect::accounts_split::{self, LoadState};
-use opencode_feature_connect::dialog::Step;
-use opencode_feature_connect::{Connect, ConnectHost, Modal, UNPAID_OVERLAY_ID};
-use opencode_kernel::AppOverlays;
-use opencode_kit::servers::ServerKey;
+use arcnave_feature_connect::accounts_split::{self, LoadState};
+use arcnave_feature_connect::dialog::Step;
+use arcnave_feature_connect::{Connect, ConnectHost, Modal, UNPAID_OVERLAY_ID};
+use arcnave_kernel::AppOverlays;
+use arcnave_kit::servers::ServerKey;
 use rune::split::{SplitSlot, slot};
 use rune::{Cx, El, KeyEvent, Tx, Waker};
 use session_view::palette::Pal;
@@ -72,7 +72,7 @@ fn open_connect_from_unpaid(s: &mut App, provider: Option<&str>, tx: &mut Tx) {
 }
 
 mod loader {
-    use opencode_feature_connect::{accounts_split, activate_account, unpaid};
+    use arcnave_feature_connect::{accounts_split, activate_account, unpaid};
 
     use super::{ConnectAccountsModule, open_connect_from_unpaid};
     use crate::App;

@@ -1,4 +1,4 @@
-//! `Copy` vtable and split dispatch entrypoints for `opencode-feature-projects` across
+//! `Copy` vtable and split dispatch entrypoints for `arcnave-feature-projects` across
 //! `#[rune::split("project_switcher")]` (project management and session import) and
 //! `#[rune::split("remote_picker")]` (remote directory picker, project dialog, and
 //! `ProjectsJob::{Remote, Local}`).
@@ -10,9 +10,9 @@
 
 #![deny(unsafe_code)]
 
-use opencode_feature_projects::remote_picker::{OnCancel, OnPick};
-use opencode_feature_projects::{FileDialogDone, FolderDialogDone, ProjectsJob};
-use opencode_kit::servers::ServerKey;
+use arcnave_feature_projects::remote_picker::{OnCancel, OnPick};
+use arcnave_feature_projects::{FileDialogDone, FolderDialogDone, ProjectsJob};
+use arcnave_kit::servers::ServerKey;
 use rune::{FileDialogOptions, Tx};
 
 #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]
@@ -51,8 +51,8 @@ pub(super) struct ProjectsVtable {
 fn spawn_import_job_impl(s: &mut App, job: ProjectsJob) {
     if let ProjectsJob::ImportSession { attempt, payload, token } = job {
         s.job_async(move |srv| async move {
-            let reply = opencode_feature_projects::execute_import(&srv, attempt, payload, token).await;
-            Box::new(move |s: &mut App, tx: &mut Tx| opencode_feature_projects::apply_import_reply(s, reply, tx))
+            let reply = arcnave_feature_projects::execute_import(&srv, attempt, payload, token).await;
+            Box::new(move |s: &mut App, tx: &mut Tx| arcnave_feature_projects::apply_import_reply(s, reply, tx))
                 as crate::jobs::Apply
         });
     }
@@ -62,22 +62,22 @@ pub(super) fn build_vtable() -> ProjectsVtable {
     ProjectsVtable {
         #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]
         pick_remote: |s, server, title, tx, on_pick, on_cancel| {
-            opencode_feature_projects::remote_picker::pick_settling(s, server, title, tx, on_pick, on_cancel);
+            arcnave_feature_projects::remote_picker::pick_settling(s, server, title, tx, on_pick, on_cancel);
         },
         #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]
         open_project_dialog: |s, stay_in_settings, tx| {
             if stay_in_settings {
-                opencode_feature_projects::open_project_dialog_in_settings(s, tx);
+                arcnave_feature_projects::open_project_dialog_in_settings(s, tx);
             } else {
-                opencode_feature_projects::open_project_dialog(s, tx);
+                arcnave_feature_projects::open_project_dialog(s, tx);
             }
         },
-        import_session: |s, dir, tx| opencode_feature_projects::import::import_session(s, dir, tx),
+        import_session: |s, dir, tx| arcnave_feature_projects::import::import_session(s, dir, tx),
         hide_project: crate::projects::hide_project_impl,
         close_project: crate::projects::close_project_impl,
         open_project_settings: crate::projects::open_project_settings_impl,
-        toggle_home_project: |s, id, tx| opencode_feature_projects::toggle_home_project(s, id, tx),
-        clear_home_project: |s, tx| opencode_feature_projects::clear_home_project(s, tx),
+        toggle_home_project: |s, id, tx| arcnave_feature_projects::toggle_home_project(s, id, tx),
+        clear_home_project: |s, tx| arcnave_feature_projects::clear_home_project(s, tx),
         #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]
         spawn_job: crate::projects::spawn_job_impl,
         #[cfg(all(target_arch = "wasm32", rune_wasm_split))]

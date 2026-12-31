@@ -7,10 +7,10 @@
 
 use std::collections::{HashMap, HashSet};
 
-use opencode_i18n::t;
-use opencode_kernel::Slot;
-use opencode_kit::servers::ServerKey;
-pub use opencode_runtime::pins::{AUTO_COLORS, PinColor, PinGroup, PinItem, PinRef, PinsDoc};
+use arcnave_i18n::t;
+use arcnave_kernel::Slot;
+use arcnave_kit::servers::ServerKey;
+pub use arcnave_runtime::pins::{AUTO_COLORS, PinColor, PinGroup, PinItem, PinRef, PinsDoc};
 use rune::Tx;
 
 use crate::App;
@@ -65,7 +65,7 @@ pub fn is_current(s: &App, r: &PinRef) -> bool {
 
 /// Zero-allocation equivalent of `r.uid() == uid`.
 ///
-/// `PinRef` lives in `opencode-runtime`, so this stays a free helper rather than an inherent method.
+/// `PinRef` lives in `arcnave-runtime`, so this stays a free helper rather than an inherent method.
 #[inline]
 pub(crate) fn uid_eq(r: &PinRef, uid: &str) -> bool {
     crate::tabs::session_uid_eq(&r.server, &r.session_id, uid)

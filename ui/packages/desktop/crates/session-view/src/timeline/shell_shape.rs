@@ -3,7 +3,7 @@
 //! shape (e.g. a single-shell tile grows into a multi-shell group, or `Timeline icon tiles` /
 //! `Timeline detail` is toggled).
 
-use opencode_kit::model::{self, Message, Transcript};
+use arcnave_kit::model::{self, Message, Transcript};
 
 use super::{RowContent, TurnRowKind, group_hash, row_build, rows};
 use crate::TimelineHost;

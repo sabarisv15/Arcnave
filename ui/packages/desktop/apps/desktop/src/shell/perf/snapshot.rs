@@ -7,8 +7,8 @@
 use std::ops::Deref;
 use std::rc::Rc;
 
-use opencode_plugin_runtime::js::{HostCtx, Val};
-use opencode_ui::virtual_key::format_u64;
+use arcnave_plugin_runtime::js::{HostCtx, Val};
+use arcnave_ui::virtual_key::format_u64;
 use rune::FrameStage;
 use rune::time::Instant;
 use rune_perf_monitor::ui::{

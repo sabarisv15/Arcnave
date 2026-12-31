@@ -5,7 +5,7 @@
 use std::time::Duration;
 
 use browser_pane::EngineStatus;
-use opencode_plugin_runtime::js::{
+use arcnave_plugin_runtime::js::{
     Completer, Data, DirectArgs, HostCtx, JsError, JsResult, Val, arg_opt_str, arg_str, arg_val,
     json_into_data, map, method,
 };

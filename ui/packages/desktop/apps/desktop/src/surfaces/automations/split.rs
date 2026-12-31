@@ -1,5 +1,5 @@
 //! Lazy WebAssembly code-splitting boundary (`#[rune::split("automations")]`) for
-//! `opencode-feature-automations`.
+//! `arcnave-feature-automations`.
 //!
 //! Lightweight constants (`CLOCK`, `DELETE_OVERLAY_ID`, `edit::OVERLAY_ID`) remain eager. On split
 //! `wasm32` builds, `init_state_impl` registers the `Cron` formatter for [`super::format`] so
@@ -12,12 +12,12 @@
 use std::sync::OnceLock;
 
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
-use opencode_feature_automations::source::ServerState;
-use opencode_feature_automations::{State, cancel_delete, delete_dialog, edit, source, view};
+use arcnave_feature_automations::source::ServerState;
+use arcnave_feature_automations::{State, cancel_delete, delete_dialog, edit, source, view};
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
-use opencode_i18n::t;
-use opencode_kernel::Slot;
-use opencode_kit::servers::ServerKey;
+use arcnave_i18n::t;
+use arcnave_kernel::Slot;
+use arcnave_kit::servers::ServerKey;
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
 use rune::lazy::LazyView;
 use rune::split::{SplitSlot, slot};
@@ -136,11 +136,11 @@ fn build_module() -> AutomationsModule {
         close_edit: |s, tx| {
             edit::close(s, tx);
         },
-        delete_modal_open: |s| opencode_feature_automations::delete_modal_open(s),
-        edit_modal_open: |s| opencode_feature_automations::edit_modal_open(s),
-        toggle: |s, tx| opencode_feature_automations::toggle(s, tx),
-        open: |s, tx| opencode_feature_automations::open(s, tx),
-        open_by_id: |s, id, tx| opencode_feature_automations::open_by_id(s, id, tx),
+        delete_modal_open: |s| arcnave_feature_automations::delete_modal_open(s),
+        edit_modal_open: |s| arcnave_feature_automations::edit_modal_open(s),
+        toggle: |s, tx| arcnave_feature_automations::toggle(s, tx),
+        open: |s, tx| arcnave_feature_automations::open(s, tx),
+        open_by_id: |s, id, tx| arcnave_feature_automations::open_by_id(s, id, tx),
         #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
         select_by_id: select_by_id_impl,
         forget_server: |s, server, permanent| source::forget_server(s, server, permanent),
@@ -156,7 +156,7 @@ fn init_state_impl(s: &mut App) {
     #[cfg(target_arch = "wasm32")]
     edit::split_bridge::install_core_for::<App>();
     #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
-    super::format::install_cron_label(opencode_feature_automations::format::pending_trigger_label);
+    super::format::install_cron_label(arcnave_feature_automations::format::pending_trigger_label);
     if s.kernel.slots.try_untracked(&AUTOMATIONS).is_none() {
         s.kernel.slots.insert(&AUTOMATIONS, State::default());
     }

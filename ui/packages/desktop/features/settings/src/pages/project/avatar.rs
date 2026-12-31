@@ -1,11 +1,11 @@
 //! Project avatars, color swatches, and custom icon selection.
 
-use opencode_i18n::t;
-use opencode_kit::model::Project;
-use opencode_kit::servers::ServerKey;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::Pal;
-use opencode_ui::virtual_key::with_prefixed_key;
+use arcnave_i18n::t;
+use arcnave_kit::model::Project;
+use arcnave_kit::servers::ServerKey;
+use arcnave_ui::focus::FocusExt;
+use arcnave_ui::palette::Pal;
+use arcnave_ui::virtual_key::with_prefixed_key;
 use rune::{Color, El, TextStyle, Tx, col, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
 use serde_json::{Value, json};
@@ -106,7 +106,7 @@ pub(super) fn icon_button<H: ProjectHost>(s: &dyn SettingsHost, p: &Pal, x: &Pro
         .radius(6.0)
         .focus_default(p)
         .hover_group_focus()
-        .hover_motion(opencode_ui::style::HOVER_FADE, opencode_ui::style::HOVER_FADE)
+        .hover_motion(arcnave_ui::style::HOVER_FADE, arcnave_ui::style::HOVER_FADE)
         .on_press(move |s: &mut H, tx: &mut Tx| {
             <H as ProjectHost>::with_host_mut(s, |h| {
                 tx.instant();
@@ -158,7 +158,7 @@ pub(super) fn colors<H: ProjectHost>(p: &Pal, x: &Project) -> El {
                 el().key("hover-ring").pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0)).radius(6.0).group_opacity(0.0, 1.0),
                 El::box_shadow,
             );
-            swatch.hover_group().hover_motion(opencode_ui::style::HOVER_FADE, opencode_ui::style::HOVER_FADE).child(hover_ring)
+            swatch.hover_group().hover_motion(arcnave_ui::style::HOVER_FADE, arcnave_ui::style::HOVER_FADE).child(hover_ring)
         };
         let swatch = swatch
             .child(tile(p, "", i, 20.0, 11.0))

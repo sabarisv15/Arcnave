@@ -4,9 +4,9 @@ use std::borrow::Cow;
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use opencode_ui::palette::Pal;
-use opencode_ui::popover::{ComposerPopupRowRef, ComposerRowTrailRef};
-use opencode_ui::style::SESSION as SPEECH_BUBBLE;
+use arcnave_ui::palette::Pal;
+use arcnave_ui::popover::{ComposerPopupRowRef, ComposerRowTrailRef};
+use arcnave_ui::style::SESSION as SPEECH_BUBBLE;
 use rune::{Color, Cx, El, Tx, icon};
 use rune_theme_opencode::icons as ic;
 
@@ -41,11 +41,11 @@ fn prepare_view(
     let att_count = items.iter().take_while(|i| i.kind == Kind::Attachment).count();
     let attachment_list = if att_count > 0 { host.mention_attachments() } else { Vec::new() };
     let section = (att_count > 0 && att_count < items.len())
-        .then(|| (opencode_i18n::t!("ui.promptInput.attachmentsSection").to_owned(), att_count));
+        .then(|| (arcnave_i18n::t!("ui.promptInput.attachmentsSection").to_owned(), att_count));
     let spec = Spec {
         key: "mentions",
-        label: opencode_i18n::t!("rune.composer.mentions"),
-        empty: opencode_i18n::t!("ui.promptInput.noMatchingItems"),
+        label: arcnave_i18n::t!("rune.composer.mentions"),
+        empty: arcnave_i18n::t!("ui.promptInput.noMatchingItems"),
         width,
         boundary,
         search: None,

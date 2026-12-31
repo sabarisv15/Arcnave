@@ -3,7 +3,7 @@
 
 use std::hash::{DefaultHasher, Hash, Hasher};
 
-use opencode_kit::model::{Message, Part, ProseText, ToolStatus, Transcript};
+use arcnave_kit::model::{Message, Part, ProseText, ToolStatus, Transcript};
 
 use super::super::group_hash;
 use super::super::stamp_cache;
@@ -162,7 +162,7 @@ fn col_bucket(r: [f32; 4]) -> u32 {
     if raw <= 0.0 {
         return 0;
     }
-    if opencode_ui::readability::table_width() != opencode_ui::readability::TableWidth::Column {
+    if arcnave_ui::readability::table_width() != arcnave_ui::readability::TableWidth::Column {
         return if raw >= max_w && (raw / 4.0).floor() * 4.0 <= max_w {
             u32::MAX
         } else {
@@ -221,8 +221,8 @@ pub(super) fn layout(s: &dyn Host, p: &Pal, scroll_key: &str) -> LayoutInfo {
         crate::scroller::device_scale().to_bits(),
         p.generation,
         p.readable,
-        opencode_ui::readability::stamp(),
-        opencode_i18n::locale().id(),
+        arcnave_ui::readability::stamp(),
+        arcnave_i18n::locale().id(),
         s.timeline_detail(),
         [s.wrap_code_blocks(), s.timeline_tiles()],
     )
@@ -270,7 +270,7 @@ pub(super) fn heights_version(
             ],
         ),
         (
-            opencode_kit::model::prompt_extras_generation(),
+            arcnave_kit::model::prompt_extras_generation(),
             crate::diagram::shown_id(),
             rune_kit::mermaid::web_ready_generation(),
         ),
@@ -341,8 +341,8 @@ pub(super) fn shape(
             return None;
         };
         if s.user_glow_at(id).is_some()
-            || !opencode_kit::model::user_comments(id).is_empty()
-            || !opencode_kit::mention::user_mentions(id).is_empty()
+            || !arcnave_kit::model::user_comments(id).is_empty()
+            || !arcnave_kit::mention::user_mentions(id).is_empty()
             || (text.len() <= crate::user_markdown::MAX_USER_MARKDOWN_BYTES && text.may_have_session_id())
         {
             return None;

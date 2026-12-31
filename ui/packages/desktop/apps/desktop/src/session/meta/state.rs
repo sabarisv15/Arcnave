@@ -11,7 +11,7 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use opencode_kit::servers::ServerKey;
+use arcnave_kit::servers::ServerKey;
 
 use rune::machine::Effects;
 use rune::{El, Tx, WakeKey};
@@ -27,7 +27,7 @@ pub const TIMEOUT: f64 = 30.0;
 const INDEX_THRESHOLD: usize = 8;
 /// Per-`App` even `WakeKey` allocator (`0x0400_META_...`, step `+2`) for Storybook shared runtimes.
 static NEXT_META_WAKE_KEY: AtomicU64 = AtomicU64::new(0x0400_4D45_5441_0000);
-static ARMED_WAKE: opencode_kernel::Slot<MetaWake> = opencode_kernel::Slot::new_untracked_mut();
+static ARMED_WAKE: arcnave_kernel::Slot<MetaWake> = arcnave_kernel::Slot::new_untracked_mut();
 struct MetaWake { key: WakeKey, armed: Option<f64> }
 impl Default for MetaWake {
     fn default() -> Self { Self { key: WakeKey::new(NEXT_META_WAKE_KEY.fetch_add(2, Ordering::Relaxed)), armed: None } }
@@ -418,7 +418,7 @@ pub(crate) fn ancestors_here<'a>(s: &'a App, id: &'a str) -> impl Iterator<Item 
 
 fn off_checkout_ancestors(s: &App, srv: &ServerKey, id: &str) -> Vec<String> {
     let states = rune::Tracked::untracked(&s.services.session_states);
-    let walk = |sessions: &[opencode_kit::model::SessionInfo]| {
+    let walk = |sessions: &[arcnave_kit::model::SessionInfo]| {
         let mut chain = Vec::with_capacity(4);
         let mut cur = id;
         chain.push(cur.to_owned());
@@ -689,17 +689,17 @@ pub fn status(s: &App, p: &Pal) -> Option<El> {
     let kind = crate::servers::runtime::active_link_status_kind(s)?;
     let key = s.checkout.active_untracked();
     let small = |words: &str| rune::text(words.to_owned()).key("connection-status").font(crate::view::UI_SMALL).color(p.faint);
-    // One machine says it (`opencode_kit::servers::link`), stepped by the stream, the other
+    // One machine says it (`arcnave_kit::servers::link`), stepped by the stream, the other
     // calls, the launch, the health probe and the OS (`reconnect`).
     Some(match kind {
         LinkStatusKind::SignedOut => server_unavailable::signed_out_status(p, key),
-        LinkStatusKind::Incompatible => small(opencode_i18n::t!("session.error.incompatible")),
+        LinkStatusKind::Incompatible => small(arcnave_i18n::t!("session.error.incompatible")),
         // Something on the network answers in the server's place (a sign-in page).
-        LinkStatusKind::Intercepted => small(opencode_i18n::t!("rune.session.interceptedCopy")),
-        LinkStatusKind::Offline => small(opencode_i18n::t!("rune.session.offlineCopy")),
+        LinkStatusKind::Intercepted => small(arcnave_i18n::t!("rune.session.interceptedCopy")),
+        LinkStatusKind::Offline => small(arcnave_i18n::t!("rune.session.offlineCopy")),
         // It took the launch's connection and hasn't answered since (`launch::FIRST_PATIENCE`).
-        LinkStatusKind::Slow => small(opencode_i18n::t!("rune.session.slowCopy")),
-        LinkStatusKind::Reconnecting => small(opencode_i18n::t!("rune.session.reconnecting")),
+        LinkStatusKind::Slow => small(arcnave_i18n::t!("rune.session.slowCopy")),
+        LinkStatusKind::Reconnecting => small(arcnave_i18n::t!("rune.session.reconnecting")),
     })
 }
 

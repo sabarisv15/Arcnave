@@ -3,7 +3,7 @@
 //! (a read that settles in the same frame), from the widths its pieces measure to. The session
 //! header's fit is `header_fit`.
 
-use opencode_ui::metrics_cache::StampCache;
+use arcnave_ui::metrics_cache::StampCache;
 use rune::{Family, OpticalSize, TextStyle};
 
 const TEXT_W_CACHE_CAP: usize = 128;

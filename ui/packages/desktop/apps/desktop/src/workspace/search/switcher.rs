@@ -1,4 +1,4 @@
-//! Desktop host adapter for `opencode-feature-switcher` (`features/switcher`).
+//! Desktop host adapter for `arcnave-feature-switcher` (`features/switcher`).
 //!
 //! The `SwitcherHost` adapter, palette UI, polling, and `SessionSearch` index builder sit behind
 //! `#[rune::split("switcher")]` in [`super::split`]. `SWITCHER` and `PROJECT_SWITCHER` remain
@@ -8,16 +8,16 @@
 mod remote_seeds;
 
 #[cfg(all(not(target_arch = "wasm32"), feature = "stories"))]
-pub use opencode_feature_switcher::{RemoteSeed, dialog, servers};
-pub use opencode_feature_switcher::{
+pub use arcnave_feature_switcher::{RemoteSeed, dialog, servers};
+pub use arcnave_feature_switcher::{
     ARCHIVED_SEARCH_ID, OVERLAY_ID, PROJECT_OVERLAY_ID, SwitcherMode, SwitcherPhase, encode,
     parse_session_id, search_index, snippet_line_parts,
 };
 
 use std::cell::RefCell;
 #[cfg(not(all(not(target_arch = "wasm32"), feature = "stories")))]
-use opencode_feature_switcher::RemoteSeed;
-use opencode_feature_switcher::{
+use arcnave_feature_switcher::RemoteSeed;
+use arcnave_feature_switcher::{
     FullTextRow, PaletteCommand, PaletteSetting, ProjectSwitcherHost, Scope, SessionMarks,
     SessionSearch, SharedRemoteSeed, Switcher, SwitcherHost, SwitcherPalette, merge_restore_origin,
 };
@@ -25,9 +25,9 @@ use std::collections::HashMap;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::sync::Arc;
 
-use opencode_kernel::{CommandEntry, Feature, KernelBuilder, OverlayRegistration, Slot};
-use opencode_kit::model::{Project, SessionInfo};
-use opencode_kit::servers::ServerKey;
+use arcnave_kernel::{CommandEntry, Feature, KernelBuilder, OverlayRegistration, Slot};
+use arcnave_kit::model::{Project, SessionInfo};
+use arcnave_kit::servers::ServerKey;
 use rune::{El, KeyEvent, Tracked, Tx, Waker};
 use session_view::palette::Pal;
 
@@ -176,7 +176,7 @@ fn palette_command_stamp(app: &App) -> PaletteCommandStamp {
             slot_ver(app, &crate::rewind::REWIND), slot_ver(app, &crate::terminal::TERMINAL),
             slot_ver(app, &crate::review::REVIEW),
         ],
-        locale: opencode_i18n::locale().id(), flags,
+        locale: arcnave_i18n::locale().id(), flags,
     }
 }
 
@@ -188,7 +188,7 @@ fn palette_settings_stamp(app: &App) -> PaletteSettingsStamp {
         slots: (slot_ver(app, &crate::settings::SETTINGS_PAGES), slot_ver(app, &crate::session::meta::flags::FLAGS)),
         plugins: (Tracked::version(&app.plugins), crate::plugin_host::epoch(), crate::plugin_host::contrib::epoch()),
         servers: (crate::servers::version(), crate::servers::runtime::version(), crate::servers::health::version()),
-        locale: opencode_i18n::locale().id(), flags,
+        locale: arcnave_i18n::locale().id(), flags,
     }
 }
 
@@ -370,7 +370,7 @@ impl SwitcherHost for App {
     }
 
     fn server_health_failed(&self, key: &ServerKey) -> bool {
-        opencode_servers::health::is_failed(crate::servers::health::get(key).as_ref())
+        arcnave_servers::health::is_failed(crate::servers::health::get(key).as_ref())
     }
 
     fn remote_server_seeds(&mut self, archived: bool) -> Vec<RemoteSeed> {
@@ -398,11 +398,11 @@ impl SwitcherHost for App {
     }
 
     fn unarchive_session(&mut self, id: String) -> bool {
-        self.write(opencode_kit::client::Write::Unarchive(id))
+        self.write(arcnave_kit::client::Write::Unarchive(id))
     }
 
     fn unarchive_session_on(&mut self, server: &ServerKey, id: String) -> bool {
-        crate::servers::runtime::with_server(self, server, |s| s.write(opencode_kit::client::Write::Unarchive(id))).unwrap_or(false)
+        crate::servers::runtime::with_server(self, server, |s| s.write(arcnave_kit::client::Write::Unarchive(id))).unwrap_or(false)
     }
 
     fn unarchive_row(&mut self, server: &ServerKey, id: &str) -> bool {
@@ -624,7 +624,7 @@ impl App {
     /// What the sidebar's and titlebar's search entry says: "Search" when it opens the unified
     /// Search dialog (Experimental › Unified search), "Search sessions" otherwise.
     pub fn search_label(&self) -> &'static str {
-        if self.settings.unified_search() { opencode_i18n::t!("common.search.placeholder") } else { opencode_i18n::t!("command.session.search") }
+        if self.settings.unified_search() { arcnave_i18n::t!("common.search.placeholder") } else { arcnave_i18n::t!("command.session.search") }
     }
 
     pub fn open_command_search(&mut self, tx: &mut Tx) { split::open_mode(self, SwitcherMode::Commands, tx); }
@@ -650,7 +650,7 @@ impl App {
     pub(crate) fn search_session(&self, id: &str) -> Option<&SessionInfo> { App::session(self, id).filter(|s| s.parent.is_none()) }
     pub(crate) fn session_search_building(&self) -> bool { split::session_search_building(self) }
 
-    /// Inlined from `opencode_feature_switcher::entries::merged_roots_by` so Home's Frame-0 root
+    /// Inlined from `arcnave_feature_switcher::entries::merged_roots_by` so Home's Frame-0 root
     /// list stays synchronous without referencing `<App as SwitcherHost>`'s vtable in `main.wasm`.
     pub(crate) fn merged_roots<'a>(&'a self, extra: &'a [SessionInfo]) -> Vec<&'a SessionInfo> {
         let sessions = &*self.sessions;
@@ -668,7 +668,7 @@ impl App {
     }
 
     pub(crate) fn project_label(&self, s: &SessionInfo) -> String {
-        App::project_for_session(self, s).map_or_else(|| opencode_kit::path::basename(&s.directory).to_owned(), |p| p.name.clone())
+        App::project_for_session(self, s).map_or_else(|| arcnave_kit::path::basename(&s.directory).to_owned(), |p| p.name.clone())
     }
 }
 
@@ -684,7 +684,7 @@ impl Feature<App> for SwitcherFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "select-project",
-                opencode_i18n::key!("session.new.project.search"),
+                arcnave_i18n::key!("session.new.project.search"),
                 crate::commands::order::SELECT_PROJECT,
                 |s, tx| s.toggle_project_switcher(tx),
             )
@@ -693,7 +693,7 @@ impl Feature<App> for SwitcherFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "sessions",
-                opencode_i18n::key!("command.session.search"),
+                arcnave_i18n::key!("command.session.search"),
                 crate::commands::order::SESSIONS,
                 |s, tx| s.open_session_search(tx),
             )
@@ -704,7 +704,7 @@ impl Feature<App> for SwitcherFeature {
         // it's picked (`SwitcherMode::Archived`).
         builder.add_command(CommandEntry::<App>::from_key(
             crate::switcher::ARCHIVED_SEARCH_ID,
-            opencode_i18n::key!("rune.command.session.archived"),
+            arcnave_i18n::key!("rune.command.session.archived"),
             crate::commands::order::SESSIONS_ARCHIVED,
             |s, tx| s.open_archived_search(tx),
         ));
@@ -712,7 +712,7 @@ impl Feature<App> for SwitcherFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "quick.open",
-                opencode_i18n::key!("command.quickOpen"),
+                arcnave_i18n::key!("command.quickOpen"),
                 crate::commands::order::QUICK_OPEN,
                 |s, tx| s.open_quick_open(tx),
             )
@@ -721,7 +721,7 @@ impl Feature<App> for SwitcherFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 crate::commands::SEARCH,
-                opencode_i18n::key!("command.commands.search"),
+                arcnave_i18n::key!("command.commands.search"),
                 crate::commands::order::COMMANDS,
                 |s, tx| s.open_command_search(tx),
             )
@@ -731,11 +731,11 @@ impl Feature<App> for SwitcherFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "file.open",
-                opencode_i18n::key!("command.file.open"),
+                arcnave_i18n::key!("command.file.open"),
                 crate::commands::order::FILE_OPEN,
                 |s, tx| s.open_file_search(tx),
             )
-            .describe(opencode_i18n::key!("palette.search.placeholder"))
+            .describe(arcnave_i18n::key!("palette.search.placeholder"))
             .bind_id(Bind::FileOpen.id())
             .slash("open")
             .when(App::in_root_session),

@@ -1,10 +1,10 @@
 //! The unified search dialog's filter bar: underline type tabs on the left and the project filter
 //! trigger on the right, sitting directly on the header's bottom hairline.
 
-use opencode_i18n::t;
-use opencode_ui::focus::FocusExt as _;
-use opencode_ui::palette::Pal;
-use opencode_ui::style::UI_SMALL;
+use arcnave_i18n::t;
+use arcnave_ui::focus::FocusExt as _;
+use arcnave_ui::palette::Pal;
+use arcnave_ui::style::UI_SMALL;
 use rune::{Color, El, Spring, TextStyle, Transition, Tx, el, row, text};
 
 use crate::tabs::{self, MODES};

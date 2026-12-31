@@ -225,7 +225,7 @@ fn table_bleed_style_inner(
     scan: Option<row_height::TextScan>,
     exact_scan: bool,
 ) -> (rune_kit::MarkdownStyle, bool, f32, f32) {
-    use opencode_ui::readability::table_width;
+    use arcnave_ui::readability::table_width;
     use row_height::{FLAG_DISPLAY_MATH, FLAG_FENCE, FLAG_INDENT_FENCE, FLAG_MERMAID, FLAG_TABLE};
     let col_w = crate::style::content_w().max(0.0);
     let tw = table_width();

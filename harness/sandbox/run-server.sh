@@ -59,7 +59,7 @@ if [[ ! -x "$OPENCODE_BIN" ]]; then
   OPENCODE_BIN="$(command -v opencode || true)"
 fi
 if [[ -z "$OPENCODE_BIN" ]]; then
-  echo "ERROR: opencode runtime binary not found. Install the pinned, checksum-verified runtime with: bash $(dirname "${BASH_SOURCE[0]}")/install-opencode.sh" >&2
+  echo "ERROR: opencode runtime binary not found. Install the pinned, checksum-verified runtime with: bash $(dirname "${BASH_SOURCE[0]}")/install-runtime.sh" >&2
   exit 1
 fi
 

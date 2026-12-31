@@ -1,11 +1,11 @@
 //! Desktop host adapter implementing `ExportLogsHost` for `App`, slot ownership, and the
-//! `settings.json` projection over `opencode-feature-settings`.
+//! `settings.json` projection over `arcnave-feature-settings`.
 
 #![forbid(unsafe_code)]
 
 #[cfg(target_arch = "wasm32")]
 mod imp {
-    use opencode_kernel::Slot;
+    use arcnave_kernel::Slot;
 
     use crate::App;
 
@@ -27,16 +27,16 @@ mod imp {
 mod imp {
     use std::path::PathBuf;
 
-    use opencode_feature_export_logs::host::{
+    use arcnave_feature_export_logs::host::{
         BrowserSnapshot, BuildInfo, ExportLogsHost, ExportPaths, InstalledRelease,
         PluginEntry, PluginsSnapshot, PreviousExit, ReadFile, ServerEntry, ServersSnapshot,
         SettingsSnapshot, UpdaterDiagnostic, UpdaterStoreDiagnostic, WindowSnapshot, WorkerHooks,
     };
     #[cfg(feature = "perf-monitor")]
-    use opencode_feature_export_logs::host::{MaintenanceReclaim, PerfSnapshot};
-    use opencode_feature_export_logs::{ExportLogs, sanitize_safe_id};
-    use opencode_feature_settings::{CODE_FONTS, Choice, Settings, TERMINAL_FONTS, UI_FONTS};
-    use opencode_kernel::Slot;
+    use arcnave_feature_export_logs::host::{MaintenanceReclaim, PerfSnapshot};
+    use arcnave_feature_export_logs::{ExportLogs, sanitize_safe_id};
+    use arcnave_feature_settings::{CODE_FONTS, Choice, Settings, TERMINAL_FONTS, UI_FONTS};
+    use arcnave_kernel::Slot;
     use rune::{Tracked, Waker};
     use serde_json::{Map, Value, json};
 
@@ -56,13 +56,13 @@ mod imp {
         /// Captures lightweight diagnostic snapshots on the UI thread, writes the anonymized debug
         /// archive off-thread, reveals it in the file manager, and reports status via toasts.
         pub(crate) fn export_logs(&mut self) {
-            opencode_feature_export_logs::start(self);
+            arcnave_feature_export_logs::start(self);
         }
     }
 
     /// Polls an in-flight log export; does zero work while idle.
     pub(crate) fn poll(s: &mut App) -> bool {
-        opencode_feature_export_logs::poll(s)
+        arcnave_feature_export_logs::poll(s)
     }
 
     impl ExportLogsHost for App {
@@ -421,7 +421,7 @@ mod imp {
         let language = st
             .language
             .as_deref()
-            .filter(|l| opencode_i18n::locales().iter().any(|loc| loc.id() == *l));
+            .filter(|l| arcnave_i18n::locales().iter().any(|loc| loc.id() == *l));
 
         let mut s = Map::with_capacity(57);
         s.insert("appearance".into(), st.scheme.name().into());

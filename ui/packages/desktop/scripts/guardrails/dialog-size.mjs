@@ -1,4 +1,4 @@
-// Checks that dialogs take one of Desktop's three DialogSize presets (`opencode_ui::dialog::DialogSize`,
+// Checks that dialogs take one of Desktop's three DialogSize presets (`arcnave_ui::dialog::DialogSize`,
 // re-exported as `session_view::dialog::DialogSize`) instead of hardcoding dialog-scale dimensions.
 // Runs on Bun or Node >= 18. Usage: scripts/dialog-size.sh
 import { readFileSync } from "node:fs";
@@ -8,7 +8,7 @@ import { gitLsFiles, isMain } from "./rust-scan.mjs";
 
 const defaultRoot = join(fileURLToPath(new URL("../..", import.meta.url)));
 
-const accepts = (f) => f !== "crates/opencode-ui/src/dialog.rs";
+const accepts = (f) => f !== "crates/arcnave-ui/src/dialog.rs";
 const ROLE_RE = /role\("(alert)?dialog"\)/;
 const N = "(3[89][0-9]|[4-9][0-9]{2}|[0-9]{4,})(\\.[0-9]*)?";
 const SIZE_RE = new RegExp(

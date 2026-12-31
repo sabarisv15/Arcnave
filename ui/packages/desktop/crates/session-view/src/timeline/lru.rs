@@ -130,14 +130,14 @@ fn cutoff_tick(len: usize, keep: usize, next_tick: &mut dyn FnMut() -> Option<u6
 
 /// True when `(by, dirty)` is a verified prepend whose prior leading/trailing anchors match `t`.
 pub(super) fn prepend_matches(
-    t: &opencode_kit::model::Transcript,
+    t: &arcnave_kit::model::Transcript,
     old_len: usize,
     first_id: Option<&str>,
     last_id: Option<&str>,
     by: usize,
     dirty: usize,
 ) -> bool {
-    use opencode_kit::model::Message;
+    use arcnave_kit::model::Message;
     by > 0
         && dirty > by
         && first_id.is_some_and(|id| !id.is_empty())

@@ -1,8 +1,8 @@
 //! Lazy WebAssembly code-splitting boundary (`#[rune::split("status_toasts")]`) for
-//! `opencode_ui::toast` stack rendering, pulse easing, timer polling, and keyboard handlers.
+//! `arcnave_ui::toast` stack rendering, pulse easing, timer polling, and keyboard handlers.
 //!
 //! Compiled strictly under `all(target_arch = "wasm32", rune_wasm_split)`. Native desktop and
-//! unsplit web builds run `opencode_ui::toast` eagerly. `kernel::builder` installs
+//! unsplit web builds run `arcnave_ui::toast` eagerly. `kernel::builder` installs
 //! [`setup_waker`] before Frame 0 with no new scheduled poll system. Idle Frame-0 windows never
 //! allocate [`STATUS_TOASTS_SPLIT`] or trigger a chunk fetch; queued toasts remain in `s.toast`
 //! and wake one coalesced `App::deliverer()` poll, download `status_toasts`, install the `Copy`
@@ -14,8 +14,8 @@
 
 use std::{cell::RefCell, sync::Arc};
 
-use opencode_kernel::Slot;
-use opencode_ui::toast::split::{
+use arcnave_kernel::Slot;
+use arcnave_ui::toast::split::{
     LoadState, has_request, install, is_ready, register_reload, register_wake, set_load_state,
     take_deferred_rendered, take_requests,
 };

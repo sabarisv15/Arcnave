@@ -1,8 +1,8 @@
 //! Per-peer wake masking and pure-streaming-tick deferral for obstructed and sleeping windows.
 //!
 //! Tracks each window's obstruction bitmask (`OCCLUDED | HIDDEN | MINIMIZED`) and sleep state
-//! (`PowerEvent::WillSleep` / `DidWake`) in an untracked `opencode_kernel::Slot`, mirroring
-//! `opencode_runtime::machines::resync`. On native targets:
+//! (`PowerEvent::WillSleep` / `DidWake`) in an untracked `arcnave_kernel::Slot`, mirroring
+//! `arcnave_runtime::machines::resync`. On native targets:
 //! - Off-thread `EventHub::subscribe` wakes (`WakePolicy::VisibleOrLeader`) wake every visible
 //!   member and skip obstructed/sleeping members, keeping one awake obstructed leader (preferring
 //!   `Role::Main` over `Role::Settings`) whenever every awake member is obstructed so shared state
@@ -82,8 +82,8 @@ mod imp {
     use std::rc::Rc;
     use std::sync::{Arc, Mutex, PoisonError};
 
-    use opencode_kit::servers::ServerKey;
-    use opencode_kit::servers::link::Link;
+    use arcnave_kit::servers::ServerKey;
+    use arcnave_kit::servers::link::Link;
     use rune::Tracked;
 
     use super::super::{Member, ServerPeer, View};
@@ -215,7 +215,7 @@ mod imp {
         parked_stamp: Cell<Option<ParkedWakeStamp>>,
     }
 
-    static WINDOW_WAKE: opencode_kernel::Slot<WindowWake> = opencode_kernel::Slot::new();
+    static WINDOW_WAKE: arcnave_kernel::Slot<WindowWake> = arcnave_kernel::Slot::new();
 
     #[inline]
     fn window_mode(s: &App) -> WindowMode {

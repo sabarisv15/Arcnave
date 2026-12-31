@@ -1,8 +1,8 @@
-//! Desktop `Askpass` service adapter over `opencode_plugin_runtime::askpass`.
+//! Desktop `Askpass` service adapter over `arcnave_plugin_runtime::askpass`.
 
 use std::rc::Rc;
 
-pub use opencode_plugin_runtime::askpass::{
+pub use arcnave_plugin_runtime::askpass::{
     close, has_listeners, next_retry_deadline, retry_pending_wakes,
 };
 
@@ -16,11 +16,11 @@ pub fn build(ctx: &mut HostCtx<'_>, vmx: &Rc<Vmx>, obj: Val) -> JsResult<()> {
     let v_sig = vmx.clone();
     let v_held = vmx.clone();
     let v_close = vmx.clone();
-    opencode_plugin_runtime::askpass::build(
+    arcnave_plugin_runtime::askpass::build(
         ctx,
         obj,
         spec_half(vmx.half.kind),
-        opencode_plugin_runtime::askpass::Bindings {
+        arcnave_plugin_runtime::askpass::Bindings {
             owner: vmx.half.token.clone(),
             get_vm: Box::new(move || v_vm.vm.get()),
             script_signal: vmx.script_signal.clone(),
@@ -47,5 +47,5 @@ pub fn build(ctx: &mut HostCtx<'_>, vmx: &Rc<Vmx>, obj: Val) -> JsResult<()> {
 
 /// The prompts that came and went for the listeners of `half`'s VM `vm` since the last poll.
 pub fn drain(half: &Rc<Half>, vm: u64) -> Vec<(String, Data)> {
-    opencode_plugin_runtime::askpass::drain(&half.token, vm)
+    arcnave_plugin_runtime::askpass::drain(&half.token, vm)
 }

@@ -3,13 +3,13 @@
 #[cfg(target_arch = "wasm32")]
 use std::any::Any;
 
-use opencode_i18n::t;
-use opencode_kit::model::Project;
-use opencode_ui::palette::Pal;
+use arcnave_i18n::t;
+use arcnave_kit::model::Project;
+use arcnave_ui::palette::Pal;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_ui::popup::{self, Item, Menu, PopupHost};
+use arcnave_ui::popup::{self, Item, Menu, PopupHost};
 #[cfg(target_arch = "wasm32")]
-use opencode_ui::popup::{Item, Menu, PopupHost};
+use arcnave_ui::popup::{Item, Menu, PopupHost};
 #[cfg(not(target_arch = "wasm32"))]
 use rune::{El, TextEdit, Tx};
 #[cfg(target_arch = "wasm32")]
@@ -66,7 +66,7 @@ fn handle_option_pick(s: &mut dyn SettingsHost, picked: Option<&str>, dir: &str,
                     let name = project_by_id(s, id)
                         .map(|p| p.name.clone())
                         .filter(|n| !n.is_empty())
-                        .unwrap_or_else(|| opencode_kit::path::basename(dir).to_owned());
+                        .unwrap_or_else(|| arcnave_kit::path::basename(dir).to_owned());
                     s.toast_fail(t!("home.project.missing.title").into(), t!("home.project.missing.description", name = name));
                 } else {
                     s.toast_fail(t!("common.requestFailed").into(), e);

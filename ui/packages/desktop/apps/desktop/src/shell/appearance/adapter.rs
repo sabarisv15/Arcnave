@@ -4,12 +4,12 @@
 #![forbid(unsafe_code)]
 
 #[cfg(feature = "knobs")]
-use opencode_feature_settings::preferences::{PreferenceRow, SwitchWrite};
-use opencode_feature_settings::{HardwareGpu, ReduceMotion, Renderer, Settings, TextRenderer};
-use opencode_kit::client::Write;
-use opencode_kit::model::Transcript;
-use opencode_ui::palette::Pal;
-use opencode_ui::popup::Menu;
+use arcnave_feature_settings::preferences::{PreferenceRow, SwitchWrite};
+use arcnave_feature_settings::{HardwareGpu, ReduceMotion, Renderer, Settings, TextRenderer};
+use arcnave_kit::client::Write;
+use arcnave_kit::model::Transcript;
+use arcnave_ui::palette::Pal;
+use arcnave_ui::popup::Menu;
 #[cfg(not(target_arch = "wasm32"))]
 use rune::Waker;
 use rune::{Direction, El, KeyEvent, Tracked, Tx};
@@ -50,7 +50,7 @@ pub(super) const NON_PERSISTED_KNOBS: &[&str] =
     &[crate::view::tab_preview::TAB_PREVIEW_SURFACE.name];
 
 #[allow(unused_imports)]
-pub use opencode_feature_subagents::{CAPSULE_FILL, CAPSULE_RING};
+pub use arcnave_feature_subagents::{CAPSULE_FILL, CAPSULE_RING};
 
 pub(super) fn launch_env() -> LaunchEnv {
     LaunchEnv {
@@ -74,7 +74,7 @@ pub(super) fn launch_env() -> LaunchEnv {
         storage_boot_writes_drained: crate::storage::boot_writes_drained,
         #[cfg(not(target_arch = "wasm32"))]
         storage_flush_close_confirmed: || {
-            crate::storage::flush_confirmed(opencode_storage::FlushReason::Close)
+            crate::storage::flush_confirmed(arcnave_storage::FlushReason::Close)
         },
         #[cfg(not(target_arch = "wasm32"))]
         eager_fonts: crate::fonts,
@@ -389,8 +389,8 @@ impl AppearanceHost for App {
     fn announce_cpu_renderer_recovery(&mut self) {
         crate::status_toast::crash_notice(
             self,
-            opencode_i18n::t!("rune.renderer.recoveredCpu.title").to_owned(),
-            opencode_i18n::t!("rune.renderer.recoveredCpu.description").to_owned(),
+            arcnave_i18n::t!("rune.renderer.recoveredCpu.title").to_owned(),
+            arcnave_i18n::t!("rune.renderer.recoveredCpu.description").to_owned(),
             None,
             vec![crate::status_toast::NativeButton::OpenAppearanceSettings],
         );

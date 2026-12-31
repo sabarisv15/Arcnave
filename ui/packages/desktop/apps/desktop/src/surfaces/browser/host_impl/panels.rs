@@ -3,8 +3,8 @@
 use std::collections::HashSet;
 use std::sync::Mutex;
 
-use opencode_kit::servers::ServerKey;
-use opencode_ui::palette::Pal;
+use arcnave_kit::servers::ServerKey;
+use arcnave_ui::palette::Pal;
 use rune::{El, Tracked, Tx, col, el, row};
 use rustc_hash::FxHashMap;
 
@@ -143,10 +143,10 @@ impl App {
                     .and_then(|tab_id| host.tab(tab_id).map(|tab| (tab_id, tab)))
                 {
                     Some((tab_id, _)) if self.browser_tab_unnamed(tab_id) => {
-                        opencode_i18n::t!("plugin.browser.tab.new").into()
+                        arcnave_i18n::t!("plugin.browser.tab.new").into()
                     }
                     Some((_, tab)) => tab.label(),
-                    None => opencode_i18n::t!("plugin.browser.tab.title").into(),
+                    None => arcnave_i18n::t!("plugin.browser.tab.title").into(),
                 };
                 PanelTabDesc::new(id.as_str(), title)
                     .icon(&rune_theme_opencode::icons::GLOBE)

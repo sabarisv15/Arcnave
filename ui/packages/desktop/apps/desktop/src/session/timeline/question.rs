@@ -1,7 +1,7 @@
-//! Desktop host adapter for `opencode-feature-timeline-extras::question`
+//! Desktop host adapter for `arcnave-feature-timeline-extras::question`
 //! (`features/timeline-extras`).
 
-pub use opencode_feature_timeline_extras::question::*;
+pub use arcnave_feature_timeline_extras::question::*;
 
 use rune::{KeyEvent, Transition, Tx};
 use rune_knobs::Knobs;
@@ -9,7 +9,7 @@ use serde_json::Value;
 
 use crate::App;
 
-pub(crate) static QUESTION: opencode_kernel::Slot<Dock> = opencode_kernel::Slot::new();
+pub(crate) static QUESTION: arcnave_kernel::Slot<Dock> = arcnave_kernel::Slot::new();
 
 impl QuestionHost for App {
     fn question_dock(&self) -> &Dock {
@@ -59,35 +59,35 @@ impl QuestionHost for App {
 
 impl App {
     pub fn question_shown(&self) -> bool {
-        opencode_feature_timeline_extras::question::shown(self)
+        arcnave_feature_timeline_extras::question::shown(self)
     }
 
     pub fn question_id(&self) -> Option<String> {
-        opencode_feature_timeline_extras::question::id(self)
+        arcnave_feature_timeline_extras::question::id(self)
     }
 
     pub fn question_takes_text(&self) -> bool {
-        opencode_feature_timeline_extras::question::takes_text(self)
+        arcnave_feature_timeline_extras::question::takes_text(self)
     }
 
     pub fn question_type(&mut self, text: &str) {
-        opencode_feature_timeline_extras::question::type_text(self, text);
+        arcnave_feature_timeline_extras::question::type_text(self, text);
     }
 
     pub fn question_last(&mut self) {
-        opencode_feature_timeline_extras::question::go_last(self);
+        arcnave_feature_timeline_extras::question::go_last(self);
     }
 
     pub fn question_leave_field(&mut self) {
-        opencode_feature_timeline_extras::question::leave_field(self);
+        arcnave_feature_timeline_extras::question::leave_field(self);
     }
 
     pub fn morph(&mut self, tx: &mut Tx) {
-        opencode_feature_timeline_extras::question::morph(self, tx);
+        arcnave_feature_timeline_extras::question::morph(self, tx);
     }
 
     pub fn question_key(&mut self, ev: &KeyEvent, tx: &mut Tx) -> bool {
-        opencode_feature_timeline_extras::question::key(self, ev, tx)
+        arcnave_feature_timeline_extras::question::key(self, ev, tx)
     }
 
     /// Whether the current route belongs to the active server peer (or is not a live session).
@@ -119,7 +119,7 @@ impl App {
         let dock_shown = dock_req.is_some();
         let dock_busy_form = matches!(
             dock_req,
-            Some(opencode_kit::model::Pending::Form { id, .. }) if self.dock_busy(id)
+            Some(arcnave_kit::model::Pending::Form { id, .. }) if self.dock_busy(id)
         );
         let eligible = crate::auto_focus_composer(tx)
             && (dock_shown || (can_compose && self.has_composer()));
@@ -201,7 +201,7 @@ fn blur_competing_fields(app: &mut App) {
 }
 
 pub fn face_transition(s: &App) -> Transition {
-    opencode_feature_timeline_extras::question::face_transition(s)
+    arcnave_feature_timeline_extras::question::face_transition(s)
 }
 
 /// Advances or submits an armed single-select confirmation beat once its 120 ms hold elapses.

@@ -6,12 +6,12 @@
 
 use std::rc::Rc;
 
-use opencode_kit::client::Server;
-use opencode_kit::model::ModelRef;
-use opencode_plugin_runtime::bindings::{
+use arcnave_kit::client::Server;
+use arcnave_kit::model::ModelRef;
+use arcnave_plugin_runtime::bindings::{
     Bytes, Encoded, HostHandle, TypedCompleter, services::workspace as binding,
 };
-use opencode_plugin_spec as spec;
+use arcnave_plugin_spec as spec;
 use rune::{Tx, Waker};
 
 use super::fs_net_host::{
@@ -29,7 +29,7 @@ const NO_LOCAL_SERVER: &str = "This app has no local server";
 #[cfg(not(target_arch = "wasm32"))]
 pub(super) fn resolve_local_sidecar_blocking(fallback: Option<Server>) -> Result<Server, String> {
     use crate::servers::sidecar;
-    use opencode_kit::servers::ServerKey;
+    use arcnave_kit::servers::ServerKey;
 
     if crate::servers::local_server_disabled() {
         return Err(NO_LOCAL_SERVER.into());

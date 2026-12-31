@@ -145,7 +145,7 @@ enum SettleGate {
 /// breakpoint solver can wrap long headers over narrow data columns cleanly.
 #[inline]
 fn lock_short_headers() -> bool {
-    opencode_ui::readability::table_columns() != opencode_ui::readability::TableColumns::Optimal
+    arcnave_ui::readability::table_columns() != arcnave_ui::readability::TableColumns::Optimal
 }
 
 struct ScanArgs {

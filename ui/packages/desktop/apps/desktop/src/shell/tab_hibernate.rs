@@ -34,8 +34,8 @@ pub(crate) mod sweep;
 
 use std::collections::HashSet;
 
-use opencode_kit::servers::ServerKey;
-use opencode_runtime::machines::tab_hibernate::{
+use arcnave_kit::servers::ServerKey;
+use arcnave_runtime::machines::tab_hibernate::{
     PhaseEffect, PhaseEvent, SessionKey, SweepPhase, SweepPolicy, TabWarmth, step_phase,
 };
 use rune::Tracked;
@@ -136,7 +136,7 @@ struct TabHibernateInner {
 #[derive(Default)]
 pub(crate) struct TabHibernate(std::cell::RefCell<TabHibernateInner>);
 
-pub(crate) static HIBERNATE: opencode_kernel::Slot<TabHibernate> = opencode_kernel::Slot::new();
+pub(crate) static HIBERNATE: arcnave_kernel::Slot<TabHibernate> = arcnave_kernel::Slot::new();
 
 /// Unique even ASCII `WakeKey` (`b"tab_hibp"`, LSB `0`) for tab and subagent hibernation sweeps.
 const TAB_HIBERNATE_WAKE_KEY: rune::WakeKey = rune::WakeKey::new(0x7461_625f_6869_6270);

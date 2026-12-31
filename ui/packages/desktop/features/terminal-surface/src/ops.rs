@@ -4,8 +4,8 @@ use std::cell::Cell;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
-use opencode_kit::client::Server;
-use opencode_kit::persistent_pty::{PersistentPtyInfo, TerminalCreate};
+use arcnave_kit::client::Server;
+use arcnave_kit::persistent_pty::{PersistentPtyInfo, TerminalCreate};
 use rune::{Tx, Waker};
 use terminal::{RestoreState, TerminalConfig, TerminalSession};
 
@@ -401,7 +401,7 @@ pub fn start_terminal(
             command,
             args,
         );
-        opencode_kit::async_task::block_on_fast(srv.terminal_create(sid, &create)).map_err(|e| e.to_string())
+        arcnave_kit::async_task::block_on_fast(srv.terminal_create(sid, &create)).map_err(|e| e.to_string())
     }
 }
 
@@ -415,7 +415,7 @@ fn terminal_launch(
     args: Vec<String>,
 ) -> TerminalCreate {
     let inputs = calls::launch_inputs(host, srv);
-    let (create, shell) = opencode_kit::async_task::block_on_fast(calls::launch(srv, &inputs, create, command, args));
+    let (create, shell) = arcnave_kit::async_task::block_on_fast(calls::launch(srv, &inputs, create, command, args));
     if let Some(shell) = shell {
         host.terminal().server_shells.borrow_mut().insert(srv.base.clone(), shell);
     }

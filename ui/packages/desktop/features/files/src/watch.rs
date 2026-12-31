@@ -13,9 +13,9 @@
 
 use std::collections::{BTreeSet, HashMap};
 
-use opencode_kit::async_task::spawn_async;
-use opencode_kit::client::Server;
-use opencode_search::query::percent_encode;
+use arcnave_kit::async_task::spawn_async;
+use arcnave_kit::client::Server;
+use arcnave_search::query::percent_encode;
 use serde_json::json;
 
 use crate::{FilesHost, TreeLoadEvent, TreeRefresh, TreeRefreshEvent, shrink_if_empty};
@@ -30,7 +30,7 @@ pub struct WatchKey {
 
 impl WatchKey {
     fn new(server_base: &str, dir: &str, rel: &str) -> Self {
-        let win = opencode_kit::path::windows(dir);
+        let win = arcnave_kit::path::windows(dir);
         Self {
             server: normalize_server_base(server_base).to_owned(),
             dir: canonical_watch_part(dir, win),
@@ -61,7 +61,7 @@ pub(crate) fn matches_live_server(host: &dyn FilesHost, server_base: &str) -> bo
 }
 
 fn canonical_watch_part(part: &str, windows: bool) -> String {
-    let mut out = opencode_kit::path::trim(part).replace('\\', "/");
+    let mut out = arcnave_kit::path::trim(part).replace('\\', "/");
     if windows {
         out.make_ascii_lowercase();
     }
@@ -211,7 +211,7 @@ pub fn forget_session(host: &mut dyn FilesHost, sid: &str) {
 /// workspace tree immediately, and mark off-screen sessions on this server stale.
 pub fn connected(host: &mut dyn FilesHost) {
     if let Some(base) = host.live_server().map(|s| normalize_server_base(&s.base).to_owned()) {
-        opencode_kit::servers::fs::invalidate_server(&base);
+        arcnave_kit::servers::fs::invalidate_server(&base);
         let shown = host.active_session_id().map(str::to_owned);
         let shown_changed = {
             let pane = host.files_mut();
@@ -295,17 +295,17 @@ pub fn on_event(host: &mut dyn FilesHost, ty: &str, data: &serde_json::Value, ev
         } else {
             let shown = host.active_session_id().map(str::to_owned);
             let mut shown_changed = false;
-            let abs_dir = opencode_kit::path::is_absolute(&dir);
+            let abs_dir = arcnave_kit::path::is_absolute(&dir);
             {
                 let pane = host.files_untracked();
                 for path in paths {
-                    let target = if abs_dir && !opencode_kit::path::is_absolute(path) {
-                        std::borrow::Cow::Owned(opencode_kit::path::absolute(&dir, path))
+                    let target = if abs_dir && !arcnave_kit::path::is_absolute(path) {
+                        std::borrow::Cow::Owned(arcnave_kit::path::absolute(&dir, path))
                     } else {
                         std::borrow::Cow::Borrowed(path)
                     };
                     if let Some(base) = live_base.as_deref() {
-                        opencode_kit::servers::fs::invalidate_file(base, &dir, target.as_ref());
+                        arcnave_kit::servers::fs::invalidate_file(base, &dir, target.as_ref());
                     }
                     shown_changed |= pane.replies.clear_negative_for_file(live_base.as_deref(), target.as_ref(), shown.as_deref())
                         | pane.media.clear_negative_for_file(live_base.as_deref(), target.as_ref(), shown.as_deref());
@@ -326,7 +326,7 @@ pub fn on_event(host: &mut dyn FilesHost, ty: &str, data: &serde_json::Value, ev
 
 fn clear_negative_dir(host: &mut dyn FilesHost, base: Option<&str>, dir: &str) {
     if let Some(base) = base {
-        opencode_kit::servers::fs::invalidate_dir(base, dir, "");
+        arcnave_kit::servers::fs::invalidate_dir(base, dir, "");
     }
     let shown = host.active_session_id().map(str::to_owned);
     let shown_changed = {
@@ -392,7 +392,7 @@ fn refresh_or_mark_stale(host: &mut dyn FilesHost, sessions: Vec<String>) {
 }
 
 fn same_directory(a: &str, b: &str) -> bool {
-    opencode_kit::path::contains(a, b) && opencode_kit::path::contains(b, a)
+    arcnave_kit::path::contains(a, b) && arcnave_kit::path::contains(b, a)
 }
 
 fn event_directory(host: &dyn FilesHost, event_sid: &str, event_dir: Option<&str>) -> Option<String> {
@@ -458,14 +458,14 @@ fn session_tracks_file(
 }
 
 fn same_outside_path(event_doc: &str, tab_path: &str) -> bool {
-    if crate::data::is_virtual(tab_path) || !opencode_kit::path::is_absolute(tab_path) {
+    if crate::data::is_virtual(tab_path) || !arcnave_kit::path::is_absolute(tab_path) {
         return false;
     }
     if tab_path == event_doc {
         return true;
     }
     let norm = crate::data::document_path(tab_path);
-    opencode_kit::path::same(event_doc, &norm)
+    arcnave_kit::path::same(event_doc, &norm)
 }
 
 fn notify_reply_links_cleared(host: &dyn FilesHost, shown_changed: bool) {
@@ -495,7 +495,7 @@ pub fn changed(host: &mut dyn FilesHost, data: &serde_json::Value) {
         let ev_dir = data["eventLocation"]["directory"].as_str();
         if let Some(dir) = ev_dir.filter(|d| !d.is_empty()) {
             if may_add { clear_negative_dir(host, live_base.as_deref(), dir); }
-            else if let Some(base) = live_base.as_deref() { opencode_kit::servers::fs::invalidate_find_dir(base, dir); }
+            else if let Some(base) = live_base.as_deref() { arcnave_kit::servers::fs::invalidate_find_dir(base, dir); }
         }
         notify_workspace_tree(host, "", ev_dir);
         return;
@@ -504,7 +504,7 @@ pub fn changed(host: &mut dyn FilesHost, data: &serde_json::Value) {
         if let Some(base) = live_base.as_deref() {
             let ev_dir = data["eventLocation"]["directory"].as_str().unwrap_or("");
             let is_git = !ev_dir.is_empty() && super::data::relative_path(file, ev_dir).is_some_and(|r| r == ".git" || r.starts_with(".git/"));
-            if !is_git { if may_add { opencode_kit::servers::fs::invalidate_file(base, ev_dir, file); } else { opencode_kit::servers::fs::invalidate_find_file(base, ev_dir, file); } }
+            if !is_git { if may_add { arcnave_kit::servers::fs::invalidate_file(base, ev_dir, file); } else { arcnave_kit::servers::fs::invalidate_find_file(base, ev_dir, file); } }
         }
         if may_add {
             let shown = host.active_session_id().map(str::to_owned);
@@ -524,7 +524,7 @@ pub fn changed(host: &mut dyn FilesHost, data: &serde_json::Value) {
     } else {
         super::data::document_path(file)
     };
-    let match_outside = opencode_kit::path::is_absolute(&file_doc)
+    let match_outside = arcnave_kit::path::is_absolute(&file_doc)
         && (file_doc.starts_with('/') || file_doc.as_bytes().get(2) == Some(&b'/'));
     let files = host.files();
     for (sid, ws) in files.sessions.iter() {
@@ -738,13 +738,13 @@ fn parse_watch_path(path: &str) -> Option<WatchPath> {
     if norm.is_empty() {
         return None;
     }
-    if opencode_kit::path::is_absolute(&norm) {
+    if arcnave_kit::path::is_absolute(&norm) {
         let rooted = norm.starts_with('/') || norm.as_bytes().get(2) == Some(&b'/');
         if !rooted {
             return None;
         }
-        let folder = opencode_kit::path::parent(&norm);
-        let name = opencode_kit::path::basename(&norm);
+        let folder = arcnave_kit::path::parent(&norm);
+        let name = arcnave_kit::path::basename(&norm);
         if folder.is_empty() || name.is_empty() || name == folder {
             return None;
         }

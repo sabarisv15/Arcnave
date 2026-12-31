@@ -14,7 +14,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_kernel::Slot;
+use arcnave_kernel::Slot;
 use rune::Tx;
 #[cfg(not(target_arch = "wasm32"))]
 use rune::WakeKey;
@@ -243,7 +243,7 @@ fn stored_complete() -> Option<bool> {
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-fn read_stored_from(st: &opencode_storage::Storage) -> Option<bool> {
+fn read_stored_from(st: &arcnave_storage::Storage) -> Option<bool> {
     st.state().json::<bool>(SETTINGS_NS, COMPLETE_KEY)
 }
 
@@ -437,7 +437,7 @@ pub(crate) fn first_launch(s: &mut App, tx: &mut Tx) {
     cancel_sources_wake(s, tx);
     let should_trigger = on_empty_home && only_sidecar;
     let directory = if should_trigger {
-        let Some(dir) = documents_dir().map(|d| d.join(opencode_i18n::t!("desktop.onboarding.defaultProject"))) else {
+        let Some(dir) = documents_dir().map(|d| d.join(arcnave_i18n::t!("desktop.onboarding.defaultProject"))) else {
             crate::view::splash::reveal_now(s, tx);
             return;
         };
@@ -477,7 +477,7 @@ pub(crate) fn first_launch(s: &mut App, tx: &mut Tx) {
                     for _ in dispatch(Event::FinishFailed { attempt }) {}
                     crate::status_toast::fail(
                         s,
-                        opencode_i18n::t!("common.requestFailed"),
+                        arcnave_i18n::t!("common.requestFailed"),
                         err.to_string(),
                     );
                     crate::view::splash::reveal_now(s, tx);

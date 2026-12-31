@@ -1,16 +1,16 @@
 //! Modal drawer UI hosting [`rune::rewind::capture::viewer::CaptureViewer`] inside Desktop's
-//! standard `DialogSize::XLarge` preset (`opencode_ui::widgets::sized_modal`).
+//! standard `DialogSize::XLarge` preset (`arcnave_ui::widgets::sized_modal`).
 
 #[cfg(not(target_arch = "wasm32"))]
 use std::path::PathBuf;
 
-use opencode_i18n::t;
-use opencode_ui::dialog::TITLE;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::{Elevate as _, Pal, kit};
+use arcnave_i18n::t;
+use arcnave_ui::dialog::TITLE;
+use arcnave_ui::focus::FocusExt;
+use arcnave_ui::palette::{Elevate as _, Pal, kit};
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_ui::widgets::status_row;
-use opencode_ui::widgets::{
+use arcnave_ui::widgets::status_row;
+use arcnave_ui::widgets::{
     BODY, DIALOG_CLOSE, DialogSize, Fit, button, dialog_window, sized_modal,
 };
 use rune::{Cx, El, TextStyle, Tx, col, el, icon, row, spacer, text};

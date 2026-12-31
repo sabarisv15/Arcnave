@@ -1,10 +1,10 @@
 //! Lightweight DTOs the `SettingsHost` boundary passes to Settings pages.
 
-use opencode_kit::servers::ServerKey;
-use opencode_servers::ServerConn;
-use opencode_servers::health::Health;
-use opencode_servers::settings::Availability;
-use opencode_ui::keymap::Section as KeymapSection;
+use arcnave_kit::servers::ServerKey;
+use arcnave_servers::ServerConn;
+use arcnave_servers::health::Health;
+use arcnave_servers::settings::Availability;
+use arcnave_ui::keymap::Section as KeymapSection;
 use rune::{Chord, Keybind};
 
 use super::build_version;

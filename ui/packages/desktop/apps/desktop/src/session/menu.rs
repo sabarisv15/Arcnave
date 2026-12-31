@@ -1,4 +1,4 @@
-//! Desktop host adapter for `opencode-feature-session-menu` (`features/session-menu`).
+//! Desktop host adapter for `arcnave-feature-session-menu` (`features/session-menu`).
 //!
 //! `MENUS` and `DELETED_TABS` stay registered eagerly in `StateSlots` so unmodified callers keep
 //! reading and invalidating them directly. Context menus, inline/dialog rename, delete
@@ -15,20 +15,20 @@ mod split;
 
 pub(crate) use delete_tabs::{DeletedEntry, DeletedTab, tabs_with_pending_deletes};
 use delete_tabs::DELETED_TABS;
-pub use opencode_feature_session_menu::{
+pub use arcnave_feature_session_menu::{
     Line, Menus, RENAME_OVERLAY_ID, SessionMenuHost, Spot, Target, menu, session_item,
     session_submenu, session_submenu_enabled,
 };
-use opencode_feature_session_menu::{
+use arcnave_feature_session_menu::{
     DELETE_OVERLAY_ID, HostAction, HostDeliverer, MenuPick, Offered, SaveFileDone, SessionMarks,
     TabSummary,
 };
-use opencode_kernel::{CommandEntry, Feature, KernelBuilder, OverlayRegistration, Slot};
-use opencode_kit::client::Write;
-use opencode_kit::model::SessionInfo;
-use opencode_kit::servers::ServerKey;
-use opencode_kit::wire_error::WireError;
-use opencode_ui::popup::{self, Menu, PopupAnchor};
+use arcnave_kernel::{CommandEntry, Feature, KernelBuilder, OverlayRegistration, Slot};
+use arcnave_kit::client::Write;
+use arcnave_kit::model::SessionInfo;
+use arcnave_kit::servers::ServerKey;
+use arcnave_kit::wire_error::WireError;
+use arcnave_ui::popup::{self, Menu, PopupAnchor};
 use rune::{El, FileDialogOptions, PointerPress, Tx};
 use serde_json::Value;
 use session_view::palette::Pal;
@@ -424,14 +424,14 @@ fn change_directory(s: &mut App, words: &str, _tx: &mut Tx) {
     let Some(session) = s.open_root_session() else { return };
     let directory = words.trim().to_owned();
     if directory.is_empty() {
-        crate::status_toast::fail(s, opencode_i18n::t!("command.session.cd.required"), "");
+        crate::status_toast::fail(s, arcnave_i18n::t!("command.session.cd.required"), "");
         return;
     }
     s.job_async(move |srv| async move {
         let moved = srv.move_session(&session, &directory).await;
         Box::new(move |s: &mut App, _tx: &mut Tx| {
             if let Err(error) = moved {
-                crate::status_toast::failed_wire(s, opencode_i18n::t!("command.session.cd.failed"), &error);
+                crate::status_toast::failed_wire(s, arcnave_i18n::t!("command.session.cd.failed"), &error);
             }
         }) as crate::jobs::Apply
     });
@@ -452,7 +452,7 @@ impl Feature<App> for SessionMenuFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "rename",
-                opencode_i18n::key!("command.session.rename"),
+                arcnave_i18n::key!("command.session.rename"),
                 crate::commands::order::RENAME,
                 |s, tx| {
                     let Some(id) = s.open_root_session() else { return };
@@ -467,7 +467,7 @@ impl Feature<App> for SessionMenuFeature {
             )
             // As in the TUI, `/rename <title>` renames and a bare `/rename` asks the server to
             // generate a new title (`message-timeline.tsx:300-310`).
-            .describe(opencode_i18n::key!("command.session.rename.description"))
+            .describe(arcnave_i18n::key!("command.session.rename.description"))
             .slash("rename")
             .slash_words(|s, words, tx| {
                 let Some(id) = s.open_root_session() else { return };
@@ -486,14 +486,14 @@ impl Feature<App> for SessionMenuFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "session.title.generate",
-                opencode_i18n::key!("command.session.title.generate"),
+                arcnave_i18n::key!("command.session.title.generate"),
                 crate::commands::order::TITLE_GENERATE,
                 |s, tx| {
                     let Some(id) = s.open_root_session() else { return };
                     split::set_title(s, &id, "", Some(tx));
                 },
             )
-            .describe(opencode_i18n::key!("command.session.title.generate.description"))
+            .describe(arcnave_i18n::key!("command.session.title.generate.description"))
             .section("session")
             // Not while the title is edited or one is on its way (`message-timeline.tsx:317`).
             .when(|s| {
@@ -506,14 +506,14 @@ impl Feature<App> for SessionMenuFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "session.export",
-                opencode_i18n::key!("command.session.export"),
+                arcnave_i18n::key!("command.session.export"),
                 crate::commands::order::EXPORT,
                 |s, tx| {
                     let Some(id) = s.open_root_session() else { return };
                     split::export_session_on(s, &crate::servers::runtime::current(), &id, Some(tx));
                 },
             )
-            .describe(opencode_i18n::key!("command.session.export.description"))
+            .describe(arcnave_i18n::key!("command.session.export.description"))
             .slash("export")
             .section("session")
             .when(|s| s.open_root_session().is_some_and(|id| !s.exporting(crate::servers::runtime::active(s), &id))),
@@ -521,7 +521,7 @@ impl Feature<App> for SessionMenuFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "session.exportMarkdown",
-                opencode_i18n::key!("rune.command.session.exportMarkdown"),
+                arcnave_i18n::key!("rune.command.session.exportMarkdown"),
                 crate::commands::order::EXPORT_MARKDOWN,
                 |s, tx| {
                     let Some(id) = s.open_root_session() else { return };
@@ -534,7 +534,7 @@ impl Feature<App> for SessionMenuFeature {
                     );
                 },
             )
-            .describe(opencode_i18n::key!("rune.command.session.exportMarkdown.description"))
+            .describe(arcnave_i18n::key!("rune.command.session.exportMarkdown.description"))
             .section("session")
             .when(|s| s.open_root_session().is_some_and(|id| !s.exporting(crate::servers::runtime::active(s), &id))),
         );
@@ -545,21 +545,21 @@ impl Feature<App> for SessionMenuFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "session.cd",
-                opencode_i18n::key!("command.session.cd"),
+                arcnave_i18n::key!("command.session.cd"),
                 crate::commands::order::SESSION_CD,
                 |s, tx| change_directory(s, "", tx),
             )
-            .describe(opencode_i18n::key!("command.session.cd.description"))
+            .describe(arcnave_i18n::key!("command.session.cd.description"))
             .slash("cd")
             .slash_words(change_directory)
-            .slash_complete(opencode_kernel::SlashComplete::Directory)
+            .slash_complete(arcnave_kernel::SlashComplete::Directory)
             .hidden()
             .when(|s| s.open_root_session().is_some()),
         );
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "session.copyID",
-                opencode_i18n::key!("command.session.copyID"),
+                arcnave_i18n::key!("command.session.copyID"),
                 crate::commands::order::COPY_SESSION,
                 |s, tx| {
                     let id = s.active_session_id().map(str::to_owned);
@@ -575,7 +575,7 @@ impl Feature<App> for SessionMenuFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "session.archive",
-                opencode_i18n::key!("rune.navigation.hide.verb.reply"),
+                arcnave_i18n::key!("rune.navigation.hide.verb.reply"),
                 crate::commands::order::SESSION_ARCHIVE,
                 |s, tx| match s.open_root_archived() {
                     Some((id, false)) => {
@@ -593,7 +593,7 @@ impl Feature<App> for SessionMenuFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "session.unarchive",
-                opencode_i18n::key!("command.session.unarchive"),
+                arcnave_i18n::key!("command.session.unarchive"),
                 crate::commands::order::SESSION_UNARCHIVE,
                 |s, _| {
                     if let Some((id, true)) = s.open_root_archived() {
@@ -607,7 +607,7 @@ impl Feature<App> for SessionMenuFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "session.delete",
-                opencode_i18n::key!("command.session.delete"),
+                arcnave_i18n::key!("command.session.delete"),
                 crate::commands::order::SESSION_DELETE,
                 |s, tx| {
                     let Some(id) = s.open_root_session() else { return };

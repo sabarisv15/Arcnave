@@ -3,7 +3,7 @@
 
 #![forbid(unsafe_code)]
 
-use opencode_plugin_runtime::machines::LifeEvent;
+use arcnave_plugin_runtime::machines::LifeEvent;
 use rune::Tx;
 
 use super::drive_host;

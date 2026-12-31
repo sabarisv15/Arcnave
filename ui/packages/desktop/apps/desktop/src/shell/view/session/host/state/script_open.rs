@@ -2,7 +2,7 @@
 
 use std::collections::HashMap;
 
-use opencode_kit::model::Transcript;
+use arcnave_kit::model::Transcript;
 
 use crate::App;
 
@@ -10,9 +10,9 @@ const LINEAR_PATH_LIMIT: usize = 16;
 
 fn script_change_in_transcript(t: &Transcript, change: &str) -> bool {
     t.messages.iter().any(|m| {
-        let a: &opencode_kit::model::Assistant = match m {
-            opencode_kit::model::Message::Assistant(a) => a,
-            opencode_kit::model::Message::Note { step, .. } => step,
+        let a: &arcnave_kit::model::Assistant = match m {
+            arcnave_kit::model::Message::Assistant(a) => a,
+            arcnave_kit::model::Message::Note { step, .. } => step,
             _ => return false,
         };
         let Some(rest) = change.strip_prefix(a.id.as_str()).and_then(|r| r.strip_prefix('-')) else {
@@ -21,7 +21,7 @@ fn script_change_in_transcript(t: &Transcript, change: &str) -> bool {
         a.parts.iter().any(|p| {
             matches!(
                 p,
-                opencode_kit::model::Part::Tool(tp)
+                arcnave_kit::model::Part::Tool(tp)
                     if rest.strip_prefix(&*tp.id).is_some_and(|tail| tail.starts_with("-file-"))
             )
         })
@@ -66,9 +66,9 @@ pub(super) fn has_open_script_disclosure(
         })
     };
     for m in &t.messages {
-        let a: &opencode_kit::model::Assistant = match m {
-            opencode_kit::model::Message::Assistant(a) => a,
-            opencode_kit::model::Message::Note { step, .. } => step,
+        let a: &arcnave_kit::model::Assistant = match m {
+            arcnave_kit::model::Message::Assistant(a) => a,
+            arcnave_kit::model::Message::Note { step, .. } => step,
             _ => {
                 if flush(&mut run_discs, &mut run_index) {
                     return true;
@@ -77,7 +77,7 @@ pub(super) fn has_open_script_disclosure(
             }
         };
         for p in &a.parts {
-            let opencode_kit::model::Part::Tool(tp) = p else {
+            let arcnave_kit::model::Part::Tool(tp) = p else {
                 if flush(&mut run_discs, &mut run_index) {
                     return true;
                 }
@@ -91,7 +91,7 @@ pub(super) fn has_open_script_disclosure(
             ) {
                 had_change = true;
                 let expandable = file.is_card()
-                    || file.status != Some(opencode_kit::model::FileChangeStatus::Deleted);
+                    || file.status != Some(arcnave_kit::model::FileChangeStatus::Deleted);
                 if expandable && super::script_doc_path(&file.file, dir).as_deref() == Some(key) {
                     let path: &str = &file.file;
                     let is_lazy = !file.is_card();

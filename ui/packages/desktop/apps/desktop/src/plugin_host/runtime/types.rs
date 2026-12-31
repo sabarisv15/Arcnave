@@ -1,15 +1,15 @@
-//! `opencode-desktop --write-plugin-types <dir>`: writes what a plugin author's editor needs
-//! beside their plugins (`opencode.d.ts`, `types/*.d.ts`, `tsconfig.json`, `plugin.schema.json`),
+//! `arcnave-desktop --write-plugin-types <dir>`: writes what a plugin author's editor needs
+//! beside their plugins (`arcnave.d.ts`, `types/*.d.ts`, `tsconfig.json`, `plugin.schema.json`),
 //! generated from the contract this app implements, and exits.
 
 use std::path::Path;
 
 /// Relative paths copied from `Contents/Resources/plugin-types/` when `cfg(bundle_assets)` is set.
-/// Keep in sync with `opencode_plugin_spec::AUTHOR_FILES` and `apps/desktop/scripts/build-app.sh`.
+/// Keep in sync with `arcnave_plugin_spec::AUTHOR_FILES` and `apps/desktop/scripts/build-app.sh`.
 #[cfg(bundle_assets)]
 const AUTHOR_FILE_NAMES: &[&str] = &[
     "tsconfig.json",
-    "opencode.d.ts",
+    "arcnave.d.ts",
     "types/ui.d.ts",
     "types/plugin.d.ts",
     "plugin.schema.json",
@@ -26,7 +26,7 @@ fn ensure_parent(path: &Path) -> Result<(), String> {
 #[cfg(all(not(bundle_assets), debug_assertions))]
 pub fn write(dir: &Path) -> Result<Vec<String>, String> {
     let mut wrote = Vec::new();
-    for (rel, content) in opencode_plugin_spec::AUTHOR_FILES {
+    for (rel, content) in arcnave_plugin_spec::AUTHOR_FILES {
         let path = dir.join(rel);
         ensure_parent(&path)?;
         std::fs::write(&path, content).map_err(|e| path_err(&path, &e))?;
@@ -83,40 +83,40 @@ pub fn from_args() -> bool {
             for p in paths {
                 println!("wrote {p}");
             }
-            println!("contract {}", opencode_plugin_spec::CONTRACT);
+            println!("contract {}", arcnave_plugin_spec::CONTRACT);
         }
         Err(e) => eprintln!("--write-plugin-types: {e}"),
     }
     true
 }
 
-/// Compile-time RFC 1951 raw DEFLATE packing for `opencode_plugin_spec::AUTHOR_FILES` in
+/// Compile-time RFC 1951 raw DEFLATE packing for `arcnave_plugin_spec::AUTHOR_FILES` in
 /// non-bundled release builds, delegating the `64 KiB` sync-flushed fixed-Huffman encoder to
-/// `opencode_kit::json::packed` so no uncompressed bytes reach `.rdata`.
+/// `arcnave_kit::json::packed` so no uncompressed bytes reach `.rdata`.
 #[cfg(all(not(debug_assertions), not(bundle_assets)))]
 mod packed {
-    use opencode_kit::json::packed::{BLOCK_LEN, BlockBuf, MAX_DIST, pack_window};
+    use arcnave_kit::json::packed::{BLOCK_LEN, BlockBuf, MAX_DIST, pack_window};
 
-    const FILE_COUNT: usize = opencode_plugin_spec::AUTHOR_FILES.len();
+    const FILE_COUNT: usize = arcnave_plugin_spec::AUTHOR_FILES.len();
     const RAW_LEN: usize = {
         let mut total = 0;
         let mut i = 0;
         while i < FILE_COUNT {
-            total += opencode_plugin_spec::AUTHOR_FILES[i].1.len();
+            total += arcnave_plugin_spec::AUTHOR_FILES[i].1.len();
             i += 1;
         }
         total
     };
 
     /// `(relative_path, raw_byte_len)` extracted at compile time so the uncompressed slices in
-    /// `opencode_plugin_spec::AUTHOR_FILES` are never referenced at runtime.
+    /// `arcnave_plugin_spec::AUTHOR_FILES` are never referenced at runtime.
     pub(super) const FILE_META: [(&str, usize); FILE_COUNT] = {
         let mut meta = [("", 0); FILE_COUNT];
         let mut i = 0;
         while i < FILE_COUNT {
             meta[i] = (
-                opencode_plugin_spec::AUTHOR_FILES[i].0,
-                opencode_plugin_spec::AUTHOR_FILES[i].1.len(),
+                arcnave_plugin_spec::AUTHOR_FILES[i].0,
+                arcnave_plugin_spec::AUTHOR_FILES[i].1.len(),
             );
             i += 1;
         }
@@ -126,7 +126,7 @@ mod packed {
     const MAX_BLOCKS: usize = 32;
     const _: () = assert!(
         RAW_LEN <= MAX_BLOCKS * BLOCK_LEN,
-        "opencode_plugin_spec::AUTHOR_FILES exceeds MAX_BLOCKS * BLOCK_LEN; extend BLOCK_SLOTS",
+        "arcnave_plugin_spec::AUTHOR_FILES exceeds MAX_BLOCKS * BLOCK_LEN; extend BLOCK_SLOTS",
     );
 
     const NUM_BLOCKS: usize = if RAW_LEN == 0 { 1 } else { RAW_LEN.div_ceil(BLOCK_LEN) };
@@ -205,7 +205,7 @@ mod packed {
         let mut file_start = 0;
         let mut fi = 0;
         while fi < FILE_COUNT {
-            let bytes = opencode_plugin_spec::AUTHOR_FILES[fi].1.as_bytes();
+            let bytes = arcnave_plugin_spec::AUTHOR_FILES[fi].1.as_bytes();
             let file_end = file_start + bytes.len();
             if file_end > win_start && file_start < win_end {
                 let copy_start = if file_start > win_start { file_start } else { win_start };
@@ -238,7 +238,7 @@ mod packed {
     #[cold]
     #[inline(never)]
     pub(super) fn decompress() -> Result<Vec<u8>, String> {
-        let decoded = opencode_kit::json::decompress_raw_limit(&AUTHOR_DEFLATE, RAW_LEN)
+        let decoded = arcnave_kit::json::decompress_raw_limit(&AUTHOR_DEFLATE, RAW_LEN)
             .map_err(|e| format!("failed to decompress embedded plugin types: {e}"))?;
         if decoded.len() != RAW_LEN {
             return Err(format!(

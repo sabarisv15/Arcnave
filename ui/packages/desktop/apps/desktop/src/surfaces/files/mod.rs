@@ -1,6 +1,6 @@
-//! Desktop host adapter for `opencode-feature-files` (`features/files`).
+//! Desktop host adapter for `arcnave-feature-files` (`features/files`).
 
-pub use opencode_feature_files::*;
+pub use arcnave_feature_files::*;
 
 pub(crate) mod html_preview;
 pub(crate) mod pdf;
@@ -20,8 +20,8 @@ mod markdown_stories;
 mod stories;
 mod workspace;
 
-use opencode_kernel::{Feature, KernelBuilder, Slot};
-use opencode_ui::popup::Menu;
+use arcnave_kernel::{Feature, KernelBuilder, Slot};
+use arcnave_ui::popup::Menu;
 use rune::{DragItem, El, KeyEvent, PopupAnchor, Tx};
 use rune_kit::diff::FileStatus;
 use serde_json::Value;
@@ -98,7 +98,7 @@ impl FilesHost for App {
                 .then(|| (srv.base.clone(), info.directory.as_str().to_owned()));
         }
         let active = self.checkout.active_untracked();
-        let mut found: Option<(&opencode_kit::servers::ServerKey, Option<String>)> = None;
+        let mut found: Option<(&arcnave_kit::servers::ServerKey, Option<String>)> = None;
         for key in self.checkout.keys_untracked_ref().skip(1) {
             if crate::servers::runtime::same_peer_key(key, active) {
                 continue;
@@ -159,7 +159,7 @@ impl FilesHost for App {
 
     fn project_title(&self, project_id: &str) -> Option<String> {
         self.project(project_id)
-            .map(|pr| opencode_kit::path::basename(&pr.directory).to_owned())
+            .map(|pr| arcnave_kit::path::basename(&pr.directory).to_owned())
     }
 
     fn draft_physical_directory(&self) -> Option<String> {
@@ -750,7 +750,7 @@ impl Feature<App> for FilesFeature {
         builder.register_slot(&pdf::PDF_PREVIEWS);
         builder.register_slot(&html_preview::HTML_PREVIEWS);
         builder.register_overlay(
-            opencode_kernel::OverlayRegistration::<App>::new("overlay.files.video")
+            arcnave_kernel::OverlayRegistration::<App>::new("overlay.files.video")
                 .with_render(crate::overlays::layer::MEDIA_LIGHTBOX, |s, cx| {
                     split::ready_module(s).map_or_else(Vec::new, |m| {
                         (m.render_video_overlay)(s, &crate::palette::pal(s.dark(cx)), cx)

@@ -5,7 +5,7 @@
 // Starts `perf/mock-server.ts` in Strobe's isolated `fixture()` process (so mock server CPU stays
 // separate in `cpu.fixture`, never polluting `ui.cpu`). Never uses port 4096.
 //
-//   strobe bench perf/streaming.bench.ts --base exe:<old>/opencode-desktop.exe --head exe:<new>/opencode-desktop.exe
+//   strobe bench perf/streaming.bench.ts --base exe:<old>/arcnave-desktop.exe --head exe:<new>/arcnave-desktop.exe
 //   strobe bench perf/streaming.bench.ts --head exe:<exe> --check
 import { bench, fixture, native } from "@hona/strobe"
 

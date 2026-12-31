@@ -133,7 +133,7 @@ pub fn status<S: TimelineHost>(s: &S, run: SessionRunState) -> &'static str {
         match run.activity() {
             Some(LiveActivity::Preparing(words)) => words,
             activity => s.working_state().label.unwrap_or_else(|| {
-                activity.map_or(opencode_i18n::t!("session.timeline.status.working"), LiveActivity::words)
+                activity.map_or(arcnave_i18n::t!("session.timeline.status.working"), LiveActivity::words)
             }),
         }
     }
@@ -269,7 +269,7 @@ impl Working {
     }
 
     pub fn label(&self) -> &'static str {
-        self.label.unwrap_or(opencode_i18n::t!("session.timeline.status.working"))
+        self.label.unwrap_or(arcnave_i18n::t!("session.timeline.status.working"))
     }
     /// When `session`'s run started, while the host counts it live; the sweep keeps its rhythm
     /// from then.
@@ -464,7 +464,7 @@ fn row_with_face(p: &Pal, live: bool, roll_quiet: bool, shimmer_quiet: bool, wor
     };
     // Each face keeps a stable key (`{key}.f{p}`): outgoing faces retain their synchronized
     // shimmer as they roll through the top mask instead of flashing dark on frame 0.
-    opencode_ui::drum::Drum::new(format!("status/{key}"), words, font, p.muted).reduced(roll_quiet).face(face).build()
+    arcnave_ui::drum::Drum::new(format!("status/{key}"), words, font, p.muted).reduced(roll_quiet).face(face).build()
 }
 
 /// The label alone, as wide as its `words`, as Desktop's Working is. Hidden, it is drawn still:

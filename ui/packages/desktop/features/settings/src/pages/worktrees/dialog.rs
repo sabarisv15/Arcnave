@@ -5,12 +5,12 @@
 #[cfg(target_arch = "wasm32")]
 use std::any::Any;
 
-use opencode_i18n::t;
-use opencode_kit::path;
-use opencode_ui::widgets::{self, DialogSize, Fit, dialog_window, sized};
+use arcnave_i18n::t;
+use arcnave_kit::path;
+use arcnave_ui::widgets::{self, DialogSize, Fit, dialog_window, sized};
 use rune::{Color, Cx, El, TextStyle, Tx, col, row, spacer, text};
 use rune_kit::{Button, ButtonVariant};
-use opencode_ui::palette::{Elevate as _, Pal, kit};
+use arcnave_ui::palette::{Elevate as _, Pal, kit};
 
 use super::delete::{Event, Phase, Scope};
 use super::messages;
@@ -118,12 +118,12 @@ fn dialog_inner(s: &dyn SettingsHost, p: &Pal, hooks: &DialogHooks<'_>) -> Vec<E
             let (title, confirmation, warning) = match scope {
                 Scope::Unused => (
                     t!("settings.workspaces.deleteWithoutSessions"),
-                    opencode_i18n::plural!("settings.workspaces.deleteWithoutSessions.confirm", n),
+                    arcnave_i18n::plural!("settings.workspaces.deleteWithoutSessions.confirm", n),
                     t!("settings.workspaces.deleteWithoutSessions.warning"),
                 ),
                 _ => (
                     t!("settings.workspaces.deleteAll"),
-                    opencode_i18n::plural!("settings.workspaces.deleteAll.confirm", n),
+                    arcnave_i18n::plural!("settings.workspaces.deleteAll.confirm", n),
                     t!("settings.workspaces.deleteAll.warning"),
                 ),
             };
@@ -178,7 +178,7 @@ fn dialog_inner(s: &dyn SettingsHost, p: &Pal, hooks: &DialogHooks<'_>) -> Vec<E
         .build(k)
         .key("worktree-delete-retry")
     });
-    let delete = opencode_ui::widgets::not_allowed(
+    let delete = arcnave_ui::widgets::not_allowed(
         (hooks.wire_button)(
             widgets::button(label, ButtonVariant::Danger).disabled(!can_delete),
             DialogAction::Accept,
@@ -189,7 +189,7 @@ fn dialog_inner(s: &dyn SettingsHost, p: &Pal, hooks: &DialogHooks<'_>) -> Vec<E
         !can_delete,
     );
     let delete = if p.dark && p.theme == 0 && can_delete {
-        delete.fill(opencode_ui::palette::flat(Color::WHITE.alpha(0.06), p.layer1))
+        delete.fill(arcnave_ui::palette::flat(Color::WHITE.alpha(0.06), p.layer1))
     } else {
         delete
     };

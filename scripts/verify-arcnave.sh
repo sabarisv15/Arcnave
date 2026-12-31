@@ -44,15 +44,15 @@ pass "Arc Harness core files present"
 
 # 2. Brand module, theme, fonts, and icons must stay present
 for p in \
-  crates/opencode-ui/src/brand.rs \
+  crates/arcnave-ui/src/brand.rs \
   arcnave.json \
   apps/desktop/assets/arcnave/icon.ico \
   apps/desktop/assets/arcnave/icon.svg \
   apps/desktop/assets/icon-prod/icon.icns \
   apps/desktop/assets/icon-prod/icon.png \
-  crates/opencode-ui/assets/fonts/arcnave-Glide.ttf \
-  crates/opencode-ui/assets/fonts/arcnave-Glide-Sans.ttf \
-  crates/opencode-ui/assets/fonts/ARCFont-Regular.ttf; do
+  crates/arcnave-ui/assets/fonts/arcnave-Glide.ttf \
+  crates/arcnave-ui/assets/fonts/arcnave-Glide-Sans.ttf \
+  crates/arcnave-ui/assets/fonts/ARCFont-Regular.ttf; do
   [[ -f "$DESKTOP/$p" ]] || fail "Missing shared ArcNave UI brand asset: $p"
 done
 pass "Shared ArcNave UI brand module, icons, and bundled fonts verified"
@@ -91,7 +91,7 @@ pass "Offline lockdown, brand, and cross-platform markers verified"
 
 # 5. Zero dangling references to deleted crates or cloud upsell URLs. No file is exempt:
 #    the former dictation.rs / egg.rs stubs are gone and must not come back.
-dangling="$(grep -rnE 'hex_client|opencode_feature_egg|opencode_feature_dictation|opencode_feature_tips|opencode-feature-tips|opencode_feature_updater|opencode-feature-updater|update-delta|update_delta|CuriousSans|CuriousSerif|Curious Sans|Curious Serif|go_meter|console_link|console_extensions|go_usage|anoma\.ly/hex|chatgpt\.com/settings/usage|https://opencode\.ai/go|opencode\.ai/console' \
+dangling="$(grep -rnE 'hex_client|opencode_feature_|opencode-feature-|arcnave_feature_egg|arcnave_feature_dictation|arcnave_feature_tips|arcnave-feature-tips|arcnave_feature_updater|arcnave-feature-updater|update-delta|update_delta|CuriousSans|CuriousSerif|Curious Sans|Curious Serif|go_meter|console_link|console_extensions|go_usage|anoma\.ly/hex|chatgpt\.com/settings/usage|https://opencode\.ai/go|opencode\.ai/console' \
   "$DESKTOP/Cargo.toml" "$DESKTOP/Cargo.lock" "$DESKTOP/apps" "$DESKTOP/crates" "$DESKTOP/features" "$DESKTOP/plugins" \
   --exclude-dir=locales --exclude-dir=pgo --exclude-dir=target 2>/dev/null | head -n 10 || true)"
 [[ -z "$dangling" ]] || fail "Found dangling reference to a removed crate or cloud upsell URL:
@@ -190,10 +190,10 @@ CARGO_MODE="$(mode_of "${ARCNAVE_VERIFY_CARGO:-auto}")"
 if [[ "$CARGO_MODE" == "skip" ]]; then
   skip "cargo check --locked (ARCNAVE_VERIFY_CARGO=skip)"
 elif command -v cargo >/dev/null 2>&1; then
-  echo "       cargo check -p opencode-desktop --bin opencode-desktop --profile release-quick --locked  (in.arcnave.desktop)"
+  echo "       cargo check -p arcnave-desktop --bin arcnave-desktop --profile release-quick --locked  (in.arcnave.desktop)"
   CARGO_LOG="$(mktemp)"
   if (cd "$DESKTOP" && ARCNAVE_PRODUCT_ID="in.arcnave.desktop" ARCNAVE_APP_NAME="ArcNave" \
-        cargo check -p opencode-desktop --bin opencode-desktop --profile release-quick --locked) >"$CARGO_LOG" 2>&1; then
+        cargo check -p arcnave-desktop --bin arcnave-desktop --profile release-quick --locked) >"$CARGO_LOG" 2>&1; then
     tail -n 2 "$CARGO_LOG" | sed 's/^/       /'
     rm -f "$CARGO_LOG"
     pass "Desktop compiles: cargo check --locked finished with 0 errors"

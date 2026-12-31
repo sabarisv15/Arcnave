@@ -4,14 +4,14 @@
 
 use std::rc::Rc;
 
-use opencode_code_view::notes::LineNotes;
-use opencode_i18n::t;
-use opencode_ui::popup::PopupHost;
+use arcnave_code_view::notes::LineNotes;
+use arcnave_i18n::t;
+use arcnave_ui::popup::PopupHost;
 use rune::{Color, El, TextStyle, Tx, col, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
-use opencode_ui::palette::Pal;
-use opencode_ui::tab::TabExt;
-use opencode_ui::virtual_key::with_sanitized_key;
+use arcnave_ui::palette::Pal;
+use arcnave_ui::tab::TabExt;
+use arcnave_ui::virtual_key::with_sanitized_key;
 
 use crate::data::{file_tab_key, file_tab_path};
 use crate::{FilesHost, ops, view, viewer};
@@ -133,7 +133,7 @@ fn header_inner(
         |strip, id| {
             let on = selected == Some(id.as_str());
             let name = file_tab_path(id)
-                .map(|path| opencode_kit::path::basename(&path).to_owned())
+                .map(|path| arcnave_kit::path::basename(&path).to_owned())
                 .unwrap_or_default();
             strip.child(
                 (hooks.tab)(
@@ -162,7 +162,7 @@ fn header_inner(
                         .center_y()
                         .min_w(0.0)
                         .child(
-                            text(opencode_ui::one_line::one_line(&name).into_owned())
+                            text(arcnave_ui::one_line::one_line(&name).into_owned())
                                 .font(TAB)
                                 .color(if on { p.text } else { p.muted })
                                 .group_color(p.text)

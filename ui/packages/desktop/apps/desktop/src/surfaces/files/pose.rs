@@ -92,7 +92,7 @@ fn certified_html_page(
         return None;
     }
     let doc = ws.docs.get(path);
-    if doc.is_some_and(opencode_code_view::CodeDocState::find_open) {
+    if doc.is_some_and(arcnave_code_view::CodeDocState::find_open) {
         return None;
     }
     Some((doc.map_or(0, |d| d.rev), Arc::clone(page)))
@@ -124,7 +124,7 @@ pub(crate) fn pane_pose_bottom_corners_impl(
     if !opened {
         return Some([0.0, 0.0]);
     }
-    let rtl = opencode_i18n::direction() == opencode_i18n::Direction::Rtl;
+    let rtl = arcnave_i18n::direction() == arcnave_i18n::Direction::Rtl;
     let sidebar_on_left = (ps.side == crate::plugin_host::native::sidebar::Side::Start) != rtl;
     Some(if sidebar_on_left { [0.0, 10.0] } else { [10.0, 0.0] })
 }
@@ -160,7 +160,7 @@ pub(crate) fn pose_chrome_stamp_impl(app: &App) -> u64 {
         view_sid,
         crate::view::pose::timeline_owns_pose(app).is_some(),
         app.effective_zoom_untracked().to_bits(),
-        opencode_i18n::direction() == opencode_i18n::Direction::Rtl,
+        arcnave_i18n::direction() == arcnave_i18n::Direction::Rtl,
         ps.files_tree_shown,
         ps.side,
         ps.narrow_pane,
@@ -276,7 +276,7 @@ fn narrow_files_selected(app: &App, sid: &str) -> Option<String> {
 fn certified_narrow_code(app: &App, sid: &str, path: &str) -> Option<u64> {
     if app.settings_open()
         || app.fixture_run.stage.is_some()
-        || opencode_i18n::direction() == opencode_i18n::Direction::Rtl
+        || arcnave_i18n::direction() == arcnave_i18n::Direction::Rtl
     {
         return None;
     }
@@ -337,8 +337,8 @@ pub(crate) fn code_pose_stamp(app: &App, sid: &str) -> u64 {
     let mut h = DefaultHasher::new();
     (
         key,
-        opencode_ui::scroller::device_scale().to_bits(),
-        opencode_i18n::locale().id(),
+        arcnave_ui::scroller::device_scale().to_bits(),
+        arcnave_i18n::locale().id(),
     )
         .hash(&mut h);
     h.finish().max(1)

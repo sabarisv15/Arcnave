@@ -7,8 +7,8 @@
 use std::borrow::Cow;
 use std::sync::Arc;
 
-use opencode_kit::model::ShellFinished;
-use opencode_ui::virtual_key::{format_index_key, format_u64};
+use arcnave_kit::model::ShellFinished;
+use arcnave_ui::virtual_key::{format_index_key, format_u64};
 use rune::{El, Transition, Tx, col, el, row, text};
 
 use super::event_row;
@@ -46,7 +46,7 @@ fn is_expandable(e: &Event, sr: Option<&ShellFinished>) -> bool {
 }
 
 fn stopped_label(signal: Option<&str>) -> Cow<'static, str> {
-    let stopped = opencode_i18n::t!("ui.timeline.shell.stopped");
+    let stopped = arcnave_i18n::t!("ui.timeline.shell.stopped");
     match signal {
         Some(sig) => Cow::Owned(format!("{stopped} ({sig})")),
         None => Cow::Borrowed(stopped),
@@ -59,15 +59,15 @@ fn status_tag(e: &Event, sr: Option<&ShellFinished>) -> Option<(Cow<'static, str
         return Some((stopped_label(signal), false));
     }
     if sr.is_some_and(|r| r.timeout) {
-        return Some((Cow::Borrowed(opencode_i18n::t!("ui.timeline.shell.timedOut")), true));
+        return Some((Cow::Borrowed(arcnave_i18n::t!("ui.timeline.shell.timedOut")), true));
     }
     if let Some(code) = sr.and_then(|r| r.exit).filter(|&c| c != 0) {
-        return Some((Cow::Owned(opencode_i18n::t!("ui.timeline.shell.exit", code = code)), true));
+        return Some((Cow::Owned(arcnave_i18n::t!("ui.timeline.shell.exit", code = code)), true));
     }
     if let Some(sig) = signal {
         return Some((stopped_label(Some(sig)), true));
     }
-    e.failed.then(|| (Cow::Borrowed(opencode_i18n::t!("ui.toolErrorCard.failed")), true))
+    e.failed.then(|| (Cow::Borrowed(arcnave_i18n::t!("ui.toolErrorCard.failed")), true))
 }
 
 fn tile_state_and_tag(e: &Event, sr: Option<&ShellFinished>, activity: CallActivity) -> (TileState, Option<(Cow<'static, str>, bool)>) {
@@ -127,7 +127,7 @@ fn build_card<S: TimelineHost>(
     let empty_label = if body.is_some() {
         None
     } else if matches!(resolved, ResolvedShellOutput::None) && live && sr.is_none() {
-        Some(opencode_i18n::t!("session.activity.shell.empty"))
+        Some(arcnave_i18n::t!("session.activity.shell.empty"))
     } else if sr.and_then(|r| r.exit) == Some(0) {
         Some("(no output, exit code 0)")
     } else {
@@ -184,7 +184,7 @@ fn single_tile_inner<S: TimelineHost>(
     let activity = event_row::shell_live_activity(s, session, e);
     let expandable = is_expandable(e, sr.as_deref());
     let (st, tag) = tile_state_and_tag(e, sr.as_deref(), activity);
-    let (verb, shell) = (events::verb_word(e.verb), opencode_i18n::t!("ui.tool.shell"));
+    let (verb, shell) = (events::verb_word(e.verb), arcnave_i18n::t!("ui.tool.shell"));
     let said = match &tag {
         Some((w, _)) => format!("{verb} {shell} {command}, {w}"),
         None => format!("{verb} {shell} {command}"),
@@ -290,7 +290,7 @@ fn expandable_item_inner<S: TimelineHost>(
 
 /// One shell item inside a classic / `ContextGroup` events list (`grouped_view`).
 pub(super) fn classic_item<S: TimelineHost>(s: &S, p: &Pal, ids: (&str, &str, &str), nested: bool, k: usize, e: &Event) -> El {
-    let shell = opencode_i18n::t!("ui.tool.shell");
+    let shell = arcnave_i18n::t!("ui.tool.shell");
     let command = e.title.as_deref().unwrap_or("");
     let sr = resolve_finished(s, ids.0, e);
     let expandable = is_expandable(e, sr.as_deref());
@@ -316,7 +316,7 @@ pub(super) fn classic_item<S: TimelineHost>(s: &S, p: &Pal, ids: (&str, &str, &s
 
 /// One shell item inside a multi-shell tiled events list (`view_tiles`).
 pub(super) fn tile_item<S: TimelineHost>(s: &S, p: &Pal, ids: (&str, &str, &str), k: usize, e: &Event) -> El {
-    let shell = opencode_i18n::t!("ui.tool.shell");
+    let shell = arcnave_i18n::t!("ui.tool.shell");
     let command = e.title.as_deref().unwrap_or("");
     let sr = resolve_finished(s, ids.0, e);
     let expandable = is_expandable(e, sr.as_deref());

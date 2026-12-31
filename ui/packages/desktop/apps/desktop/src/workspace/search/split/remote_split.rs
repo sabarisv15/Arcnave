@@ -1,10 +1,10 @@
 //! Dedicated lazy WebAssembly code-splitting boundary (`#[rune::split("remote_picker")]`) for the
-//! Remote Server Directory Picker (`opencode_feature_projects::remote_picker`,
+//! Remote Server Directory Picker (`arcnave_feature_projects::remote_picker`,
 //! `open_project_dialog`, and `ProjectsJob::Remote`), decoupled from
 //! `#[rune::split("switcher")]`.
 //!
 //! Compiled strictly under `all(target_arch = "wasm32", rune_wasm_split)`. Native desktop and
-//! unsplit web builds call `opencode_feature_projects::remote_picker::*` directly and initialize
+//! unsplit web builds call `arcnave_feature_projects::remote_picker::*` directly and initialize
 //! `SWITCHER_SPLIT` eagerly before Frame 0 with zero deferral. Per-window state lives inside
 //! [`SWITCHER_SPLIT`] (`0` new `App` fields, `0` extra `StateSlots` registrations). `forget_server`,
 //! sign-out, removal, route, and server-switch cancellations are enforced through `UiOrigin` and
@@ -16,14 +16,14 @@
 
 use std::sync::Arc;
 
-use opencode_feature_projects::remote_picker::{self, OnCancel, Picker};
-use opencode_feature_projects::{
+use arcnave_feature_projects::remote_picker::{self, OnCancel, Picker};
+use arcnave_feature_projects::{
     FolderDialogDone, ProjectsJob, REMOTE_PICKER_OVERLAY_ID, apply_remote_reply, execute_remote,
     open_project_dialog, open_project_dialog_in_settings,
 };
-use opencode_feature_switcher::SwitcherPhase;
-use opencode_i18n::t;
-use opencode_kernel::{AppEnv, AppOverlays};
+use arcnave_feature_switcher::SwitcherPhase;
+use arcnave_i18n::t;
+use arcnave_kernel::{AppEnv, AppOverlays};
 use rune::lazy::{LazyError, LazyView};
 use rune::split::{SplitError, SplitSlot, slot};
 use rune::{Cx, El, FileDialogOptions, Key, KeyEvent, Tracked, Tx, WakeKey, Waker, col, row, text};

@@ -1,6 +1,6 @@
 //! Keyboard and IME translation from Rune events into `terminal::KeyInput`, copy/paste, and scroll.
 
-use opencode_ui::keymap::{Bind, overrides, takes_from_pane};
+use arcnave_ui::keymap::{Bind, overrides, takes_from_pane};
 use rune::{Ime, Key, KeyEvent, KeyPlatform, Mods, PhysicalKeyCode, Tx};
 use terminal::{GhosttyKey, GhosttyKey as G, KeyAction, KeyInput, ScrollOp, SelectionOp, StreamHandle};
 

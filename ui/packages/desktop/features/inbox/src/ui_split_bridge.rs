@@ -2,9 +2,9 @@
 //! tracking for the lazy `inbox_ui` WebAssembly chunk (queue tray panel, row flights, transfer
 //! flush, and per-message send-status footer).
 //!
-//! Compiled strictly under `target_arch = "wasm32"` because `opencode-feature-inbox` has no
+//! Compiled strictly under `target_arch = "wasm32"` because `arcnave-feature-inbox` has no
 //! `build.rs` check-cfg for split web builds. Native builds bypass this module completely.
-//! `opencode-desktop` calls [`install_core_ops`] (via [`build_core_ops`]) and [`install_for`]
+//! `arcnave-desktop` calls [`install_core_ops`] (via [`build_core_ops`]) and [`install_for`]
 //! synchronously before Frame 0 on unsplit web builds; split web builds install [`InboxUiCoreOps`]
 //! synchronously from the already-loaded `inbox` chunk (`inbox_ui_core_ops`) and call
 //! [`install_for`] exclusively from the `inbox_ui` split loader so `<App as QueueHost>` and
@@ -16,8 +16,8 @@ use std::any::Any;
 use std::cell::Cell;
 use std::rc::Rc;
 
-use opencode_kit::model::InboxItem;
-use opencode_ui::palette::Pal;
+use arcnave_kit::model::InboxItem;
+use arcnave_ui::palette::Pal;
 use rune::{El, Live, Tracked, Tx, col};
 
 use crate::queue::QueueHost;
@@ -31,7 +31,7 @@ pub type CardCaption = Box<dyn Fn(&Pal) -> El>;
 /// Launch destination key and landing opacity gate returned by `enqueue_target`.
 pub type EnqueueTarget = Option<(String, Live<f32>)>;
 
-/// Load lifecycle mirrored from `opencode-desktop`'s `inbox_ui` split driver.
+/// Load lifecycle mirrored from `arcnave-desktop`'s `inbox_ui` split driver.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum LoadState {
     #[default]
@@ -223,7 +223,7 @@ pub fn install_for<H: 'static>() {
 
 #[inline]
 pub(crate) fn empty_panel() -> El {
-    col().key("queue").w_full().max_w(opencode_ui::style::dock_w()).radius(10.0).clip_soft(0.0).h(0.0)
+    col().key("queue").w_full().max_w(arcnave_ui::style::dock_w()).radius(10.0).clip_soft(0.0).h(0.0)
 }
 
 pub fn panel_any(host: &dyn Any, p: &Pal, session: &str, busy: bool) -> El {

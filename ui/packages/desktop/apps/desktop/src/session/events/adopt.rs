@@ -114,7 +114,7 @@ impl App {
         if moved.is_empty() {
             return false;
         }
-        let project = opencode_kit::model::intern_project(project);
+        let project = arcnave_kit::model::intern_project(project);
         for idx in moved {
             self.sessions[idx].project = project.clone();
         }

@@ -38,9 +38,9 @@ pub(super) fn sync(armed: &Cell<Option<f64>>, now: f64, due: Option<f64>, tx: &m
 }
 
 fn finish_reply(l: &mut Listening, reply: String) {
-    let done = opencode_i18n::t!("rune.a11y.done");
+    let done = arcnave_i18n::t!("rune.a11y.done");
     l.queued.retain(|s| s.words != done);
-    l.queued.push(Say { words: opencode_i18n::t!("rune.a11y.replied", reply = reply), how: LiveRegion::Polite });
+    l.queued.push(Say { words: arcnave_i18n::t!("rune.a11y.replied", reply = reply), how: LiveRegion::Polite });
     l.awaiting_reply = None;
 }
 

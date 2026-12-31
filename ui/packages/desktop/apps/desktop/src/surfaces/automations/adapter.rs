@@ -2,17 +2,17 @@
 
 #![deny(unsafe_code)]
 
-use opencode_kernel::{CommandEntry, Feature, KernelBuilder, OverlayRegistration, Slot};
-use opencode_kit::model::SessionInfo;
-use opencode_kit::servers::ServerKey;
+use arcnave_kernel::{CommandEntry, Feature, KernelBuilder, OverlayRegistration, Slot};
+use arcnave_kit::model::SessionInfo;
+use arcnave_kit::servers::ServerKey;
 use rune::{El, TextEdit, Tx, Waker};
 
 use crate::slash::{CommandRead, SlashHost};
 use crate::{App, Route};
 
-use opencode_feature_automations::edit;
-use opencode_feature_automations::host::{AutomationsHost, ListedServer, PollInputs, SharedCommand};
-use opencode_feature_automations::{DELETE_OVERLAY_ID, State};
+use arcnave_feature_automations::edit;
+use arcnave_feature_automations::host::{AutomationsHost, ListedServer, PollInputs, SharedCommand};
+use arcnave_feature_automations::{DELETE_OVERLAY_ID, State};
 
 use super::split::{self, AUTOMATIONS_SPLIT};
 
@@ -300,7 +300,7 @@ impl Feature<App> for AutomationsFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "automations.open",
-                opencode_i18n::key!("automations.title"),
+                arcnave_i18n::key!("automations.title"),
                 crate::commands::order::AUTOMATIONS,
                 super::toggle,
             )

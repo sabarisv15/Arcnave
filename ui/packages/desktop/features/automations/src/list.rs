@@ -4,11 +4,11 @@ use std::any::TypeId;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::rc::Rc;
 
-use opencode_i18n::t;
-use opencode_kit::model::{AutomationAction, AutomationInfo, AutomationOutcome, AutomationStatus, AutomationTrigger};
-use opencode_ui::palette::Pal;
-use opencode_ui::virtual_key::with_prefixed_key;
-use opencode_ui::widgets::BODY;
+use arcnave_i18n::t;
+use arcnave_kit::model::{AutomationAction, AutomationInfo, AutomationOutcome, AutomationStatus, AutomationTrigger};
+use arcnave_ui::palette::Pal;
+use arcnave_ui::virtual_key::with_prefixed_key;
+use arcnave_ui::widgets::BODY;
 use rune::{Color, Direction, El, Spring, TextStyle, Tx, col, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
 use session_view::focus::FocusExt as _;
@@ -77,11 +77,11 @@ fn pane_inner(s: &dyn AutomationsHost, ops: &dyn ListOps, p: &Pal, viewport: El,
         p.dark,
         p.forced,
         p.readable,
-        opencode_ui::readability::stamp(),
+        arcnave_ui::readability::stamp(),
         rune::text::font_epoch(),
-        opencode_i18n::I18N.locale(),
-        opencode_i18n::I18N.locale_revision(),
-        opencode_i18n::direction() as u8,
+        arcnave_i18n::I18N.locale(),
+        arcnave_i18n::I18N.locale_revision(),
+        arcnave_i18n::direction() as u8,
     )
         .hash(&mut env_hasher);
     let mut content = col().key("automations-list").w_full();
@@ -113,7 +113,7 @@ fn pane_inner(s: &dyn AutomationsHost, ops: &dyn ListOps, p: &Pal, viewport: El,
             section = section.child(ops.done_toggle(p, open, count));
         } else if status != AutomationStatus::Active {
             let label = t!("automations.status.paused");
-            let count_text = opencode_i18n::integer(count as i64);
+            let count_text = arcnave_i18n::integer(count as i64);
             let full_label = [label, ", ", count_text.as_str()].concat();
             section = section.child(
                 row()
@@ -165,7 +165,7 @@ fn pane_inner(s: &dyn AutomationsHost, ops: &dyn ListOps, p: &Pal, viewport: El,
 
 fn done_toggle<H: AutomationsHost + 'static>(p: &Pal, open: bool, count: usize) -> El {
     let label = t!("automations.status.done");
-    let count_text = opencode_i18n::integer(count as i64);
+    let count_text = arcnave_i18n::integer(count as i64);
     let triangle = icon(&ic::FILL_TRIANGLE_DOWN, 14.0)
         .color(p.icon_muted)
         .group_color(p.icon)
@@ -199,7 +199,7 @@ pub(super) fn action_icon(action: &AutomationAction) -> &'static rune::Icon {
     match action {
         AutomationAction::Shell { .. } => &ic::TERMINAL,
         AutomationAction::Code { .. } => &ic::CODE_SLASH,
-        AutomationAction::Prompt { .. } => &opencode_ui::style::SESSION,
+        AutomationAction::Prompt { .. } => &arcnave_ui::style::SESSION,
     }
 }
 
@@ -249,7 +249,7 @@ fn list_row(p: &Pal, entry: &Entry, running: bool, selected: bool, ops: &dyn Lis
     let icon_color = if selected { p.icon } else { p.icon_muted };
     let ring = if selected { p.layer3 } else { p.bg_base };
     let mut glyph_box = row().size(16.0, 16.0).center().a11y_hidden().child(if running {
-        opencode_ui::widgets::loader().size(14.0).build(&opencode_ui::palette::kit(p))
+        arcnave_ui::widgets::loader().size(14.0).build(&arcnave_ui::palette::kit(p))
     } else {
         icon(action_icon(&info.action), 16.0).color(icon_color).group_color(p.icon)
     });

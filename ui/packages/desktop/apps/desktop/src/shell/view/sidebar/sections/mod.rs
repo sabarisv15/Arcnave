@@ -20,8 +20,8 @@ pub(crate) use menu::{run_session_menu, run_tab_menu, session_add_to, tab_menu_l
 
 use super::*;
 use crate::tabs::sections::{self as sec, Entry, LIVE};
-use opencode_i18n::t;
-use opencode_ui::virtual_key::{format_u64, with_prefixed_key, with_stack_key_parts, with_u64_key};
+use arcnave_i18n::t;
+use arcnave_ui::virtual_key::{format_u64, with_prefixed_key, with_stack_key_parts, with_u64_key};
 
 /// The space the selection bar takes at the list's foot.
 const BAR_ROOM: f32 = bar::H + 8.0;

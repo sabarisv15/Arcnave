@@ -3,7 +3,7 @@
   Fast edit-compile-run loop for OpenCode (Rune) on Windows.
 
 .DESCRIPTION
-  Runs `opencode-desktop` with the `dev-fast` profile (`debug = 0` on workspace crates, 64 codegen
+  Runs `arcnave-desktop` with the `dev-fast` profile (`debug = 0` on workspace crates, 64 codegen
   units, `rune` at `-O2`; note Windows MSVC still writes a PDB for std/CRT), skips optional stories
   and the office feature crate via `--no-default-features --features knobs`, externalizes
   non-English locales via `OPENCODE_RUNE_BUNDLE_I18N=1` (~8 MiB less `.rdata` per relink while
@@ -34,7 +34,7 @@ if ($env:OPENCODE_RUNE_EMBED_PLUGINS -eq '1' -or $env:OPENCODE_RUNE_PACKAGED -eq
 }
 $useSccache = $Sccache -or $env:OPENCODE_DEV_SCCACHE -eq '1'
 
-$cargoArgs = @('run', '--profile', 'dev-fast', '-p', 'opencode-desktop', '--no-default-features', '--features', $features)
+$cargoArgs = @('run', '--profile', 'dev-fast', '-p', 'arcnave-desktop', '--no-default-features', '--features', $features)
 
 $hadBundleI18n = Test-Path Env:OPENCODE_RUNE_BUNDLE_I18N
 $prevBundleI18n = if ($hadBundleI18n) { $env:OPENCODE_RUNE_BUNDLE_I18N } else { $null }

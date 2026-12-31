@@ -4,10 +4,10 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::mpsc::{Receiver, Sender};
 
-use opencode_kernel::Slot;
-use opencode_kit::client::{DEFAULT_SERVER, Request, Server, Write};
-use opencode_kit::model::{Inbox, Message, Pending, Project, SessionInfo, Transcript};
-use opencode_kit::servers::ServerKey;
+use arcnave_kernel::Slot;
+use arcnave_kit::client::{DEFAULT_SERVER, Request, Server, Write};
+use arcnave_kit::model::{Inbox, Message, Pending, Project, SessionInfo, Transcript};
+use arcnave_kit::servers::ServerKey;
 use rune::{KeyEvent, TextEdit, Tracked, Tx, Waker};
 
 use crate::pickers::PickerHost as _;
@@ -30,11 +30,11 @@ pub(crate) static FIXTURE: &str = include_str!("../assets/fixture.json");
 #[cfg(any(bundle_assets, all(target_arch = "wasm32", not(feature = "web-preview"))))]
 pub(crate) static FIXTURE: &str = "";
 
-pub use opencode_runtime::TabStatus;
+pub use arcnave_runtime::TabStatus;
 
 #[derive(Default)]
 pub enum Source {
-    Live { server: Server, requests: Option<opencode_kit::async_task::AsyncQueue<Request>>, writes: Option<opencode_kit::async_task::AsyncQueue<Write>>, allow_send: bool },
+    Live { server: Server, requests: Option<arcnave_kit::async_task::AsyncQueue<Request>>, writes: Option<arcnave_kit::async_task::AsyncQueue<Write>>, allow_send: bool },
     #[default]
     Fixture,
 }
@@ -80,7 +80,7 @@ pub(crate) static CHIP_PREVIEW: Slot<session_view::session_chips::preview::ChipP
 pub struct App {
     /// Decoupled shell kernel registries (lifecycle scheduler, tracked feature slots, overlays,
     /// and commands).
-    pub kernel: opencode_kernel::Kernel<App>,
+    pub kernel: arcnave_kernel::Kernel<App>,
     pub source: rune::Tracked<Source>,
     pub(crate) inbox: rune::Tracked<Option<servers::runtime::InboxRx>>,
     pub(crate) pages: rune::Tracked<session_pages::State>,
@@ -282,7 +282,7 @@ impl App {
         if want_live && app.load_live(launch::initial_server(), false) { return app; }
         #[cfg(any(not(target_arch = "wasm32"), feature = "web-preview"))]
         match &fixture_path {
-            Some(p) => app.load_fixture_parsed(opencode_kit::model::parse_fixture_reader(std::fs::File::open(p).unwrap_or_else(|e| panic!("{p}: {e}"))).unwrap_or_else(|e| panic!("fixture JSON: {e}"))),
+            Some(p) => app.load_fixture_parsed(arcnave_kit::model::parse_fixture_reader(std::fs::File::open(p).unwrap_or_else(|e| panic!("{p}: {e}"))).unwrap_or_else(|e| panic!("fixture JSON: {e}"))),
             None => app.load_fixture(FIXTURE),
         }
         // The demo plays on Kit's own zoom; a fixture run never saves it.
@@ -293,20 +293,20 @@ impl App {
     }
 
     fn finish_bootstrap(&mut self, allow_knob_args: bool) {
-        let _ = rune::text::add_static_font(include_bytes!("../../../crates/opencode-ui/assets/fonts/arcnave-Glide.ttf"));
-        let _ = rune::text::add_static_font(include_bytes!("../../../crates/opencode-ui/assets/fonts/arcnave-Glide-Sans.ttf"));
-        let _ = rune::text::add_static_font(include_bytes!("../../../crates/opencode-ui/assets/fonts/ARCFont-Light.ttf"));
-        let _ = rune::text::add_static_font(include_bytes!("../../../crates/opencode-ui/assets/fonts/ARCFont-LightItalic.ttf"));
-        let _ = rune::text::add_static_font(include_bytes!("../../../crates/opencode-ui/assets/fonts/ARCFont-Regular.ttf"));
-        let _ = rune::text::add_static_font(include_bytes!("../../../crates/opencode-ui/assets/fonts/ARCFont-RegularItalic.ttf"));
-        let _ = rune::text::add_static_font(include_bytes!("../../../crates/opencode-ui/assets/fonts/ARCFont-Medium.ttf"));
-        let _ = rune::text::add_static_font(include_bytes!("../../../crates/opencode-ui/assets/fonts/ARCFont-MediumItalic.ttf"));
-        let _ = rune::text::add_static_font(include_bytes!("../../../crates/opencode-ui/assets/fonts/ARCFont-SemiBold.ttf"));
-        let _ = rune::text::add_static_font(include_bytes!("../../../crates/opencode-ui/assets/fonts/ARCFont-SemiBoldItalic.ttf"));
-        let _ = rune::text::add_static_font(include_bytes!("../../../crates/opencode-ui/assets/fonts/ARCFont-Bold.ttf"));
-        let _ = rune::text::add_static_font(include_bytes!("../../../crates/opencode-ui/assets/fonts/ARCFont-BoldItalic.ttf"));
-        let _ = rune::text::add_static_font(include_bytes!("../../../crates/opencode-ui/assets/fonts/ARCFont-ExtraBold.ttf"));
-        let _ = rune::text::add_static_font(include_bytes!("../../../crates/opencode-ui/assets/fonts/ARCFont-ExtraBoldItalic.ttf"));
+        let _ = rune::text::add_static_font(include_bytes!("../../../crates/arcnave-ui/assets/fonts/arcnave-Glide.ttf"));
+        let _ = rune::text::add_static_font(include_bytes!("../../../crates/arcnave-ui/assets/fonts/arcnave-Glide-Sans.ttf"));
+        let _ = rune::text::add_static_font(include_bytes!("../../../crates/arcnave-ui/assets/fonts/ARCFont-Light.ttf"));
+        let _ = rune::text::add_static_font(include_bytes!("../../../crates/arcnave-ui/assets/fonts/ARCFont-LightItalic.ttf"));
+        let _ = rune::text::add_static_font(include_bytes!("../../../crates/arcnave-ui/assets/fonts/ARCFont-Regular.ttf"));
+        let _ = rune::text::add_static_font(include_bytes!("../../../crates/arcnave-ui/assets/fonts/ARCFont-RegularItalic.ttf"));
+        let _ = rune::text::add_static_font(include_bytes!("../../../crates/arcnave-ui/assets/fonts/ARCFont-Medium.ttf"));
+        let _ = rune::text::add_static_font(include_bytes!("../../../crates/arcnave-ui/assets/fonts/ARCFont-MediumItalic.ttf"));
+        let _ = rune::text::add_static_font(include_bytes!("../../../crates/arcnave-ui/assets/fonts/ARCFont-SemiBold.ttf"));
+        let _ = rune::text::add_static_font(include_bytes!("../../../crates/arcnave-ui/assets/fonts/ARCFont-SemiBoldItalic.ttf"));
+        let _ = rune::text::add_static_font(include_bytes!("../../../crates/arcnave-ui/assets/fonts/ARCFont-Bold.ttf"));
+        let _ = rune::text::add_static_font(include_bytes!("../../../crates/arcnave-ui/assets/fonts/ARCFont-BoldItalic.ttf"));
+        let _ = rune::text::add_static_font(include_bytes!("../../../crates/arcnave-ui/assets/fonts/ARCFont-ExtraBold.ttf"));
+        let _ = rune::text::add_static_font(include_bytes!("../../../crates/arcnave-ui/assets/fonts/ARCFont-ExtraBoldItalic.ttf"));
         appearance::apply_args(self);
         if let Some(layout) = arg("--tab-layout") {
             // `horizontal` shows Tabs, `vertical` the Sidebar sorted by Manual (side tabs).
@@ -342,7 +342,7 @@ impl App {
     }
 
     /// Initializes an unsaved built-in fixture world on the live `streaming` scene for the
-    /// opt-in zero-backend browser playground (`opencode-web --features playground`).
+    /// opt-in zero-backend browser playground (`arcnave-web --features playground`).
     #[cfg(all(target_arch = "wasm32", feature = "web-preview"))]
     pub(crate) fn new_preview() -> App {
         rune::marks::mark("state.load");
@@ -369,17 +369,17 @@ impl App {
     pub(crate) fn load_fixture(&mut self, src: &str) {
         #[cfg(bundle_assets)]
         let src = if src.is_empty() { static MAPPED: std::sync::OnceLock<&'static str> = std::sync::OnceLock::new(); *MAPPED.get_or_init(|| crate::bundle::map("fixture.json").and_then(|b| std::str::from_utf8(b).ok()).unwrap_or_else(|| { eprintln!("fixture.json: missing or invalid UTF-8 in bundle"); "{}" })) } else { src };
-        self.load_fixture_parsed(opencode_kit::model::parse_fixture_json(src).unwrap_or_else(|e| panic!("fixture JSON: {e}")));
+        self.load_fixture_parsed(arcnave_kit::model::parse_fixture_json(src).unwrap_or_else(|e| panic!("fixture JSON: {e}")));
     }
     #[cfg(any(not(target_arch = "wasm32"), feature = "web-preview"))]
-    fn load_fixture_parsed(&mut self, (v, transcripts): (serde_json::Value, Vec<(String, Vec<opencode_kit::model::Message>)>)) {
+    fn load_fixture_parsed(&mut self, (v, transcripts): (serde_json::Value, Vec<(String, Vec<arcnave_kit::model::Message>)>)) {
         self.composer_ext.pickers.load(&v);
         self.kernel.slots.get_mut(&crate::mentions::MENTIONS).load(&v);
         self.kernel.slots.get_mut(&crate::add_menu::ADD_MENU).slash.load_fixture(crate::slash::commands(&v["commands"]));
         *self.fixture_run.base_ms = v["now"].as_i64().unwrap_or(0);
         *self.now_ms = *self.fixture_run.base_ms;
-        *self.projects = opencode_kit::model::parse_projects(&v["projects"]);
-        *self.sessions = opencode_kit::model::parse_sessions(&v["sessions"]);
+        *self.projects = arcnave_kit::model::parse_projects(&v["projects"]);
+        *self.sessions = arcnave_kit::model::parse_sessions(&v["sessions"]);
         for (id, messages) in transcripts {
             self.transcripts.insert(id.clone(), Transcript::new(id, messages));
         }
@@ -676,7 +676,7 @@ impl App {
 
     fn last_settled_message<'a>(&self, t: &'a Transcript) -> Option<&'a Message> {
         t.messages.iter().rev().find(|m| {
-            !matches!(m, Message::Notice(n) if !matches!(n.kind, opencode_kit::model::NoticeKind::Idle(_)))
+            !matches!(m, Message::Notice(n) if !matches!(n.kind, arcnave_kit::model::NoticeKind::Idle(_)))
                 && !matches!(
                     self.unsent.state(m.id()),
                     Some(send_failed::State::Waiting | send_failed::State::Unconfirmed | send_failed::State::Failed),
@@ -780,7 +780,7 @@ impl App {
             }
         };
         let here = here
-            .filter(|h| !opencode_kit::path::is_scratch(h.as_str()))
+            .filter(|h| !arcnave_kit::path::is_scratch(h.as_str()))
             .or_else(|| self.home_folder().map(|dir| start_location::Here::Selected(dir.into_owned())))
             .or_else(|| {
                 let last = self.last_used_project().or_else(|| self.projects.first()).filter(|_| home)?;

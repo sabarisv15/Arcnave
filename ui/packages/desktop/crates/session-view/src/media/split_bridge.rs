@@ -13,7 +13,7 @@ use std::cell::Cell;
 use std::ops::Range;
 use std::rc::Rc;
 
-use opencode_kit::model::{Attachment, Message, ToolPayload, Transcript};
+use arcnave_kit::model::{Attachment, Message, ToolPayload, Transcript};
 use rune::{El, Tracked, Tx};
 
 use super::audio::AudioClips;

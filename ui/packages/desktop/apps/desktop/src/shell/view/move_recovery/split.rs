@@ -12,9 +12,9 @@
 
 use std::sync::Arc;
 
-use opencode_feature_settings::row_layout::RowLayout;
-use opencode_i18n::t;
-use opencode_kernel::{AppOverlays, OverlayEntry, OverlayEvent, OverlayKind, Slot};
+use arcnave_feature_settings::row_layout::RowLayout;
+use arcnave_i18n::t;
+use arcnave_kernel::{AppOverlays, OverlayEntry, OverlayEvent, OverlayKind, Slot};
 use rune::lazy::{LazyError, LazyView};
 use rune::split::{SplitError, SplitSlot, slot};
 use rune::tracked::Paused;

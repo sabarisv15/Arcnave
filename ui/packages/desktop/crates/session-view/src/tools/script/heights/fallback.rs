@@ -2,7 +2,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use opencode_kit::model::{ToolFileSummary, ToolPayload};
+use arcnave_kit::model::{ToolFileSummary, ToolPayload};
 
 use super::{LINEAR_PATH_LIMIT, find_key_index, is_open_in, ops, push_indexed};
 use crate::TimelineHost;
@@ -23,7 +23,7 @@ fn has_open_fallback_in(
         if let crate::turns::Step::Change { file, .. } = st
             && !file.is_card()
         {
-            if file.status == Some(opencode_kit::model::FileChangeStatus::Deleted) {
+            if file.status == Some(arcnave_kit::model::FileChangeStatus::Deleted) {
                 return true;
             }
             any_patchless = true;

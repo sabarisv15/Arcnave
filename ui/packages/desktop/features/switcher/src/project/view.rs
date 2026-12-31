@@ -1,17 +1,17 @@
 //! The project/worktree/branch switcher dialog view (`new-session/location/dialog.tsx`):
 //! `<Dialog size="large" fit>` on `bg-base` with `--v2-elevation-overlay` and 12 pt corners.
 
-use opencode_i18n::t;
-use opencode_kit::servers::ServerKey;
-use opencode_ui::dialog as dlg;
-use opencode_ui::focus::FocusExt as _;
-use opencode_ui::keycap::{self, Size as KeycapSize, Tone as KeycapTone};
-use opencode_ui::keymap::Bind;
-use opencode_ui::palette::Pal;
-use opencode_ui::popover::ViewportWindow;
-use opencode_ui::scroller::{Bar, scroller};
-use opencode_ui::style::UI;
-use opencode_ui::widgets::DialogSize;
+use arcnave_i18n::t;
+use arcnave_kit::servers::ServerKey;
+use arcnave_ui::dialog as dlg;
+use arcnave_ui::focus::FocusExt as _;
+use arcnave_ui::keycap::{self, Size as KeycapSize, Tone as KeycapTone};
+use arcnave_ui::keymap::Bind;
+use arcnave_ui::palette::Pal;
+use arcnave_ui::popover::ViewportWindow;
+use arcnave_ui::scroller::{Bar, scroller};
+use arcnave_ui::style::UI;
+use arcnave_ui::widgets::DialogSize;
 use rune::{Cx, Direction, El, PointerEvent, Transition, Tx, col, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
 

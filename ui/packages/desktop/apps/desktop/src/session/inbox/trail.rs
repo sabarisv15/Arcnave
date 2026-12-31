@@ -1,5 +1,5 @@
-//! Desktop re-export of [`opencode_runtime::machines::archive_trail`].
+//! Desktop re-export of [`arcnave_runtime::machines::archive_trail`].
 
-pub(crate) use opencode_runtime::machines::archive_trail::{
+pub(crate) use arcnave_runtime::machines::archive_trail::{
     Archived, Batch, Effect, Event, TabWas,
 };

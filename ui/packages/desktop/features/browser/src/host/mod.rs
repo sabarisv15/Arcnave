@@ -6,7 +6,7 @@ mod rpc;
 mod surface;
 
 use browser_policy::AppSchemeSource;
-use opencode_kernel::{AppEnv, AppFeedback};
+use arcnave_kernel::{AppEnv, AppFeedback};
 use rune::Tx;
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -38,7 +38,7 @@ pub fn split_panel_key(key: &str) -> Option<(&str, &str)> {
     key.split_once(':')
 }
 
-/// Target pane slot for placing a browser tab (decoupled from `opencode-feature-panels`).
+/// Target pane slot for placing a browser tab (decoupled from `arcnave-feature-panels`).
 #[allow(dead_code)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum BrowserPaneTarget {

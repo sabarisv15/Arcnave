@@ -4,7 +4,7 @@
 use std::borrow::Cow;
 use std::rc::Rc;
 
-use opencode_ui::video_overlay::{Event, sound, speed};
+use arcnave_ui::video_overlay::{Event, sound, speed};
 use rune::{Align, Color, Direction, El, Icon, SurfaceFit, TextStyle, Tx, col, el, icon, row, text};
 
 use super::{Clip, seek, seek::Layout};
@@ -56,7 +56,7 @@ fn button<S: TimelineHost>(p: &Pal, key: &'static str, label: Cow<'static, str>,
 
 #[inline(never)]
 fn expand_face(p: &Pal) -> El {
-    let label = opencode_i18n::t!("plugin.file.view.fullscreen");
+    let label = arcnave_i18n::t!("plugin.file.view.fullscreen");
     el().key("clip-fullscreen").size(40.0, 36.0).center()
         .role("button").label_static(label).help(label)
         .focusable(true).focus_ring(1.0, -3.0, p.v2.border_focus).radius(20.0)
@@ -72,9 +72,9 @@ fn expand<S: TimelineHost>(p: &Pal, c: &Rc<Clip>, name: &str) -> El {
 
 fn mute<S: TimelineHost>(p: &Pal, c: &Rc<Clip>, width: f32) -> El {
     let (glyph, label) = if c.player.muted() {
-        (&sound::MUTED, opencode_i18n::t!("rune.video.unmute"))
+        (&sound::MUTED, arcnave_i18n::t!("rune.video.unmute"))
     } else {
-        (&sound::SOUND, opencode_i18n::t!("rune.video.mute"))
+        (&sound::SOUND, arcnave_i18n::t!("rune.video.mute"))
     };
     let disabled = c.player.has_sound() == Some(false);
     let b = button_face(p, "media-mute", Cow::Borrowed(label), icon(glyph, 20.0).color(p.icon), width, disabled);
@@ -100,15 +100,15 @@ fn buttons<S: TimelineHost>(p: &Pal, c: &Rc<Clip>, name: &str) -> El {
         return buttons.justify_center().child(speed);
     }
     let playing = c.track.continuing(&c.player);
-    let action = if playing { opencode_i18n::t!("lab.pause") } else { opencode_i18n::t!("lab.play") };
+    let action = if playing { arcnave_i18n::t!("lab.pause") } else { arcnave_i18n::t!("lab.play") };
     let long = c.player.duration().is_some_and(|d| d >= 3600.0);
     let time_w = if compact { 52.0 } else if long { 108.0 } else { 80.0 };
     let wide = layout == Layout::Full;
     let width = if compact { 32.0 } else { 40.0 };
     buttons.px(if compact { 2.0 } else { 6.0 })
         .child(button::<S>(p, "transport", Cow::Owned([action, ": ", name].concat()), icon(if playing { &PAUSE_ICON } else { &PLAY_ICON }, 22.0).color(p.icon), width, c, None))
-        .children(wide.then(|| button::<S>(p, "back-15", Cow::Borrowed(opencode_i18n::t!("rune.video.back15")), skip_glyph(p, &BACK), 40.0, c, Some(-SKIP))))
-        .children(wide.then(|| button::<S>(p, "forward-15", Cow::Borrowed(opencode_i18n::t!("rune.video.forward15")), skip_glyph(p, &AHEAD), 40.0, c, Some(SKIP))))
+        .children(wide.then(|| button::<S>(p, "back-15", Cow::Borrowed(arcnave_i18n::t!("rune.video.back15")), skip_glyph(p, &BACK), 40.0, c, Some(-SKIP))))
+        .children(wide.then(|| button::<S>(p, "forward-15", Cow::Borrowed(arcnave_i18n::t!("rune.video.forward15")), skip_glyph(p, &AHEAD), 40.0, c, Some(SKIP))))
         .children((layout != Layout::Tiny).then(|| controls_readout(p, c, compact, time_w)))
         .child(el().grow(1.0))
         .child(mute::<S>(p, c, width))

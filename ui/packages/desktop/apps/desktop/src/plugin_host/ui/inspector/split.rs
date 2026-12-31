@@ -13,7 +13,7 @@
 
 #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]
 mod imp {
-    use opencode_ui::palette::Pal;
+    use arcnave_ui::palette::Pal;
     use rune::{Cx, El, KeyEvent, Tx, Waker};
 
     use super::super::{is_open_untracked, key_impl, on_setup_impl, open_impl, poll_impl, view_impl};
@@ -39,8 +39,8 @@ mod imp {
 mod imp {
     use std::cell::Cell;
 
-    use opencode_kernel::Slot;
-    use opencode_ui::palette::Pal;
+    use arcnave_kernel::Slot;
+    use arcnave_ui::palette::Pal;
     use rune::{Cx, El, Key, KeyEvent, Tx, WakeKey, Waker};
 
     use super::super::{

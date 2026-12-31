@@ -10,10 +10,10 @@ import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const DTS_SOURCE = join(REPO_ROOT, "plugins", "opencode.d.ts");
+const DTS_SOURCE = join(REPO_ROOT, "plugins", "arcnave.d.ts");
 const TYPES_SOURCE = join(REPO_ROOT, "plugins", "types");
 const SCHEMA_SOURCE = join(REPO_ROOT, "plugins", "plugin.schema.json");
-const CONTRACT_JSON = join(REPO_ROOT, "crates", "opencode-plugin-spec", "contract.json");
+const CONTRACT_JSON = join(REPO_ROOT, "crates", "arcnave-plugin-spec", "contract.json");
 const BUILTINS_DIR = join(REPO_ROOT, "plugins");
 
 function readContractVersion() {
@@ -145,7 +145,7 @@ function installedSchemaSupportsContract(schemaPath, required) {
     const enumVals = parsed?.properties?.contract?.enum;
     if (Array.isArray(enumVals) && !enumVals.includes(required)) return false;
     if (pat && !new RegExp(pat).test(required)) return false;
-    const dtsPath = join(dirname(schemaPath), "opencode.d.ts");
+    const dtsPath = join(dirname(schemaPath), "arcnave.d.ts");
     if (!existsSync(dtsPath)) return false;
     const dtsHead = readFileSync(dtsPath, "utf8").slice(0, 512);
     const m = dtsHead.match(/contract\s+(\d+)\.(\d+)/i);
@@ -604,8 +604,8 @@ function makeTsconfig(lang, usePackageExtends) {
     },
   };
   const include = isJs
-    ? ["./opencode.d.ts", "./**/*.js", "./**/*.jsx"]
-    : ["./opencode.d.ts", "./**/*.ts", "./**/*.tsx"];
+    ? ["./arcnave.d.ts", "./**/*.js", "./**/*.jsx"]
+    : ["./arcnave.d.ts", "./**/*.ts", "./**/*.tsx"];
   return JSON.stringify({ compilerOptions, include }, null, 2);
 }
 
@@ -700,7 +700,7 @@ function main() {
   );
   writeUtf8Lf(join(targetDir, "tsconfig.json"), makeTsconfig(opts.lang, usePackage));
   if (!usePackage) {
-    copyFileSync(DTS_SOURCE, join(targetDir, "opencode.d.ts"));
+    copyFileSync(DTS_SOURCE, join(targetDir, "arcnave.d.ts"));
     if (existsSync(SCHEMA_SOURCE)) copyFileSync(SCHEMA_SOURCE, join(targetDir, "plugin.schema.json"));
     if (existsSync(TYPES_SOURCE)) {
       mkdirSync(join(targetDir, "types"), { recursive: true });
@@ -716,10 +716,10 @@ function main() {
   console.log(`  - ${join(targetDir, "plugin.toml")}`);
   console.log(`  - ${join(targetDir, entry)}`);
   console.log(`  - ${join(targetDir, "tsconfig.json")}`);
-  console.log(`  - ${join(targetDir, "opencode.d.ts")}`);
+  console.log(`  - ${join(targetDir, "arcnave.d.ts")}`);
   console.log("");
   console.log("Next:");
-  console.log(`  opencode-desktop --plugin-dir ${quoteShellPath(targetDir)} --plugin-hot`);
+  console.log(`  arcnave-desktop --plugin-dir ${quoteShellPath(targetDir)} --plugin-hot`);
 }
 
 main();

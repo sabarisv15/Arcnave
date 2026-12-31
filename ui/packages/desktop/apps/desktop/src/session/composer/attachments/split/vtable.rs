@@ -3,7 +3,7 @@
 //! On split `wasm32` builds, [`build_module`] only coerces `&App` / `&mut App` to
 //! `&dyn SlashHost` and `&dyn SuggestionsHost`; the 14 attachment and dropzone entries delegate
 //! through `super::attach_split` (`#[rune::split("composer_attachments")]`) so `composer_input`
-//! and `main.wasm` never pull in `opencode-feature-composer-input::{attachments, dropzone}` runtime
+//! and `main.wasm` never pull in `arcnave-feature-composer-input::{attachments, dropzone}` runtime
 //! code or `dyn AttachmentsHost` / `dyn DropzoneHost` vtables.
 
 #![deny(unsafe_code)]
@@ -11,9 +11,9 @@
 use std::path::{Path, PathBuf};
 
 #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]
-use opencode_feature_composer_input::{attachments, dropzone, slash, suggestions};
+use arcnave_feature_composer_input::{attachments, dropzone, slash, suggestions};
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
-use opencode_feature_composer_input::{slash, suggestions};
+use arcnave_feature_composer_input::{slash, suggestions};
 #[cfg(target_arch = "wasm32")]
 use rune::{FileHandle, WebFile};
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]

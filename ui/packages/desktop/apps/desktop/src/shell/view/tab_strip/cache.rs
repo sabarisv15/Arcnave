@@ -11,9 +11,9 @@ use std::cell::RefCell;
 use std::hash::{Hash, Hasher};
 use std::rc::Rc;
 
-use opencode_kernel::Slot;
-use opencode_kit::model::{Project, SessionInfo};
-use opencode_kit::servers::ServerKey;
+use arcnave_kernel::Slot;
+use arcnave_kit::model::{Project, SessionInfo};
+use arcnave_kit::servers::ServerKey;
 use rune::{Spring, Tracked};
 use rune_kit::shell::TabItemStatus;
 use rustc_hash::FxHasher;
@@ -231,7 +231,7 @@ pub(super) fn data_gate_key(
         session_states_ver: cell_ver(&s.services.session_states),
         projects_ver: crate::session_cost::projects_structural_version(s),
         new_worktree_ver: slot_ver(s, &crate::new_worktree::NEW_WORKTREE),
-        sandboxes_ver: opencode_kit::model::project_sandboxes_version(),
+        sandboxes_ver: arcnave_kit::model::project_sandboxes_version(),
         checkout_ver: cell_ver(s.checkout.tracked()),
         running_ver: cell_ver(&s.running),
         working_jobs: slot_ver(s, &crate::subagents::WORKING_JOBS),
@@ -543,7 +543,7 @@ pub(super) fn build_cached_strip_data(
         let (title_cow, title_cached, dir_session, dir, project, project_cached) = if draft {
             let project = super::draft_project(s, t);
             (
-                Cow::Borrowed(opencode_i18n::t!("session.tab.session")),
+                Cow::Borrowed(arcnave_i18n::t!("session.tab.session")),
                 CachedTitle::Fallback,
                 None,
                 t.directory.as_str(),
@@ -569,7 +569,7 @@ pub(super) fn build_cached_strip_data(
         };
         let uid = t.uid_str();
         let multi = sel_on
-            && opencode_ui::virtual_key::with_prefixed_key("tab:", uid, |sel_key| {
+            && arcnave_ui::virtual_key::with_prefixed_key("tab:", uid, |sel_key| {
                 sidebar::selection::is_selected(s, sel_key)
             });
         let (mark_closed, mark_open) = match &marks_snap {
@@ -630,7 +630,7 @@ pub(super) fn resolve_tab_meta<'a>(
     ctx: super::StripCtx<'a>,
 ) -> super::TabMeta<'a> {
     let title = match &cached.title {
-        CachedTitle::Fallback => Cow::Borrowed(opencode_i18n::t!("session.tab.session")),
+        CachedTitle::Fallback => Cow::Borrowed(arcnave_i18n::t!("session.tab.session")),
         CachedTitle::TabTrimmed => Cow::Borrowed(t.title.trim()),
         CachedTitle::SessionTrimmed(row) => sessions
             .get(*row)

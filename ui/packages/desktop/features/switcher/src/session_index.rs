@@ -1,8 +1,8 @@
 use std::collections::HashSet;
 
-use opencode_kit::model::SessionInfo;
-use opencode_search::SearchArena;
-use opencode_search::case_fold::LowerQuery;
+use arcnave_kit::model::SessionInfo;
+use arcnave_search::SearchArena;
+use arcnave_search::case_fold::LowerQuery;
 use rustc_hash::FxHashMap;
 
 use crate::entries::{Action, Entry, Listed, MATCHES, project_label, recent_limit};

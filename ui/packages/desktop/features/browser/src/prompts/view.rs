@@ -8,16 +8,16 @@ pub use bars::view_bars;
 
 use browser_pane::prompts::DialogGate;
 use browser_pane::DialogKind;
-use opencode_i18n::t;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::Elevate;
+use arcnave_i18n::t;
+use arcnave_ui::focus::FocusExt;
+use arcnave_ui::palette::Elevate;
 use rune::{El, KeyEvent, Tx, col, el, icon, row, text};
 use rune_kit::{ButtonVariant, TextInput};
 use rune_theme_opencode::icons as ic;
 
 use super::keys::{dismiss_modal, handle_modal_key};
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::style::{UI_MED, UI_SMALL};
+use arcnave_ui::palette::{Pal, kit};
+use arcnave_ui::style::{UI_MED, UI_SMALL};
 use super::super::host::{BrowserSurfaceHost, browser_panel_key};
 use super::{
     AUTH_CANCEL_KEY, AUTH_CARD_KEY, AUTH_PASS_KEY, AUTH_SUBMIT_KEY, AUTH_USER_KEY,
@@ -67,7 +67,7 @@ mod ops {
 
     impl<H: BrowserSurfaceHost + 'static> ModalOps for H {
         fn msg_scroller(&self, p: &Pal, tab_id: u64, content: El) -> El {
-            opencode_ui::scroller::scroller(pane_modal_key("browser-prompt-msg", tab_id))
+            arcnave_ui::scroller::scroller(pane_modal_key("browser-prompt-msg", tab_id))
                 .build::<H>(p, col().w_full().max_h(160.0), content)
         }
         fn dialog_input(&self, edit: &TextEdit, label: &str, pk: (&Pal, &rune_kit::Kit), (tab_id, dialog_id): (u64, u64)) -> El {
@@ -116,13 +116,13 @@ mod ops {
         }
         fn dialog_btn(&self, btn: ModalBtn<'_>, accept: bool, read_input: bool) -> El {
             let (tab_id, dialog_id) = (btn.tab_id, btn.id);
-            opencode_ui::widgets::button(btn.label, btn.variant)
+            arcnave_ui::widgets::button(btn.label, btn.variant)
                 .on_press(move |app: &mut H| answer_dialog_if_armed(app, tab_id, dialog_id, accept, read_input))
                 .build(btn.k)
         }
         fn auth_btn(&self, btn: ModalBtn<'_>, submit: bool) -> El {
             let (tab_id, auth_id) = (btn.tab_id, btn.id);
-            opencode_ui::widgets::button(btn.label, btn.variant)
+            arcnave_ui::widgets::button(btn.label, btn.variant)
                 .on_press(move |app: &mut H| answer_auth_if_armed(app, tab_id, auth_id, submit))
                 .build(btn.k)
         }
@@ -167,14 +167,14 @@ fn view_modal_inner(s: &dyn BrowserSurfaceHost, ops: &dyn ops::ModalOps, p: &Pal
             .child(text(title.clone()).font(UI_MED).color(p.text).wrap());
         if !message.is_empty() {
             if leave {
-                body = body.child(text(message).font(opencode_ui::widgets::BODY).color(p.muted).wrap());
+                body = body.child(text(message).font(arcnave_ui::widgets::BODY).color(p.muted).wrap());
             } else {
                 // Scrollable bounded page text (`prompts.tsx:434`: `max-h-[160px] overflow-y-auto`).
                 body = body.child(ops.msg_scroller(
                     p,
                     tab_id,
                     text(message)
-                        .font(opencode_ui::widgets::BODY)
+                        .font(arcnave_ui::widgets::BODY)
                         .color(p.text)
                         .wrap_anywhere()
                         .selectable(true)
@@ -262,7 +262,7 @@ fn view_modal_inner(s: &dyn BrowserSurfaceHost, ops: &dyn ops::ModalOps, p: &Pal
         if failed {
             body = body.child(
                 text(t!("rune.browser.prompt.auth.failed"))
-                    .font(opencode_ui::widgets::BODY)
+                    .font(arcnave_ui::widgets::BODY)
                     .color(p.danger)
                     .wrap(),
             );
@@ -272,7 +272,7 @@ fn view_modal_inner(s: &dyn BrowserSurfaceHost, ops: &dyn ops::ModalOps, p: &Pal
             let isolated = format!("\u{2068}{}\u{2069}", queued.challenge.realm);
             body = body.child(
                 text(t!("rune.browser.prompt.auth.realm", realm = isolated))
-                    .font(opencode_ui::widgets::BODY)
+                    .font(arcnave_ui::widgets::BODY)
                     .color(p.muted)
                     .wrap_anywhere(),
             );

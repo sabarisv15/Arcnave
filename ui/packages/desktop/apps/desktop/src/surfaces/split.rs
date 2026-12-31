@@ -10,12 +10,12 @@ use std::sync::Weak;
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
 use std::sync::{Arc, Mutex};
 
-use opencode_i18n::t;
+use arcnave_i18n::t;
 #[cfg(target_arch = "wasm32")]
-use opencode_kit::async_task::spawn_async;
-use opencode_kit::servers::ServerKey;
+use arcnave_kit::async_task::spawn_async;
+use arcnave_kit::servers::ServerKey;
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
-use opencode_ui::virtual_key::with_prefixed_key;
+use arcnave_ui::virtual_key::with_prefixed_key;
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
 use rune::lazy::{LazyError, LazyState};
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
@@ -235,7 +235,7 @@ pub(crate) fn try_handle_immediate_link(
         }
         return true;
     }
-    if is_web && !href.starts_with(opencode_ui::style::CODE_LINK) {
+    if is_web && !href.starts_with(arcnave_ui::style::CODE_LINK) {
         if crate::plugin_host::open_link(s, href, tx) {
             return true;
         }

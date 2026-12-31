@@ -11,7 +11,7 @@ use rune::{Anim, Color, Curve, Easing, El, Spring, SpringPair, TextStyle, Transi
 use rune_theme_opencode::icons as ic;
 use session_view::palette::{Elevate as _, Pal};
 
-pub use opencode_kit::model::AttachmentInput;
+pub use arcnave_kit::model::AttachmentInput;
 
 /// `backdrop-blur-[1.5px]`.
 const BLUR: f32 = 1.5;
@@ -78,7 +78,7 @@ pub enum Effect {
 }
 
 /// Object-safe host boundary for file drag-and-drop overlay transitions and rendering.
-pub trait DropzoneHost: opencode_kernel::AppEnv {
+pub trait DropzoneHost: arcnave_kernel::AppEnv {
     /// Current dropzone state (must not dirty `Tracked` cells).
     fn dropzone(&self) -> Dropzone;
     /// Mutable access to the dropzone state.
@@ -181,10 +181,10 @@ pub fn poll(host: &mut dyn DropzoneHost, tx: &mut Tx) -> bool {
 /// The overlay's words for what the model reads (`dropzone.tsx:15-23`).
 pub fn label(input: AttachmentInput) -> &'static str {
     match (input.image, input.pdf) {
-        (false, false) => opencode_i18n::t!("ui.promptInput.dropFiles"),
-        (true, false) => opencode_i18n::t!("ui.promptInput.dropFiles.image"),
-        (false, true) => opencode_i18n::t!("ui.promptInput.dropFiles.pdf"),
-        (true, true) => opencode_i18n::t!("ui.promptInput.dropFiles.imagePdf"),
+        (false, false) => arcnave_i18n::t!("ui.promptInput.dropFiles"),
+        (true, false) => arcnave_i18n::t!("ui.promptInput.dropFiles.image"),
+        (false, true) => arcnave_i18n::t!("ui.promptInput.dropFiles.pdf"),
+        (true, true) => arcnave_i18n::t!("ui.promptInput.dropFiles.imagePdf"),
     }
 }
 

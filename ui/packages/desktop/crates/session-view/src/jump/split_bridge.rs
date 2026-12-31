@@ -13,7 +13,7 @@ use std::any::Any;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
-use opencode_ui::virtual_key::with_prefixed_key;
+use arcnave_ui::virtual_key::with_prefixed_key;
 use rune::{Color, El, LiveRegion, Tracked, Tx, col, el, row, spacer, text};
 use rune_knobs::Knobs;
 
@@ -254,9 +254,9 @@ impl DetailsSplitBridge {
 
 fn unloaded_jump_failed<S: TimelineHost>(p: &Pal, id: &str, stale: bool, has_pills: bool) -> El {
     let label = if stale {
-        opencode_i18n::t!("rune.plugins.reload")
+        arcnave_i18n::t!("rune.plugins.reload")
     } else {
-        opencode_i18n::t!("common.retry")
+        arcnave_i18n::t!("common.retry")
     };
     let lift = if has_pills { lane(true) + 8.0 } else { 32.0 };
     let session = id.to_owned();
@@ -419,7 +419,7 @@ pub(crate) fn copied_mark<S: TimelineHost>(s: &mut S, key: &str, tx: &mut Tx) {
         (h.copied_mark)(s, key, tx);
         return;
     }
-    tx.announce(opencode_i18n::t!("ui.message.copied"), LiveRegion::Polite);
+    tx.announce(arcnave_i18n::t!("ui.message.copied"), LiveRegion::Polite);
     if matches!(LOAD_STATE.get(), LoadState::Failed { stale: true }) {
         return;
     }

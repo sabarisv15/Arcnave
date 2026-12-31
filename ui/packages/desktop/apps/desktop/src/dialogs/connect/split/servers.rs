@@ -6,8 +6,8 @@
 
 use std::sync::Weak;
 
-use opencode_kernel::AppOverlays;
-use opencode_kit::servers::ServerKey;
+use arcnave_kernel::AppOverlays;
+use arcnave_kit::servers::ServerKey;
 use rune::{Cx, El, Tracked, Tx};
 
 use super::{CONNECT_SPLIT, ConnectSplit, servers_loader};

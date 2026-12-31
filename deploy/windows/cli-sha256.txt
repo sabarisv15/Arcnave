@@ -5,7 +5,7 @@
 # Build scripts, installers and Dockerfiles verify every download against this
 # file and refuse to continue on a mismatch. When deploy/windows/upstream-version.txt
 # changes, run scripts/update-cli-pins.sh (it rewrites this file and its twin,
-# deploy/windows/cli-sha256.txt = harness/sandbox/opencode-cli.sha256) and review the diff.
+# deploy/windows/cli-sha256.txt = harness/sandbox/runtime-cli.sha256) and review the diff.
 1f908035437f885563af1c1613b9f23d6bb88b10ce758acf3b1bc6666700b469  opencode-windows-x64-baseline.zip
 241b846a3008c6b5ca091f50d9cedcfcebd21b298d51e9b83c451bb2821a055c  opencode-darwin-arm64.zip
 d6de7ff9c2d230d1db7b0ef7be6b94c586c6bf88c719b9b2c35be849b8781061  opencode-darwin-x64.zip

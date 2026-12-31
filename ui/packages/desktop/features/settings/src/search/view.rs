@@ -2,9 +2,9 @@
 
 use std::rc::Rc;
 
-use opencode_i18n::t;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::Pal;
+use arcnave_i18n::t;
+use arcnave_ui::focus::FocusExt;
+use arcnave_ui::palette::Pal;
 use rune::{El, Key, TextStyle, Tx, col, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
 
@@ -47,7 +47,7 @@ fn hover_result(s: &mut dyn SettingsHost, id: &str, inside: bool, tx: &mut Tx) {
 }
 
 fn handle_input_key(s: &mut dyn SettingsHost, ev: &rune::KeyEvent, tx: &mut Tx) -> bool {
-    (ev.key == Key::Escape || opencode_ui::popover::nav_step_tx(ev, false, tx).is_some())
+    (ev.key == Key::Escape || arcnave_ui::popover::nav_step_tx(ev, false, tx).is_some())
         && crate::settings_key(s, ev, tx)
 }
 
@@ -122,7 +122,7 @@ fn field_inner(s: &dyn SettingsHost, p: &Pal, narrow: bool, ops: &dyn field_ops:
         .fill(if lit { p.hover } else { p.q.neutral })
         .hover(p.hover);
     let field = if q.focused { field.border(1.0, p.v2.border_focus) } else { field };
-    let input = opencode_ui::style::field(q, if narrow { NARROW_INPUT } else { ROW })
+    let input = arcnave_ui::style::field(q, if narrow { NARROW_INPUT } else { ROW })
         .key("settings-search-input")
         .single_line()
         .grow(1.0)
@@ -130,7 +130,7 @@ fn field_inner(s: &dyn SettingsHost, p: &Pal, narrow: bool, ops: &dyn field_ops:
         .min_w(0.0)
         .color(p.text)
         .placeholder(t!("settings.search.placeholder"), p.faint)
-        .placeholder_font(if narrow && !opencode_ui::style::touch_controls() { NARROW_INPUT } else { ROW })
+        .placeholder_font(if narrow && !arcnave_ui::style::touch_controls() { NARROW_INPUT } else { ROW })
         .caret(p.text, p.selection)
         .selection_style(p.field_selection)
         .label_static(t!("settings.search.placeholder"));
@@ -142,7 +142,7 @@ fn field_inner(s: &dyn SettingsHost, p: &Pal, narrow: bool, ops: &dyn field_ops:
         })
         .flatten();
     let empty = searching && active_id.is_none();
-    let input = opencode_ui::dialog::combobox_field(input, active_id);
+    let input = arcnave_ui::dialog::combobox_field(input, active_id);
     let input = if empty { input.described_by("settings-search-empty") } else { input };
     field
         // `search.css`: the page rows below inset their icons 6; the other 2 goes after the icon,
@@ -170,8 +170,8 @@ pub(crate) fn results_with<H: SettingsHost + 'static>(s: &H, p: &Pal, snap: &Sna
             .on_press(move |s: &mut H, tx: &mut Tx| open(s, &entry, tx))
     };
     let wrap_scroll = |viewport: El, body: El| {
-        opencode_ui::scroller::scroller("settings-results-scroll")
-            .bar(opencode_ui::scroller::Bar::MenuScroll)
+        arcnave_ui::scroller::scroller("settings-results-scroll")
+            .bar(arcnave_ui::scroller::Bar::MenuScroll)
             .build::<H>(p, viewport, body)
     };
     results_with_inner(s, p, snap, &wire_row, &wrap_scroll)
@@ -197,7 +197,7 @@ fn results_with_inner(
     }
     let active = active_index(&list, s.settings_pages().find.highlighted.as_deref());
     let active_fill = if p.dark { rune::Color::WHITE.alpha(0.10) } else { p.hover };
-    let fold = rune_kit::search::Fold::for_language(opencode_i18n::locale().tag());
+    let fold = rune_kit::search::Fold::for_language(arcnave_i18n::locale().tag());
     let mut body = col().key("settings-results-list").role("listbox").label_static(t!("settings.search.placeholder")).w_full().pt(6.0).px(6.0).pb(8.0);
     let mut at = 0;
     let groups: Vec<&'static str> = list.iter().map(category).fold(Vec::new(), |mut v, c| {

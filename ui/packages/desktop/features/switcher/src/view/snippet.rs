@@ -8,11 +8,11 @@ use std::marker::PhantomData;
 use std::rc::Rc;
 
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_i18n::t;
-use opencode_search::fulltext::{Kind as FullTextKind, Snippet};
-use opencode_ui::palette::Pal;
+use arcnave_i18n::t;
+use arcnave_search::fulltext::{Kind as FullTextKind, Snippet};
+use arcnave_ui::palette::Pal;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_ui::style::UI_SMALL;
+use arcnave_ui::style::UI_SMALL;
 use rune::El;
 #[cfg(not(target_arch = "wasm32"))]
 use rune::{ColorSpan, Direction, row, text};
@@ -34,7 +34,7 @@ pub(super) const LINE_H: f32 = 16.0;
 /// section pass (`None` when full-text is empty or the query is blank).
 #[cfg(not(target_arch = "wasm32"))]
 pub(super) struct SnippetQuery<'a> {
-    fold: opencode_search::SearchFold,
+    fold: arcnave_search::SearchFold,
     folded: String,
     by_session: HashMap<&'a str, usize>,
 }
@@ -50,7 +50,7 @@ impl<'a> SnippetQuery<'a> {
         if fulltext.is_empty() || trimmed.is_empty() {
             return None;
         }
-        let fold = opencode_search::SearchFold::for_query(trimmed);
+        let fold = arcnave_search::SearchFold::for_query(trimmed);
         let folded = fold.fold(trimmed);
         let mut by_session = HashMap::with_capacity(fulltext.len());
         for (idx, item) in fulltext.iter().enumerate() {

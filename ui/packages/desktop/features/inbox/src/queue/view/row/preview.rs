@@ -2,8 +2,8 @@
 
 use std::cell::Cell;
 
-use opencode_ui::palette::Pal;
-use opencode_ui::style::{UI, UI_MED, bubble_font};
+use arcnave_ui::palette::Pal;
+use arcnave_ui::style::{UI, UI_MED, bubble_font};
 use rune::{Color, El, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
 
@@ -20,8 +20,8 @@ thread_local! {
 /// `(metrics_stamp, locale)`. Bypasses caching when `metrics_stamp` is `None`, shifts mid-call, or
 /// yields `NaN`.
 fn steer_reserve_w() -> f32 {
-    let locale = opencode_i18n::locale().id();
-    let word = opencode_i18n::t!("session.queue.steer");
+    let locale = arcnave_i18n::locale().id();
+    let word = arcnave_i18n::t!("session.queue.steer");
     let Some(stamp) = rune::text::metrics_stamp() else {
         return rune::text::measure(word, &[], UI_MED, None).0;
     };
@@ -34,7 +34,7 @@ fn steer_reserve_w() -> f32 {
         return width;
     }
     let width = rune::text::measure(word, &[], UI_MED, None).0;
-    if !width.is_nan() && rune::text::metrics_stamp() == Some(stamp) && opencode_i18n::locale().id() == locale {
+    if !width.is_nan() && rune::text::metrics_stamp() == Some(stamp) && arcnave_i18n::locale().id() == locale {
         STEER_WORD_W.try_with(|cell| cell.set(Some((stamp, locale, width)))).ok();
     }
     width

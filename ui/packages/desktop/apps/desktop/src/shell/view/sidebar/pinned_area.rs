@@ -128,9 +128,9 @@ pub(crate) fn on_close(s: &mut App) {
 mod lazy {
     use std::cell::Cell;
 
-    use opencode_i18n::t;
-    use opencode_kernel::Slot;
-    use opencode_ui::focus::FocusExt as _;
+    use arcnave_i18n::t;
+    use arcnave_kernel::Slot;
+    use arcnave_ui::focus::FocusExt as _;
     use rune::{El, Tx, WakeKey, Waker, col, el, row, spacer, text};
     use session_view::style::UI;
 

@@ -1,13 +1,13 @@
 //! Safe function-pointer hook table, load-state tracking, and pending-intent buffer for the lazy
 //! `subagent_shells` WebAssembly chunk (`shells::{view, wire, capsule, follow, tail, wake}`,
 //! detail drawer, output followers, and `activity::step`). Compiled strictly under
-//! `target_arch = "wasm32"` (`opencode-feature-subagents` has no `build.rs` check-cfg for split
+//! `target_arch = "wasm32"` (`arcnave-feature-subagents` has no `build.rs` check-cfg for split
 //! web builds); native builds bypass this module completely.
 
 #![forbid(unsafe_code)]
 
 use std::{any::Any, cell::{Cell, RefCell}};
-use opencode_kit::model::Part;
+use arcnave_kit::model::Part;
 use rune::{El, KeyEvent, Tx};
 use serde_json::Value;
 use session_view::palette::Pal;
@@ -18,7 +18,7 @@ use crate::{SubagentsHost, activity::{Event, Kind, Work}, jobs::{Media, Script}}
 const MAX_PENDING_LISTS: usize = 32;
 const MAX_LIST_EPOCHS: usize = 32;
 
-/// Load lifecycle mirrored from `opencode-desktop`'s `subagent_shells` split driver.
+/// Load lifecycle mirrored from `arcnave-desktop`'s `subagent_shells` split driver.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum LoadState { #[default] Idle, Loading, Ready, Failed { stale: bool } }
 

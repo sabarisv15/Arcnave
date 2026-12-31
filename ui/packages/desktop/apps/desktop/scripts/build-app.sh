@@ -7,13 +7,13 @@
 #
 # Environment:
 #   OPENCODE_RUNE_VERSION        (stamped into apps/desktop/Cargo.toml first)
-#   OPENCODE_RUNE_BUILD_CHANNEL  (compiled in; `opencode-desktop --version` prints both)
+#   OPENCODE_RUNE_BUILD_CHANNEL  (compiled in; `arcnave-desktop --version` prints both)
 #   OPENCODE_RUNE_APP_NAME       (default: "OpenCode" on stable, "OpenCode Dev" on dev/other)
-#   OPENCODE_RUNE_EXECUTABLE     (default: "OpenCode" on stable, "OpenCode Dev" on dev, "opencode-desktop" on other)
+#   OPENCODE_RUNE_EXECUTABLE     (default: "OpenCode" on stable, "OpenCode Dev" on dev, "arcnave-desktop" on other)
 #   OPENCODE_RUNE_SQUIRREL_BRIDGE (1 bundles the minimal Squirrel.framework ShipIt relaunch shim for
 #                                 Electron -> Rune cutover; default: 1 on stable/dev, 0 on beta/other)
 #   OPENCODE_RUNE_LEGACY_MACOS_TRAMPOLINE (1 bundles a signed Mach-O exec trampoline at
-#                                 Contents/MacOS/opencode-desktop when CFBundleExecutable differs so
+#                                 Contents/MacOS/arcnave-desktop when CFBundleExecutable differs so
 #                                 live dev Rune builds such as 0.0.0-dev-1450 can stage and apply
 #                                 in-place updates; default: 1 on dev, 0 on stable/beta/other)
 #   OPENCODE_RUNE_BUNDLE_ID      (default: "ai.opencode.desktop" on stable, "ai.opencode.desktop.dev" on dev,
@@ -25,7 +25,7 @@
 #   OPENCODE_RUNE_TARGET         (optional Cargo target triple, e.g. x86_64-apple-darwin)
 #   OPENCODE_RUNE_PROFILE        (default: "release"; e.g. "release-thin" for faster dev CI; a pull request
 #                                 from a branch with "thin-build" in its name builds release-thin)
-#   OPENCODE_RUNE_SYMBOLS        (folder for opencode-desktop.dSYM.zip; default: $RUNNER_TEMP/macos, else OUT)
+#   OPENCODE_RUNE_SYMBOLS        (folder for arcnave-desktop.dSYM.zip; default: $RUNNER_TEMP/macos, else OUT)
 #   OPENCODE_RUNE_KEEP_SYMBOLS   (1 ships the exe with its symbol names and writes no dSYM)
 #   OPENCODE_RUNE_BUNDLE_CLI     (0 skips bundling Contents/Resources/opencode-cli + opencode-cli.version from npm;
 #                                 default 1, matching official Desktop)
@@ -130,7 +130,7 @@ case "$OPENCODE_RUNE_VERSION" in
 esac
 
 # Part of the app's code as a library beside a smaller exe (apps/desktop/layers/layers.txt says
-# which crates). The office engines live in the standalone lazy-downloaded opencode-office-engine
+# which crates). The office engines live in the standalone lazy-downloaded arcnave-office-engine
 # sidecar rather than in the app bundle.
 LAYERS=${OPENCODE_RUNE_LAYERS:-0}
 case "${GITHUB_HEAD_REF:-}" in *code-layers*) LAYERS=1 ;; esac
@@ -402,9 +402,9 @@ if [ -n "${OPENCODE_RUNE_TARGET:-}" ] || [ "$LAYERS" = 1 ] || [ "$target_triple"
 fi
 
 if [ "$use_named_target" = 1 ]; then
-  BIN="${CARGO_TARGET_DIR:-$ROOT/target}/$target_triple/$PROFILE/opencode-desktop"
+  BIN="${CARGO_TARGET_DIR:-$ROOT/target}/$target_triple/$PROFILE/arcnave-desktop"
 else
-  BIN="${CARGO_TARGET_DIR:-$ROOT/target}/$PROFILE/opencode-desktop"
+  BIN="${CARGO_TARGET_DIR:-$ROOT/target}/$PROFILE/arcnave-desktop"
 fi
 
 if [ "${OPENCODE_RUNE_SKIP_CARGO_BUILD:-0}" != "1" ]; then
@@ -489,7 +489,7 @@ if [ "${OPENCODE_RUNE_SKIP_CARGO_BUILD:-0}" != "1" ]; then
 
     # Omit the default `stories` feature (storybook UI) from shipped macOS builds while keeping
     # every other default feature enabled (`apps/desktop/Cargo.toml`).
-    cargo_args=(build --profile "$PROFILE" --locked -p opencode-desktop --manifest-path "$ROOT/Cargo.toml" --no-default-features --features embed-plugins,knobs,office,perf-monitor)
+    cargo_args=(build --profile "$PROFILE" --locked -p arcnave-desktop --manifest-path "$ROOT/Cargo.toml" --no-default-features --features embed-plugins,knobs,office,perf-monitor)
     if [ "$use_named_target" = 1 ]; then
       cargo_args+=(--target "$target_triple")
     fi
@@ -514,7 +514,7 @@ esac
 if [ -n "$expected_arch" ] && command -v lipo >/dev/null 2>&1; then
   actual_arch=$(lipo -archs "$BIN")
   [ "$actual_arch" = "$expected_arch" ] || {
-    echo "opencode-desktop arch reported '$actual_arch', expected '$expected_arch'" >&2
+    echo "arcnave-desktop arch reported '$actual_arch', expected '$expected_arch'" >&2
     exit 1
   }
 fi
@@ -529,7 +529,7 @@ if [ "$cross" = "0" ]; then
     ACTUAL_VER=$("$BIN" --version)
   fi
   [ "$ACTUAL_VER" = "$EXPECTED_VER" ] || {
-    echo "opencode-desktop --version reported '$ACTUAL_VER', expected '$EXPECTED_VER'" >&2
+    echo "arcnave-desktop --version reported '$ACTUAL_VER', expected '$EXPECTED_VER'" >&2
     exit 1
   }
 fi
@@ -552,20 +552,20 @@ cp "$BIN" "$APP_EXE"
 if [ "${OPENCODE_RUNE_KEEP_SYMBOLS:-0}" != "1" ]; then
   SYMBOLS=${OPENCODE_RUNE_SYMBOLS:-${RUNNER_TEMP:+$RUNNER_TEMP/macos}}
   [ -n "$SYMBOLS" ] && [ -d "$SYMBOLS" ] || SYMBOLS=$OUT
-  rm -rf "$OUT/opencode-desktop.dSYM" "$SYMBOLS/opencode-desktop.dSYM.zip"
-  dsymutil "$BIN" -o "$OUT/opencode-desktop.dSYM" 2>&1 | grep -v 'no debug symbols in executable' >&2 || true
-  [ "$(dwarfdump --uuid "$OUT/opencode-desktop.dSYM" | awk '{ print $2 }')" = "$(dwarfdump --uuid "$BIN" | awk '{ print $2 }')" ] || {
-    echo "opencode-desktop.dSYM does not carry the exe's UUID" >&2
+  rm -rf "$OUT/arcnave-desktop.dSYM" "$SYMBOLS/arcnave-desktop.dSYM.zip"
+  dsymutil "$BIN" -o "$OUT/arcnave-desktop.dSYM" 2>&1 | grep -v 'no debug symbols in executable' >&2 || true
+  [ "$(dwarfdump --uuid "$OUT/arcnave-desktop.dSYM" | awk '{ print $2 }')" = "$(dwarfdump --uuid "$BIN" | awk '{ print $2 }')" ] || {
+    echo "arcnave-desktop.dSYM does not carry the exe's UUID" >&2
     exit 1
   }
-  /usr/bin/ditto -c -k --keepParent "$OUT/opencode-desktop.dSYM" "$SYMBOLS/opencode-desktop.dSYM.zip"
-  rm -rf "$OUT/opencode-desktop.dSYM"
+  /usr/bin/ditto -c -k --keepParent "$OUT/arcnave-desktop.dSYM" "$SYMBOLS/arcnave-desktop.dSYM.zip"
+  rm -rf "$OUT/arcnave-desktop.dSYM"
   strip "$APP_EXE" 2>&1 | grep -v 'will invalidate the code signature' >&2 || true
   [ "$(stat -f %z "$APP_EXE")" -lt "$(stat -f %z "$BIN")" ] || {
     echo "strip left $EXE_NAME as large as it was" >&2
     exit 1
   }
-  echo "$EXE_NAME: $(stat -f %z "$BIN") -> $(stat -f %z "$APP_EXE") bytes without symbol names; they are in $SYMBOLS/opencode-desktop.dSYM.zip" >&2
+  echo "$EXE_NAME: $(stat -f %z "$BIN") -> $(stat -f %z "$APP_EXE") bytes without symbol names; they are in $SYMBOLS/arcnave-desktop.dSYM.zip" >&2
 fi
 if [ "$LAYERS" = 1 ]; then
   mkdir -p "$APP/Contents/Frameworks"
@@ -661,14 +661,14 @@ FW_PLIST
   codesign --force --sign - "$fw_ver/Resources/ShipIt"
   codesign --force --sign - "$fw"
 fi
-if [ "$LEGACY_MACOS_TRAMPOLINE" = 1 ] && [ "$EXE_NAME" != opencode-desktop ]; then
+if [ "$LEGACY_MACOS_TRAMPOLINE" = 1 ] && [ "$EXE_NAME" != arcnave-desktop ]; then
   [ -n "$expected_arch" ] || {
-    echo "Legacy opencode-desktop trampoline requires a macOS target triple, got '$target_triple'" >&2
+    echo "Legacy arcnave-desktop trampoline requires a macOS target triple, got '$target_triple'" >&2
     exit 1
   }
   shim_src="$ROOT/apps/desktop/scripts/squirrel-shipit-shim.c"
   [ -f "$shim_src" ] || { echo "missing $shim_src" >&2; exit 1; }
-  legacy_exe="$APP/Contents/MacOS/opencode-desktop"
+  legacy_exe="$APP/Contents/MacOS/arcnave-desktop"
   "${CC:-clang}" -arch "$expected_arch" -mmacosx-version-min=12.0 -O2 -Wall -Wextra -Wwrite-strings -Werror \
     -Wl,-dead_strip \
     -DLEGACY_MACOS_EXE_TRAMPOLINE \
@@ -713,7 +713,7 @@ if [ "${OPENCODE_RUNE_BUNDLE_CLI:-1}" != "0" ]; then
 fi
 cp -R "$ROOT/apps/desktop/assets/fonts" "$APP/Contents/Resources/"
 if [ "${OPENCODE_RUNE_BUNDLE_ASSETS:-1}" = 1 ] || [ "${OPENCODE_RUNE_BUNDLE_I18N:-0}" = 1 ]; then
-  # Pack non-English locales beside the exe into one raw-DEFLATE archive (crates/opencode-i18n/src/bundle.rs).
+  # Pack non-English locales beside the exe into one raw-DEFLATE archive (crates/arcnave-i18n/src/bundle.rs).
   python3 "$ROOT/apps/desktop/scripts/stage-i18n-pack.py" "$(dirname "$BIN")/i18n" "$APP/Contents/Resources/i18n/locales.pack"
 fi
 if [ "${OPENCODE_RUNE_BUNDLE_ASSETS:-1}" = 1 ]; then
@@ -736,7 +736,7 @@ if [ "${OPENCODE_RUNE_BUNDLE_ASSETS:-1}" = 1 ]; then
   cp "$ROOT/apps/desktop/assets/fixture.json" "$APP/Contents/Resources/fixture.json"
   [ -s "$APP/Contents/Resources/fixture.json" ] || { echo "missing fixture.json" >&2; exit 1; }
   mkdir -p "$APP/Contents/Resources/plugin-types/types"
-  for f in tsconfig.json opencode.d.ts plugin.schema.json types/ui.d.ts types/plugin.d.ts; do
+  for f in tsconfig.json arcnave.d.ts plugin.schema.json types/ui.d.ts types/plugin.d.ts; do
     cp "$ROOT/plugins/$f" "$APP/Contents/Resources/plugin-types/$f"
     [ -s "$APP/Contents/Resources/plugin-types/$f" ] || { echo "missing plugin-types/$f" >&2; exit 1; }
   done

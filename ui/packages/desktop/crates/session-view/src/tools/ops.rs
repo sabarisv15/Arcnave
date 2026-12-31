@@ -2,7 +2,7 @@
 
 use std::hash::{DefaultHasher, Hash, Hasher};
 
-use opencode_kit::model::ToolSummary;
+use arcnave_kit::model::ToolSummary;
 use rune_knobs::Knobs;
 
 use super::{

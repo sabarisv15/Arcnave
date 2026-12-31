@@ -1,15 +1,15 @@
-//! Desktop host adapter for `opencode-feature-timeline-extras::permission`
+//! Desktop host adapter for `arcnave-feature-timeline-extras::permission`
 //! (`features/timeline-extras`).
 
-pub use opencode_feature_timeline_extras::permission::*;
+pub use arcnave_feature_timeline_extras::permission::*;
 
 use std::collections::HashMap;
 use std::time::Duration;
 
-use opencode_kit::client::Write;
-use opencode_kit::model::Pending;
-use opencode_kit::servers::ServerKey;
-use opencode_kit::wire_error::WireError;
+use arcnave_kit::client::Write;
+use arcnave_kit::model::Pending;
+use arcnave_kit::servers::ServerKey;
+use arcnave_kit::wire_error::WireError;
 use rune::machine::Attempt;
 
 use crate::question::reply::Action;
@@ -110,7 +110,7 @@ impl ServerSent {
     }
 }
 
-pub(crate) static PERMISSION_SENT: opencode_kernel::Slot<ServerSent> = opencode_kernel::Slot::new();
+pub(crate) static PERMISSION_SENT: arcnave_kernel::Slot<ServerSent> = arcnave_kernel::Slot::new();
 
 const MENU_KEY: &str = "perm-options";
 pub(crate) const MENU_TAG: &str = "permission\0";
@@ -144,7 +144,7 @@ fn open_menu(s: &mut App, id: &str, server: &ServerKey, session: Option<&str>, t
         return;
     }
     use crate::popup::{Align, Item, Menu};
-    use opencode_i18n::t;
+    use arcnave_i18n::t;
     let menu = Menu::new(t!("rune.permission.options"))
         .item(Item::new("once", t!("ui.permission.allowOnce")))
         .above()
@@ -214,7 +214,7 @@ impl PermissionHost for App {
         self.job_after(delay, move |_| {
             Box::new(move |s: &mut App, tx: &mut rune::Tx| {
                 let before = s.on_active_peer().then(|| s.dock_face_str().map(str::to_owned));
-                opencode_feature_timeline_extras::permission::reply_timed_out(s, kind, &id, attempt);
+                arcnave_feature_timeline_extras::permission::reply_timed_out(s, kind, &id, attempt);
                 if let Some(before) = before && s.dock_face_str() != before.as_deref() {
                     session_view::dock::permission::sync(s);
                     s.morph(tx);
@@ -241,7 +241,7 @@ impl PermissionHost for App {
 
 impl App {
     pub fn permission_asked(&self) -> Option<Pending> {
-        opencode_feature_timeline_extras::permission::permission_asked(self)
+        arcnave_feature_timeline_extras::permission::permission_asked(self)
     }
 
     pub fn dock_face(&self) -> Option<String> {
@@ -253,15 +253,15 @@ impl App {
     }
 
     pub fn reply_permission(&mut self, id: &str, decision: &str) {
-        opencode_feature_timeline_extras::permission::reply_permission(self, id, decision);
+        arcnave_feature_timeline_extras::permission::reply_permission(self, id, decision);
     }
 
     pub(crate) fn send_form(&mut self, id: &str, action: Action) {
-        opencode_feature_timeline_extras::permission::send_form(self, id, action);
+        arcnave_feature_timeline_extras::permission::send_form(self, id, action);
     }
 
     pub(crate) fn reply_answered(&mut self, id: &str, result: Result<(), &str>) {
-        opencode_feature_timeline_extras::permission::reply_answered(self, id, result);
+        arcnave_feature_timeline_extras::permission::reply_answered(self, id, result);
     }
 
     pub(crate) fn remove_permission_sent(&mut self, id: &str) {
@@ -284,7 +284,7 @@ impl App {
 }
 
 pub fn failed(s: &mut App, e: &WireError) -> bool {
-    opencode_feature_timeline_extras::permission::failed(s, e)
+    arcnave_feature_timeline_extras::permission::failed(s, e)
 }
 
 // The fixture session at rest; a bash permission arrives 0.6 s in (`--at 1.5` for a still).

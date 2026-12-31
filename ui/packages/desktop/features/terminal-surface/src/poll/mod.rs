@@ -8,7 +8,7 @@ use std::cell::Cell;
 use std::sync::atomic::Ordering;
 use std::time::Duration;
 
-use opencode_kit::client::Server;
+use arcnave_kit::client::Server;
 use rune::time::Instant;
 use rune::{RegionToken, Tx};
 use terminal::{TerminalConfig, TerminalSession, VtEvent};
@@ -488,8 +488,8 @@ pub fn poll_terminal(host: &mut dyn TerminalSurfaceHost, tx: &mut Tx) -> bool {
             .unwrap_or_else(|| host.terminal_dark_default());
         let painted = Some(PaintedTheme {
             dark,
-            theme: opencode_ui::themes::active(),
-            generation: opencode_ui::themes::generation(),
+            theme: arcnave_ui::themes::active(),
+            generation: arcnave_ui::themes::generation(),
         });
         if host.terminal_untracked().last_theme != painted {
             let theme = host.terminal_theme(dark);

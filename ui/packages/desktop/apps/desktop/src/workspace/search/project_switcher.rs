@@ -1,8 +1,8 @@
-//! Desktop host adapter for `opencode_feature_switcher::project` (`features/switcher`).
+//! Desktop host adapter for `arcnave_feature_switcher::project` (`features/switcher`).
 
-pub use opencode_feature_switcher::project::WorktreePick;
+pub use arcnave_feature_switcher::project::WorktreePick;
 
-use opencode_feature_switcher::project::{
+use arcnave_feature_switcher::project::{
     ListedServer, ProjectSwitcher, ProjectSwitcherHost, ServerKind, apply_branch_answer,
 };
 
@@ -10,9 +10,9 @@ use std::borrow::Cow;
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 
-use opencode_kit::model::Project;
-use opencode_kit::servers::ServerKey;
-use opencode_servers::ServerConn;
+use arcnave_kit::model::Project;
+use arcnave_kit::servers::ServerKey;
+use arcnave_servers::ServerConn;
 use rune::machine::Attempt;
 use rune::{El, KeyEvent, Tracked, Tx};
 use session_view::palette::Pal;
@@ -21,7 +21,7 @@ use crate::pickers::PickerHost as _;
 use super::split::{self, ProjectAction, Target};
 use crate::{App, Route, Source};
 
-pub(crate) static PROJECT_SWITCHER: opencode_kernel::Slot<ProjectSwitcher> = opencode_kernel::Slot::new();
+pub(crate) static PROJECT_SWITCHER: arcnave_kernel::Slot<ProjectSwitcher> = arcnave_kernel::Slot::new();
 
 impl ProjectSwitcherHost for App {
     fn project_switcher(&self) -> &ProjectSwitcher {
@@ -191,13 +191,13 @@ impl ProjectSwitcherHost for App {
             Tracked::version(&self.project_state.used),
         ]
         .hash(&mut h);
-        opencode_i18n::I18N.locale_untracked().hash(&mut h);
+        arcnave_i18n::I18N.locale_untracked().hash(&mut h);
         let drilled = drilled_project.is_some();
         if drilled {
             (
                 self.kernel.slots.cell_id(&crate::new_worktree::NEW_WORKTREE),
                 self.kernel.slots.version(&crate::new_worktree::NEW_WORKTREE),
-                opencode_kit::project::project_sandboxes_version(),
+                arcnave_kit::project::project_sandboxes_version(),
                 Tracked::untracked(&self.sidebar_inbox.branches).version(),
             )
                 .hash(&mut h);
@@ -233,7 +233,7 @@ impl ProjectSwitcherHost for App {
         let mut out = Vec::with_capacity(all.len());
         for e in all.into_iter().filter(|e| e.conn.http().is_some()) {
             let key = e.key();
-            if opencode_servers::health::is_failed(crate::servers::health::get(&key).as_ref()) {
+            if arcnave_servers::health::is_failed(crate::servers::health::get(&key).as_ref()) {
                 continue;
             }
             let kind = match &e.conn {
@@ -303,7 +303,7 @@ impl ProjectSwitcherHost for App {
     fn pick_remote_project_folder(&mut self, server: &ServerKey, title: String, tx: &mut Tx) {
         let key = server.clone();
         crate::projects::remote_picker::pick_with(self, server, title, tx, move |h, dir, tx| {
-            if matches!(h.current_route(), opencode_kit::servers::Route::Draft(_)) {
+            if matches!(h.current_route(), arcnave_kit::servers::Route::Draft(_)) {
                 let _ = crate::projects::on_server(h, &key, |h| crate::projects::open_project_dir(h, &dir, false, tx));
                 h.open_draft_in(&key, &dir, tx);
                 return;
@@ -318,7 +318,7 @@ impl ProjectSwitcherHost for App {
         // `NewSessionLocationDialog` returns focus to the composer or original trigger
         // (`palette.ts:210-219`, `dialog-machine.ts:20-27,167-181,229-253`,
         // `new-session/location/dialog.tsx:52-64`, `new-session/screen.tsx:24,41-42`).
-        let restore = opencode_feature_switcher::merge_restore_origin(
+        let restore = arcnave_feature_switcher::merge_restore_origin(
             self.kernel.slots.get(&crate::switcher::SWITCHER).restore_origin(),
             self.composer.focused || self.composer_ext.pickers.open().is_some(),
             return_focus,

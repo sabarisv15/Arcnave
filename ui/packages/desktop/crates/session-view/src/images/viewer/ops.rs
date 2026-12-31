@@ -3,7 +3,7 @@
 
 use std::rc::Rc;
 
-use opencode_kit::model::{Attachment, Transcript};
+use arcnave_kit::model::{Attachment, Transcript};
 use rune::{AnimExt, Image, Key, KeyEvent, Spring, Tx};
 use rune_knobs::Knobs;
 

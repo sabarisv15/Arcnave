@@ -6,7 +6,7 @@
 //! - One fused byte pass over `body` for cold/settled rows (cached in a 4-way set-associative
 //!   8,192-slot LRU keyed by `Assistant::part_gen` with O(1) eviction),
 //! - An explicit `LiveState` machine (`step_live`) that consumes verified `(append_epoch, prev_len)`
-//!   proofs from `opencode_kit::model::Transcript::{text,reasoning}_append_proof` to advance
+//!   proofs from `arcnave_kit::model::Transcript::{text,reasoning}_append_proof` to advance
 //!   strictly over `&body[cursor.scanned_len..]` in `O(delta)` with `0 B` prefix copy, zero
 //!   `starts_with` verification, and no `128 KiB` cliff (falling back cleanly to exact prefix
 //!   comparison / full scan whenever no proof is available, an epoch advances, or the text shrinks),
@@ -24,7 +24,7 @@ use std::cell::RefCell;
 use std::hash::DefaultHasher;
 use std::num::NonZeroU64;
 
-use opencode_kit::model::TextAppendProof;
+use arcnave_kit::model::TextAppendProof;
 
 use super::super::lru::ensure_rest_hook;
 use super::text_scan_bytes::{LineState, TableState, advance_incremental, compute_full, compute_full_parts};
@@ -320,12 +320,12 @@ pub(in crate::timeline) fn text_scan(
     scan
 }
 
-/// Like [`text_scan`], avoiding decompressing settled [`opencode_kit::model::ProseText`] on
+/// Like [`text_scan`], avoiding decompressing settled [`arcnave_kit::model::ProseText`] on
 /// `TEXT_SCANS` cache hits.
 pub(in crate::timeline) fn text_scan_prose(
     part_gen: Option<NonZeroU64>,
     proof: Option<TextAppendProof>,
-    body: &opencode_kit::model::ProseText,
+    body: &arcnave_kit::model::ProseText,
     live: bool,
 ) -> TextScan {
     if !live

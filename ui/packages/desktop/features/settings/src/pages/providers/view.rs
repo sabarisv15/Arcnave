@@ -11,14 +11,14 @@ use std::any::Any;
 #[cfg(target_arch = "wasm32")]
 use std::marker::PhantomData;
 
-use opencode_i18n::t;
-use opencode_kit::integration::{ConnectionStatus, Integration};
-use opencode_ui::palette::{Pal, kit};
+use arcnave_i18n::t;
+use arcnave_kit::integration::{ConnectionStatus, Integration};
+use arcnave_ui::palette::{Pal, kit};
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_ui::popup::{self, MenuButton as _, PopupHost};
-use opencode_ui::popup::{Item, Menu, dots_menu_button_face};
-use opencode_ui::virtual_key::with_prefixed_key;
-use opencode_ui::widgets::{self, DialogSize, Fit, badge, button, dialog_window, sized_modal};
+use arcnave_ui::popup::{self, MenuButton as _, PopupHost};
+use arcnave_ui::popup::{Item, Menu, dots_menu_button_face};
+use arcnave_ui::virtual_key::with_prefixed_key;
+use arcnave_ui::widgets::{self, DialogSize, Fit, badge, button, dialog_window, sized_modal};
 use rune::machine::Effects;
 use rune::{Align, Color, Cx, El, Key, KeyEvent, Link, LinkPaint, TextStyle, Tx, col, el, icon, row, spacer, text};
 use rune_kit::{Button, ButtonVariant};
@@ -412,7 +412,7 @@ fn connected_row_frame(p: &Pal, pi: &ProviderRow, integration: Option<&Integrati
         .child(
             row().gap(8.0).shrink().min_w(0.0).center_y()
                 .child({
-                    let label = opencode_ui::brand::display_name(&pi.name);
+                    let label = arcnave_ui::brand::display_name(&pi.name);
                     text(label.clone()).font(NAME).color(p.text).truncate().help_when_truncated(label).help_above()
                 })
                 .child(badge(p, source(integration))),

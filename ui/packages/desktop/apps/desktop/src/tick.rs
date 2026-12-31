@@ -10,8 +10,8 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
-use opencode_kernel::{LifecycleScheduler, Phase, Stage};
-use opencode_kit::model::Delivery;
+use arcnave_kernel::{LifecycleScheduler, Phase, Stage};
+use arcnave_kit::model::Delivery;
 use rune::time::Instant;
 use rune::{Tracked, Tx, Waker};
 use crate::shell::perf::spans::{HostSpanHandle, HostSpanId, HostSpanToken};
@@ -187,7 +187,7 @@ struct TickFrame {
     span_plan: Cell<Option<SpanPlan>>,
 }
 
-static TICK_FRAME: opencode_kernel::Slot<TickFrame> = opencode_kernel::Slot::new();
+static TICK_FRAME: arcnave_kernel::Slot<TickFrame> = arcnave_kernel::Slot::new();
 
 #[inline]
 pub(crate) fn is_resize_dragging(s: &App) -> bool {
@@ -777,7 +777,7 @@ pub(crate) fn visibility(s: &mut App, shown: bool, tx: &mut Tx) {
         if hide_snapshot_due(s, *s.clock) {
             launch::saved::save(s);
         }
-        storage::flush(opencode_storage::FlushReason::Hide, false);
+        storage::flush(arcnave_storage::FlushReason::Hide, false);
     }
     #[cfg(target_arch = "wasm32")]
     if shown {

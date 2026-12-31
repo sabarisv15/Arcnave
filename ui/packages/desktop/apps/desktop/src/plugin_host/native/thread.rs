@@ -2,11 +2,11 @@
 //! history and onboarding; the regular session stack owns the conversation.
 use std::collections::HashMap;
 
-use opencode_kernel::Slot;
-use opencode_kit::model::{ModelRef, Pending};
+use arcnave_kernel::Slot;
+use arcnave_kit::model::{ModelRef, Pending};
 use rune::{El, TextEdit, Tracked, Tx, col, spacer, text};
 use session_view::composer;
-use opencode_pickers::{self as pickers, Effort, PickerHost, Selection};
+use arcnave_pickers::{self as pickers, Effort, PickerHost, Selection};
 
 use crate::App;
 use crate::palette::Pal;
@@ -64,7 +64,7 @@ fn open(s: &mut App, parent: String, id: String) {
             let info = match result {
                 Ok(v) if v["data"]["mainSessionID"] == parent => v,
                 Ok(_) => {
-                    *slot = Thread::Failed(opencode_i18n::t!("common.requestFailed").to_owned());
+                    *slot = Thread::Failed(arcnave_i18n::t!("common.requestFailed").to_owned());
                     return;
                 }
                 Err(err) => {
@@ -145,7 +145,7 @@ fn write(s: &mut App, id: &str, action: Write) {
                     if let Write::Sending(words) = action {
                         edit.replace_text(&format!("{words}{}", edit.text));
                     }
-                    crate::status_toast::failed_wire(s, opencode_i18n::t!("common.requestFailed"), &err);
+                    crate::status_toast::failed_wire(s, arcnave_i18n::t!("common.requestFailed"), &err);
                 }
             }
         }) as crate::jobs::Apply
@@ -164,7 +164,7 @@ pub(crate) fn view(s: &App, p: &Pal, parent: &str, id: &str, width: f32, tip: El
         if let Thread::Failed(reason) = thread {
             let id = id.to_owned();
             return body.padding(16.0).child(text(reason.clone()).color(p.muted).wrap())
-                .child(crate::widgets::button(opencode_i18n::t!("common.retry"), rune_kit::ButtonVariant::Neutral)
+                .child(crate::widgets::button(arcnave_i18n::t!("common.retry"), rune_kit::ButtonVariant::Neutral)
                     .build(&crate::palette::kit(p)).on_press(move |s: &mut App, tx: &mut Tx| close(s, &id, tx)));
         }
         return body;
@@ -184,8 +184,8 @@ pub(crate) fn view(s: &App, p: &Pal, parent: &str, id: &str, width: f32, tip: El
             edit, access: editor, submit, toolbar,
             submitting: matches!(phase, Phase::Submitting),
             busy: s.session_busy(id),
-            placeholder: crate::plugin_host::sources::builtin_message("btw", opencode_i18n::locale().id(), "thread.followUp")
-                .unwrap_or(opencode_i18n::t!("ui.promptInput.label")).to_owned(),
+            placeholder: crate::plugin_host::sources::builtin_message("btw", arcnave_i18n::locale().id(), "thread.followUp")
+                .unwrap_or(arcnave_i18n::t!("ui.promptInput.label")).to_owned(),
         });
         dock = dock.child(tip).child(card);
     }

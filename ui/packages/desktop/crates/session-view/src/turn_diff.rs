@@ -6,7 +6,7 @@
 
 use std::collections::HashSet;
 
-use opencode_kit::json::lenient::{
+use arcnave_kit::json::lenient::{
     KeyStr, StrictIgnored, StrictLenientStr, StrictLenientString, lenient_arms, strict_drain_map,
     strict_drain_seq,
 };
@@ -77,7 +77,7 @@ impl TurnDiffFile {
     /// compact typed [`TurnDiffFile`] entries without building a `serde_json::Value` DOM or
     /// allocating unused `before`/`after` bodies.
     pub fn parse_json_bytes(bytes: &[u8]) -> Result<Box<[Self]>, String> {
-        let WireTurnDiffList(list) = opencode_kit::json::from_slice(bytes).map_err(|e| e.to_string())?;
+        let WireTurnDiffList(list) = arcnave_kit::json::from_slice(bytes).map_err(|e| e.to_string())?;
         list.ok_or_else(|| "missing turn diff array".to_owned())
     }
 
@@ -519,23 +519,23 @@ fn view_state_inner(s: &dyn ops::TurnDiffOps, p: &Pal, a: ViewStateArgs<'_>) -> 
     let failed = matches!(state, State::Failed);
     let (adds, dels) = ready.as_ref().map_or((0, 0), |(_, summary)| (summary.adds, summary.dels));
     let mut head = row().key("turn-diff-head").w_full().h(24.0).gap(8.0).center_y()
-        .child(text(opencode_i18n::plural!("ui.sessionTurn.diffs.changed", count)).font(TITLE.features("'tnum' 1")).color(p.text));
+        .child(text(arcnave_i18n::plural!("ui.sessionTurn.diffs.changed", count)).font(TITLE.features("'tnum' 1")).color(p.text));
     if adds > 0 || dels > 0 {
         head = head.child(row().key("changes").gap(8.0).center_y()
             .child(rune::el::text_fmt(format_args!("+{adds}")).dir(rune::Direction::Ltr).font(COUNT).color(p.success))
             .child(rune::el::text_fmt(format_args!("-{dels}")).dir(rune::Direction::Ltr).font(COUNT).color(p.danger)));
     }
     if failed {
-        head = head.child(text(opencode_i18n::t!("ui.sessionTurn.diffs.failed")).key("turn-diff-error").font(NOTE).color(p.faint).truncate().shrink().min_w(0.0));
+        head = head.child(text(arcnave_i18n::t!("ui.sessionTurn.diffs.failed")).key("turn-diff-error").font(NOTE).color(p.faint).truncate().shrink().min_w(0.0));
     }
     let overflow = ready.as_ref().is_some_and(|(_, summary)| summary.unique > LIMIT);
     if failed || overflow {
         let retry = failed.then(|| {
-            let b = text(opencode_i18n::t!("ui.sessionTurn.diffs.retry")).key("turn-diff-retry").role("button").label_static(opencode_i18n::t!("ui.sessionTurn.diffs.retry")).font(ACTION).color(p.accent).radius(4.0).focus_default(p);
+            let b = text(arcnave_i18n::t!("ui.sessionTurn.diffs.retry")).key("turn-diff-retry").role("button").label_static(arcnave_i18n::t!("ui.sessionTurn.diffs.retry")).font(ACTION).color(p.accent).radius(4.0).focus_default(p);
             s.wire_retry(b, session.to_owned(), from.to_owned())
         });
         let more = overflow.then(|| {
-            let b = text(if all { opencode_i18n::t!("ui.sessionTurn.diffs.showLess") } else { opencode_i18n::t!("ui.sessionTurn.diffs.showAll") }).key("turn-diff-all").role("button").font(ACTION).color(p.accent).radius(4.0).focus_default(p);
+            let b = text(if all { arcnave_i18n::t!("ui.sessionTurn.diffs.showLess") } else { arcnave_i18n::t!("ui.sessionTurn.diffs.showAll") }).key("turn-diff-all").role("button").font(ACTION).color(p.accent).radius(4.0).focus_default(p);
             s.wire_toggle(b, show_all, fold_key)
         });
         head = head.child(rune::spacer()).child(row().gap(12.0).center_y().children(retry).children(more));
@@ -590,7 +590,7 @@ mod split_bridge {
     use std::cell::Cell;
     use std::rc::Rc;
 
-    use opencode_ui::virtual_key::with_prefixed_key;
+    use arcnave_ui::virtual_key::with_prefixed_key;
     use rune::{El, Tracked, Tx, col, row, text};
 
     use super::{COUNT, LIMIT, NOTE, State, TITLE, ViewStateArgs, summarize_changed, view_state_inner};
@@ -715,7 +715,7 @@ mod split_bridge {
     }
 
     pub(crate) fn recovery_button(p: &Pal, stale: bool) -> El {
-        let label = if stale { opencode_i18n::t!("rune.plugins.reload") } else { opencode_i18n::t!("common.retry") };
+        let label = if stale { arcnave_i18n::t!("rune.plugins.reload") } else { arcnave_i18n::t!("common.retry") };
         let btn = row()
             .role("button").label_static(label).h(20.0).px(6.0).center().radius(4.0)
             .hover(p.hover).press(p.pressed).focus_default(p)
@@ -744,8 +744,8 @@ mod split_bridge {
         request_load();
         let load = load_state();
         let inputs = (
-            p.theme, p.generation, p.dark, opencode_i18n::locale().id(),
-            opencode_i18n::direction() as u8, count, (adds, dels), has_ready, load,
+            p.theme, p.generation, p.dark, arcnave_i18n::locale().id(),
+            arcnave_i18n::direction() as u8, count, (adds, dels), has_ready, load,
         );
         let inner = with_prefixed_key("dr-td-", a.id, |key| {
             rune::region_with(key, inputs, || {
@@ -758,7 +758,7 @@ mod split_bridge {
 
     fn unloaded_turn_face(p: &Pal, count: usize, (adds, dels): (u64, u64), has_ready: bool, load: DiffRenderLoadState) -> El {
         let mut head = row().key("turn-diff-head").w_full().h(24.0).gap(8.0).center_y()
-            .child(text(opencode_i18n::plural!("ui.sessionTurn.diffs.changed", count)).font(TITLE.features("'tnum' 1")).color(p.text));
+            .child(text(arcnave_i18n::plural!("ui.sessionTurn.diffs.changed", count)).font(TITLE.features("'tnum' 1")).color(p.text));
         if adds > 0 || dels > 0 {
             head = head.child(row().key("changes").gap(8.0).center_y()
                 .child(rune::el::text_fmt(format_args!("+{adds}")).dir(rune::Direction::Ltr).font(COUNT).color(p.success))
@@ -767,10 +767,10 @@ mod split_bridge {
         let failed = matches!(load, DiffRenderLoadState::Failed { .. });
         head = match load {
             DiffRenderLoadState::Failed { stale } => head
-                .child(text(opencode_i18n::t!("ui.sessionTurn.diffs.failed")).key("turn-diff-error").font(NOTE).color(p.faint).truncate().shrink().min_w(0.0))
+                .child(text(arcnave_i18n::t!("ui.sessionTurn.diffs.failed")).key("turn-diff-error").font(NOTE).color(p.faint).truncate().shrink().min_w(0.0))
                 .child(rune::spacer()).child(recovery_button(p, stale).key("action")),
             DiffRenderLoadState::Idle | DiffRenderLoadState::Loading | DiffRenderLoadState::Ready => head
-                .child(text(opencode_i18n::t!("common.loading")).key("turn-diff-loading").font(NOTE).color(p.faint)),
+                .child(text(arcnave_i18n::t!("common.loading")).key("turn-diff-loading").font(NOTE).color(p.faint)),
         };
         let mut out = col().w_full().gap(8.0).child(head);
         if has_ready && !failed {

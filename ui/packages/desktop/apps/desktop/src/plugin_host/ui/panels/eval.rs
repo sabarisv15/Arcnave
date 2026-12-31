@@ -4,9 +4,9 @@ use std::borrow::Cow;
 use std::hash::{Hash, Hasher};
 use std::rc::Rc;
 
-use opencode_plugin_runtime::contribs::Contrib;
-use opencode_plugin_spec::{PanelSpec, PanelTab};
-use opencode_ui::virtual_key::with_stack_key_parts;
+use arcnave_plugin_runtime::contribs::Contrib;
+use arcnave_plugin_spec::{PanelSpec, PanelTab};
+use arcnave_ui::virtual_key::with_stack_key_parts;
 use rune_psychoscript::{Data, JsFn};
 
 use super::super::panel_cache::{AnswerKey, AnswerKeyRef, Listed, ListedKey, ListedKeyRef, deps_may_reenter};
@@ -201,7 +201,7 @@ pub(super) fn listed(
         crate::files::trace::plugin(plugin, "list", &format!("{panel}:{session}"), &format!("{open:?}"), t0.elapsed().as_micros() as u64);
     }
     let tabs: Rc<[PanelTab]> = answer
-        .and_then(|d| opencode_plugin_runtime::js::decode_data::<Vec<PanelTab>>(&d).ok())
+        .and_then(|d| arcnave_plugin_runtime::js::decode_data::<Vec<PanelTab>>(&d).ok())
         .unwrap_or_default()
         .into();
     let read = stamp_surface_deps(app, plugins, &reads);

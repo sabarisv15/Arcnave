@@ -1,7 +1,7 @@
 //! The session's review as the plugin host reads it: its source, status, files and the saved
 //! change mode of the bundled Review.
 
-use opencode_plugin_spec as spec;
+use arcnave_plugin_spec as spec;
 use rune_kit::diff::FileStatus;
 
 use crate::App;
@@ -29,7 +29,7 @@ pub(super) fn live_review_base_of(source: &crate::Source) -> Option<&str> {
 }
 
 pub(super) struct ServerOrigin {
-    key: Option<opencode_kit::servers::ServerKey>,
+    key: Option<arcnave_kit::servers::ServerKey>,
     base: Option<String>,
 }
 
@@ -89,7 +89,7 @@ fn stored_mode(app: &App, sid: &str) -> Option<ChangeMode> {
 
     use crate::plugin_host::{services::store, stores};
 
-    // Matches `opencode_storage::plugin_namespace("review")` without allocating.
+    // Matches `arcnave_storage::plugin_namespace("review")` without allocating.
     const REVIEW_NS: &str = "plugin.review";
 
     // Wrap `Cow<'a, str>` in a newtype so `serde_derive`'s `#[serde(borrow)]` routes through

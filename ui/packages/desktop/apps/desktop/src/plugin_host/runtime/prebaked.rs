@@ -7,8 +7,8 @@ use std::borrow::Cow;
 use std::collections::BTreeMap;
 use std::ffi::OsStr;
 
-use opencode_plugin_runtime::dormant::{Record, parse_records};
-use opencode_plugin_spec::Channel;
+use arcnave_plugin_runtime::dormant::{Record, parse_records};
+use arcnave_plugin_spec::Channel;
 use serde_json::Value;
 
 /// Pre-baked English `dormant::Record`s (`dormant::VERSION == 4`) for all 18 bundled desktop
@@ -20,7 +20,7 @@ use serde_json::Value;
 const PREBAKED_EN: &str = include_str!("prebaked_en.json");
 
 #[cfg(not(debug_assertions))]
-opencode_kit::pack_raw_deflate!(packed, include_str!("prebaked_en.json").as_bytes());
+arcnave_kit::pack_raw_deflate!(packed, include_str!("prebaked_en.json").as_bytes());
 
 #[cfg(debug_assertions)]
 fn load_records() -> BTreeMap<String, Record> {
@@ -31,7 +31,7 @@ fn load_records() -> BTreeMap<String, Record> {
 #[cold]
 #[inline(never)]
 fn load_records() -> BTreeMap<String, Record> {
-    opencode_kit::json::decompress_raw_utf8_exact(&packed::DATA, packed::RAW_LEN)
+    arcnave_kit::json::decompress_raw_utf8_exact(&packed::DATA, packed::RAW_LEN)
         .map_or_else(BTreeMap::new, |raw| parse_records(&raw))
 }
 
@@ -42,7 +42,7 @@ fn load_records() -> BTreeMap<String, Record> {
 /// `found` without inflating or parsing `prebaked_en.json` when every eligible embedded built-in
 /// already matches. Leaves `found` `None` if no stored records existed and nothing matched.
 pub(super) fn seed(mut found: Option<BTreeMap<String, Record>>) -> Option<BTreeMap<String, Record>> {
-    if opencode_i18n::locale().id() != "en" || found.as_ref().is_some_and(all_current) {
+    if arcnave_i18n::locale().id() != "en" || found.as_ref().is_some_and(all_current) {
         return found;
     }
     let prebaked = load_records();
@@ -181,7 +181,7 @@ fn apply_browser_patches(mut rec: Record, engine_configured: bool) -> Option<Rec
 
 /// Whether the already-loaded `plugin.browser` boot namespace holds a non-empty (or unreadable)
 /// `extensions` list, matching `storedExtensions()` in `plugins/browser/init.js` with zero disk
-/// or SQLite I/O (`plugin.browser` is carried whole in `opencode_storage::BOOT_NAMESPACES`).
+/// or SQLite I/O (`plugin.browser` is carried whole in `arcnave_storage::BOOT_NAMESPACES`).
 fn has_stored_browser_extensions() -> bool {
     let Some(raw) = crate::storage::text("plugin.browser", "extensions") else {
         return false;

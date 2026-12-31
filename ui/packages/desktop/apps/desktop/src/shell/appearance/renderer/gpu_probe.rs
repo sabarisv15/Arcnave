@@ -27,7 +27,7 @@ use std::sync::atomic::{AtomicU8, Ordering};
 use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, SystemTime};
 
-use opencode_feature_settings::Renderer;
+use arcnave_feature_settings::Renderer;
 use rune::time::Instant;
 
 use super::fault::{PriorExit, classify_prior_exit};
@@ -695,7 +695,7 @@ pub(super) fn poll_recovered() {
     let mut saved = super::super::load_cached_settings();
     if saved.renderer != target_renderer {
         saved.renderer = target_renderer;
-        opencode_feature_settings::save(&saved);
+        arcnave_feature_settings::save(&saved);
         super::super::invalidate_settings_cache();
     }
     let event = if (env.storage_flush_close_confirmed)() {

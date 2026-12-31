@@ -1,7 +1,7 @@
-//! Desktop host adapter for `opencode-feature-workspace-tools::fulltext`
+//! Desktop host adapter for `arcnave-feature-workspace-tools::fulltext`
 //! (`features/workspace-tools`).
 
-pub use opencode_feature_workspace_tools::fulltext::*;
+pub use arcnave_feature_workspace_tools::fulltext::*;
 
 #[cfg(not(target_arch = "wasm32"))]
 use std::borrow::Cow;
@@ -11,19 +11,19 @@ use std::collections::HashSet;
 use std::sync::Arc;
 
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_kit::model::Project;
+use arcnave_kit::model::Project;
 #[cfg(any(not(target_arch = "wasm32"), feature = "perf-monitor"))]
-use opencode_kit::model::SessionInfo;
+use arcnave_kit::model::SessionInfo;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_kit::servers::ServerKey;
+use arcnave_kit::servers::ServerKey;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_storage::Storage;
+use arcnave_storage::Storage;
 
 use crate::App;
 #[cfg(not(target_arch = "wasm32"))]
 use crate::servers::runtime::same_peer_key;
 
-pub(crate) static FULLTEXT: opencode_kernel::Slot<Surfaces> = opencode_kernel::Slot::new();
+pub(crate) static FULLTEXT: arcnave_kernel::Slot<Surfaces> = arcnave_kernel::Slot::new();
 
 /// Approximate heap bytes retained by [`FULLTEXT`] across the palette and Home surfaces
 /// (`Shown::Rows`), deduplicating shared `Arc<[Row]>` buffers and session interner handles via
@@ -79,7 +79,7 @@ fn non_empty_dir_key(dir: &str) -> Option<String> {
     if trimmed.is_empty() {
         return None;
     }
-    let key = opencode_servers::home::same_directory_key(trimmed);
+    let key = arcnave_servers::home::same_directory_key(trimmed);
     (!key.is_empty()).then_some(key)
 }
 
@@ -235,19 +235,19 @@ impl FulltextHost for App {
 #[cfg(not(target_arch = "wasm32"))]
 impl App {
     pub(crate) fn indexing_history(&self, which: Surface) -> bool {
-        opencode_feature_workspace_tools::fulltext::indexing_history(self, which)
+        arcnave_feature_workspace_tools::fulltext::indexing_history(self, which)
     }
 
     pub(crate) fn poll_fulltext(&mut self) -> bool {
-        opencode_feature_workspace_tools::fulltext::poll_fulltext(self)
+        arcnave_feature_workspace_tools::fulltext::poll_fulltext(self)
     }
 
     pub(crate) fn fulltext_rows(&self, which: Surface) -> &[Row] {
-        opencode_feature_workspace_tools::fulltext::fulltext_rows(self, which)
+        arcnave_feature_workspace_tools::fulltext::fulltext_rows(self, which)
     }
 
     pub(crate) fn fulltext_row(&self, which: Surface, id: &str) -> Option<(Arc<[Row]>, usize)> {
-        opencode_feature_workspace_tools::fulltext::fulltext_row(self, which, id)
+        arcnave_feature_workspace_tools::fulltext::fulltext_row(self, which, id)
     }
 }
 

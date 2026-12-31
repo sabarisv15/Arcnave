@@ -6,12 +6,12 @@
 
 use std::collections::HashMap;
 
-use opencode_i18n::t;
-use opencode_kit::model::{Project, project_git};
-use opencode_kit::servers::ServerKey;
+use arcnave_i18n::t;
+use arcnave_kit::model::{Project, project_git};
+use arcnave_kit::servers::ServerKey;
 use rune::{El, Icon, TextStyle, icon, row, text};
 use rune_theme_opencode::icons as ic;
-use opencode_ui::palette::Pal;
+use arcnave_ui::palette::Pal;
 
 use super::{ProjectSwitcherHost, QueryMatcher, RowKind, StepMode, SwitcherRow, same_directory};
 use crate::folder_name;
@@ -155,10 +155,10 @@ pub fn project_rows(host: &dyn ProjectSwitcherHost, q: &str) -> Vec<SwitcherRow>
     push_project_action_rows(host, &mut out, &mut matcher);
     out.extend(
         all.into_iter()
-            .filter(|(l, p, _)| l.key != active || !opencode_kit::project::with_project_scope(l.key.as_str(), || shown_as_home(home.as_deref(), p)))
+            .filter(|(l, p, _)| l.key != active || !arcnave_kit::project::with_project_scope(l.key.as_str(), || shown_as_home(home.as_deref(), p)))
             .filter(|(l, p, _)| matcher.matches_any(&[&p.name, &p.directory, if l.kind == Kind::Current { "" } else { &l.name }]))
             .map(|(l, p, used)| {
-                let drillable = opencode_kit::project::with_project_scope(l.key.as_str(), || project_git(&p.id))
+                let drillable = arcnave_kit::project::with_project_scope(l.key.as_str(), || project_git(&p.id))
                     || l.worktrees.get(&p.id).is_some_and(|w| !w.is_empty());
                 build_project_row(p, format!("project:{}:{}", l.key, p.directory), used, drillable, Some(l.key.clone()))
             }),

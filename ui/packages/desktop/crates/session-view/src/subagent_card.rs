@@ -4,7 +4,7 @@
 
 use std::borrow::Cow;
 
-use opencode_kit::model::ToolStatus;
+use arcnave_kit::model::ToolStatus;
 use rune::{Color, El, LiveText, TextStyle, text};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -70,11 +70,11 @@ impl Run {
     /// static status string.
     pub fn line_cow(&self) -> Cow<'_, str> {
         Cow::Borrowed(match self.state {
-            State::Running => self.steps.last().map_or_else(|| opencode_i18n::t!("rune.subagent.starting"), String::as_str),
-            State::Stopped => opencode_i18n::t!("ui.timeline.event.stopped"),
-            State::Done => self.result.as_deref().unwrap_or_else(|| opencode_i18n::t!("session.child.status.succeeded")),
-            State::Failed => self.error.as_deref().unwrap_or_else(|| opencode_i18n::t!("session.child.status.failed")),
-            State::Steered => opencode_i18n::t!("rune.subagent.steered"),
+            State::Running => self.steps.last().map_or_else(|| arcnave_i18n::t!("rune.subagent.starting"), String::as_str),
+            State::Stopped => arcnave_i18n::t!("ui.timeline.event.stopped"),
+            State::Done => self.result.as_deref().unwrap_or_else(|| arcnave_i18n::t!("session.child.status.succeeded")),
+            State::Failed => self.error.as_deref().unwrap_or_else(|| arcnave_i18n::t!("session.child.status.failed")),
+            State::Steered => arcnave_i18n::t!("rune.subagent.steered"),
         })
     }
 

@@ -1,20 +1,20 @@
-//! Desktop host adapter for `opencode-feature-composer-input::dropzone`
+//! Desktop host adapter for `arcnave-feature-composer-input::dropzone`
 //! (`features/composer-input`).
 
-pub use opencode_feature_composer_input::dropzone::{
+pub use arcnave_feature_composer_input::dropzone::{
     AttachmentInput, Dropzone, DropzoneHost, Due, Effect, Event, fade,
 };
 #[cfg(all(not(target_arch = "wasm32"), feature = "stories"))]
-pub use opencode_feature_composer_input::dropzone::{label, layer};
+pub use arcnave_feature_composer_input::dropzone::{label, layer};
 
 use std::path::{Path, PathBuf};
 
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
-use opencode_feature_composer_input::dropzone::step;
+use arcnave_feature_composer_input::dropzone::step;
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
-use opencode_kernel::AppEnv;
+use arcnave_kernel::AppEnv;
 
-use opencode_pickers::PickerHost as _;
+use arcnave_pickers::PickerHost as _;
 use rune::{El, Tx};
 use session_view::composer::ComposerHost as _;
 use session_view::palette::Pal;
@@ -153,7 +153,7 @@ pub(crate) fn page(el: El) -> El {
 #[cfg(not(target_arch = "wasm32"))]
 fn mention(s: &mut App, paths: &[PathBuf], tx: &mut Tx) {
     if let Some(rel) = s.kernel.slots.get(&crate::open_in::OPEN_IN).take_dragged_rel(&paths[0]) {
-        opencode_feature_composer_input::dropzone::drop(s, &[], tx);
+        arcnave_feature_composer_input::dropzone::drop(s, &[], tx);
         let shown = crate::mentions::shown_path(&rel);
         let caret = s.composer.focus.min(s.composer.text.len());
         s.composer.replace_with_pill(caret..caret, format!("file:{shown}"), &format!("@{shown}"));
@@ -295,7 +295,7 @@ impl App {
             return pickers.attachment_input(&model);
         }
         let health = crate::servers::health::get(crate::servers::runtime::active(self));
-        let version = opencode_servers::health::version(health.as_ref()).unwrap_or_default();
+        let version = arcnave_servers::health::version(health.as_ref()).unwrap_or_default();
         pickers.attachment_input_for_server(&model, Some(version))
     }
 }

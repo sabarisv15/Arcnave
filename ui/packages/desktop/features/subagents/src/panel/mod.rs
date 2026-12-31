@@ -185,7 +185,7 @@ fn measure_span_raw(items: &[Running], media: &[jobs::Media]) -> (f32, bool) {
 fn cached_span_w(items: &[Running], media: &[jobs::Media]) -> f32 {
     let Some(stamp) = rune::text::metrics_stamp().filter(|_| shells_view_ready()) else { return measure_span_raw(items, media).0; };
     let (font_epoch, system_fonts) = (rune::text::font_epoch(), rune::text::system_fonts_enabled());
-    let locale = (opencode_i18n::locale().id(), opencode_i18n::I18N.locale_revision());
+    let locale = (arcnave_i18n::locale().id(), arcnave_i18n::I18N.locale_revision());
     let key = span_cache_key(stamp, font_epoch, system_fonts, locale, items, media);
     if let Some(w) = SPAN_W_CACHE.try_with(Cell::get).ok().flatten().and_then(|(k, w)| (k == key).then_some(w)) { return w; }
     let (w, all_finite) = measure_span_raw(items, media);
@@ -194,7 +194,7 @@ fn cached_span_w(items: &[Running], media: &[jobs::Media]) -> f32 {
         && rune::text::metrics_stamp() == Some(stamp)
         && rune::text::font_epoch() == font_epoch
         && rune::text::system_fonts_enabled() == system_fonts
-        && (opencode_i18n::locale().id(), opencode_i18n::I18N.locale_revision()) == locale;
+        && (arcnave_i18n::locale().id(), arcnave_i18n::I18N.locale_revision()) == locale;
     if fresh { SPAN_W_CACHE.try_with(|c| c.set(Some((key, w)))).ok(); }
     w
 }
@@ -262,13 +262,13 @@ fn build_subagent_row_shell(p: &Pal, it: &Running, nesting: &nest::NestRow, name
         .child(end_el);
     if let Some(m) = model {
         let mut tip = match &m.variant {
-            Some(v) => format!("{} {}", m.name, opencode_kit::model::capitalize(v)),
+            Some(v) => format!("{} {}", m.name, arcnave_kit::model::capitalize(v)),
             None => m.name.clone(),
         };
         if let Some(provider) = m.provider.as_deref().filter(|pr| !pr.is_empty() && !m.name.starts_with(*pr)) {
             tip = format!("{tip} · {provider}");
         }
-        let side = if opencode_i18n::direction() == opencode_i18n::Direction::Rtl { rune::Side::Right } else { rune::Side::Left };
+        let side = if arcnave_i18n::direction() == arcnave_i18n::Direction::Rtl { rune::Side::Right } else { rune::Side::Left };
         r = r.help(tip).help_side(side);
     }
     r

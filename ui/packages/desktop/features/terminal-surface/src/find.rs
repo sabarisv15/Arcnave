@@ -1,12 +1,12 @@
 //! Finding text in a terminal's screen and scrollback: Ctrl+F (⌘F), or Ctrl+Shift+F while a
 //! program runs full screen (it keeps Ctrl+F: vim and less page with it). The bar shares
-//! [`opencode_ui::find_bar`] chrome and sits at the pane's top right; the worker runs
+//! [`arcnave_ui::find_bar`] chrome and sits at the pane's top right; the worker runs
 //! libghostty-vt's own search (`crates/terminal/src/find.rs`), so it follows output as it arrives.
 //! Enter / ⌘G goes to the next older match, Shift+Enter / ⇧⌘G to the newer one, Escape closes.
 
-use opencode_ui::find_bar::{chrome, close_button_shell, input_base, step_button_shell};
-use opencode_ui::keymap::{Bind, is_bare_escape};
-use opencode_ui::palette::Pal;
+use arcnave_ui::find_bar::{chrome, close_button_shell, input_base, step_button_shell};
+use arcnave_ui::keymap::{Bind, is_bare_escape};
+use arcnave_ui::palette::Pal;
 use rune::{El, Key, KeyEvent, TextEdit, Tx};
 use terminal::TerminalSnapshot;
 
@@ -244,7 +244,7 @@ fn bar_inner<H: FindHost>(
     let (wk_next, tid_next) = (wk.to_owned(), tab.id.clone());
     let (wk_close, tid_close) = (wk.to_owned(), tab.id.clone());
     let input = H::wire_edit(
-        input_base(p, "terminal-find", field, opencode_i18n::t!("rune.terminal.find"), false),
+        input_base(p, "terminal-find", field, arcnave_i18n::t!("rune.terminal.find"), false),
         wk_edit,
         tid_edit,
     )

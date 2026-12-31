@@ -1,4 +1,4 @@
-//! Lazy Wasm split loader (`#[rune::split("popup_menus")]`) for `opencode_ui::popup` drawn
+//! Lazy Wasm split loader (`#[rune::split("popup_menus")]`) for `arcnave_ui::popup` drawn
 //! rendering/submenu stepping and `shell::menus::popup` fallback and timeline context menus.
 //! Compiled strictly under `all(target_arch = "wasm32", rune_wasm_split)`. `TipsFeature::register`
 //! wires [`setup_waker`] before Frame 0 with zero new `App` fields and zero per-frame polling.
@@ -8,8 +8,8 @@
 #![deny(unsafe_code)]
 
 use std::{cell::RefCell, mem::discriminant, sync::Arc};
-use opencode_kernel::Slot;
-use opencode_ui::popup::{self, split::LoadState};
+use arcnave_kernel::Slot;
+use arcnave_ui::popup::{self, split::LoadState};
 use rune::split::{SplitSlot, slot};
 use rune::{FieldMenuRequest, PopupAnchor, PopupMenuRequest, Tracked, Tx, WakeKey, Waker};
 use session_view::images::menu::MenuAt;

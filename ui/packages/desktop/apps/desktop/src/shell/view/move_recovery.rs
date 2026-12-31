@@ -15,8 +15,8 @@
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
 pub(crate) mod split;
 
-use opencode_i18n::t;
-use opencode_kit::servers::ServerKey;
+use arcnave_i18n::t;
+use arcnave_kit::servers::ServerKey;
 use rune::machine::{Attempt, Seq};
 use rune::{El, Key, KeyEvent, Spring, TextStyle, Transition, Tx, col, el, icon, row, text};
 use rune_kit::ButtonVariant;
@@ -27,7 +27,7 @@ use crate::palette::{Pal, kit};
 use crate::servers::runtime::{active, with_server, with_server_no_snap};
 use crate::widgets::{self, BODY, button};
 
-/// Overlay identifier for [`opencode_kernel::OverlayStack`] and [`opencode_kernel::OverlayDispatcher`].
+/// Overlay identifier for [`arcnave_kernel::OverlayStack`] and [`arcnave_kernel::OverlayDispatcher`].
 pub const OVERLAY_ID: &str = "dialog.move_recovery";
 
 /// `dialog-title`: 15 on 20 at 530.
@@ -187,11 +187,11 @@ fn session_busy_view(s: &App, server: &ServerKey, session: &str) -> bool {
 fn sync_overlay(s: &mut App, was_open: bool) {
     let now_open = s.location.recovery.as_ref().and_then(dialog).is_some();
     if !was_open && now_open {
-        opencode_kernel::AppOverlays::on_overlay_opened(s, OVERLAY_ID, None);
+        arcnave_kernel::AppOverlays::on_overlay_opened(s, OVERLAY_ID, None);
         #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
         split::request_move_load(s);
     } else if was_open && !now_open {
-        opencode_kernel::AppOverlays::on_overlay_closed(s, OVERLAY_ID);
+        arcnave_kernel::AppOverlays::on_overlay_closed(s, OVERLAY_ID);
         on_move_closed(s, None);
     }
 }
@@ -207,7 +207,7 @@ fn clear_for(s: &mut App, server: &ServerKey) {
     };
     s.location.recovery = None;
     if was_open {
-        opencode_kernel::AppOverlays::on_overlay_closed(s, OVERLAY_ID);
+        arcnave_kernel::AppOverlays::on_overlay_closed(s, OVERLAY_ID);
         on_move_closed(s, None);
     }
 }
@@ -332,8 +332,8 @@ fn run(s: &mut App, effects: Vec<Effect>) {
 
 /// The server's error as a failure; the client's own timeout (30 s for a move, two minutes for
 /// a delete, Desktop's `op.timed-out`) as one that took too long.
-fn failure(e: opencode_kit::wire_error::WireError) -> Reason {
-    use opencode_kit::wire_error::WireKind;
+fn failure(e: arcnave_kit::wire_error::WireError) -> Reason {
+    use arcnave_kit::wire_error::WireKind;
     match e.kind {
         WireKind::TimedOut => Reason::TimedOut,
         // The server's own words when it gave them, else what the client knows.
@@ -470,7 +470,7 @@ fn view_impl(s: &App, p: &Pal, cx: &rune::Cx<App>) -> Vec<El> {
     };
     let pending = retrying || removing;
     let running = session_busy_view(s, &r.server, &r.session);
-    let name = opencode_kit::path::basename(r.directory.trim_end_matches(['/', '\\'])).to_owned();
+    let name = arcnave_kit::path::basename(r.directory.trim_end_matches(['/', '\\'])).to_owned();
     let error = match reason {
         Reason::Failed(e) => Some(e.clone()),
         _ => None,

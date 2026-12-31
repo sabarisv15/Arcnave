@@ -108,7 +108,7 @@ pub struct Speech {
 #[derive(Debug)]
 struct EarlyEvent { ty: &'static str, data: Value, sid: String, at: f64, server: split::lazy::ServerStamp }
 
-pub(crate) static SPEECH: opencode_kernel::Slot<Speech> = opencode_kernel::Slot::new();
+pub(crate) static SPEECH: arcnave_kernel::Slot<Speech> = arcnave_kernel::Slot::new();
 
 #[derive(Debug)]
 enum Mode { Silent(VecDeque<(Say, f64)>), Listening(Box<Listening>) }
@@ -267,7 +267,7 @@ impl Output {
                 let words = if lines.len() <= OUTPUT_LINES {
                     lines.join(". ")
                 } else {
-                    opencode_i18n::t!("rune.a11y.terminal.output", count = lines.len(), last = lines.last().map_or("", String::as_str))
+                    arcnave_i18n::t!("rune.a11y.terminal.output", count = lines.len(), last = lines.last().map_or("", String::as_str))
                 };
                 *self = Self::Watching { terminal, input, seen };
                 Some(OutputEffect::Say(words))
@@ -338,9 +338,9 @@ pub fn step(turn: Turn, heard: Heard) -> (Turn, Option<Say>) {
     let polite = |words: String| Some(Say { words, how: LiveRegion::Polite });
     let assertive = |words: String| Some(Say { words, how: LiveRegion::Assertive });
     match (turn, heard) {
-        (_, Heard::Started { session }) => (Turn::Working { session, said: None, tools: Vec::new() }, polite(opencode_i18n::t!("rune.a11y.working").to_owned())),
+        (_, Heard::Started { session }) => (Turn::Working { session, said: None, tools: Vec::new() }, polite(arcnave_i18n::t!("rune.a11y.working").to_owned())),
         (Turn::Working { session, said, tools }, Heard::Thinking { session: s, now }) if s == session => {
-            let label = opencode_i18n::t!("ui.sessionTurn.status.thinking");
+            let label = arcnave_i18n::t!("ui.sessionTurn.status.thinking");
             if said.as_ref().is_some_and(|(last, at)| last == label || now - at < TOOL_GAP) { return (Turn::Working { session, said, tools }, None); }
             (Turn::Working { session, said: Some((label.to_owned(), now)), tools }, polite(label.to_owned()))
         }
@@ -349,7 +349,7 @@ pub fn step(turn: Turn, heard: Heard) -> (Turn, Option<Say>) {
             (Turn::Working { session, said, tools }, None)
         }
         (Turn::Working { session, said, tools }, Heard::Tool { session: s, step, now }) if s == session => {
-            let quiet = said.as_ref().is_some_and(|(last, at)| *last == step || (last.as_str() != opencode_i18n::t!("ui.sessionTurn.status.thinking") && now - at < TOOL_GAP));
+            let quiet = said.as_ref().is_some_and(|(last, at)| *last == step || (last.as_str() != arcnave_i18n::t!("ui.sessionTurn.status.thinking") && now - at < TOOL_GAP));
             if quiet {
                 return (Turn::Working { session, said, tools }, None);
             }
@@ -357,21 +357,21 @@ pub fn step(turn: Turn, heard: Heard) -> (Turn, Option<Say>) {
         }
         (Turn::Working { session, .. }, Heard::Succeeded { session: s, reply }) if s == session => {
             let words = match reply {
-                Some(r) => opencode_i18n::t!("rune.a11y.replied", reply = r),
-                None => opencode_i18n::t!("rune.a11y.done").to_owned(),
+                Some(r) => arcnave_i18n::t!("rune.a11y.replied", reply = r),
+                None => arcnave_i18n::t!("rune.a11y.done").to_owned(),
             };
             (Turn::Idle, polite(words))
         }
         (Turn::Working { session, .. }, Heard::Failed { session: s, error }) if s == session => {
-            let error = error.unwrap_or_else(|| opencode_i18n::t!("notification.session.error.fallbackDescription").to_owned());
-            (Turn::Idle, assertive(opencode_i18n::t!("rune.a11y.failed", error = error)))
+            let error = error.unwrap_or_else(|| arcnave_i18n::t!("notification.session.error.fallbackDescription").to_owned());
+            (Turn::Idle, assertive(arcnave_i18n::t!("rune.a11y.failed", error = error)))
         }
         (Turn::Working { session, .. }, Heard::Interrupted { session: s }) if s == session => {
-            (Turn::Idle, polite(opencode_i18n::t!("rune.a11y.stopped").to_owned()))
+            (Turn::Idle, polite(arcnave_i18n::t!("rune.a11y.stopped").to_owned()))
         }
         (turn, Heard::AskedElsewhere { words }) => (turn, assertive(words)),
         (turn, Heard::Elsewhere { title, failed }) => {
-            let words = if failed { opencode_i18n::t!("sidebar.inbox.announce.failed", title = title) } else { opencode_i18n::t!("sidebar.inbox.announce.done", title = title) };
+            let words = if failed { arcnave_i18n::t!("sidebar.inbox.announce.failed", title = title) } else { arcnave_i18n::t!("sidebar.inbox.announce.done", title = title) };
             (turn, if failed { assertive(words) } else { polite(words) })
         }
         (turn, _) => (turn, None),
@@ -457,7 +457,7 @@ fn event_body(app: &mut App, ty: &str, data: &Value, sid: &str) {
             l.awaiting_reply = None;
         }
         let (turn, say) = step(std::mem::take(&mut l.turn), heard);
-        if say.is_some() && clears_stopping { l.queued.retain(|s| s.words != opencode_i18n::t!("session.activity.shell.stopping")); }
+        if say.is_some() && clears_stopping { l.queued.retain(|s| s.words != arcnave_i18n::t!("session.activity.shell.stopping")); }
         if say.is_some() && let Some(session) = awaiting {
             l.awaiting_reply = Some(wake::PendingReply { session, saw_delta_at: None });
         }
@@ -505,7 +505,7 @@ pub(crate) fn system_screen_reader_active(app: &App, tx: &Tx) -> bool {
 /// Announces once that the open session's active run is stopping while listening.
 pub fn note_stopping(app: &mut App, sid: &str) {
     if !listening_untracked(app) || open_session(app) != Some(sid) { return; }
-    let (now, label) = (*app.clock, opencode_i18n::t!("session.activity.shell.stopping"));
+    let (now, label) = (*app.clock, arcnave_i18n::t!("session.activity.shell.stopping"));
     if let Mode::Listening(l) = &mut app.kernel.slots.get_mut(&SPEECH).mode
         && let Turn::Working { session, said, .. } = &mut l.turn
         && session.as_str() == sid && said.as_ref().is_none_or(|(last, _)| last.as_str() != label)
@@ -741,7 +741,7 @@ fn open_session(app: &App) -> Option<&str> {
 fn open_root(app: &App) -> Option<String> { open_session(app).map(|id| app.root_of(id).to_owned()) }
 fn fallback_title(title: &str) -> String {
     let trimmed = title.trim();
-    if trimmed.is_empty() { opencode_i18n::t!("rune.session.untitled").to_owned() } else { trimmed.to_owned() }
+    if trimmed.is_empty() { arcnave_i18n::t!("rune.session.untitled").to_owned() } else { trimmed.to_owned() }
 }
 fn session_or_root_title(app: &App, sid: &str) -> String {
     let own = app.session(sid).map(|s| &*s.title).filter(|t| !t.trim().is_empty());
@@ -792,7 +792,7 @@ fn hear(app: &App, ty: &str, data: &Value, sid: &str) -> Option<Heard> {
         }
         "form.created" if !open_family && family_eligible() => {
             let title = session_or_root_title(app, sid);
-            Heard::AskedElsewhere { words: opencode_i18n::t!("sidebar.inbox.announce.input", title = title) }
+            Heard::AskedElsewhere { words: arcnave_i18n::t!("sidebar.inbox.announce.input", title = title) }
         }
         _ => return None,
     })

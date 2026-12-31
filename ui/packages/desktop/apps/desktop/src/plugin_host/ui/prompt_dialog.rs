@@ -2,8 +2,8 @@
 //! matching official Desktop's `ctx.dialogs.{confirm,alert,prompt,select}`.
 //!
 //! State lives in an explicit state machine (`PromptDialogState`) stored inside an
-//! `opencode_kernel::Slot` registered by `PluginHostFeature` so `struct App` gains zero fields,
-//! and renders through `opencode_ui::widgets::sized_modal` with `DialogSize::Normal`.
+//! `arcnave_kernel::Slot` registered by `PluginHostFeature` so `struct App` gains zero fields,
+//! and renders through `arcnave_ui::widgets::sized_modal` with `DialogSize::Normal`.
 
 // `deny` instead of `forbid`: `split` uses `#[rune::split]` which expands `#[allow(unsafe_code)]`.
 #![deny(unsafe_code)]
@@ -40,7 +40,7 @@ const PROMPT_INPUT_KEY: &str = "plugin-prompt-input";
 const SELECT_FILTER_KEY: &str = "plugin-prompt-filter";
 const CANCEL_BTN_KEY: &str = "plugin-prompt-cancel";
 
-pub(crate) static PROMPT_DIALOG: opencode_kernel::Slot<PromptDialogSlot> = opencode_kernel::Slot::new();
+pub(crate) static PROMPT_DIALOG: arcnave_kernel::Slot<PromptDialogSlot> = arcnave_kernel::Slot::new();
 
 #[inline]
 fn is_open_untracked(app: &App) -> bool {
@@ -118,7 +118,7 @@ fn run_effects(app: &mut App, effects: Vec<PromptDialogEffect>, mut tx: Option<&
             PromptDialogEffect::OverlayOpened { return_focus, focus_key } => {
                 app.composer.focused = false;
                 crate::plugin_host::blur_fields(app);
-                opencode_kernel::AppOverlays::on_overlay_opened(app, OVERLAY_ID, return_focus);
+                arcnave_kernel::AppOverlays::on_overlay_opened(app, OVERLAY_ID, return_focus);
                 if let Some(key) = focus_key && let Some(t) = tx.as_deref_mut() {
                     t.focus(key, t.focus_visible());
                 }
@@ -127,16 +127,16 @@ fn run_effects(app: &mut App, effects: Vec<PromptDialogEffect>, mut tx: Option<&
                 // `OverlayEvent::Escape` pops `OVERLAY_ID` before invoking `dismiss`, so re-push
                 // it when a queued dialog immediately takes over.
                 if !app.kernel.overlays.contains(OVERLAY_ID) {
-                    opencode_kernel::AppOverlays::on_overlay_opened(app, OVERLAY_ID, return_focus);
+                    arcnave_kernel::AppOverlays::on_overlay_opened(app, OVERLAY_ID, return_focus);
                 }
                 if let Some(key) = focus_key && let Some(t) = tx.as_deref_mut() {
                     t.focus(key, t.focus_visible());
                 }
             }
             PromptDialogEffect::OverlayClosed => {
-                let overlay_effects = app.kernel.step_overlay(opencode_kernel::OverlayEvent::Close(OVERLAY_ID));
+                let overlay_effects = app.kernel.step_overlay(arcnave_kernel::OverlayEvent::Close(OVERLAY_ID));
                 for fx in overlay_effects {
-                    if let opencode_kernel::OverlayEffect::Dismissed { restore_focus: Some(focus), .. } = fx
+                    if let arcnave_kernel::OverlayEffect::Dismissed { restore_focus: Some(focus), .. } = fx
                         && let Some(t) = tx.as_deref_mut()
                     {
                         t.return_focus(focus, t.focus_visible());
@@ -174,7 +174,7 @@ fn key_impl(app: &mut App, ev: &KeyEvent, tx: &mut Tx) -> bool {
     match &active.kind {
         ActivePromptDialogKind::Select { spec, filter, .. } => {
             if !filter.as_deref().is_some_and(TextEdit::is_composing) {
-                if let Some(step) = opencode_ui::popover::nav_step_tx(ev, false, tx) {
+                if let Some(step) = arcnave_ui::popover::nav_step_tx(ev, false, tx) {
                     dispatch(app, PromptDialogEvent::MoveSelection(step as i32), Some(tx));
                     return true;
                 }

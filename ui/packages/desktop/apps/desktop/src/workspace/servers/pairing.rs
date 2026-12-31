@@ -1,12 +1,12 @@
 //! Server addresses and pairing links (Desktop's `servers/connect/pairing.ts`,
-//! `normalizeServerUrl`): pure URL/link parsing lives in `opencode_runtime::pairing`, while this
+//! `normalizeServerUrl`): pure URL/link parsing lives in `arcnave_runtime::pairing`, while this
 //! module handles HTTP redemption of a link's single-use code for the server token.
 
 use std::fmt;
 use std::time::Duration;
 
-pub use opencode_runtime::pairing::*;
-use opencode_runtime::server_machine::{SecretString, wipe_string};
+pub use arcnave_runtime::pairing::*;
+use arcnave_runtime::server_machine::{SecretString, wipe_string};
 
 /// A redeemed pairing: the address it reached and the token that signs in there.
 #[derive(PartialEq, Eq)]
@@ -76,7 +76,7 @@ fn redeem_at_once(link: &Link) -> Redeemed {
     for (i, url) in link.urls.iter().enumerate() {
         let (tx, url, code) = (tx.clone(), url.clone(), link.code.clone());
         std::thread::spawn(move || {
-            tx.send((i, opencode_kit::async_task::block_on_fast(connect(&url, &code)))).ok();
+            tx.send((i, arcnave_kit::async_task::block_on_fast(connect(&url, &code)))).ok();
         });
     }
     drop(tx);
@@ -112,7 +112,7 @@ fn redeem_at_once(link: &Link) -> Redeemed {
     // The token works on every address: keep the first one when it answers.
     if i != 0 && first_answered == Some(true) {
         let first_url = &link.urls[0];
-        let first_ok = opencode_kit::async_task::block_on_fast(
+        let first_ok = arcnave_kit::async_task::block_on_fast(
             super::check_secret(first_url, None, Some(&token), Duration::from_secs(5))
         ) == super::Health::Healthy;
         if first_ok {
@@ -122,7 +122,7 @@ fn redeem_at_once(link: &Link) -> Redeemed {
     Redeemed::Paired(Pairing { url: link.urls[i].clone(), password: token })
 }
 
-/// Maximum response body accepted from `/auth/connect/<code>` (matching `opencode_kit::pairing`).
+/// Maximum response body accepted from `/auth/connect/<code>` (matching `arcnave_kit::pairing`).
 const MAX_REDEEM_BYTES: u64 = 64 << 10;
 
 #[derive(serde::Deserialize)]

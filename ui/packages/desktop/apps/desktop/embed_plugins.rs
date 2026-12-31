@@ -55,7 +55,7 @@ fn toml_to_json(mut value: rune_toml::Value) -> serde_json::Value {
     }
 }
 
-fn parse_manifest(src: &str) -> Result<opencode_plugin_spec::Manifest, String> {
+fn parse_manifest(src: &str) -> Result<arcnave_plugin_spec::Manifest, String> {
     // `rune-toml` parses TOML 1.0, so TOML 1.1-only `\xHH` and `\e` escapes are not accepted.
     let src = src.strip_prefix('\u{feff}').unwrap_or(src);
     let value = rune_toml::parse(src).map_err(|e| e.to_string())?;
@@ -178,7 +178,7 @@ fn embed_js_plugins(
         .unwrap_or_else(|e| panic!("create {}: {e}", cache_dir.display()));
     // Packaged macOS builds (`cfg(bundle_assets)`) stage full multi-language plugin catalogs and
     // `.psbcpack` bytecode bundles beside the exe (`target/[<triple>/]<profile>/{plugin-catalogs,
-    // plugin-packs}/`, matching `opencode-i18n`'s `i18n/` directory) so `build-app.sh` copies them
+    // plugin-packs}/`, matching `arcnave-i18n`'s `i18n/` directory) so `build-app.sh` copies them
     // into `Contents/Resources/`. Unbundled builds leave `profile_dir` as `None` and never touch
     // those shared directories so sibling cached bundled builds keep their staged files.
     let profile_dir = (bundle_assets && !wasm).then(|| {
@@ -244,7 +244,7 @@ fn embed_js_plugins(
             .unwrap_or_else(|e| panic!("parse built-in plugin manifest {id}/plugin.toml: {e}"));
         if wasm
             && !manifest.os.is_empty()
-            && !manifest.os.contains(&opencode_plugin_spec::Platform::Web)
+            && !manifest.os.contains(&arcnave_plugin_spec::Platform::Web)
         {
             continue;
         }
@@ -258,7 +258,7 @@ fn embed_js_plugins(
         files.sort_unstable();
         if wasm {
             // Browser (`wasm32`) builds pack English (`"en"`) plugin catalogs alone, matching
-            // `crates/opencode-i18n` stripping non-English app locales from the Wasm module.
+            // `crates/arcnave-i18n` stripping non-English app locales from the Wasm module.
             files.retain(|(rel, _)| {
                 let Some(name) = rel.strip_prefix("locales/").and_then(|s| s.strip_suffix(".json")) else {
                     return true;
@@ -351,7 +351,7 @@ fn embed_js_plugins(
         bundles.push(PluginBundle { id, files: non_locale_files, manifest_json, scripts, catalog });
     }
 
-    // Prune stale entries only during bundled builds (matching `crates/opencode-i18n/build.rs`):
+    // Prune stale entries only during bundled builds (matching `crates/arcnave-i18n/build.rs`):
     // unbundled builds leave the shared profile-level `plugin-catalogs/` directory untouched so a
     // sibling feature set's cached bundled build never loses its staged files.
     if let Some(beside) = catalog_beside.as_deref() {

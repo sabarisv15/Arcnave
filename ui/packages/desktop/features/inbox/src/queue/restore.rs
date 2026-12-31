@@ -3,10 +3,10 @@
 
 use std::sync::{Arc, OnceLock};
 
-use opencode_kit::client::rewrite::Progress;
-use opencode_kit::client::{PathAttachment, Prompt, Server, message_id};
-use opencode_kit::model::{self, Attachment, Delivery, InboxItem, InboxRead, PromptComment};
-use opencode_kit::wire_error::WireError;
+use arcnave_kit::client::rewrite::Progress;
+use arcnave_kit::client::{PathAttachment, Prompt, Server, message_id};
+use arcnave_kit::model::{self, Attachment, Delivery, InboxItem, InboxRead, PromptComment};
+use arcnave_kit::wire_error::WireError;
 use serde_json::Value;
 
 use super::QueueHost;
@@ -85,7 +85,7 @@ pub fn unwithdraw(host: &mut dyn QueueHost, session: &str, removed: Removed) {
 #[inline(never)]
 pub(super) fn unwithdraw_impl(host: &mut dyn QueueHost, session: &str, removed: Removed) {
     if !host.queue_can_wait(session) {
-        return to_composer(host, session, removed, opencode_i18n::t!("rune.queue.restoredToComposer"), "");
+        return to_composer(host, session, removed, arcnave_i18n::t!("rune.queue.restoredToComposer"), "");
     }
     let id = message_id();
     let item = InboxItem { id: id.clone(), text: removed.text.clone(), delivery: removed.delivery, files: removed.files.clone() };
@@ -94,7 +94,7 @@ pub(super) fn unwithdraw_impl(host: &mut dyn QueueHost, session: &str, removed: 
         model::set_user_comments(&id, removed.comments.clone());
     }
     if !removed.paths.is_empty() {
-        opencode_kit::mention::set_user_path_attachments(&id, removed.paths.clone());
+        arcnave_kit::mention::set_user_path_attachments(&id, removed.paths.clone());
     }
     if let Some(payload) = removed.payload.as_ref() {
         model::set_inbox_payload(&id, payload.clone());
@@ -129,13 +129,13 @@ pub(super) fn unwithdraw_impl(host: &mut dyn QueueHost, session: &str, removed: 
 pub async fn execute_restore(srv: &Server, task: RestoreTask) -> QueueReply {
     let RestoreTask { session, id, removed, read, mut guard } = task;
     let body = match &removed.payload {
-        Some(payload) => opencode_kit::client::rewrite::readmission(&session, payload, removed.delivery.as_str()),
+        Some(payload) => arcnave_kit::client::rewrite::readmission(&session, payload, removed.delivery.as_str()),
         None => {
-            let body_text = opencode_kit::prompt::path_lines(&removed.text, &removed.paths);
-            let text = opencode_kit::quote::model_text(&body_text, &removed.comments);
+            let body_text = arcnave_kit::prompt::path_lines(&removed.text, &removed.paths);
+            let text = arcnave_kit::quote::model_text(&body_text, &removed.comments);
             let prompt = Prompt {
                 text,
-                files: opencode_kit::prompt::attachment_inputs(&removed.files),
+                files: arcnave_kit::prompt::attachment_inputs(&removed.files),
                 display_text: Some(removed.text.clone()),
                 attachments: removed.paths.clone(),
                 comments: removed.comments.clone(),
@@ -173,16 +173,16 @@ pub(super) fn apply_restored(
     }
     model::set_user_files(id, Vec::new());
     model::set_user_comments(id, Vec::new());
-    opencode_kit::mention::set_user_path_attachments(id, Vec::new());
+    arcnave_kit::mention::set_user_path_attachments(id, Vec::new());
     model::forget_inbox_payload(id);
     host.on_peer_touch();
-    let title = opencode_i18n::t!("rune.queue.restoreFailed");
+    let title = arcnave_i18n::t!("rune.queue.restoreFailed");
     match why {
         Some(e) => {
             to_composer(host, session, removed, "", "");
             host.toast_failed_wire(title, &e);
         }
-        None => to_composer(host, session, removed, title, opencode_i18n::t!("rune.send.disconnected")),
+        None => to_composer(host, session, removed, title, arcnave_i18n::t!("rune.send.disconnected")),
     }
 }
 

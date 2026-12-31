@@ -14,7 +14,7 @@ const TICKET_REFRESH_MARGIN_MS: u64 = 60_000;
 /// (for paired-machine files, `opencode#68279`) or an authenticated `TempMediaFile` download.
 pub(crate) enum AuthVideoSource {
     Stream { url: String, expires_in: Option<std::time::Duration> },
-    Temp(opencode_kit::client::TempMediaFile),
+    Temp(arcnave_kit::client::TempMediaFile),
 }
 
 type AuthVideoDone = (String, String, u64, String, Result<AuthVideoSource, String>);
@@ -72,7 +72,7 @@ impl AuthVideoDownloads {
     /// Starts downloading an authenticated remote video if not already loading or failed.
     /// Returns `true` if a download is running (newly started or already in flight), or `false`
     /// if spawning failed or the video already failed and should fall back to `read_file`.
-    pub(crate) fn start(&mut self, server: &opencode_kit::client::Server, directory: &str, sid: &str, path: &str, waker: Option<rune::Waker>) -> bool {
+    pub(crate) fn start(&mut self, server: &arcnave_kit::client::Server, directory: &str, sid: &str, path: &str, waker: Option<rune::Waker>) -> bool {
         let AuthVideoEffect::Spawn { attempt } = self.step(sid, path, AuthVideoEvent::Start) else { return self.is_loading(sid, path) };
         let srv = server.clone();
         let server_base = server.base.clone();
@@ -95,7 +95,7 @@ impl AuthVideoDownloads {
                 // Paired-machine videos on password-protected servers stream via signed ticket URLs
                 // when supported, falling back to full authenticated download on failure (`opencode#68279`).
                 let res = if is_machine
-                    && let Ok(ticket) = opencode_kit::async_task::block_on_fast(srv.machine_file_ticket(&guard.path))
+                    && let Ok(ticket) = arcnave_kit::async_task::block_on_fast(srv.machine_file_ticket(&guard.path))
                     && let Some(server_now_ms) = srv.head_ticket(&ticket.url)
                 {
                     let expires_in = ticket.expires.map(|ms| {

@@ -1,14 +1,14 @@
 //! Off-thread server jobs scheduled by Settings pages (`SettingsJob`, `SettingsRequest`,
 //! `SettingsReply`) and applied back on the UI thread via [`apply_reply`].
 
-use opencode_i18n::t;
-use opencode_kit::client::{PluginEndpoint, Server};
-use opencode_kit::integration::location_query;
-use opencode_kit::model::{PluginInfo, Project, SkillInfo, parse_project, plugin_labels};
-use opencode_kit::path::{same as same_path, trim as trim_path};
-use opencode_kit::servers::ServerKey;
-use opencode_kit::wire_error::{WireError, WireKind};
-use opencode_search::query::percent_encode;
+use arcnave_i18n::t;
+use arcnave_kit::client::{PluginEndpoint, Server};
+use arcnave_kit::integration::location_query;
+use arcnave_kit::model::{PluginInfo, Project, SkillInfo, parse_project, plugin_labels};
+use arcnave_kit::path::{same as same_path, trim as trim_path};
+use arcnave_kit::servers::ServerKey;
+use arcnave_kit::wire_error::{WireError, WireKind};
+use arcnave_search::query::percent_encode;
 use rune::Tx;
 use serde_json::{Value, json};
 
@@ -268,7 +268,7 @@ async fn load_skills(srv: &Server, dir: Option<&str>) -> Option<Vec<SkillInfo>> 
 async fn patch_project(srv: &Server, id: &str, body: Value) -> Result<Option<Project>, WireError> {
     let path = format!("/api/project/{}", percent_encode(id));
     srv.write("PATCH", &path, Some(body)).await.map(|v| {
-        opencode_kit::project::with_project_scope(srv.project_scope(), || {
+        arcnave_kit::project::with_project_scope(srv.project_scope(), || {
             parse_project(v.get("data").unwrap_or(&v))
         })
     })
@@ -327,7 +327,7 @@ pub async fn execute_request(srv: &Server, request: SettingsRequest) -> Settings
         SettingsRequest::CheckProjectLocation { server, dir } => {
             let path = format!("/api/location{}", location_query(Some(&dir)));
             let missing = match srv.get_json_with(&path, |bytes| {
-                opencode_kit::json::from_slice::<opencode_kit::json::lenient::StrictIgnored>(bytes)
+                arcnave_kit::json::from_slice::<arcnave_kit::json::lenient::StrictIgnored>(bytes)
                     .map(|_| ())
                     .map_err(|e| e.to_string())
             }).await {
@@ -417,7 +417,7 @@ pub async fn execute_request(srv: &Server, request: SettingsRequest) -> Settings
                 Err(McpAppsSaveError::Wire(e))
             } else {
                 match srv.flags(None).await {
-                    opencode_kit::client::FlagsOutcome::Loaded { flags, .. }
+                    arcnave_kit::client::FlagsOutcome::Loaded { flags, .. }
                         if (flags.get("mcp_apps").copied() == Some(true)) != value =>
                     {
                         Err(McpAppsSaveError::Overridden)

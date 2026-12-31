@@ -1,8 +1,8 @@
-//! Desktop hot-reload wrapper delegating to `opencode_plugin_runtime::hot`.
+//! Desktop hot-reload wrapper delegating to `arcnave_plugin_runtime::hot`.
 
-pub use opencode_plugin_runtime::hot::{Prepared, Watcher};
+pub use arcnave_plugin_runtime::hot::{Prepared, Watcher};
 #[cfg(not(all(bundle_assets, not(disk_builtins))))]
-pub use opencode_plugin_runtime::hot::prepare;
+pub use arcnave_plugin_runtime::hot::prepare;
 
 use std::path::PathBuf;
 
@@ -10,11 +10,11 @@ use std::path::PathBuf;
 /// lazily mapped `.psbcpack` when `cfg(bundle_assets)` externalized its bytecode.
 #[cfg(all(bundle_assets, not(disk_builtins)))]
 pub fn prepare(
-    origin: &opencode_plugin_runtime::sources::Origin,
-    manifest: &opencode_plugin_spec::Manifest,
+    origin: &arcnave_plugin_runtime::sources::Origin,
+    manifest: &arcnave_plugin_spec::Manifest,
 ) -> Result<Prepared, String> {
     let resolved = super::sources::resolve_bundled_origin(&manifest.id, origin)?;
-    opencode_plugin_runtime::hot::prepare(&resolved, manifest)
+    arcnave_plugin_runtime::hot::prepare(&resolved, manifest)
 }
 
 /// Watches `dirs` (`(plugin_id, folder)`) for `.js`, `.jsx`, `.ts`, `.tsx`, `.toml`, `.json`, and `.svg` saves.

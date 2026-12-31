@@ -1,14 +1,14 @@
 //! Linux/other-Unix `procwatch` and glibc adapter over
-//! `opencode_runtime::machines::memory_reclaim::linux_purge`.
+//! `arcnave_runtime::machines::memory_reclaim::linux_purge`.
 
 use std::cell::Cell;
 
-pub(super) use opencode_runtime::machines::memory_reclaim::linux_purge::SweepKind;
-use opencode_runtime::machines::memory_reclaim::linux_purge::{
+pub(super) use arcnave_runtime::machines::memory_reclaim::linux_purge::SweepKind;
+use arcnave_runtime::machines::memory_reclaim::linux_purge::{
     FastSweepGate, PurgeAction, PurgeEvent, PurgeTracker, step_purge,
 };
-pub(super) use opencode_runtime::machines::memory_reclaim::sweep::FAST_DROP_DELAY_SECS;
-use opencode_runtime::machines::memory_reclaim::sweep::{
+pub(super) use arcnave_runtime::machines::memory_reclaim::sweep::FAST_DROP_DELAY_SECS;
+use arcnave_runtime::machines::memory_reclaim::sweep::{
     PeriodicPurgeEvent, PeriodicPurgeGate, step_periodic_purge,
 };
 

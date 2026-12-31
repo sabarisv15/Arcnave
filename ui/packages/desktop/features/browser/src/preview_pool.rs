@@ -14,7 +14,7 @@ use std::sync::{Arc, Condvar, Mutex, OnceLock, PoisonError};
 use std::time::Duration;
 
 use browser_pane::PreviewAlive;
-use opencode_kit::client::PreviewAbort;
+use arcnave_kit::client::PreviewAbort;
 use rune::time::Instant;
 use rustc_hash::FxHashMap;
 
@@ -343,7 +343,7 @@ fn spawn_worker(shared: &SharedPool, id: u64) {
         .stack_size(WORKER_STACK_BYTES)
         .spawn(move || worker_loop(&s))
     {
-        opencode_kernel::diag_eprintln!("preview-fetch-{id} didn't start: {e}");
+        arcnave_kernel::diag_eprintln!("preview-fetch-{id} didn't start: {e}");
         let (notify_all, stranded) = {
             let mut st = shared.0.lock().unwrap_or_else(PoisonError::into_inner);
             match step_worker_pool(&mut st.workers, WorkerPoolEvent::SpawnFailed) {

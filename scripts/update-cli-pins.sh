@@ -4,7 +4,7 @@
 #
 # Writes the same content to both pin files:
 #   deploy/windows/cli-sha256.txt        (Windows build script, macOS DMG build)
-#   harness/sandbox/opencode-cli.sha256  (install-opencode.sh, Dockerfile, WSL bootstrap)
+#   harness/sandbox/runtime-cli.sha256  (install-runtime.sh, Dockerfile, WSL bootstrap)
 #
 # Each asset is downloaded from the fixed, versioned release URL and hashed locally. When the
 # GitHub release API publishes a digest for the asset, it must agree with the local hash.
@@ -20,7 +20,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PIN_A="$ROOT/deploy/windows/cli-sha256.txt"
-PIN_B="$ROOT/harness/sandbox/opencode-cli.sha256"
+PIN_B="$ROOT/harness/sandbox/runtime-cli.sha256"
 VERSION_FILE="$ROOT/deploy/windows/upstream-version.txt"
 REPO_SLUG="anomalyco/opencode"
 ASSETS=(
@@ -35,7 +35,7 @@ die() { echo "[update-cli-pins] ERROR: $*" >&2; exit 1; }
 
 if [[ "${1:-}" == "--check" ]]; then
   [[ -f "$PIN_A" && -f "$PIN_B" ]] || die "pin file missing"
-  cmp -s "$PIN_A" "$PIN_B" || die "deploy/windows/cli-sha256.txt and harness/sandbox/opencode-cli.sha256 differ"
+  cmp -s "$PIN_A" "$PIN_B" || die "deploy/windows/cli-sha256.txt and harness/sandbox/runtime-cli.sha256 differ"
   want="$(tr -d '[:space:]' < "$VERSION_FILE")"
   have="$(sed -n 's/^# version:[[:space:]]*\(v[0-9][0-9.]*\)[[:space:]]*$/\1/p' "$PIN_A" | head -n 1)"
   [[ "$want" == "$have" ]] || die "pins are for $have but upstream-version.txt says $want"
@@ -71,7 +71,7 @@ cat > "$OUT" <<HEADER
 # Build scripts, installers and Dockerfiles verify every download against this
 # file and refuse to continue on a mismatch. When deploy/windows/upstream-version.txt
 # changes, run scripts/update-cli-pins.sh (it rewrites this file and its twin,
-# deploy/windows/cli-sha256.txt = harness/sandbox/opencode-cli.sha256) and review the diff.
+# deploy/windows/cli-sha256.txt = harness/sandbox/runtime-cli.sha256) and review the diff.
 HEADER
 
 for asset in "${ASSETS[@]}"; do

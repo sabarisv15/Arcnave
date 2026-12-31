@@ -2,7 +2,7 @@
 //! placeholder for the lazy `connect_accounts` WebAssembly chunk (`steps::accounts` and
 //! `dialog::accounts`).
 //!
-//! Compiled strictly under `target_arch = "wasm32"` because `opencode-feature-connect` has no
+//! Compiled strictly under `target_arch = "wasm32"` because `arcnave-feature-connect` has no
 //! `build.rs` check-cfg for `rune_wasm_split`. Native builds bypass this module completely.
 //! Unsplit `wasm32` builds call [`install_eager`] synchronously before Frame 0; split `wasm32`
 //! builds install [`AccountsCoreOps`] from the parent `connect` chunk loader and call
@@ -11,8 +11,8 @@
 use std::any::Any;
 use std::cell::Cell;
 
-use opencode_kit::integration::Integration;
-use opencode_ui::palette::{Pal, kit};
+use arcnave_kit::integration::Integration;
+use arcnave_ui::palette::{Pal, kit};
 use rune::{El, KeyEvent, Tx, col, row, text};
 use rune_kit::ButtonVariant;
 
@@ -168,7 +168,7 @@ pub(crate) fn dialog_integration_of<'a>(host: &'a dyn ConnectHost, id: &str) -> 
 
 pub(crate) fn read_only() -> String {
     CORE_OPS.with(Cell::get).map_or_else(
-        || opencode_i18n::t!("rune.jobs.readOnly").to_owned(),
+        || arcnave_i18n::t!("rune.jobs.readOnly").to_owned(),
         |ops| (ops.read_only)(),
     )
 }
@@ -201,14 +201,14 @@ pub(crate) fn view<H: ConnectHost + 'static>(s: &H, p: &Pal, can_add: bool, iden
                 "Check your connection and try again."
             };
             let btn = if stale {
-                ui::button(opencode_i18n::t!("rune.plugins.reload"), ButtonVariant::Contrast)
+                ui::button(arcnave_i18n::t!("rune.plugins.reload"), ButtonVariant::Contrast)
                     .on_press(|s: &mut H, tx: &mut Tx| {
                         tx.instant();
                         if let Some(reload) = HOST_RELOAD.with(Cell::get) { reload(s, tx); }
                     })
                     .build(&kit(p))
             } else {
-                ui::button(opencode_i18n::t!("common.retry"), ButtonVariant::Contrast)
+                ui::button(arcnave_i18n::t!("common.retry"), ButtonVariant::Contrast)
                     .on_press(|_: &mut H, tx: &mut Tx| {
                         tx.instant();
                         RETRY_REQ.with(|c| c.set(true));
@@ -226,7 +226,7 @@ pub(crate) fn view<H: ConnectHost + 'static>(s: &H, p: &Pal, can_add: bool, iden
                 .child(row().gap(8.0).child(btn))
         }
         LoadState::Idle | LoadState::Loading | LoadState::Ready => col().px(8.0).py(12.0).child(
-            ui::status_row(p, "connect-accounts-loading", opencode_i18n::t!("provider.connect.status.inProgress")),
+            ui::status_row(p, "connect-accounts-loading", arcnave_i18n::t!("provider.connect.status.inProgress")),
         ),
     }
 }

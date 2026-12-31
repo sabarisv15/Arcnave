@@ -7,9 +7,9 @@
 use std::hash::{DefaultHasher, Hash, Hasher};
 
 use rune::{El, Tx, row, text};
-use opencode_ui::palette::Pal;
-use opencode_ui::style::UI_SMALL;
-use opencode_ui::virtual_key::with_prefixed_key;
+use arcnave_ui::palette::Pal;
+use arcnave_ui::style::UI_SMALL;
+use arcnave_ui::virtual_key::with_prefixed_key;
 
 use super::{AfterCheck, Phase, SendFailedHost, State};
 
@@ -38,24 +38,24 @@ fn footer_spec(host: &dyn SendFailedHost, id: &str) -> Option<FooterSpec> {
     let state = sent.state();
     if sent.journaled && sent.phase != Phase::Accepted {
         let label = match &sent.phase {
-            Phase::Sending { then: Some(AfterCheck::Edit), .. } | Phase::Unconfirmed { then: Some(AfterCheck::Edit), .. } => opencode_i18n::t!("rune.sendFailed.checkingBeforeEdit").into(),
-            Phase::Sending { then: Some(AfterCheck::Delete), .. } | Phase::Unconfirmed { then: Some(AfterCheck::Delete), .. } => opencode_i18n::t!("rune.sendFailed.checkingBeforeDelete").into(),
+            Phase::Sending { then: Some(AfterCheck::Edit), .. } | Phase::Unconfirmed { then: Some(AfterCheck::Edit), .. } => arcnave_i18n::t!("rune.sendFailed.checkingBeforeEdit").into(),
+            Phase::Sending { then: Some(AfterCheck::Delete), .. } | Phase::Unconfirmed { then: Some(AfterCheck::Delete), .. } => arcnave_i18n::t!("rune.sendFailed.checkingBeforeDelete").into(),
             // After five seconds, show the delay even on a new session's first prompt.
-            Phase::Sending { then: None, slow: super::SlowSend::Slow, .. } => opencode_i18n::t!("rune.send.slow").into(),
+            Phase::Sending { then: None, slow: super::SlowSend::Slow, .. } => arcnave_i18n::t!("rune.send.slow").into(),
             // New-session starts already have a live status lane ("Starting session" while in
             // `Starts`, and "Working" via `App::session_busy` after `session.created` promotion
             // or relaunch), matching `Phase::Preparing` and official Desktop
             // (`packages/app/src/new-session/machine.ts`).
             Phase::Sending { then: None, .. } if sent.creates() || in_inbox(host, sent) => return None,
-            Phase::Sending { then: None, .. } => opencode_i18n::t!("rune.sendFailed.sending").into(),
-            Phase::Waiting { why } if why == super::reason::WAITING_FOR_CONNECTION => opencode_i18n::t!("rune.sendFailed.waitingForConnection").into(),
-            Phase::Waiting { why } if !why.is_empty() => opencode_i18n::t!("rune.sendFailed.retrying", why = super::reason::localize(why)),
+            Phase::Sending { then: None, .. } => arcnave_i18n::t!("rune.sendFailed.sending").into(),
+            Phase::Waiting { why } if why == super::reason::WAITING_FOR_CONNECTION => arcnave_i18n::t!("rune.sendFailed.waitingForConnection").into(),
+            Phase::Waiting { why } if !why.is_empty() => arcnave_i18n::t!("rune.sendFailed.retrying", why = super::reason::localize(why)),
             // The inbox or session-start lane already represents an ordinary wait.
             Phase::Waiting { .. } if in_inbox(host, sent) || (sent.creates() && host.is_session_starting(&sent.session)) => return None,
-            Phase::Waiting { .. } => opencode_i18n::t!("rune.sendFailed.waitingToSend").into(),
-            Phase::Unconfirmed { why, .. } if why.is_empty() => opencode_i18n::t!("rune.sendFailed.checkingDelivery").into(),
-            Phase::Unconfirmed { why, .. } => opencode_i18n::t!("rune.sendFailed.checkingDeliveryWithReason", why = super::reason::localize(why)),
-            Phase::Failed { why, .. } => opencode_i18n::t!("rune.sendFailed.notSent", why = super::reason::localize(why)),
+            Phase::Waiting { .. } => arcnave_i18n::t!("rune.sendFailed.waitingToSend").into(),
+            Phase::Unconfirmed { why, .. } if why.is_empty() => arcnave_i18n::t!("rune.sendFailed.checkingDelivery").into(),
+            Phase::Unconfirmed { why, .. } => arcnave_i18n::t!("rune.sendFailed.checkingDeliveryWithReason", why = super::reason::localize(why)),
+            Phase::Failed { why, .. } => arcnave_i18n::t!("rune.sendFailed.notSent", why = super::reason::localize(why)),
             // The session's own status line says what it waits for.
             Phase::Accepted | Phase::Preparing => return None,
         };
@@ -63,8 +63,8 @@ fn footer_spec(host: &dyn SendFailedHost, id: &str) -> Option<FooterSpec> {
         return Some(FooterSpec { label, actions });
     }
     let label = match state {
-        State::Unconfirmed => opencode_i18n::t!("rune.send.unconfirmed").to_owned(),
-        State::Failed => opencode_i18n::t!("rune.send.failed").to_owned(),
+        State::Unconfirmed => arcnave_i18n::t!("rune.send.unconfirmed").to_owned(),
+        State::Failed => arcnave_i18n::t!("rune.send.failed").to_owned(),
         _ => return None,
     };
     let actions = if state == State::Failed {
@@ -203,14 +203,14 @@ fn footer_impl<H: SendFailedViewHost>(host: &H, p: &Pal, id: &str) -> Option<El>
         FooterActions::None => {}
         FooterActions::OutboxRetry => {
             let id = id.to_owned();
-            line = line.child(action::<H>(p, "retry-send", opencode_i18n::t!("rune.send.retry"), move |s, tx| <H as SendFailedViewHost>::with_host_mut(s, |h| on_outbox_retry(h, &id, tx))));
+            line = line.child(action::<H>(p, "retry-send", arcnave_i18n::t!("rune.send.retry"), move |s, tx| <H as SendFailedViewHost>::with_host_mut(s, |h| on_outbox_retry(h, &id, tx))));
         }
         FooterActions::LocalFailed { can_edit } => {
             let retry = id.to_owned();
-            line = line.child(action::<H>(p, "retry-send", opencode_i18n::t!("rune.send.retry"), move |s, tx| <H as SendFailedViewHost>::with_host_mut(s, |h| on_retry_send(h, &retry, tx))));
+            line = line.child(action::<H>(p, "retry-send", arcnave_i18n::t!("rune.send.retry"), move |s, tx| <H as SendFailedViewHost>::with_host_mut(s, |h| on_retry_send(h, &retry, tx))));
             if can_edit {
                 let edit = id.to_owned();
-                line = line.child(action::<H>(p, "edit-send", opencode_i18n::t!("common.edit"), move |s, tx| <H as SendFailedViewHost>::with_host_mut(s, |h| on_edit_failed_send(h, &edit, tx))));
+                line = line.child(action::<H>(p, "edit-send", arcnave_i18n::t!("common.edit"), move |s, tx| <H as SendFailedViewHost>::with_host_mut(s, |h| on_edit_failed_send(h, &edit, tx))));
             }
         }
     }

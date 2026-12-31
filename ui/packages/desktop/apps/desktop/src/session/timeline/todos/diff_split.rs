@@ -5,7 +5,7 @@
 // `#[unsafe(link_section)]` / `extern "C"` under `all(target_arch = "wasm32", rune_wasm_split)`.
 #![deny(unsafe_code)]
 
-use opencode_kernel::Slot;
+use arcnave_kernel::Slot;
 use rune::{Tx, WakeKey, Waker};
 use session_view::diagram::DetailsSplitBridge;
 use session_view::turn_diff::DiffRenderLoadState;

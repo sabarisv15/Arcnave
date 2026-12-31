@@ -24,10 +24,10 @@ use std::num::NonZeroU64;
 use std::ops::Range;
 use std::rc::Rc;
 
-use opencode_code_view::CodeDocState;
-use opencode_ui::palette::Pal;
-use opencode_ui::style::markdown_style;
-use opencode_ui::widgets::zoomable;
+use arcnave_code_view::CodeDocState;
+use arcnave_ui::palette::Pal;
+use arcnave_ui::style::markdown_style;
+use arcnave_ui::widgets::zoomable;
 use rune::{Direction, El, Icon, Tx, el};
 use rune_kit::{Markdown, MarkdownStyle};
 use serde_json::Value;
@@ -221,7 +221,7 @@ pub(crate) struct ReadFrame {
 
 /// Bigger Markdown files open as source by default (`PreviewMode::Auto`), while explicit
 /// `Preview` renders documents of any size with cost-based block virtualization.
-pub use opencode_code_view::data::RENDER_LIMIT;
+pub use arcnave_code_view::data::RENDER_LIMIT;
 
 /// Storage namespace for persisted per-kind line wrap preferences.
 pub const WRAP_STORAGE_NS: &str = "plugin.file";
@@ -389,7 +389,7 @@ pub fn estimated_bytes(pane: &FilesPane) -> usize {
 }
 
 fn ext(path: &str) -> Option<String> {
-    let name = opencode_kit::path::basename(path);
+    let name = arcnave_kit::path::basename(path);
     match name.rsplit_once('.') {
         Some((stem, ext)) if !stem.is_empty() => Some(ext.to_ascii_lowercase()),
         _ => None,
@@ -414,7 +414,7 @@ pub fn is_prose(path: &str) -> bool {
         "CONTRIBUTORS",
         "PATENTS",
     ];
-    let name = opencode_kit::path::basename(path);
+    let name = arcnave_kit::path::basename(path);
     match ext(path) {
         Some(e) => matches!(
             e.as_str(),
@@ -484,7 +484,7 @@ pub fn shows_rendered(ws: &SessionFiles, path: &str) -> bool {
     let Some(d) = ws.docs.get(path) else {
         return false;
     };
-    let opencode_code_view::Content::Text { size } = *d.content() else {
+    let arcnave_code_view::Content::Text { size } = *d.content() else {
         return false;
     };
     let svg = super::image::is_svg(path);
@@ -623,7 +623,7 @@ pub(super) fn configure_markdown_slice<H: MarkdownHost>(
         .link_help_key((
             &**base,
             link_tip_version(),
-            opencode_i18n::locale().id(),
+            arcnave_i18n::locale().id(),
         ))
         .link_help({
             let base = Rc::clone(base);

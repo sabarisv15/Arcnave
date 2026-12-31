@@ -1,7 +1,7 @@
 //! Settings page routing metadata (`settings/route.ts`, `settings/pages.ts`): root tabs,
 //! plugin pages, project sub-pages, rail labels, and icons.
 
-use opencode_i18n::t;
+use arcnave_i18n::t;
 use rune::Icon;
 use rune_theme_opencode::icons as ic;
 
@@ -129,7 +129,7 @@ impl Page {
             Page::Shortcuts => &rune::Icon { name:"arc-Shortcuts", view:24.0, body:r#"<path d="M5 5h14q3 0 3 3v8q0 3-3 3H5q-3 0-3-3V8q0-3 3-3M6 9h.4M10 9h.4M14 9h.4M18 9h.4M6 12h.4M10 12h.4M14 12h.4M18 12h.4M8 15.5h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>"# },
             Page::Servers => &rune::Icon { name:"arc-Servers", view:24.0, body:r#"<path d="M4 4h16v12H4zM8 20h8M12 16v4M8 9l2 2-2 2M13 13h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>"# },
             Page::Experimental => &rune::Icon { name:"arc-Experimental", view:24.0, body:r#"<path d="M8 3h8M10 3v6L4 18q-1 3 2 3h12q3 0 2-3l-6-9V3M8 14q2-2 4 0t5 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>"# },
-            Page::About => &opencode_ui::widgets::OPENCODE_LOGO,
+            Page::About => &arcnave_ui::widgets::OPENCODE_LOGO,
             Page::Project(_, tab) => tab.icon(),
         }
     }

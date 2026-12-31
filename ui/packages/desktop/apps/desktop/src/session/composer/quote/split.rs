@@ -1,8 +1,8 @@
 //! Lazy WebAssembly code-splitting boundary (`#[rune::split("annotations_ui", symbol = "composer_quote")]`) for
-//! `opencode-feature-annotations::quote` (timeline/Markdown/terminal quote toolbar, composer
+//! `arcnave-feature-annotations::quote` (timeline/Markdown/terminal quote toolbar, composer
 //! comment cards, and floating quote-comment editor), decoupled from `#[rune::split("annotations")]`.
 //!
-//! Native desktop calls `opencode_feature_annotations::quote` directly with zero indirection.
+//! Native desktop calls `arcnave_feature_annotations::quote` directly with zero indirection.
 //! Unsplit `wasm32` builds install `QuoteModule` eagerly via `OnceLock`. While unloaded on split
 //! `wasm32`, active timeline/Markdown selections are buffered in `QUOTE_SPLIT` so right-click
 //! Copy/Quote and `context.addSelection` stay synchronous, empty composer quote docks return
@@ -18,9 +18,9 @@
 use std::sync::OnceLock;
 
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_feature_annotations::quote;
-use opencode_feature_annotations::quote::comment::Anchor;
-use opencode_feature_annotations::quote::{SelectionUpdate, SendResult};
+use arcnave_feature_annotations::quote;
+use arcnave_feature_annotations::quote::comment::Anchor;
+use arcnave_feature_annotations::quote::{SelectionUpdate, SendResult};
 use rune::{Cx, El, Mods, SelectionChange, TextMark, Tx, Waker};
 use serde_json::Value;
 use session_view::palette::Pal;
@@ -179,12 +179,12 @@ pub(crate) mod lazy {
     use std::cell::Cell;
     use std::sync::Arc;
 
-    use opencode_feature_annotations::quote::cards::chip_key;
-    use opencode_feature_annotations::quote::comment::Anchor;
-    use opencode_feature_annotations::quote::{QuoteHost, SelectionUpdate, file_source, quote_text};
-    use opencode_i18n::t;
-    use opencode_kernel::Slot;
-    use opencode_kit::servers::ServerKey;
+    use arcnave_feature_annotations::quote::cards::chip_key;
+    use arcnave_feature_annotations::quote::comment::Anchor;
+    use arcnave_feature_annotations::quote::{QuoteHost, SelectionUpdate, file_source, quote_text};
+    use arcnave_i18n::t;
+    use arcnave_kernel::Slot;
+    use arcnave_kit::servers::ServerKey;
     use rune::lazy::LazyView;
     use rune::split::{SplitSlot, slot};
     use rune::{Cx, El, SelectionChange, TextMark, Tracked, Tx, WakeKey, Waker};

@@ -2,7 +2,7 @@
 
 use std::hash::{Hash, Hasher};
 
-use opencode_kit::model::{self, Inbox, NoticeKind, Transcript};
+use arcnave_kit::model::{self, Inbox, NoticeKind, Transcript};
 
 use super::super::span::{Inputs, MsgIx};
 

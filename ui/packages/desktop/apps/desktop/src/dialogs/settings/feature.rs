@@ -2,13 +2,13 @@
 //! overlays, and per-frame polling).
 
 use super::{SETTINGS_PAGES, SETTINGS_SCREEN};
-use opencode_feature_settings::{
+use arcnave_feature_settings::{
     ABOUT_NOTICES_OVERLAY_ID, OVERLAY_ID, PROVIDER_REMOVAL_OVERLAY_ID, Scheme, Settings,
     THEME_PICKER_OVERLAY_ID, WORKTREE_DELETE_OVERLAY_ID, change_settings, pages, set_fold_user, set_scheme,
     set_show_agent,
 };
-use opencode_kernel::{CommandEntry, Feature, KernelBuilder, OverlayRegistration};
-use opencode_kit::model::Project;
+use arcnave_kernel::{CommandEntry, Feature, KernelBuilder, OverlayRegistration};
+use arcnave_kit::model::Project;
 use rune::{KeyEvent, Tx};
 
 use crate::App;
@@ -197,7 +197,7 @@ impl App {
 
     /// Initializes a freshly opened dedicated Settings window at `(page, server)`.
     #[cfg(not(target_arch = "wasm32"))]
-    pub(crate) fn open_settings_window_target(&mut self, page: pages::Page, server: opencode_kit::servers::ServerKey) {
+    pub(crate) fn open_settings_window_target(&mut self, page: pages::Page, server: arcnave_kit::servers::ServerKey) {
         if self.kernel.slots.untracked(&SETTINGS_PAGES).server.key != server {
             self.kernel.slots.get_mut(&SETTINGS_PAGES).server.key = server;
         }
@@ -206,7 +206,7 @@ impl App {
 
     /// Navigates an already-open dedicated Settings window to `(page, server)`.
     #[cfg(not(target_arch = "wasm32"))]
-    pub(crate) fn navigate_settings_window(&mut self, page: pages::Page, server: opencode_kit::servers::ServerKey, tx: &mut Tx) {
+    pub(crate) fn navigate_settings_window(&mut self, page: pages::Page, server: arcnave_kit::servers::ServerKey, tx: &mut Tx) {
         if self.kernel.slots.untracked(&SETTINGS_PAGES).server.key != server {
             self.kernel.slots.get_mut(&SETTINGS_PAGES).server.key = server;
         }
@@ -251,7 +251,7 @@ impl Feature<App> for SettingsFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "settings",
-                opencode_i18n::key!("command.settings.open"),
+                arcnave_i18n::key!("command.settings.open"),
                 crate::commands::order::SETTINGS,
                 |s, tx| s.toggle_settings(tx),
             )
@@ -260,7 +260,7 @@ impl Feature<App> for SettingsFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "settings.openWindow",
-                opencode_i18n::key!("command.settings.openWindow"),
+                arcnave_i18n::key!("command.settings.openWindow"),
                 crate::commands::order::SETTINGS_WINDOW,
                 |s, tx| {
                     s.pop_out_settings(tx);
@@ -272,7 +272,7 @@ impl Feature<App> for SettingsFeature {
         // Flips Text rendering from the palette, to compare renderers on the same screen.
         builder.add_command(CommandEntry::<App>::from_key(
             "text-rendering.cycle",
-            opencode_i18n::key!("rune.textRendering.cycle"),
+            arcnave_i18n::key!("rune.textRendering.cycle"),
             crate::commands::order::TEXT_RENDERING_CYCLE,
             |s, _| {
                 let next = s.settings.text_renderer.cycle(s.hardware_gpu());
@@ -370,13 +370,13 @@ impl Feature<App> for SettingsFeature {
                 builder.add_close("search_unicode.close", crate::workspace::search::unicode_split::on_close);
             }
             builder.add_setup("settings.themes_waker", |_, w| {
-                opencode_ui::themes::register_waker(w);
+                arcnave_ui::themes::register_waker(w);
             });
             builder.schedule(stage::REACT_STATUS, "settings.themes_catalog", |_, _, tx| {
                 thread_local! {
                     static SEEN_GENERATION: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };
                 }
-                let generation = opencode_ui::themes::generation();
+                let generation = arcnave_ui::themes::generation();
                 if SEEN_GENERATION.replace(generation) != generation {
                     tx.instant();
                     return true;

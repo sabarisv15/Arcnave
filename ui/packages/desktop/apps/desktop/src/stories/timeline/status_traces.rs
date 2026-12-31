@@ -38,7 +38,7 @@ fn load_traces() -> Value {
 #[cold]
 #[inline(never)]
 fn load_traces() -> Value {
-    let Some(text) = opencode_kit::json::decompress_raw_utf8_exact(&packed::DATA, packed::RAW_LEN) else {
+    let Some(text) = arcnave_kit::json::decompress_raw_utf8_exact(&packed::DATA, packed::RAW_LEN) else {
         return Value::Null;
     };
     serde_json::from_str(&text).unwrap_or(Value::Null)
@@ -66,4 +66,4 @@ rune_register::register!(crate::stories::STORY_LIST: Story = [
 ]);
 
 #[cfg(not(debug_assertions))]
-opencode_kit::pack_raw_deflate!(packed, include_str!("status_traces.json").as_bytes());
+arcnave_kit::pack_raw_deflate!(packed, include_str!("status_traces.json").as_bytes());

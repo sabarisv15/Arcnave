@@ -1,19 +1,19 @@
-//! Desktop host adapter for `opencode-feature-office` (`features/office`).
+//! Desktop host adapter for `arcnave-feature-office` (`features/office`).
 
-pub use opencode_feature_office::{
+pub use arcnave_feature_office::{
     Kind, MAX_BYTES, OfficeCompositor, OfficeEnv, configure, engine, gpu_lane, memory_bytes, on_rest, pages, poll,
     quit, sheet, status,
 };
 
-use opencode_kernel::{Feature, KernelBuilder};
+use arcnave_kernel::{Feature, KernelBuilder};
 
 use crate::App;
 
-/// Desktop adapter around `opencode_feature_office::registry` that bridges `open` to
-/// `rune_psychoscript::{Completer, Data}` so `opencode-feature-office` stays free of the plugin VM.
+/// Desktop adapter around `arcnave_feature_office::registry` that bridges `open` to
+/// `rune_psychoscript::{Completer, Data}` so `arcnave-feature-office` stays free of the plugin VM.
 pub mod registry {
-    use opencode_feature_office::Kind;
-    pub use opencode_feature_office::registry::*;
+    use arcnave_feature_office::Kind;
+    pub use arcnave_feature_office::registry::*;
     use rune_psychoscript::{Completer, Data};
 
     fn map(fields: impl IntoIterator<Item = (&'static str, Data)>) -> Data {
@@ -47,7 +47,7 @@ pub mod registry {
         waker: Option<rune::Waker>,
         done: Completer,
     ) -> Option<u64> {
-        opencode_feature_office::registry::open(kind, bytes, size, waker, move |ans| {
+        arcnave_feature_office::registry::open(kind, bytes, size, waker, move |ans| {
             done.complete(map([
                 ("size", Data::Integer(ans.size as i64)),
                 ("signature", Data::String("zip".into())),
@@ -58,7 +58,7 @@ pub mod registry {
     }
 }
 
-impl opencode_feature_office::OfficeHost for App {
+impl arcnave_feature_office::OfficeHost for App {
     fn check_for_updates(&mut self) {
         if crate::updater::shared_enabled() {
             crate::updater::check_with_dialog(self);
@@ -80,7 +80,7 @@ pub fn init() {
     });
 }
 
-/// `opencode-desktop --office-check [file]`: checks the lazy office-engine configuration (or
+/// `arcnave-desktop --office-check [file]`: checks the lazy office-engine configuration (or
 /// verifies an installed sidecar handshake) and, with a file argument, opens it via the sidecar.
 #[cfg(not(target_arch = "wasm32"))]
 #[allow(clippy::disallowed_methods)]
@@ -111,10 +111,10 @@ pub fn check_if_asked() {
     let answer = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot = answer.clone();
     let size = bytes.len();
-    opencode_feature_office::registry::open(kind, bytes, size, None, move |a| *slot.borrow_mut() = Some(a));
+    arcnave_feature_office::registry::open(kind, bytes, size, None, move |a| *slot.borrow_mut() = Some(a));
     let answer = loop {
         let epoch = engine::activity_epoch();
-        opencode_feature_office::registry::poll();
+        arcnave_feature_office::registry::poll();
         // Standalone binding: the `RefMut` drops before the branch, never held across its body.
         let taken = answer.borrow_mut().take();
         if let Some(answer) = taken {
@@ -132,15 +132,15 @@ pub fn check_if_asked() {
             // If engine was downloading, wait until the document actually finishes opening.
             loop {
                 let epoch = engine::activity_epoch();
-                opencode_feature_office::registry::poll();
-                if let Some(snap) = opencode_feature_office::registry::snapshot(document.id) {
+                arcnave_feature_office::registry::poll();
+                if let Some(snap) = arcnave_feature_office::registry::snapshot(document.id) {
                     if snap.engine_status.is_none() {
                         if let Some(err) = snap.render_error {
                             println!("office: {path} failed: {err} ({:.1} ms)", ms(opening));
                             std::process::exit(1);
                         }
                         println!("office: {path} opened: {} pages, {} sheets ({:.1} ms)", snap.pages.len(), snap.sheets.len(), ms(opening));
-                        opencode_feature_office::quit();
+                        arcnave_feature_office::quit();
                         std::process::exit(0);
                     }
                     if let Some(engine::EngineStatus::Failed(fault)) = snap.engine_status {

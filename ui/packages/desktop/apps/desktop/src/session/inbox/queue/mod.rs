@@ -1,9 +1,9 @@
-//! Desktop host adapter for `opencode-feature-inbox::queue` (`features/inbox`).
+//! Desktop host adapter for `arcnave-feature-inbox::queue` (`features/inbox`).
 //!
 //! `QUEUE_OPS`, `QUEUE_DRAG`, `QUEUE_RUNS`, and `QUEUE_HOLD` stay registered eagerly at `Default`
 //! so direct `StateSlots` readers and `ServerQueues` accessors remain `O(1)` without a split guard.
 //! All interactive queue workflows, `panel`, edit/drag/rewrite handlers, inbox reconciliation,
-//! `<App as QueueHost>` vtable dispatch, and `opencode-feature-inbox::send_failed` sit behind
+//! `<App as QueueHost>` vtable dispatch, and `arcnave-feature-inbox::send_failed` sit behind
 //! `#[rune::split("inbox")]` in [`split`].
 
 // `deny` instead of `forbid`: `#[rune::split]` expands `#[allow(unsafe_code)]` with
@@ -23,8 +23,8 @@ mod story;
 
 pub(crate) use drafts::owns_session_draft;
 #[cfg(all(not(target_arch = "wasm32"), feature = "stories"))]
-pub use opencode_feature_inbox::queue::base_rows;
-pub use opencode_feature_inbox::queue::{
+pub use arcnave_feature_inbox::queue::base_rows;
+pub use arcnave_feature_inbox::queue::{
     ConfirmedEdit, QueueHost, TimelineEnds, delivered_ends, ends_for, machine, pending_label,
     row_key, row_key_id,
 };
@@ -33,23 +33,23 @@ use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 
 #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]
-use opencode_feature_inbox::queue::{execute_restore, execute_rewrite};
-use opencode_feature_inbox::queue::{
+use arcnave_feature_inbox::queue::{execute_restore, execute_rewrite};
+use arcnave_feature_inbox::queue::{
     EditWire, Offered, QueueJob, QueueReply, Removed, RowReveals, apply_reply, drag, run,
 };
-use opencode_feature_inbox::send_failed::SendFailedHost;
-use opencode_kernel::{EscapeLayer, Feature, KernelBuilder, Slot};
-use opencode_kit::client::{PathAttachment, Prompt, Write};
-use opencode_kit::model::{Attachment, Delivery, Inbox, InboxItem, PromptComment, Transcript};
-use opencode_kit::servers::ServerKey;
-use opencode_kit::wire_error::WireError;
-use opencode_ui::palette::Pal;
+use arcnave_feature_inbox::send_failed::SendFailedHost;
+use arcnave_kernel::{EscapeLayer, Feature, KernelBuilder, Slot};
+use arcnave_kit::client::{PathAttachment, Prompt, Write};
+use arcnave_kit::model::{Attachment, Delivery, Inbox, InboxItem, PromptComment, Transcript};
+use arcnave_kit::servers::ServerKey;
+use arcnave_kit::wire_error::WireError;
+use arcnave_ui::palette::Pal;
 use rune::{El, KeyEvent, TextEdit, Tx};
 use rustc_hash::FxHashMap;
 
 use crate::{App, Route, Source};
 
-/// Split-safe facade for `opencode_feature_inbox::queue::view`.
+/// Split-safe facade for `arcnave_feature_inbox::queue::view`.
 pub mod view {
     use rune::{Live, Tx};
 
@@ -60,9 +60,9 @@ pub mod view {
     }
 }
 
-/// Split-safe facade for `opencode_feature_inbox::queue::transfer`.
+/// Split-safe facade for `arcnave_feature_inbox::queue::transfer`.
 pub mod transfer {
-    use opencode_ui::palette::Pal;
+    use arcnave_ui::palette::Pal;
     use rune::{El, Tx};
 
     use crate::App;
@@ -90,7 +90,7 @@ pub fn panel(host: &App, p: &Pal, session: &str, busy: bool) -> El { split::pane
 
 pub fn alternate_hint_for_room<H: QueueHost + 'static>(p: &Pal, room_key: &str, sm: bool, steer: bool, has_queue: bool) -> Option<El> {
     #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]
-    { opencode_feature_inbox::queue::alternate_hint_for_room::<H>(p, room_key, sm, steer, has_queue) }
+    { arcnave_feature_inbox::queue::alternate_hint_for_room::<H>(p, room_key, sm, steer, has_queue) }
     #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
     { crate::send_failed::fallback::alternate_hint_fallback::<H>(p, room_key, sm, steer, has_queue) }
 }
@@ -116,7 +116,7 @@ pub(crate) fn flush_pending_rewrite_undo(s: &mut App) { rewrite_split::flush_for
 pub(super) fn composer_draft(host: &App) -> machine::Draft {
     let composer = QueueHost::composer(host);
     machine::Draft {
-        entry: opencode_ui::prompt_history::Entry::of(composer),
+        entry: arcnave_ui::prompt_history::Entry::of(composer),
         caret: composer.range().1,
         files: QueueHost::composer_files(host).to_vec(),
         paths: QueueHost::composer_paths(host).to_vec(),
@@ -143,7 +143,7 @@ pub(crate) struct ServerQueues {
     /// Window-scoped deadline currently armed under `QUEUE_TIMERS_WAKE_KEY`.
     armed_wake: Cell<Option<f64>>,
     /// Window-scoped composer → queue match, independent of the timeline's Pending gate.
-    pub(crate) card: opencode_feature_inbox::queue::transfer::CardHandoff,
+    pub(crate) card: arcnave_feature_inbox::queue::transfer::CardHandoff,
 }
 
 impl ServerQueues {
@@ -285,8 +285,8 @@ impl QueueHost for App {
         map.insert(key.clone(), r.clone());
         r
     }
-    fn queue_card(&self) -> &opencode_feature_inbox::queue::transfer::CardHandoff { &self.kernel.slots.get(&QUEUE_OPS).card }
-    fn queue_card_mut(&mut self) -> &mut opencode_feature_inbox::queue::transfer::CardHandoff { &mut self.kernel.slots.get_mut(&QUEUE_OPS).card }
+    fn queue_card(&self) -> &arcnave_feature_inbox::queue::transfer::CardHandoff { &self.kernel.slots.get(&QUEUE_OPS).card }
+    fn queue_card_mut(&mut self) -> &mut arcnave_feature_inbox::queue::transfer::CardHandoff { &mut self.kernel.slots.get_mut(&QUEUE_OPS).card }
     fn is_fixture(&self) -> bool { matches!(*self.source, Source::Fixture) }
     fn hold_queue_replies(&self) -> bool { *self.kernel.slots.get(&QUEUE_HOLD) }
     fn time_scale(&self) -> f32 { crate::knobs::time_scale(self) }
@@ -334,8 +334,8 @@ impl QueueHost for App {
         self.composer_ext.attach.files = files;
         self.composer_ext.attach.paths = paths;
     }
-    fn composer_context(&self) -> &[opencode_runtime::ContextFile] { &self.composer_ext.attach.context }
-    fn set_composer_context(&mut self, context: Vec<opencode_runtime::ContextFile>) { self.composer_ext.attach.context = context; }
+    fn composer_context(&self) -> &[arcnave_runtime::ContextFile] { &self.composer_ext.attach.context }
+    fn set_composer_context(&mut self, context: Vec<arcnave_runtime::ContextFile>) { self.composer_ext.attach.context = context; }
     fn composer_quotes(&self) -> Vec<PromptComment> { self.kernel.slots.get(&crate::quote::QUOTE).quotes() }
     fn set_composer_quotes(&mut self, quotes: Vec<PromptComment>) {
         let q = self.kernel.slots.get_mut(&crate::quote::QUOTE);
@@ -353,12 +353,12 @@ impl QueueHost for App {
     fn clear_line_comments(&mut self, session: &str) { App::clear_line_comments(self, session); }
     fn composer_holds_session(&self, session: &str) -> bool { drafts::composer_holds_session(self, session) }
     fn set_parked_draft(&mut self, session: &str, draft: machine::Draft) { drafts::set_parked_draft(self, session, draft); }
-    fn merge_parked_draft(&mut self, session: &str, entry: opencode_ui::prompt_history::Entry, files: Vec<Attachment>, paths: Vec<PathAttachment>, quotes: Vec<PromptComment>) { drafts::merge_parked_draft(self, session, entry, files, paths, quotes); }
+    fn merge_parked_draft(&mut self, session: &str, entry: arcnave_ui::prompt_history::Entry, files: Vec<Attachment>, paths: Vec<PathAttachment>, quotes: Vec<PromptComment>) { drafts::merge_parked_draft(self, session, entry, files, paths, quotes); }
     fn edit_wire(&self) -> EditWire {
         let wire = self.mention_wire();
         EditWire { text: wire.text, display: wire.display, agents: wire.agents, skills: wire.skills, files: wire.files, attachment_mentions: wire.attachment_mentions }
     }
-    fn has_staged_revert(&self, session: &str) -> bool { self.session_untracked(session).is_some_and(opencode_kit::model::SessionInfo::has_revert) }
+    fn has_staged_revert(&self, session: &str) -> bool { self.session_untracked(session).is_some_and(arcnave_kit::model::SessionInfo::has_revert) }
     fn dock_shown(&self) -> bool { App::dock_shown(self) }
     fn on_steered(&mut self, session: &str, id: &str) { self.steered(session, id); }
     fn on_steer_reverted(&mut self, session: &str, id: &str) { self.steer_reverted(session, id); }
@@ -367,7 +367,7 @@ impl QueueHost for App {
     fn on_peer_touch(&mut self) { crate::windows::peer::touch(self); }
     fn offer_undo_removed(&mut self, session: &str, removed: Removed) {
         let server = self.checkout.active_untracked().clone();
-        crate::undo::offer(self, opencode_i18n::t!("rune.undo.queueRemoved"), crate::undo::Undoable::Unqueued { server, session: session.to_owned(), removed });
+        crate::undo::offer(self, arcnave_i18n::t!("rune.undo.queueRemoved"), crate::undo::Undoable::Unqueued { server, session: session.to_owned(), removed });
     }
     fn queue_can_wait(&self, session: &str) -> bool { self.busy(session) }
     fn toast_failed_wire(&mut self, title: &str, error: &WireError) { crate::status_toast::failed_wire(self, title, error); }
@@ -430,7 +430,7 @@ impl App {
         let r = r.clone();
         let owner = crate::windows::peer::token(self);
         let since = self.inboxes.entry(session.to_owned()).or_default().begin_list_read(owner);
-        if r.send(opencode_kit::client::Request::Inbox { session: session.to_owned(), since }).is_ok() {
+        if r.send(arcnave_kit::client::Request::Inbox { session: session.to_owned(), since }).is_ok() {
             true
         } else {
             if let Some(ib) = self.inboxes.get_mut(session) { ib.end_list_read(owner, since); }

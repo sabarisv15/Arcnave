@@ -14,8 +14,8 @@ use std::collections::HashSet;
 use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
 use std::sync::{Arc, Mutex};
 
-use opencode_kit::client::Write;
-use opencode_storage::{self as storage, Storage, StorageOp};
+use arcnave_kit::client::Write;
+use arcnave_storage::{self as storage, Storage, StorageOp};
 use rune::Waker;
 
 use super::{Log, Sent, row};
@@ -198,7 +198,7 @@ pub(super) fn cancel_loading(host: &mut dyn super::SendFailedHost, id: &str, del
     }
     if refresh {
         let window = host.window_id().to_owned();
-        let can_adopt = server == opencode_kit::servers::ServerKey::SIDECAR || server.starts_with("sidecar:") || server.contains("://");
+        let can_adopt = server == arcnave_kit::servers::ServerKey::SIDECAR || server.starts_with("sidecar:") || server.contains("://");
         let (adopt_urls, adopt_default_hash) = if can_adopt { host.outbox_sidecar_adopt() } else { (Vec::new(), false) };
         let op = host.unsent_mut().store.start_read(server, &adopt_urls, adopt_default_hash, &window);
         host.with_storage(op);
@@ -260,7 +260,7 @@ pub(super) enum Forward {
     Gate { gate: std::sync::mpsc::SyncSender<bool>, handoff: u32 },
     /// It goes to `writer` once the row is durable (a page has one thread: the lane can't wait).
     #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
-    After { writer: opencode_kit::async_task::AsyncQueue<Write>, write: Box<Write>, handoff: u32 },
+    After { writer: arcnave_kit::async_task::AsyncQueue<Write>, write: Box<Write>, handoff: u32 },
 }
 
 impl Forward {
@@ -394,7 +394,7 @@ fn read_op(server: &str, adopt_urls: &[String], adopt_default_hash: bool, window
     };
     let push_hashes = |push: &mut dyn FnMut(String), scope_base: &str| {
         for scope in [format!("server\n{scope_base}"), format!("{window}\n{scope_base}")] {
-            push(format!("sha256:{}", opencode_storage::chunk::blob_id(scope.as_bytes())));
+            push(format!("sha256:{}", arcnave_storage::chunk::blob_id(scope.as_bytes())));
         }
     };
     push_hashes(&mut push_unique, server);
@@ -406,8 +406,8 @@ fn read_op(server: &str, adopt_urls: &[String], adopt_default_hash: bool, window
         push_unique(url.to_owned());
         push_hashes(&mut push_unique, url);
     }
-    if server == opencode_kit::servers::ServerKey::SIDECAR && adopt_default_hash {
-        push_hashes(&mut push_unique, opencode_kit::client::DEFAULT_SERVER);
+    if server == arcnave_kit::servers::ServerKey::SIDECAR && adopt_default_hash {
+        push_hashes(&mut push_unique, arcnave_kit::client::DEFAULT_SERVER);
     }
     let server = server.to_owned();
     let slot = Arc::new(ReadSlot { done: AtomicBool::new(false), result: Mutex::new(None) });
@@ -430,7 +430,7 @@ fn read_op(server: &str, adopt_urls: &[String], adopt_default_hash: bool, window
 /// queue-first prompts inserted ahead of waiting entries.
 pub fn next_seq() -> i64 {
     static LAST: AtomicI64 = AtomicI64::new(0);
-    let now = opencode_platform::wall_ms().saturating_mul(1000);
+    let now = arcnave_platform::wall_ms().saturating_mul(1000);
     let mut last = LAST.load(Ordering::Relaxed);
     loop {
         let next = now.max(last.saturating_add(1024));
@@ -461,14 +461,14 @@ impl Log {
         s.row = Row::Written;
         let handoff = forward.as_ref().map(Forward::handoff);
         let (to, row_id) = (server.clone(), id.to_owned());
-        let done: opencode_storage::Done = Box::new(move |result| match (result, forward) {
+        let done: arcnave_storage::Done = Box::new(move |result| match (result, forward) {
             (Ok(()), Some(f)) => {
                 rune::marks::mark("outbox.committed");
                 f.settle(true, &to, row_id);
             }
             (Ok(()), None) => {}
             (Err(e), forward) => {
-                opencode_kernel::diag_eprintln!("opencode-rune: outbox row {row_id} not saved: {e}");
+                arcnave_kernel::diag_eprintln!("opencode-rune: outbox row {row_id} not saved: {e}");
                 if let Some(f) = forward {
                     f.settle(false, &to, row_id.clone());
                 }
@@ -485,7 +485,7 @@ impl Log {
                 // Its draft goes with its first row only.
                 s.left_draft = super::LeftDraft::None;
                 let (server, s) = (server.clone(), snapshot);
-                Box::new(move || row::build(server, s)) as opencode_storage::OutboxBuild
+                Box::new(move || row::build(server, s)) as arcnave_storage::OutboxBuild
             };
             return Some(Box::new(move |st: &Storage| st.outbox().put(build, Some(done))));
         }

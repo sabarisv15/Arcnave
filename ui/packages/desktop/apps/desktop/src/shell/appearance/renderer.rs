@@ -5,7 +5,7 @@
 
 use std::sync::OnceLock;
 
-use opencode_feature_settings::{Renderer, RendererOverride};
+use arcnave_feature_settings::{Renderer, RendererOverride};
 
 /// Explicit `--renderer auto|gpu|cpu` (or `--renderer=...`) CLI override, last flag wins.
 pub fn explicit_renderer_arg() -> Option<Renderer> {
@@ -89,7 +89,7 @@ pub fn launch_renderer() -> Renderer {
 
 /// Reconciles hydrated `Settings::renderer` with any pending GPU startup recovery and the
 /// 1-byte launch renderer marker (`renderer-boot`).
-pub fn reconcile_settings_renderer(settings: &mut opencode_feature_settings::Settings, persists: bool) {
+pub fn reconcile_settings_renderer(settings: &mut arcnave_feature_settings::Settings, persists: bool) {
     #[cfg(not(target_arch = "wasm32"))]
     if let Some(target) = gpu_probe::pending_recovery_target() {
         settings.renderer = target;
@@ -287,7 +287,7 @@ mod boot_marker {
     use std::path::PathBuf;
     use std::sync::atomic::{AtomicU8, Ordering};
 
-    use opencode_feature_settings::Renderer;
+    use arcnave_feature_settings::Renderer;
 
     const MARKER: &str = "renderer-boot";
     const UNKNOWN: u8 = 0;

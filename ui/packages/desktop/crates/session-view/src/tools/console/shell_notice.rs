@@ -7,7 +7,7 @@ use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use opencode_kit::model::{Inbox, Message, Notice, NoticeKind, ShellFinished, Transcript};
+use arcnave_kit::model::{Inbox, Message, Notice, NoticeKind, ShellFinished, Transcript};
 use rune::{El, col, el, text};
 
 use super::{
@@ -500,7 +500,7 @@ fn shell_console_impl<S: TimelineHost>(
         let part = Part {
             name: "command",
             fill: p.bg_base,
-            label: opencode_i18n::t!("ui.message.copy"),
+            label: arcnave_i18n::t!("ui.message.copy"),
             rule: false,
         };
         stack = stack.child(section(s, p, spec.card_id, part, words, copy_command));
@@ -510,7 +510,7 @@ fn shell_console_impl<S: TimelineHost>(
         let part = Part {
             name: "result",
             fill: p.layer1,
-            label: opencode_i18n::t!("ui.message.copyOutput"),
+            label: arcnave_i18n::t!("ui.message.copyOutput"),
             rule: has_cmd,
         };
         stack = stack.child(section(s, p, spec.card_id, part, words, copy_output));

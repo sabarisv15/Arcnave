@@ -6,8 +6,8 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 #[cfg(not(target_arch = "wasm32"))]
 use std::rc::Rc;
 
-use opencode_ui::palette::{self, Pal};
-use opencode_ui::style::{UI_MED, UI_SMALL};
+use arcnave_ui::palette::{self, Pal};
+use arcnave_ui::style::{UI_MED, UI_SMALL};
 #[cfg(not(target_arch = "wasm32"))]
 use rune::{Tx, el};
 use rune::{Align, El, col, icon, text};

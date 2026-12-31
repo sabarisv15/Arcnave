@@ -18,7 +18,7 @@ use crate::palette::Pal;
 pub(crate) const THOUGHT: TextStyle = TextStyle::new(13.0, 440.0).lh(20.0);
 
 pub(crate) fn thought_font() -> TextStyle {
-    if opencode_ui::readability::active() {
+    if arcnave_ui::readability::active() {
         TextStyle::new(13.5, 430.0)
             .lh(21.5)
             .tracking(0.05)
@@ -36,7 +36,7 @@ pub(crate) const TRIGGER_INSET: f32 = 6.0;
 /// One thought of a row of thoughts ([`reasoning`]): its words, and whether the model is still
 /// writing it.
 pub struct ThoughtPart<'a> {
-    pub body: &'a opencode_kit::model::ReasoningText,
+    pub body: &'a arcnave_kit::model::ReasoningText,
     pub streaming: bool,
 }
 
@@ -214,7 +214,7 @@ fn reasoning_in_row_inner(s: &dyn ops::ReasoningOps, p: &Pal, a: ReasoningHeadAr
     let closing = closing && meta.has_details;
     let quiet = s.quiet();
     // Roll only the status word. The neighboring heading retains its face and baseline.
-    let title = opencode_ui::drum::Drum::new(format!("thought/{key}"), meta.word, UI, p.muted)
+    let title = arcnave_ui::drum::Drum::new(format!("thought/{key}"), meta.word, UI, p.muted)
         .pad_y(TRIGGER_INSET)
         .edge_x(6.0)
         .reduced(quiet)
@@ -554,7 +554,7 @@ fn reasoning_body_inner(s: &dyn ops::ReasoningOps, p: &Pal, a: ReasoningBodyArgs
                 .map(|(i, part)| {
                     let mut key_buf = [0u8; 32];
                     let part_key =
-                        opencode_ui::virtual_key::format_index_key(b"part-", i, &mut key_buf);
+                        arcnave_ui::virtual_key::format_index_key(b"part-", i, &mut key_buf);
                     col().key(part_key).w_full().child(md(i, part))
                 }),
         ),
@@ -614,9 +614,9 @@ fn try_render_reasoning_split(
                 p.dark,
                 p.forced,
                 p.readable,
-                opencode_ui::readability::stamp(),
+                arcnave_ui::readability::stamp(),
             ),
-            opencode_i18n::locale().id(),
+            arcnave_i18n::locale().id(),
             crate::scroller::device_scale().to_bits(),
             rune::text::font_epoch(),
             (hover_none(), animate, windowed),
@@ -648,7 +648,7 @@ fn try_render_reasoning_split(
 
     let prefix_sk =
         crate::timeline::stream_prefix::prefix_stream_key(stream_key, src.len(), settled.len());
-    let prefix_el = opencode_ui::virtual_key::with_prefixed_key(part_scope, "-md-prefix", |prefix_key| {
+    let prefix_el = arcnave_ui::virtual_key::with_prefixed_key(part_scope, "-md-prefix", |prefix_key| {
         rune::memo(prefix_key, prefix_ver, || {
             s.render_split_md(
                 p,

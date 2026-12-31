@@ -27,11 +27,11 @@ pub const ENGINE_BUNDLE_NAME: &str = if cfg!(target_os = "macos") {
     "ArcNave Office Engine"
 };
 pub const ENGINE_BIN_REL: &str = if cfg!(target_os = "macos") {
-    "Contents/MacOS/opencode-office-engine"
+    "Contents/MacOS/arcnave-office-engine"
 } else if cfg!(windows) {
-    "opencode-office-engine.exe"
+    "arcnave-office-engine.exe"
 } else {
-    "opencode-office-engine"
+    "arcnave-office-engine"
 };
 
 #[cfg(not(target_arch = "wasm32"))]

@@ -6,8 +6,8 @@ mod summary;
 mod text_scan;
 mod text_scan_bytes;
 
-use opencode_kit::model::Transcript;
-use opencode_kit::model::md_scan::{
+use arcnave_kit::model::Transcript;
+use arcnave_kit::model::md_scan::{
     CANONICAL_COL_W_TENTHS, ESTIMATE_MAX_BYTES, MarkdownSink, cap_utf8, code_line_tenths,
     plain_visible_tenths, scan_markdown, wrapped_lines,
 };
@@ -215,8 +215,8 @@ fn finalize_estimate(h: f32) -> Option<f32> {
 fn estimate_user(id: &str, text: &str, col_w: f32, fold_user: bool, oversized: bool) -> Option<f32> {
     let slice = cap_utf8(text, ESTIMATE_MAX_BYTES).trim_end();
     // Narrow comment-card bubbles use a fixed 342 pt width (`parts.rs`, > `col_w * 0.82` when `col_w < 417.1`).
-    if slice.is_empty() || (!oversized && slice.contains("ses_")) || !opencode_kit::mention::user_mentions(id).is_empty()
-        || (col_w * 0.82 < 342.0 && !opencode_kit::model::user_comments(id).is_empty()) { return None; }
+    if slice.is_empty() || (!oversized && slice.contains("ses_")) || !arcnave_kit::mention::user_mentions(id).is_empty()
+        || (col_w * 0.82 < 342.0 && !arcnave_kit::model::user_comments(id).is_empty()) { return None; }
     let bubble_w = (col_w * 0.82).min(crate::style::bubble_max()) - 24.0;
     if !bubble_w.is_finite() || bubble_w <= 0.0 { return None; }
     let bubble_w_tenths = (bubble_w * 10.0).ceil() as usize;
@@ -252,6 +252,6 @@ fn estimate_markdown(body: &str, col_w_tenths: usize, wrap_code: bool) -> Option
 }
 
 const _: () = {
-    assert!((opencode_ui::style::CONTENT_W * 10.0) as usize == CANONICAL_COL_W_TENTHS);
+    assert!((arcnave_ui::style::CONTENT_W * 10.0) as usize == CANONICAL_COL_W_TENTHS);
     assert!(PROSE_LINE_H == CODE_LINE_H && CODE_LINE_H == TABLE_ROW_H);
 };

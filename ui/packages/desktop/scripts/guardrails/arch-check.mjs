@@ -1,4 +1,4 @@
-// Workspace architecture guardrails for anomalyco/opencode-rune.
+// Workspace architecture guardrails for ArcNave Desktop.
 // Runs on Bun or Node >= 18 (no Python dependency). Usage: scripts/arch-check.sh
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
@@ -23,80 +23,80 @@ const root = join(fileURLToPath(new URL("../..", import.meta.url)));
 // Ratchet ceiling for effective fields on `pub struct App` in apps/desktop/src/app.rs,
 // expanding plain field-cluster wrappers in apps/desktop/src/shell/app_state.rs (and any
 // other apps/desktop/src struct whose fields hold `Tracked<...>`).
-// Ceilings only go down; new feature state belongs in opencode_kernel::StateSlots or JS plugins.
+// Ceilings only go down; new feature state belongs in arcnave_kernel::StateSlots or JS plugins.
 const APP_FIELD_CEILING = 94;
 const DESKTOP_ROOT_MAX_FILES = 10;
 const HARD_LINE_CAP = 800;
 
 const CORE_FORBID_UNSAFE = [
-  "crates/opencode-kernel/src/lib.rs",
-  "crates/opencode-pickers/src/lib.rs",
-  "crates/opencode-platform/src/lib.rs",
-  "crates/opencode-plugin-spec/src/lib.rs",
-  "crates/opencode-runtime/src/lib.rs",
-  "crates/opencode-search/src/lib.rs",
-  "crates/opencode-ui/src/lib.rs",
+  "crates/arcnave-kernel/src/lib.rs",
+  "crates/arcnave-pickers/src/lib.rs",
+  "crates/arcnave-platform/src/lib.rs",
+  "crates/arcnave-plugin-spec/src/lib.rs",
+  "crates/arcnave-runtime/src/lib.rs",
+  "crates/arcnave-search/src/lib.rs",
+  "crates/arcnave-ui/src/lib.rs",
 ];
 
 const FEATURE_UNSAFE_ALLOWLIST = new Set(["egg", "office", "open-in"]);
 
 const CORE_ISOLATION = {
-  "opencode-kernel": new Set([
+  "arcnave-kernel": new Set([
     "session-view",
     "terminal",
     "browser-pane",
     "office-preview",
-    "opencode-storage",
+    "arcnave-storage",
   ]),
-  "opencode-runtime": new Set([
+  "arcnave-runtime": new Set([
     "session-view",
     "terminal",
     "browser-pane",
     "office-preview",
-    "opencode-storage",
+    "arcnave-storage",
   ]),
-  "opencode-ui": new Set([
+  "arcnave-ui": new Set([
     "session-view",
-    "opencode-storage",
+    "arcnave-storage",
     "terminal",
     "browser-pane",
     "office-preview",
-    "opencode-runtime",
+    "arcnave-runtime",
   ]),
-  "opencode-code-view": new Set([
+  "arcnave-code-view": new Set([
     "session-view",
-    "opencode-storage",
+    "arcnave-storage",
     "terminal",
     "browser-pane",
     "office-preview",
-    "opencode-runtime",
+    "arcnave-runtime",
   ]),
-  "opencode-pickers": new Set([
+  "arcnave-pickers": new Set([
     "session-view",
     "rune-parts",
-    "opencode-storage",
+    "arcnave-storage",
     "terminal",
     "browser-pane",
     "office-preview",
-    "opencode-runtime",
+    "arcnave-runtime",
   ]),
   "session-view": new Set([
-    "opencode-pickers",
+    "arcnave-pickers",
   ]),
-  "opencode-search": new Set([
+  "arcnave-search": new Set([
     "session-view",
-    "opencode-ui",
-    "opencode-code-view",
-    "opencode-pickers",
-    "opencode-storage",
+    "arcnave-ui",
+    "arcnave-code-view",
+    "arcnave-pickers",
+    "arcnave-storage",
     "terminal",
     "browser-pane",
     "office-preview",
-    "opencode-runtime",
+    "arcnave-runtime",
   ]),
-  "opencode-plugin-runtime": new Set([
+  "arcnave-plugin-runtime": new Set([
     "session-view",
-    "opencode-storage",
+    "arcnave-storage",
     "terminal",
     "browser-pane",
     "office-preview",
@@ -265,7 +265,7 @@ function buildEdges(meta, pkgById, wsMeta, wsByDir, wsByName) {
 // `--no-deps` omits external crates' transitive deps. Verify every workspace member's non-dev
 // external closure in Cargo.lock (plus [patch.*]/[replace] and excluded path deps), falling
 // back to `--all-features` on any missing/ambiguous entry, unsafe patch, or edge reaching a
-// workspace member (or `rune`/`rune-*` from opencode-search).
+// workspace member (or `rune`/`rune-*` from arcnave-search).
 function needsFullResolve(adj, pkgById, wsMeta, wsByName, wsByDir) {
   const lockText = readRegularText(root, "Cargo.lock");
   const tomlText = readRegularText(root, "Cargo.toml");
@@ -278,7 +278,7 @@ function needsFullResolve(adj, pkgById, wsMeta, wsByName, wsByDir) {
     if (!isSafeLocalPatch(root, patch, lock, wsByName, wsByDir, RUNE_CRATE_RE, wsFeats)) return true;
   }
   const searchWs = new Set();
-  const search = wsByName.get("opencode-search");
+  const search = wsByName.get("arcnave-search");
   if (search) {
     searchWs.add(search.id);
     for (let i = 0, q = [search.id]; i < q.length; i++) {
@@ -298,7 +298,7 @@ function needsFullResolve(adj, pkgById, wsMeta, wsByName, wsByDir) {
       if (dep.isLocalPath) return true;
       const refs = lockEntry.dependencies.filter((r) => r.split(" ")[0] === dep.name);
       if (refs.length === 0) {
-        // Direct `rune*` dep on opencode-search is already reported under `--no-deps`.
+        // Direct `rune*` dep on arcnave-search is already reported under `--no-deps`.
         if (inSearch && RUNE_CRATE_RE.test(dep.name)) continue;
         return true;
       }
@@ -377,7 +377,7 @@ for (const src of [...wsMeta.values()].sort((a, b) => a.name.localeCompare(b.nam
 
       // Rule 2: Zero cross-feature crate dependencies
       if (src.tier === "feature" && dst.tier === "feature" && dst.id !== src.id) {
-        const msg = `${src.manifestRel}: cross-feature dependency ${src.name} -> ${dst.name} via ${chain}; decouple via opencode-kernel`;
+        const msg = `${src.manifestRel}: cross-feature dependency ${src.name} -> ${dst.name} via ${chain}; decouple via arcnave-kernel`;
         if (!checkException(exceptions, "cross-feature", src.name, dst.name, msg)) {
           errors.push(msg);
         }
@@ -393,9 +393,9 @@ for (const src of [...wsMeta.values()].sort((a, b) => a.name.localeCompare(b.nam
       }
     }
 
-    // Rule 2b (external): opencode-search must stay strictly free of rune / rune-* crates
-    if (src.name === "opencode-search" && RUNE_CRATE_RE.test(info.name)) {
-      const msg = `${src.manifestRel}: opencode-search must stay free of rune/UI dependencies (found ${info.name} via ${chain})`;
+    // Rule 2b (external): arcnave-search must stay strictly free of rune / rune-* crates
+    if (src.name === "arcnave-search" && RUNE_CRATE_RE.test(info.name)) {
+      const msg = `${src.manifestRel}: arcnave-search must stay free of rune/UI dependencies (found ${info.name} via ${chain})`;
       if (!checkException(exceptions, "isolation", src.name, info.name, msg)) {
         errors.push(msg);
       }
@@ -523,7 +523,7 @@ for (const f of trackedRs) {
   const inHardCapScope =
     f.startsWith("apps/desktop/") ||
     f.startsWith("features/") ||
-    (f.startsWith("crates/") && !f.startsWith("crates/opencode-plugin-spec/src/generated/") && !f.startsWith("crates/browser-pane/"));
+    (f.startsWith("crates/") && !f.startsWith("crates/arcnave-plugin-spec/src/generated/") && !f.startsWith("crates/browser-pane/"));
   if (inHardCapScope && raw.length > HARD_LINE_CAP) {
     const lines = countLines(raw);
     if (lines > HARD_LINE_CAP) scanErrors.push(`${f}: ${lines} lines exceeds hard ceiling of ${HARD_LINE_CAP}`);
@@ -616,7 +616,7 @@ let appFieldStats = { direct: 0, wrappers: 0, wrapperSubfields: 0, effective: 0 
         errors.push(
           `${appRs}: struct App has ${effective} effective fields ` +
             `(${directFields.length} direct, ${wrappers} wrapper(s) expanding to ${wrapperSubfields} subfields; ` +
-            `ceiling ${APP_FIELD_CEILING}); store new feature state in opencode_kernel::StateSlots or build a JS plugin`,
+            `ceiling ${APP_FIELD_CEILING}); store new feature state in arcnave_kernel::StateSlots or build a JS plugin`,
         );
       }
     }
@@ -626,16 +626,16 @@ let appFieldStats = { direct: 0, wrappers: 0, wrapperSubfields: 0, effective: 0 
 // ── Rule 6: Unified web library (resolved from cargo metadata) ────────────────
 
 {
-  const web = wsByName.get("opencode-web");
+  const web = wsByName.get("arcnave-web");
   if (!web) {
-    errors.push("apps/web/Cargo.toml: opencode-web missing from workspace members");
+    errors.push("apps/web/Cargo.toml: arcnave-web missing from workspace members");
   } else {
     const webDeps = adj.get(web.id) ?? [];
     const hasDesktopNormal = webDeps.some(
-      (d) => wsMeta.get(d.wsId)?.name === "opencode-desktop" && d.kinds.has("normal"),
+      (d) => wsMeta.get(d.wsId)?.name === "arcnave-desktop" && d.kinds.has("normal"),
     );
     if (!hasDesktopNormal) {
-      errors.push(`${web.manifestRel}: must have a normal dependency on opencode-desktop`);
+      errors.push(`${web.manifestRel}: must have a normal dependency on arcnave-desktop`);
     }
     const dupFeatures = webDeps
       .filter((d) => wsMeta.get(d.wsId)?.tier === "feature")
@@ -643,7 +643,7 @@ let appFieldStats = { direct: 0, wrappers: 0, wrapperSubfields: 0, effective: 0 
       .sort();
     if (dupFeatures.length > 0) {
       errors.push(
-        `${web.manifestRel}: duplicates features/* dependencies (${dupFeatures.join(", ")}); depend on opencode-desktop instead`,
+        `${web.manifestRel}: duplicates features/* dependencies (${dupFeatures.join(", ")}); depend on arcnave-desktop instead`,
       );
     }
   }
@@ -678,11 +678,11 @@ for (const feat of FEATURE_UNSAFE_ALLOWLIST) {
 
 // ── Rule 11: Structural workspace conventions ─────────────────────────────────
 
-// 11a: Feature crates follow `opencode-feature-<dir>` naming
+// 11a: Feature crates follow `arcnave-feature-<dir>` naming
 for (const info of wsMeta.values()) {
   if (info.tier === "feature") {
     const dirName = info.relDir.split("/")[1];
-    const expected = `opencode-feature-${dirName}`;
+    const expected = `arcnave-feature-${dirName}`;
     if (info.name !== expected) {
       errors.push(`${info.manifestRel}: feature crate name "${info.name}" must match "${expected}"`);
     }

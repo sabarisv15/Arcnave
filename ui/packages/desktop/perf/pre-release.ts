@@ -24,8 +24,8 @@ export const PR_COMMENT_MARKER = "<!-- opencode-pre-release-perf -->"
 const CLI_SUITES = new Set<string>(HEADLESS_SUITE)
 const NATIVE_SUITES = new Set<string>(["launch", "interactions", "streaming", "content"])
 const BUSY_COMPILERS = new Set(["cargo", "rustc", "lld-link", "lld", "ld64.lld", "rust-lld"])
-const EXCLUDED_MAC_BINARIES = new Set(["opencode-cli", "opencode-pty", "opencode-browser-engine", "opencode-office-engine"])
-const PREFERRED_MAC_BINARIES = ["opencode-desktop", "OpenCode", "OpenCode Dev", "opencode-dev", "opencode-rune"]
+const EXCLUDED_MAC_BINARIES = new Set(["opencode-cli", "opencode-pty", "arcnave-browser-engine", "arcnave-office-engine"])
+const PREFERRED_MAC_BINARIES = ["arcnave-desktop", "OpenCode", "OpenCode Dev", "opencode-dev", "opencode-rune"]
 const DOWNLOAD_TIMEOUT_MS = 10 * 60 * 1000
 const MEMORY_PROBE_TARGETS: ReadonlyArray<{ suite: string; filter?: string }> = [
   { suite: "interactions", filter: "scroll-busy" },
@@ -978,11 +978,11 @@ function findDesktopBinary(rootDir: string, depth = 0): string | null {
   if (depth > 3 || !existsSync(rootDir)) return null
   if (process.platform === "darwin" && rootDir.endsWith(".app")) return resolveMacAppExecutable(rootDir)
   if (process.platform === "win32") {
-    const direct = path.join(rootDir, "opencode-desktop.exe")
+    const direct = path.join(rootDir, "arcnave-desktop.exe")
     if (existsSync(direct) && statSync(direct).isFile()) return direct
   }
   if (process.platform === "linux") {
-    const direct = path.join(rootDir, "opencode-desktop")
+    const direct = path.join(rootDir, "arcnave-desktop")
     if (existsSync(direct) && statSync(direct).isFile()) return direct
   }
   const entries = readdirSync(rootDir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))
@@ -2280,8 +2280,8 @@ function printDryRun(options: Options): void {
   }
 
   const strobeCmd = resolveStrobeCommand(options.strobe)
-  const baseExe = options.base ?? `<cache>/${options.baseTag}/opencode-desktop`
-  const headExe = options.head ?? `<cache>/${options.headTag}/opencode-desktop`
+  const baseExe = options.base ?? `<cache>/${options.baseTag}/arcnave-desktop`
+  const headExe = options.head ?? `<cache>/${options.headTag}/arcnave-desktop`
   const baseDir = options.base ? variantFolderForCli(options.base) : `<cache>/${options.baseTag}`
   const headDir = options.head ? variantFolderForCli(options.head) : `<cache>/${options.headTag}`
   const label = options.label ?? `${process.platform}-${process.arch}`

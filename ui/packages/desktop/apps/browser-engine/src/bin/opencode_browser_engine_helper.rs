@@ -1,6 +1,6 @@
 //! CEF's helper process executable on macOS (`Helper`, `Helper (GPU)`, `Helper (Renderer)`, etc.)
 //! and Linux (single executable for all subprocesses). On Windows, CEF's sandboxed `bootstrap.exe`
-//! runs both the browser and subprocesses through `RunWinMain` in `opencode-browser-engine.dll`.
+//! runs both the browser and subprocesses through `RunWinMain` in `arcnave-browser-engine.dll`.
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
 use cef::args::Args;
@@ -42,7 +42,7 @@ fn main() {
     };
 
     let _ = cef::api_hash(cef::sys::CEF_API_VERSION_LAST, 0);
-    let mut app = opencode_browser_engine::helper::new_helper_app();
+    let mut app = arcnave_browser_engine::helper::new_helper_app();
     let code = cef::execute_process(Some(args.as_main_args()), Some(&mut app), std::ptr::null_mut());
     #[cfg(target_os = "macos")]
     drop(_loader);

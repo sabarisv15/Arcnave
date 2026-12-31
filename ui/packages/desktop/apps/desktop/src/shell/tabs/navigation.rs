@@ -5,7 +5,7 @@ use std::cell::{Cell, OnceCell};
 use std::collections::{HashMap, HashSet};
 use std::ops::ControlFlow;
 
-use opencode_kernel::{Feature, KernelBuilder, Slot};
+use arcnave_kernel::{Feature, KernelBuilder, Slot};
 use rune::{KeyEvent, Tracked, Tx};
 
 use super::actions::NavSurface;
@@ -246,7 +246,7 @@ impl App {
     /// Resolves a navigation UID (`Tab::uid` / `session_uid`) back to its `(server, session_id)`
     /// across open tabs, visible pins, New navigation's collected sessions, active-server sessions,
     /// and parked-server sessions/archives (including non-sidecar `~hash` UIDs).
-    fn resolve_session_uid(&self, uid: &str) -> Option<(opencode_kit::servers::ServerKey, String)> {
+    fn resolve_session_uid(&self, uid: &str) -> Option<(arcnave_kit::servers::ServerKey, String)> {
         if let Some(t) = self.tab_by_uid(uid)
             && !t.is_draft()
         {
@@ -408,7 +408,7 @@ impl App {
         let tab_index: OnceCell<HashMap<&str, &Tab>> = OnceCell::new();
         let marks: OnceCell<crate::session::meta::status::MarksSnapshot<'_>> = OnceCell::new();
         let pins = OnceCell::new();
-        let status_of = |server: &opencode_kit::servers::ServerKey, sid: &str| {
+        let status_of = |server: &arcnave_kit::servers::ServerKey, sid: &str| {
             if server == active {
                 let snap = marks.get_or_init(|| self.marks_snapshot());
                 self.status_from_marks(sid, snap.marks_for_root(sid))

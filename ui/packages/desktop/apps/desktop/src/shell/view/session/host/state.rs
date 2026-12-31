@@ -13,7 +13,7 @@ mod script_open;
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use opencode_kit::model::{Inbox, Transcript};
+use arcnave_kit::model::{Inbox, Transcript};
 use rune::Tx;
 
 use self::script_open::has_open_script_disclosure;
@@ -245,13 +245,13 @@ pub(super) fn session_waiting(app: &App, session: &str) -> Option<session_view::
     let family = app.pending_for(session);
     if family
         .iter()
-        .any(|p| matches!(p, opencode_kit::model::Pending::Permission { .. }))
+        .any(|p| matches!(p, arcnave_kit::model::Pending::Permission { .. }))
     {
         return Some(session_view::working::Waiting::Approval);
     }
     if family
         .iter()
-        .any(|p| matches!(p, opencode_kit::model::Pending::Form { .. }))
+        .any(|p| matches!(p, arcnave_kit::model::Pending::Form { .. }))
     {
         return Some(session_view::working::Waiting::Answer);
     }
@@ -338,7 +338,7 @@ pub(super) fn subagent_run(
     parent: &str,
     call: &str,
     child: Option<&str>,
-    status: &opencode_kit::model::ToolStatus,
+    status: &arcnave_kit::model::ToolStatus,
 ) -> agent_rows::Run {
     let _paused = rune::tracked::Paused::new();
     app.agent_run(parent, call, child, status)
@@ -353,7 +353,7 @@ pub(super) fn subagent_waiting(app: &App, child: &str) -> bool {
 }
 
 pub(super) fn shell_running(app: &App, shell: &str) -> bool {
-    use opencode_feature_subagents::SubagentsHost;
+    use arcnave_feature_subagents::SubagentsHost;
     let _paused = rune::tracked::Paused::new();
     let shells = app.kernel.slots.untracked(&crate::subagents::SHELLS);
     let scope = SubagentsHost::server_scope(app);
@@ -408,7 +408,7 @@ pub(super) fn more_above(app: &App, session: &str) -> bool {
     rune::Tracked::untracked(&app.pages).more_above(session)
         || rune::Tracked::untracked(&app.transcripts)
             .get(session)
-            .is_some_and(opencode_kit::model::Transcript::has_cold)
+            .is_some_and(arcnave_kit::model::Transcript::has_cold)
         || rune::Tracked::untracked(&app.launch)
             .cold_transcripts
             .get(session)
@@ -547,7 +547,7 @@ pub(super) fn script_file_fallback<'a>(
 }
 
 pub(crate) fn script_file_fallback_impl<'a>(app: &'a App, session: &str, dir: Option<&str>, key: &str, request_load: bool) -> session_view::ScriptFileFallback<'a> {
-    use opencode_code_view::Content;
+    use arcnave_code_view::Content;
     use session_view::ScriptFileFallback;
     let pane = app.kernel.slots.untracked(&crate::files::FILES);
     let origin = script_origin(app);
@@ -632,19 +632,19 @@ fn turn_prompt_for_msg<'a>(t: &'a Transcript, msg: &str) -> Option<&'a str> {
         .rposition(|m| {
             matches!(
                 m,
-                opencode_kit::model::Message::Notice(n)
-                    if matches!(n.kind, opencode_kit::model::NoticeKind::Idle(_))
+                arcnave_kit::model::Message::Notice(n)
+                    if matches!(n.kind, arcnave_kit::model::NoticeKind::Idle(_))
             )
         })
         .map_or(0, |i| i + 1);
     t.messages[run_begin..pos].iter().find_map(|m| match m {
-        opencode_kit::model::Message::User { id, .. } => Some(id.as_str()),
+        arcnave_kit::model::Message::User { id, .. } => Some(id.as_str()),
         _ => None,
     })
 }
 
 /// Normalizes a script-reported file path into the exact `SessionFiles::docs` key used by
-/// `opencode-feature-files` for both workspace-relative files and outside absolute paths.
+/// `arcnave-feature-files` for both workspace-relative files and outside absolute paths.
 fn script_doc_path(path: &str, directory: Option<&str>) -> Option<String> {
     let trimmed = path.trim();
     if trimmed.is_empty() || browser_policy::is_raw_unc_href(trimmed) {
@@ -654,7 +654,7 @@ fn script_doc_path(path: &str, directory: Option<&str>) -> Option<String> {
         let key = crate::files::data::document_path(trimmed);
         return (!key.is_empty()).then_some(key);
     }
-    if opencode_kit::path::is_absolute(trimmed) {
+    if arcnave_kit::path::is_absolute(trimmed) {
         if let Some(dir) = directory.filter(|d| !d.is_empty())
             && let Some(rel) = crate::files::data::relative_path(trimmed, dir)
         {
@@ -678,7 +678,7 @@ fn script_origin(app: &App) -> Option<&str> {
 fn can_auto_read_script_file(app: &App, dir: Option<&str>, key: &str) -> bool {
     match &*rune::Tracked::untracked(&app.source) {
         Source::Live { .. } => dir.is_some_and(|d| {
-            !d.is_empty() || (!crate::files::data::is_virtual(key) && opencode_kit::path::is_absolute(key))
+            !d.is_empty() || (!crate::files::data::is_virtual(key) && arcnave_kit::path::is_absolute(key))
         }),
         Source::Fixture => !rune::Tracked::untracked(&app.fixture_run.fixture).is_null(),
     }

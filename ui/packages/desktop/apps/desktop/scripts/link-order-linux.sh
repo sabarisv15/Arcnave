@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The Linux link of opencode-desktop with the functions a launch runs laid out first and together,
+# The Linux link of arcnave-desktop with the functions a launch runs laid out first and together,
 # so a launch whose exe is not in memory reads few pages of it. Cargo calls this as the linker for
 # the Linux targets (`.cargo/config.toml`); every link but the app's exe goes to cc untouched.
 #
@@ -171,7 +171,7 @@ run_link() {
 
 # Anything this script does not order is handed on at once (still benefiting from auto-detected linker).
 case "$(basename "${out:-none}")" in
-  opencode-desktop | opencode_desktop-*) ;;
+  arcnave-desktop | opencode_desktop-*) ;;
   *) run_link "$@" ;;
 esac
 if [ "${OPENCODE_RUNE_ICF:-1}" = 1 ] && [ "$has_icf" = 0 ] && [ "$zig_cc" = 0 ] && { [ "$lld" = 1 ] || [ "$mold" = 1 ]; }; then

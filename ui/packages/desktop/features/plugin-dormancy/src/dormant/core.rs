@@ -8,12 +8,12 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 use std::time::Duration;
 
-use opencode_plugin_runtime::contribs::Contribs;
-use opencode_plugin_runtime::dormant::{
+use arcnave_plugin_runtime::contribs::Contribs;
+use arcnave_plugin_runtime::dormant::{
     Asleep, Entry, Record, RecordsEffect, RecordsEvent, Wait, Why, contribs_of,
 };
-use opencode_plugin_runtime::machines::LifeEvent;
-use opencode_plugin_runtime::sources::Tier;
+use arcnave_plugin_runtime::machines::LifeEvent;
+use arcnave_plugin_runtime::sources::Tier;
 use rune::{Tx, WakeKey};
 use rune::time::Instant;
 use serde_json::Value;
@@ -94,13 +94,13 @@ pub fn code_block_languages(record: &Record) -> Option<Vec<&str>> {
 
 /// Returns the already-loaded record for `id` matching `hash` and the active locale.
 pub(in super::super) fn kept_record<'a>(host: &'a dyn PluginDormancyHost, mode: ReadMode, id: &str, hash: &str) -> Option<&'a Record> {
-    let locale = opencode_i18n::locale().id();
+    let locale = arcnave_i18n::locale().id();
     host.records(mode).get(id).filter(|r| r.hash == hash && r.locale == locale)
 }
 
 /// Ensures records are loaded and returns a clone of `id`'s record for `hash` in the active locale.
 pub(in super::super) fn record_for(host: &mut dyn PluginDormancyHost, id: &str, hash: &str) -> Option<Record> {
-    let locale = opencode_i18n::locale().id();
+    let locale = arcnave_i18n::locale().id();
     host.ensure_records_mut().get(id).filter(|r| r.hash == hash && r.locale == locale).cloned()
 }
 

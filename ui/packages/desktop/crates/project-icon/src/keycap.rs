@@ -476,12 +476,12 @@ mod glyph_pack {
         buf
     };
 
-    opencode_kit::pack_raw_deflate!(packed, &super::POOL);
+    arcnave_kit::pack_raw_deflate!(packed, &super::POOL);
 
     #[cold]
     #[inline(never)]
     fn inflate() -> Option<Box<str>> {
-        opencode_kit::json::decompress_raw_utf8_exact(&packed::DATA, packed::RAW_LEN)
+        arcnave_kit::json::decompress_raw_utf8_exact(&packed::DATA, packed::RAW_LEN)
             .map(String::into_boxed_str)
     }
 

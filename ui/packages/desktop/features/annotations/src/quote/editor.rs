@@ -21,9 +21,9 @@ use super::place::{self, Place, Placing};
 use layout::{ViewMeasure, resolve_editor_layout};
 use shell::{action_shell, alert_shell};
 
-pub use opencode_runtime::SendResult;
-pub use opencode_ui::compact_comment::{FollowUp, key_of, mod_only};
-pub use opencode_ui::toast::neutral_lift;
+pub use arcnave_runtime::SendResult;
+pub use arcnave_ui::compact_comment::{FollowUp, key_of, mod_only};
+pub use arcnave_ui::toast::neutral_lift;
 pub use search::{PathSearch, dispatch_path_search, insert_mention, prepare_path_search, request_path_search};
 pub use shell::{
     CHECK, CompactAction, FieldAct, compact_action_shell, compact_field_scroller, compact_input_field, mention_rows,
@@ -59,7 +59,7 @@ fn step_comment(host: &mut dyn QuoteHost, event: Event) -> rune::machine::Effect
     comment::step(&mut q.comment_seq, &mut q.comment, event)
 }
 
-fn find_quote(host: &dyn QuoteHost, key: u64) -> Option<&opencode_kit::model::Quote> {
+fn find_quote(host: &dyn QuoteHost, key: u64) -> Option<&arcnave_kit::model::Quote> {
     host.quotes().item(key).and_then(|q| q.quote())
 }
 
@@ -138,9 +138,9 @@ fn save(host: &mut dyn QuoteHost, tx: &mut Tx) {
 /// Return doesn't, while the session works; a plain send otherwise.
 fn delivery(host: &dyn QuoteHost) -> &'static str {
     match (host.quote_session_busy(), host.quote_follow_up()) {
-        (false, _) => opencode_i18n::t!("session.quote.send"),
-        (true, FollowUp::Queue) => opencode_i18n::t!("session.quote.steer"),
-        (true, FollowUp::Steer) => opencode_i18n::t!("session.quote.queue"),
+        (false, _) => arcnave_i18n::t!("session.quote.send"),
+        (true, FollowUp::Queue) => arcnave_i18n::t!("session.quote.steer"),
+        (true, FollowUp::Steer) => arcnave_i18n::t!("session.quote.queue"),
     }
 }
 
@@ -494,8 +494,8 @@ fn view_inner(s: &dyn QuoteHost, p: &Pal, ops: &dyn QuoteEditorOps) -> Option<El
         text(quote.text.clone()).key("quote").font(FIELD).color(p.muted).wrap().max_lines(layout.preview_lines).dir(rune::Direction::Auto).pl(12.0).shrink().min_w(0.0).grow(1.0),
     );
     let field_el = ops.wire_field(compact_input_field(
-        draft, FIELD, "quote-comment-field", opencode_i18n::t!("ui.lineComment.submit"),
-        opencode_i18n::t!("session.quote.optionalCommentPlaceholder"), 20.0, s.spellcheck(), p,
+        draft, FIELD, "quote-comment-field", arcnave_i18n::t!("ui.lineComment.submit"),
+        arcnave_i18n::t!("session.quote.optionalCommentPlaceholder"), 20.0, s.spellcheck(), p,
     ));
     let input = ops.field_scroller(p, field_el);
     let mentions = ops.mention_rows(p, &f.mention);

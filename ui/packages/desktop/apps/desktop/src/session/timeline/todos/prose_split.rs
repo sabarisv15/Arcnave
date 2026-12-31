@@ -1,8 +1,8 @@
 //! Lazy WebAssembly code-splitting boundary (`#[rune::split("workspace_markdown")]`) for
-//! `opencode-feature-files`' rendered Markdown viewer, block virtualizer, table planner, virtual
+//! `arcnave-feature-files`' rendered Markdown viewer, block virtualizer, table planner, virtual
 //! cache, heading/find actions, tall table/fence virtualization, and YAML frontmatter.
 //!
-//! `opencode-feature-files` has no `build.rs` check-cfg for `rune_wasm_split`, so its
+//! `arcnave-feature-files` has no `build.rs` check-cfg for `rune_wasm_split`, so its
 //! `markdown::split_bridge` compiles under `target_arch = "wasm32"`. Unsplit `wasm32` builds
 //! install `MarkdownCoreOps` and `workspace_markdown` hooks synchronously via [`install_eager`]
 //! before Frame 0. Split `wasm32` builds poll `MarkdownCoreOps` from `workspace_code` and
@@ -19,9 +19,9 @@
 #[cfg(all(target_arch = "wasm32", not(rune_wasm_split)))]
 #[inline]
 pub(super) fn install_eager() {
-    opencode_feature_files::markdown::split_bridge::install_core_for::<crate::App>();
-    opencode_feature_files::markdown::split_bridge::install_for::<crate::App>();
-    let _waiting = opencode_feature_files::markdown::split_bridge::install_markdown_find(
+    arcnave_feature_files::markdown::split_bridge::install_core_for::<crate::App>();
+    arcnave_feature_files::markdown::split_bridge::install_for::<crate::App>();
+    let _waiting = arcnave_feature_files::markdown::split_bridge::install_markdown_find(
         rune_kit::markdown::find_with,
     );
 }
@@ -35,8 +35,8 @@ mod imp {
     use std::pin::pin;
     use std::task::Poll;
 
-    use opencode_feature_files::markdown::split_bridge::{self, LoadState, MarkdownCoreOps};
-    use opencode_kernel::Slot;
+    use arcnave_feature_files::markdown::split_bridge::{self, LoadState, MarkdownCoreOps};
+    use arcnave_kernel::Slot;
     use rune::{Tx, WakeKey, Waker};
 
     use crate::App;
@@ -101,7 +101,7 @@ mod imp {
 
     #[allow(unused_braces)]
     mod loader {
-        use opencode_feature_files::markdown::split_bridge::{self, MarkdownCoreOps};
+        use arcnave_feature_files::markdown::split_bridge::{self, MarkdownCoreOps};
 
         use super::install_hooks;
         use crate::App;

@@ -2,7 +2,7 @@
 //! `heap.summary`, `heap.query`, `heap.object`, `heap.compare`).
 
 use browser_pane::tools::profiling::{HeapSnapshot, analyze_cpu, analyze_trace};
-use opencode_kit::browser_rpc::{Command, MAX_FILE_BYTES, Outcome, TargetMeta, WireFile, failure_code, new_file_id};
+use arcnave_kit::browser_rpc::{Command, MAX_FILE_BYTES, Outcome, TargetMeta, WireFile, failure_code, new_file_id};
 use rune::time::Instant;
 use serde_json::{Value, json};
 
@@ -154,7 +154,7 @@ fn parse_artifact_cmd(
     app: &dyn BrowserRpcHost,
     cmd: &Command,
     name: &str,
-) -> Result<(u64, opencode_kit::browser_rpc::Tab, String, usize), Outcome> {
+) -> Result<(u64, arcnave_kit::browser_rpc::Tab, String, usize), Outcome> {
     let wire_id = cmd
         .tab_id()
         .ok_or_else(|| Outcome::fail(failure_code::OPERATION_FAILED, "Missing tabID."))?;

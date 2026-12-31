@@ -29,10 +29,10 @@ mod imp {
     use std::sync::OnceLock;
     use std::time::Duration;
 
-    use opencode_kit::servers::ServerKey;
+    use arcnave_kit::servers::ServerKey;
     #[cfg(not(target_arch = "wasm32"))]
-    use opencode_plugin_runtime::hot::DirResyncWatcher;
-    use opencode_plugin_runtime::sidecar_gui::{
+    use arcnave_plugin_runtime::hot::DirResyncWatcher;
+    use arcnave_plugin_runtime::sidecar_gui::{
         PackageReloadRequest, SidecarGuiEffect, SidecarGuiEvent, SidecarGuiMachine,
         SidecarGuiState, UnavailableReason,
     };
@@ -754,7 +754,7 @@ pub(crate) fn request_package_reload(
 
 /// Called on SSE `"plugin.updated"` from `session/events/react.rs` and reconnects.
 #[inline]
-pub(crate) fn on_plugins_updated(app: &mut crate::App, server: &opencode_kit::servers::ServerKey) {
+pub(crate) fn on_plugins_updated(app: &mut crate::App, server: &arcnave_kit::servers::ServerKey) {
     imp::on_plugins_updated(app, server);
 }
 
@@ -762,7 +762,7 @@ pub(crate) fn on_plugins_updated(app: &mut crate::App, server: &opencode_kit::se
 /// if discovery previously exhausted retries (`SidecarGuiState::Failed`), avoiding routine
 /// HTTP resyncs on healthy tab switches while keeping failed-discovery recovery intact.
 #[inline]
-pub(crate) fn retry_if_failed(app: &mut crate::App, server: &opencode_kit::servers::ServerKey) {
+pub(crate) fn retry_if_failed(app: &mut crate::App, server: &arcnave_kit::servers::ServerKey) {
     imp::retry_if_failed(app, server);
 }
 

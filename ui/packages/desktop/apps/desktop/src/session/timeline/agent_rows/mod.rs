@@ -1,4 +1,4 @@
-//! Desktop host adapter for `opencode-feature-timeline-extras::agent_rows`
+//! Desktop host adapter for `arcnave-feature-timeline-extras::agent_rows`
 //! (`features/timeline-extras`).
 //!
 //! `AGENT_ROWS`, `Live`, `Run`, `step_of`, `step_of_summary`, `active_server_scope`,
@@ -10,10 +10,10 @@
 
 use std::collections::HashSet;
 
-pub use opencode_feature_timeline_extras::agent_rows::{
+pub use arcnave_feature_timeline_extras::agent_rows::{
     AgentRowsHost, Live, Run, step_of, step_of_summary,
 };
-use opencode_kit::model::{SessionInfo, ToolStatus, Transcript};
+use arcnave_kit::model::{SessionInfo, ToolStatus, Transcript};
 use rune::Tx;
 use serde_json::Value;
 
@@ -23,7 +23,7 @@ use crate::todos::split;
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
 const CALLED_CAP: usize = 2_048;
 
-pub(crate) static AGENT_ROWS: opencode_kernel::Slot<Live> = opencode_kernel::Slot::new();
+pub(crate) static AGENT_ROWS: arcnave_kernel::Slot<Live> = arcnave_kernel::Slot::new();
 
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) fn active_server_scope(s: &App) -> &str {
@@ -32,7 +32,7 @@ pub(crate) fn active_server_scope(s: &App) -> &str {
 
 #[cfg(target_arch = "wasm32")]
 pub(crate) fn active_server_scope(s: &App) -> &str {
-    use opencode_kit::servers::ServerKey;
+    use arcnave_kit::servers::ServerKey;
     let key = crate::servers::runtime::active(s);
     if key.is_sidecar() {
         return ServerKey::SIDECAR;
@@ -87,13 +87,13 @@ impl AgentRowsHost for App {
 
     fn child_job_running(&self, child: &str) -> bool {
         self.running_jobs_untracked().any(|j| {
-            matches!(&j.kind, opencode_kit::model::JobKind::Subagent { child_session_id, .. } if child_session_id == child)
+            matches!(&j.kind, arcnave_kit::model::JobKind::Subagent { child_session_id, .. } if child_session_id == child)
         })
     }
 
     fn child_job_of(&self, parent: &str) -> Option<&str> {
         self.running_jobs_untracked().find_map(|j| match &j.kind {
-            opencode_kit::model::JobKind::Subagent { child_session_id, .. } if j.session_id == parent => Some(child_session_id.as_str()),
+            arcnave_kit::model::JobKind::Subagent { child_session_id, .. } if j.session_id == parent => Some(child_session_id.as_str()),
             _ => None,
         })
     }
@@ -144,7 +144,7 @@ fn has_possible_running_subagent(s: &App, active_id: &str, include_self: bool) -
         return true;
     }
     s.running_jobs_untracked().any(|j| {
-        matches!(&j.kind, opencode_kit::model::JobKind::Subagent { .. })
+        matches!(&j.kind, arcnave_kit::model::JobKind::Subagent { .. })
             && j.session_id == active_id
     })
 }

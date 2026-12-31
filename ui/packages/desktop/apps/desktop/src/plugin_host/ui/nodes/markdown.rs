@@ -187,18 +187,18 @@ fn markdown_digest(
         input.pal.dark,
         input.pal.forced,
         input.pal.readable,
-        opencode_ui::themes::raised_contrast(),
-        opencode_ui::readability::stamp(),
+        arcnave_ui::themes::raised_contrast(),
+        arcnave_ui::readability::stamp(),
     )
         .hash(&mut h);
-    opencode_i18n::locale().id().hash(&mut h);
+    arcnave_i18n::locale().id().hash(&mut h);
     // Include `code_blocks_ver` and `syntax::web_ready_generation()` unconditionally because
     // indented code blocks have no fence markers yet still run `code_card` (which renders
     // language-independent plugin actions).
     (
-        f32_bits(opencode_ui::scroller::device_scale()),
+        f32_bits(arcnave_ui::scroller::device_scale()),
         rune::text::font_epoch(),
-        opencode_ui::style::hover_none(),
+        arcnave_ui::style::hover_none(),
         link_help_ver,
         code_blocks_ver,
         rune_kit::syntax::web_ready_generation(),

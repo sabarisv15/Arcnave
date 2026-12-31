@@ -1,4 +1,4 @@
-//! Desktop host adapter for `opencode_ui::toast` (`crates/opencode-ui`).
+//! Desktop host adapter for `arcnave_ui::toast` (`crates/arcnave-ui`).
 //!
 //! Defines desktop-only toast actions (rewind undo, deferred undo, onboarding tips, crash recovery
 //! buttons, and plugin buttons) and implements [`ToastHost`] for [`App`].
@@ -6,12 +6,12 @@
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
 pub(crate) mod split;
 
-pub use opencode_ui::toast::{
+pub use arcnave_ui::toast::{
     ActionMeta, ComposerClearance, DURATION, FailureNotice, ToastButton, ToastHost, dismiss,
     dismiss_id, fail, fail_details, from_server, hotkey, key, plain, poll, retitle, say, show,
     succeed, update_id, uploads_shown, view, visibility, waiting, write_title,
 };
-pub(crate) use opencode_ui::toast::noted;
+pub(crate) use arcnave_ui::toast::noted;
 
 use std::path::Path;
 #[cfg(all(not(target_arch = "wasm32"), feature = "perf-monitor"))]
@@ -55,7 +55,7 @@ impl std::fmt::Debug for PluginButton {
     }
 }
 
-/// Desktop-specific toast action payloads carried by `opencode_ui::toast`.
+/// Desktop-specific toast action payloads carried by `arcnave_ui::toast`.
 #[derive(Clone, Debug)]
 pub enum DesktopToastAction {
     UndoRewind(UndoRewind),
@@ -78,9 +78,9 @@ pub enum DesktopToastAction {
     Plugin(PluginButton),
 }
 
-pub type StatusToast = opencode_ui::toast::StatusToast<DesktopToastAction>;
-pub type Entry = opencode_ui::toast::Entry<DesktopToastAction>;
-pub type ToastAction = opencode_ui::toast::ToastAction<DesktopToastAction>;
+pub type StatusToast = arcnave_ui::toast::StatusToast<DesktopToastAction>;
+pub type Entry = arcnave_ui::toast::Entry<DesktopToastAction>;
+pub type ToastAction = arcnave_ui::toast::ToastAction<DesktopToastAction>;
 
 impl ToastHost for App {
     type CustomAction = DesktopToastAction;
@@ -149,7 +149,7 @@ impl ToastHost for App {
         match action {
             DesktopToastAction::UndoRewind(_) | DesktopToastAction::Undo => ActionMeta {
                 key: "toast-undo",
-                label: opencode_i18n::t!("session.rewind.toast.undo").to_owned(),
+                label: arcnave_i18n::t!("session.rewind.toast.undo").to_owned(),
                 dedup: "undo".to_owned(),
             },
             DesktopToastAction::Native(_) | DesktopToastAction::Plugin(_) | DesktopToastAction::Updater(_) => {
@@ -158,7 +158,7 @@ impl ToastHost for App {
             #[cfg(not(target_arch = "wasm32"))]
             DesktopToastAction::RestartLocalServer => ActionMeta {
                 key: "toast-restart-local-server",
-                label: opencode_i18n::t!("rune.sidecar.versionMismatch.restart").to_owned(),
+                label: arcnave_i18n::t!("rune.sidecar.versionMismatch.restart").to_owned(),
                 dedup: "restart-local-server".to_owned(),
             },
             #[cfg(all(not(target_arch = "wasm32"), feature = "perf-monitor"))]
@@ -169,7 +169,7 @@ impl ToastHost for App {
             },
             DesktopToastAction::OpenPluginSettings(plugin_id) => ActionMeta {
                 key: "toast-open-plugin-settings",
-                label: opencode_i18n::t!("rune.plugins.startFailed.action").to_owned(),
+                label: arcnave_i18n::t!("rune.plugins.startFailed.action").to_owned(),
                 dedup: format!("open-plugin-settings:{plugin_id}"),
             },
         }
@@ -222,7 +222,7 @@ impl ToastHost for App {
                         }
                     } else if browser_policy::classify_app_link(trimmed, browser_policy::AppSchemeSource::Conversation).is_some() {
                         tx.copy(trimmed.to_owned());
-                        say(self, opencode_i18n::t!("common.copied").to_owned(), String::new());
+                        say(self, arcnave_i18n::t!("common.copied").to_owned(), String::new());
                     }
                 }
                 let Some(run) = &b.run else { return };
@@ -249,7 +249,7 @@ impl ToastHost for App {
     }
 }
 
-/// Converts plugin toast buttons into shared `opencode_ui::toast::ToastButton` items.
+/// Converts plugin toast buttons into shared `arcnave_ui::toast::ToastButton` items.
 pub fn plugin_buttons(buttons: Vec<PluginButton>) -> Vec<ToastButton<DesktopToastAction>> {
     buttons
         .into_iter()
@@ -283,9 +283,9 @@ pub fn crash_notice(
         .enumerate()
         .map(|(i, b)| {
             let (key, label) = match b {
-                NativeButton::OpenSkippedSession => ("toast-open-anyway", opencode_i18n::t!("rune.crash.openAnyway")),
-                NativeButton::OpenAppearanceSettings => ("toast-open-appearance-settings", opencode_i18n::t!("command.settings.open")),
-                NativeButton::ExportLogs => ("toast-export-logs", opencode_i18n::t!("command.logs.export")),
+                NativeButton::OpenSkippedSession => ("toast-open-anyway", arcnave_i18n::t!("rune.crash.openAnyway")),
+                NativeButton::OpenAppearanceSettings => ("toast-open-appearance-settings", arcnave_i18n::t!("command.settings.open")),
+                NativeButton::ExportLogs => ("toast-export-logs", arcnave_i18n::t!("command.logs.export")),
             };
             let btn = if i > 0 {
                 ToastButton::secondary(label, DesktopToastAction::Native(b))
@@ -310,8 +310,8 @@ pub fn crash_notice(
 
 /// Shows a persistent failure toast when an enabled plugin fails to start, linking to Settings.
 pub fn plugin_start_failed(s: &mut App, plugin_id: String, name: &str) -> u64 {
-    let title = opencode_i18n::t!("rune.plugins.startFailed.title", name = name);
-    let description = opencode_i18n::t!("rune.plugins.startFailed.description").to_owned();
+    let title = arcnave_i18n::t!("rune.plugins.startFailed.title", name = name);
+    let description = arcnave_i18n::t!("rune.plugins.startFailed.description").to_owned();
     let (title, description) = noted(s, title, description);
     let id = show(
         s,
@@ -342,7 +342,7 @@ pub fn say_copy_file(s: &mut App, title: impl Into<String>, path: PathBuf) -> u6
 pub fn rewound(s: &mut App, undo: UndoRewind) -> u64 {
     let e = Entry {
         action: Some(ToastAction::Custom(DesktopToastAction::UndoRewind(undo))),
-        ..Entry::new(opencode_i18n::t!("session.rewind.toast.title"), None, false)
+        ..Entry::new(arcnave_i18n::t!("session.rewind.toast.title"), None, false)
     };
     show(s, e, Some(DURATION))
 }
@@ -358,20 +358,20 @@ pub fn undoable(s: &mut App, title: &str) -> u64 {
 
 /// A call titled `what` failed with `wire`: why and what next, the server's words quoted where
 /// it gave them, built from the typed error (`crate::errors`).
-pub fn failed_wire(s: &mut App, what: &str, wire: &opencode_kit::wire_error::WireError) {
+pub fn failed_wire(s: &mut App, what: &str, wire: &arcnave_kit::wire_error::WireError) {
     let server = crate::servers::runtime::label(crate::servers::runtime::active(s));
     error(s, &crate::errors::UserError::from_wire(what, &server, wire));
 }
 
 /// A read or write that failed (`Incoming::Failed`): a write shows Desktop's toast for it, said
 /// from the typed error; a read stays in the debug bar, since the app retries those itself.
-pub fn from_wire(s: &mut App, e: opencode_kit::wire_error::WireError) {
+pub fn from_wire(s: &mut App, e: arcnave_kit::wire_error::WireError) {
     if e.method == "GET" {
         *s.diag.status = e.to_string();
         return;
     }
     let server = crate::servers::runtime::label(crate::servers::runtime::active(s));
-    let title = if e.method.is_empty() { opencode_i18n::t!("common.requestFailed") } else { write_title(e.method, &e.path) };
+    let title = if e.method.is_empty() { arcnave_i18n::t!("common.requestFailed") } else { write_title(e.method, &e.path) };
     error(s, &crate::errors::UserError::from_wire(title, &server, &e));
 }
 

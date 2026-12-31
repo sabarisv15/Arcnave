@@ -88,7 +88,7 @@ fn can_animate(s: &App) -> bool {
     s.shows_sidebar()
         && !s.switching_layout()
         && !*s.appearance_state.reduced_motion
-        && !opencode_ui::style::settled_software()
+        && !arcnave_ui::style::settled_software()
         && !matches!(*s.gestures.sidebar_drag, Resize::Dragging(_))
 }
 

@@ -81,7 +81,7 @@ pub(super) fn session_snapshot(host: &dyn SessionSearchHost) -> Snapshot {
             });
             (crate::project_or_dir(proj, &s.directory), project)
         });
-        let title = opencode_ui::style::single_line_title(&s.title, opencode_i18n::t!("rune.session.untitled"));
+        let title = arcnave_ui::style::single_line_title(&s.title, arcnave_i18n::t!("rune.session.untitled"));
         let Some(id_end) = id_data.len().checked_add(s.id.len()).and_then(|n| u32::try_from(n).ok()) else {
             break;
         };

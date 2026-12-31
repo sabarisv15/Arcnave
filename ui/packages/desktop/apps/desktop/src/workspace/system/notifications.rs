@@ -1,4 +1,4 @@
-//! Desktop and web host adapter for `opencode-feature-notifications` (`features/notifications`).
+//! Desktop and web host adapter for `arcnave-feature-notifications` (`features/notifications`).
 //!
 //! Uses `rune-notify` (Notification Center on macOS, Windows toasts on Windows, D-Bus on Linux,
 //! and the browser `Notification` API on `wasm32`), with a Service Worker `showNotification`
@@ -13,7 +13,7 @@ mod split;
 
 #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]
 #[allow(unused_imports)]
-pub use opencode_feature_notifications::{
+pub use arcnave_feature_notifications::{
     Ask, CAP, Choice, Coordinator, Kind, Kinds, Note, NotificationReply, NotificationsHost,
     Notifier, Outcome, PLUGIN_CAP, PluginNotice, Sink, WaitState, actions, answered, claim_plugin_notice,
     clear_all_extensions, clear_extension, clear_plugin_notifications, extension_notifications_allowed,
@@ -22,13 +22,13 @@ pub use opencode_feature_notifications::{
 };
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
 #[allow(unused_imports)]
-pub use opencode_feature_notifications::{
+pub use arcnave_feature_notifications::{
     Ask, CAP, Choice, Coordinator, Kind, Kinds, Note, NotificationReply, NotificationsHost,
     Notifier, Outcome, PLUGIN_CAP, PluginNotice, Sink, WaitState, actions, host,
 };
 
-use opencode_kernel::{Feature, KernelBuilder, Slot};
-use opencode_kit::servers::ServerKey;
+use arcnave_kernel::{Feature, KernelBuilder, Slot};
+use arcnave_kit::servers::ServerKey;
 use rune::Tx;
 
 use crate::App;
@@ -60,7 +60,7 @@ pub(crate) fn request_permission() {
 }
 
 fn forget_server_impl(s: &App, server: &ServerKey) {
-    opencode_feature_notifications::forget_server(s, server);
+    arcnave_feature_notifications::forget_server(s, server);
 }
 
 /// Drops queued actionable clicks (and their wait state) targeting `server`.
@@ -76,7 +76,7 @@ pub(crate) fn forget_server(s: &App, server: &ServerKey) {
 
 fn has_ready_wait_impl(s: &App) -> bool {
     s.kernel.slots.try_untracked(&NOTIFIER).is_some_and(Notifier::has_waiting_action)
-        && opencode_feature_notifications::has_ready_wait(s)
+        && arcnave_feature_notifications::has_ready_wait(s)
 }
 
 /// True when this window has an armed notification wait whose target request is now pending.
@@ -96,7 +96,7 @@ fn resolve_routed_session(s: &mut App) -> Option<(ServerKey, String)> {
 
 fn seen_routed_impl(s: &mut App) {
     if let Some((server, root)) = resolve_routed_session(s) {
-        opencode_feature_notifications::seen_on(s, &server, &root);
+        arcnave_feature_notifications::seen_on(s, &server, &root);
     }
 }
 
@@ -198,10 +198,10 @@ impl NotificationsHost for App {
         let transcript = rune::Tracked::untracked(&self.transcripts).get(session_id)?;
         for msg in transcript.messages.iter().rev() {
             match msg {
-                opencode_kit::model::Message::User { .. } => break,
-                opencode_kit::model::Message::Assistant(a) => {
+                arcnave_kit::model::Message::User { .. } => break,
+                arcnave_kit::model::Message::Assistant(a) => {
                     for part in a.parts.iter().rev() {
-                        if let opencode_kit::model::Part::Text { text } = part
+                        if let arcnave_kit::model::Part::Text { text } = part
                             && !text.is_blank()
                         {
                             return Some(text.as_cow().into_owned());
@@ -218,8 +218,8 @@ impl NotificationsHost for App {
         let transcript = rune::Tracked::untracked(&self.transcripts).get(session_id)?;
         for msg in transcript.messages.iter().rev() {
             match msg {
-                opencode_kit::model::Message::User { .. } => break,
-                opencode_kit::model::Message::Assistant(a) => {
+                arcnave_kit::model::Message::User { .. } => break,
+                arcnave_kit::model::Message::Assistant(a) => {
                     if let Some(failure) = a.failure() {
                         let detail = failure.message.trim();
                         if !detail.is_empty() {
@@ -395,7 +395,7 @@ impl NotificationsHost for App {
 }
 
 fn event_impl(app: &mut App, e: &crate::events::StreamEvent, sid: &str) {
-    let _posted = opencode_feature_notifications::notify_event(
+    let _posted = arcnave_feature_notifications::notify_event(
         app, &e.ty, &e.data, sid, e.done.running_child,
         &mut |want| crate::events::StreamEvent::take(&e.notice, want),
     );
@@ -415,25 +415,25 @@ pub fn event(app: &mut App, e: &crate::events::StreamEvent, sid: &str) {
 /// A notification's link, opened with the app (`deep_links`).
 #[cfg(not(target_arch = "wasm32"))]
 pub fn clicked(_: &mut App, click: &rune_notify::Click) {
-    opencode_feature_notifications::clicked(click);
+    arcnave_feature_notifications::clicked(click);
 }
 
 /// Gives a windowed run the app's identity before its window opens.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn identify() {
-    opencode_feature_notifications::identify(&crate::launch::product(), crate::headless());
+    arcnave_feature_notifications::identify(&crate::launch::product(), crate::headless());
 }
 
 /// Settles Windows toast registration and starts serving toast activations off the UI thread.
 pub fn settle_identity() {
     #[cfg(not(target_arch = "wasm32"))]
-    opencode_feature_notifications::settle_identity(&crate::launch::product(), crate::headless());
+    arcnave_feature_notifications::settle_identity(&crate::launch::product(), crate::headless());
 }
 
 /// Captures a COM toast-button activation when launched after quit.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn take_activation(args: &[String]) {
-    opencode_feature_notifications::take_activation(args, &crate::launch::product());
+    arcnave_feature_notifications::take_activation(args, &crate::launch::product());
 }
 
 impl App {
@@ -680,7 +680,7 @@ pub fn quitting(s: &mut App) {
     split::clear_pending_for_quit(s);
 }
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
-pub fn notify_resync_request(s: &mut App, pending: &opencode_kit::model::Pending) -> bool {
+pub fn notify_resync_request(s: &mut App, pending: &arcnave_kit::model::Pending) -> bool {
     if let Some(m) = split::ready_module(s) { return (m.notify_resync_request)(s, pending); }
     split::enqueue_resync_request(s, pending)
 }

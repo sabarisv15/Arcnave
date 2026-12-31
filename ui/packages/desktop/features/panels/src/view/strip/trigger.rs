@@ -2,11 +2,11 @@ use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 use std::rc::Rc;
 
-use opencode_ui::focus::FocusExt;
-use opencode_ui::one_line::one_line;
-use opencode_ui::palette::Pal;
-use opencode_ui::tab::TabExt;
-use opencode_ui::virtual_key::with_prefixed_key;
+use arcnave_ui::focus::FocusExt;
+use arcnave_ui::one_line::one_line;
+use arcnave_ui::palette::Pal;
+use arcnave_ui::tab::TabExt;
+use arcnave_ui::virtual_key::with_prefixed_key;
 use rune::{Color, Drag, El, PointerPress, Tx, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
 
@@ -151,8 +151,8 @@ mod trigger_ops {
     use std::marker::PhantomData;
     use std::rc::Rc;
 
-    use opencode_ui::palette::Pal;
-    use opencode_ui::tab::TabExt;
+    use arcnave_ui::palette::Pal;
+    use arcnave_ui::tab::TabExt;
     use rune::{Drag, El, Tx};
 
     use super::{CloseSpec, close_button, on_mouse_dismiss_new_tab, on_new_tab_press};
@@ -215,7 +215,7 @@ mod trigger_ops {
             close_button::<H>(
                 p,
                 key,
-                opencode_i18n::t!("session.tab.new"),
+                arcnave_i18n::t!("session.tab.new"),
                 active,
                 move |s: &mut H, tx: &mut Tx| {
                     on_mouse_dismiss_new_tab(
@@ -244,9 +244,9 @@ fn new_tab_trigger_inner(p: &Pal, a: NewTabArgs<'_>, ops: &dyn trigger_ops::NewT
     let pill = with_prefixed_key("side-new-", a.nid, |k| {
         tab_pill_shell(p, a.pane, k, a.width, 10.0, CLOSE_END, a.active)
     })
-    .label_static(opencode_i18n::t!("session.tab.new"));
+    .label_static(arcnave_i18n::t!("session.tab.new"));
     let pill = ops.wire_pill(pill, &wire).child(
-        text(opencode_i18n::t!("session.tab.new"))
+        text(arcnave_i18n::t!("session.tab.new"))
             .font(TAB_UI)
             .color(if wire.shown { p.text } else { p.muted })
             .truncate_fade()
@@ -295,10 +295,10 @@ fn tab_trigger_inner(
     hash_icon_source(entry.tab.icon.as_ref(), &mut h);
     (
         (
-            (p.theme, p.generation, p.dark, p.forced, p.readable, opencode_ui::readability::stamp()),
-            opencode_ui::scroller::device_scale().to_bits(),
+            (p.theme, p.generation, p.dark, p.forced, p.readable, arcnave_ui::readability::stamp()),
+            arcnave_ui::scroller::device_scale().to_bits(),
             rune::text::font_epoch(),
-            opencode_i18n::locale().id(),
+            arcnave_i18n::locale().id(),
         ),
         (
             pane as u8,
@@ -530,7 +530,7 @@ fn close_button<H: PanelsHost + 'static>(
     shown: bool,
     close: impl Fn(&mut H, &mut Tx) + 'static,
 ) -> El {
-    let close_word = opencode_i18n::t!("common.closeTab");
+    let close_word = arcnave_i18n::t!("common.closeTab");
     let btn = el().key(key).role("button").focusable(true);
     let btn = if title.is_empty() {
         btn.label_static(close_word)

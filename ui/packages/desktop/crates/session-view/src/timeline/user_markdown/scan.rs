@@ -3,11 +3,11 @@
 //! Keyed by `(ProseText::content_hash(), text.len())` so settled compressed `ProseText`
 //! (`>= 512 B`) answers Markdown detection, fold viewport eligibility, code-block, tick,
 //! media, Mermaid, math, and newline predicates in O(1) with zero `ColdStr` decompression
-//! on cache hits, and shares entries with `&str` callers via [`opencode_kit::model::content_hash_bytes`].
+//! on cache hits, and shares entries with `&str` callers via [`arcnave_kit::model::content_hash_bytes`].
 
 use std::cell::RefCell;
 
-use opencode_kit::model::ProseText;
+use arcnave_kit::model::ProseText;
 use rune_kit::markdown::{Block, parse_cached_with};
 
 use super::{CHECK_DIALECT, DIALECT};
@@ -174,7 +174,7 @@ impl UserMarkdownScan {
 /// Process-stable hash matching [`ProseText::content_hash`] bit-for-bit.
 #[inline]
 pub(crate) fn content_hash(src: &str) -> u64 {
-    opencode_kit::model::content_hash_bytes(src.as_bytes())
+    arcnave_kit::model::content_hash_bytes(src.as_bytes())
 }
 
 thread_local! {

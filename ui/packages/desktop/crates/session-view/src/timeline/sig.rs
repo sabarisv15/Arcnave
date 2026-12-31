@@ -3,7 +3,7 @@
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::num::NonZeroU64;
 
-use opencode_kit::model::{Message, ModelRef, NoticeKind, Part, ProseText, ToolStatus, Transcript};
+use arcnave_kit::model::{Message, ModelRef, NoticeKind, Part, ProseText, ToolStatus, Transcript};
 
 use super::super::group_hash::{self, BaseStamp, SubagentRowStamp};
 use super::super::{Projection, RowContent, RowSpec, TurnRowKind};
@@ -65,7 +65,7 @@ pub(in super::super) fn is_subagent_running<S: TimelineHost>(
 }
 
 mod ops {
-    use opencode_kit::model::Transcript;
+    use arcnave_kit::model::Transcript;
     use rune_knobs::Knobs;
 
     use super::super::inner::{SigHashOps, TailHashCall};
@@ -268,7 +268,7 @@ pub(in super::super) fn files_steps_wrap(
                 if let Step::Change { msg, script: sc, index, file, .. } = st {
                     let path: &str = &file.file;
                     let patchless_del = !file.is_card()
-                        && file.status == Some(opencode_kit::model::FileChangeStatus::Deleted);
+                        && file.status == Some(arcnave_kit::model::FileChangeStatus::Deleted);
                     if patchless_del || !seen.contains(&path) {
                         if !patchless_del { seen.push(path); }
                         let shown = crate::tools::relative(path, session_dir);
@@ -392,7 +392,7 @@ fn spec_sig_inner(
             };
             let has_ses = text.len() <= crate::user_markdown::MAX_USER_MARKDOWN_BYTES && text.may_have_session_id();
             if (host.user_blocked)(id)
-                || !opencode_kit::model::user_comments(id).is_empty()
+                || !arcnave_kit::model::user_comments(id).is_empty()
                 || (ctx.fold_user
                     && has_ses
                     && !crate::user_markdown::active_on_prose(text))

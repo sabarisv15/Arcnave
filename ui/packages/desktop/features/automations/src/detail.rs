@@ -2,11 +2,11 @@
 
 use std::rc::Rc;
 
-use opencode_i18n::t;
-use opencode_kit::model::{AutomationAction, AutomationOutcome, AutomationStatus, AutomationTarget, AutomationTrigger};
-use opencode_kit::servers::ServerKey;
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::widgets::button;
+use arcnave_i18n::t;
+use arcnave_kit::model::{AutomationAction, AutomationOutcome, AutomationStatus, AutomationTarget, AutomationTrigger};
+use arcnave_kit::servers::ServerKey;
+use arcnave_ui::palette::{Pal, kit};
+use arcnave_ui::widgets::button;
 use rune::{Direction, El, TextStyle, Tx, col, el, row, text};
 use rune_kit::{Button, ButtonVariant, ControlSize};
 use rune_theme_opencode::icons as ic;
@@ -196,7 +196,7 @@ fn header(p: &Pal, entry: &Rc<Entry>, spec: HeaderSpec, ops: &dyn DetailOps) -> 
         row()
             .gap(6.0)
             .center_y()
-            .child(opencode_ui::widgets::loader().size(12.0).build(&kit(p)).a11y_hidden())
+            .child(arcnave_ui::widgets::loader().size(12.0).build(&kit(p)).a11y_hidden())
             .child(text(t!("automations.status.running")).font(BODY).color(p.text))
     } else if failed {
         status_pill(p.danger, true, text(t!("automations.note.failed")).font(BODY).color(p.danger))
@@ -264,7 +264,7 @@ fn header(p: &Pal, entry: &Rc<Entry>, spec: HeaderSpec, ops: &dyn DetailOps) -> 
             actions = actions.child(
                 button(t!("automations.action.running"), ButtonVariant::Loading)
                     .control_size(ControlSize::Small)
-                    .leading(opencode_ui::widgets::loader().size(14.0).build(&kit(p)).a11y_hidden())
+                    .leading(arcnave_ui::widgets::loader().size(14.0).build(&kit(p)).a11y_hidden())
                     .build(&kit(p))
                     .key("auto-run-now"),
             );

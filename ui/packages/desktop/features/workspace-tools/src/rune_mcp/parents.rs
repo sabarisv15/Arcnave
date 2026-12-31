@@ -8,8 +8,8 @@ use std::collections::hash_map::Entry;
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex};
 
-use opencode_kit::model::{OptParentId, SessionInfo, SharedStr};
-use opencode_kit::servers::ServerKey;
+use arcnave_kit::model::{OptParentId, SessionInfo, SharedStr};
+use arcnave_kit::servers::ServerKey;
 
 use super::{EndpointKey, RuneMcpHost};
 
@@ -456,7 +456,7 @@ pub(super) fn resolve_root<'a>(sid: &'a str, parents: &HashMap<&'a str, Option<&
 }
 
 pub(super) async fn fetch_chain(
-    server: &opencode_kit::client::Server,
+    server: &arcnave_kit::client::Server,
     sid: &str,
     cache: &Mutex<super::router::ParentCache>,
 ) {

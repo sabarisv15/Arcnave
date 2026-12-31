@@ -11,7 +11,7 @@
 use std::any::Any;
 use std::time::Duration;
 
-use opencode_ui::palette::Pal;
+use arcnave_ui::palette::Pal;
 use rune::machine::Effects;
 use rune::time::Instant;
 use rune::{El, TextStyle, Tx, el, row, text};
@@ -106,7 +106,7 @@ impl CtrlLatch {
 /// `Ctrl` latch active.
 #[inline]
 pub(crate) fn is_bar_active(host: &dyn TerminalSurfaceHost) -> bool {
-    opencode_ui::style::touch_controls() && host.narrow_terminal_active()
+    arcnave_ui::style::touch_controls() && host.narrow_terminal_active()
 }
 
 /// Resets [`CtrlLatch`] to [`CtrlLatch::Off`] if active, returning `true` when state changed.

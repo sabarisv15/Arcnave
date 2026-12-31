@@ -9,8 +9,8 @@
 use std::cell::RefCell;
 use std::collections::{BTreeSet, HashMap};
 
-use opencode_plugin_runtime::js::JsFn;
-use opencode_plugin_spec::CommandSpec;
+use arcnave_plugin_runtime::js::JsFn;
+use arcnave_plugin_spec::CommandSpec;
 use rune::{KeyEvent, Keybind, Tx};
 
 use super::{SlashCommand, flag, panels, run};

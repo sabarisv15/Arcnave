@@ -13,13 +13,13 @@
 #[cfg(target_arch = "wasm32")]
 use std::any::Any;
 
-use opencode_i18n::t;
-use opencode_ui::dialog::TITLE;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::style::{UI, UI_SMALL};
-use opencode_ui::virtual_key::with_u64_key;
-use opencode_ui::widgets::{DialogKind, DialogSize, Fit, button, dialog_card, dialog_window, sized_modal};
+use arcnave_i18n::t;
+use arcnave_ui::dialog::TITLE;
+use arcnave_ui::focus::FocusExt;
+use arcnave_ui::palette::{Pal, kit};
+use arcnave_ui::style::{UI, UI_SMALL};
+use arcnave_ui::virtual_key::with_u64_key;
+use arcnave_ui::widgets::{DialogKind, DialogSize, Fit, button, dialog_card, dialog_window, sized_modal};
 use rune::{Cx, El, TextStyle, Tx, col, row, spacer, text};
 use rune_kit::{Button, ButtonVariant};
 

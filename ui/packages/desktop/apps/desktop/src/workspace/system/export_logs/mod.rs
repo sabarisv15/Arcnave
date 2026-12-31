@@ -1,4 +1,4 @@
-//! Desktop host adapter for `opencode-feature-export-logs` (`features/export-logs`).
+//! Desktop host adapter for `arcnave-feature-export-logs` (`features/export-logs`).
 //!
 //! Writes a strictly anonymized `opencode-debug-<UTC>.zip` into Downloads (`Help › Export Logs…`)
 //! with structured diagnostics, redacted last-24h logs, allowlisted updater apply logs, and

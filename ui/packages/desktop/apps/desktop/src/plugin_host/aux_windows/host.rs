@@ -1,12 +1,12 @@
 //! Lightweight auxiliary Rune window host for plugin-contributed floating windows
 //! (`ctx:AddWindow`). Runs in `PluginAuxWindow` mode on `WindowSpec<App>` without adding
-//! any field to `struct App` (all per-window state lives in `opencode_kernel::Slot`).
+//! any field to `struct App` (all per-window state lives in `arcnave_kernel::Slot`).
 
 use std::cell::RefCell;
 use std::rc::Rc;
 
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_ui::virtual_key::with_prefixed_key;
+use arcnave_ui::virtual_key::with_prefixed_key;
 #[cfg(not(target_arch = "wasm32"))]
 use rune::{AppSpec, Cx, WindowHandle, WindowSpec, col, el};
 use rune::{AppHandle, El, Tx};
@@ -52,7 +52,7 @@ pub struct AuxHostConfig {
 }
 
 /// Kernel state slot present on auxiliary plugin windows.
-pub static AUX_HOST: opencode_kernel::Slot<AuxHostSlot> = opencode_kernel::Slot::new();
+pub static AUX_HOST: arcnave_kernel::Slot<AuxHostSlot> = arcnave_kernel::Slot::new();
 
 /// Shadow `TextEdit` kept inside an auxiliary plugin window for 0 ms keystroke echo.
 pub struct AuxEditorEntry {
@@ -68,7 +68,7 @@ pub struct AuxEditorsSlot {
 }
 
 /// Kernel state slot holding shadow editors for editable `ui.field` nodes in auxiliary windows.
-pub static AUX_EDITORS: opencode_kernel::Slot<AuxEditorsSlot> = opencode_kernel::Slot::new();
+pub static AUX_EDITORS: arcnave_kernel::Slot<AuxEditorsSlot> = arcnave_kernel::Slot::new();
 
 type PendingForwardMap = FxHashMap<u64, Vec<(Rc<str>, crate::plugin_host::cx::Request)>>;
 #[cfg(not(target_arch = "wasm32"))]
@@ -326,8 +326,8 @@ pub(super) fn poll_aux(s: &mut App, now: f64, tx: &mut Tx) -> bool {
 #[cfg(not(target_arch = "wasm32"))]
 pub(super) fn view(s: &App, cx: &mut Cx<App>) -> El {
     crate::text_rendering::note_renderer(s, cx.renderer_kind(), cx.render_tier());
-    let _render_tier = opencode_ui::style::enter_render_tier(cx.render_tier());
-    let _system_accent = opencode_ui::enter_system_accent(cx.core.system_accent);
+    let _render_tier = arcnave_ui::style::enter_render_tier(cx.render_tier());
+    let _system_accent = arcnave_ui::enter_system_accent(cx.core.system_accent);
     match cx.system_contrast() {
         Some(c) => crate::themes::set_active(crate::themes::contrast(&c)),
         None => crate::themes::set_active(&s.settings.theme),
@@ -336,7 +336,7 @@ pub(super) fn view(s: &App, cx: &mut Cx<App>) -> El {
     let dark = s.dark(cx);
     let p = pal(dark);
     let env_scale = cx.env().scale;
-    let instant = opencode_ui::style::INSTANT;
+    let instant = arcnave_ui::style::INSTANT;
     let Some(cfg) = s.kernel.slots.try_get(&AUX_HOST).and_then(|slot| slot.config.as_ref()) else {
         return el().w_full().h_full().hover_motion_within(instant, instant);
     };

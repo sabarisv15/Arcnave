@@ -3,10 +3,10 @@
 
 use std::ops::Range;
 
-use opencode_i18n::t;
-use opencode_kit::model::Project;
-use opencode_kit::servers::ServerKey;
-use opencode_search::case_fold::LowerQuery;
+use arcnave_i18n::t;
+use arcnave_kit::model::Project;
+use arcnave_kit::servers::ServerKey;
+use arcnave_search::case_fold::LowerQuery;
 use rune::{TextEdit, Tx};
 
 use crate::entries::{Action, Entry};

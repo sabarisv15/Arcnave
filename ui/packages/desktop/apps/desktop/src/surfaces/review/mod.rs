@@ -1,12 +1,12 @@
-//! Desktop host adapter for `opencode-feature-review` (`features/review`).
+//! Desktop host adapter for `arcnave-feature-review` (`features/review`).
 
-pub use opencode_feature_review::*;
+pub use arcnave_feature_review::*;
 
 #[cfg(all(not(target_arch = "wasm32"), feature = "stories"))]
 mod stories;
 
-use opencode_code_view::ExpandMode;
-use opencode_kernel::{Feature, KernelBuilder, Slot};
+use arcnave_code_view::ExpandMode;
+use arcnave_kernel::{Feature, KernelBuilder, Slot};
 use rune::time::Instant;
 use rune::Tx;
 use rune_kit::diff::DiffMode;
@@ -44,12 +44,12 @@ impl ReviewHost for App {
             if let Some(worktree) = self
                 .project_worktrees(&project.id, &project.directory)
                 .into_iter()
-                .filter(|w| opencode_kit::path::contains(w, dir))
-                .max_by_key(|w| opencode_kit::path::trim(w).len())
+                .filter(|w| arcnave_kit::path::contains(w, dir))
+                .max_by_key(|w| arcnave_kit::path::trim(w).len())
             {
                 return Some(worktree);
             }
-            if opencode_kit::path::contains(&project.directory, dir) {
+            if arcnave_kit::path::contains(&project.directory, dir) {
                 return Some(project.directory.clone());
             }
         }

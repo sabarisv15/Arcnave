@@ -10,10 +10,10 @@
 mod activity;
 mod settings;
 
-use opencode_plugin_runtime::dormant::Record;
-use opencode_plugin_runtime::machines::LifeEvent;
-use opencode_plugin_runtime::sources::Tier;
-use opencode_runtime::machines::plugin_warmth::{
+use arcnave_plugin_runtime::dormant::Record;
+use arcnave_plugin_runtime::machines::LifeEvent;
+use arcnave_plugin_runtime::sources::Tier;
+use arcnave_runtime::machines::plugin_warmth::{
     SweepEffect, SweepEvent, WarmthEffect, WarmthEvent, step_sweep, step_warmth,
 };
 use rune::Tx;
@@ -31,7 +31,7 @@ pub use settings::{record_matches_active_settings_page, wake_settings};
 /// Maximum cold idle window-half VMs put to sleep per active sweep (keeps teardown jitter bounded).
 const MAX_SLEEP_PER_SWEEP: usize = 1;
 
-/// Splits a panel tab key (`"<plugin>:<instance>"`), decoupled from `opencode-feature-panels`.
+/// Splits a panel tab key (`"<plugin>:<instance>"`), decoupled from `arcnave-feature-panels`.
 #[inline]
 fn split_panel_key(key: &str) -> Option<(&str, &str)> {
     key.split_once(':')

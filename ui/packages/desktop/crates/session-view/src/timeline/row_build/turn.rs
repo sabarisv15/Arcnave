@@ -6,7 +6,7 @@ mod inner;
 #[path = "unmemo.rs"]
 mod unmemo;
 
-use opencode_kit::model::{Message, Transcript};
+use arcnave_kit::model::{Message, Transcript};
 use rune::El;
 
 use super::super::group_hash::RowMemoContext;
@@ -29,7 +29,7 @@ mod ops {
     use std::ops::Range;
     use std::rc::Rc;
 
-    use opencode_kit::model::{ToolPayload, ToolStatus};
+    use arcnave_kit::model::{ToolPayload, ToolStatus};
     use rune::El;
 
     use super::super::super::group_hash::plan::Dependencies;

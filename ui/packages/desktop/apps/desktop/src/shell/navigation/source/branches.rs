@@ -3,7 +3,7 @@
 
 use std::rc::{Rc, Weak};
 
-use opencode_kit::servers::ServerKey;
+use arcnave_kit::servers::ServerKey;
 
 use super::super::view_model::{ListView, Row};
 use crate::App;
@@ -27,7 +27,7 @@ pub(super) struct BranchSyncMark {
 /// re-cloning row directories. On a new snapshot, filters via `needs_observe` before cloning each
 /// directory and keeps `has_candidate` true while `!branches.is_quiet(...)`.
 pub(crate) fn branch_dirs(s: &App, needs_observe: impl Fn(&ServerKey, &str) -> bool) -> (bool, Vec<String>) {
-    use opencode_feature_settings::row_layout::RowItem;
+    use arcnave_feature_settings::row_layout::RowItem;
     if !s.settings.new_navigation.recent_list() {
         return (false, Vec::new());
     }

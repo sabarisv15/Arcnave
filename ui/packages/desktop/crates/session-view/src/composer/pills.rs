@@ -12,7 +12,7 @@ use std::ops::Range;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Mutex, PoisonError};
 
-use opencode_kit::prompt::{inline_attachment_key, path_attachment_key};
+use arcnave_kit::prompt::{inline_attachment_key, path_attachment_key};
 use rune::{ClipboardContent, TextEdit, Tx};
 
 use super::ComposerHost;

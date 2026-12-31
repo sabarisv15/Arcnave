@@ -2,9 +2,9 @@
 
 use std::ops::Range;
 
-use opencode_kit::client::PathAttachment;
-use opencode_kit::model::{Attachment, PromptComment};
-use opencode_kit::servers::ServerKey;
+use arcnave_kit::client::PathAttachment;
+use arcnave_kit::model::{Attachment, PromptComment};
+use arcnave_kit::servers::ServerKey;
 
 use super::drafts::{
     ParkedDraft, draft_has_content, merge_full_draft_into_restore, owns_session_draft_for,
@@ -15,7 +15,7 @@ use crate::servers::runtime::same_peer_key;
 use crate::{App, Route};
 
 fn merge_input_draft(
-    entry: opencode_ui::prompt_history::Entry,
+    entry: arcnave_ui::prompt_history::Entry,
     files: Vec<Attachment>,
     paths: Vec<PathAttachment>,
     quotes: Vec<PromptComment>,
@@ -88,11 +88,11 @@ pub(super) fn merge_parked_drafts(into: &mut ParkedDraft, incoming: ParkedDraft)
     }
 }
 
-pub(super) fn merge_parked_draft(app: &mut App, session: &str, entry: opencode_ui::prompt_history::Entry, files: Vec<Attachment>, paths: Vec<PathAttachment>, quotes: Vec<PromptComment>) {
+pub(super) fn merge_parked_draft(app: &mut App, session: &str, entry: arcnave_ui::prompt_history::Entry, files: Vec<Attachment>, paths: Vec<PathAttachment>, quotes: Vec<PromptComment>) {
     let server = app.checkout.active_untracked().clone();
     merge_parked_draft_for(app, server, session, entry, files, paths, quotes);
 }
-pub(super) fn merge_parked_draft_for(app: &mut App, server: ServerKey, session: &str, entry: opencode_ui::prompt_history::Entry, files: Vec<Attachment>, paths: Vec<PathAttachment>, quotes: Vec<PromptComment>) {
+pub(super) fn merge_parked_draft_for(app: &mut App, server: ServerKey, session: &str, entry: arcnave_ui::prompt_history::Entry, files: Vec<Attachment>, paths: Vec<PathAttachment>, quotes: Vec<PromptComment>) {
     if !owns_session_draft_for(app, &server, session) {
         let draft = merge_input_draft(entry, files, paths, quotes);
         if draft_has_content(&draft) {

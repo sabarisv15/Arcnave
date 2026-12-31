@@ -6,13 +6,13 @@
 
 use std::collections::HashSet;
 
-use opencode_kit::async_task::AsyncLatest;
+use arcnave_kit::async_task::AsyncLatest;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_kit::async_task::block_on_fast;
-use opencode_kit::client::Server;
-use opencode_kit::model::SessionInfo;
-use opencode_kit::servers::ServerKey;
-use opencode_search::query::percent_encode;
+use arcnave_kit::async_task::block_on_fast;
+use arcnave_kit::client::Server;
+use arcnave_kit::model::SessionInfo;
+use arcnave_kit::servers::ServerKey;
+use arcnave_search::query::percent_encode;
 use rune::machine::{Attempt, Seq};
 use rune::Waker;
 

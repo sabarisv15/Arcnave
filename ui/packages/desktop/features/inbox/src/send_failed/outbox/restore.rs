@@ -1,6 +1,6 @@
 //! Restoring failed or rejected prompts back into the composer and matching them on retry.
 
-use opencode_ui::prompt_history::Entry;
+use arcnave_ui::prompt_history::Entry;
 
 use super::outbox_action;
 use super::super::{Event, Phase, SendFailedHost, Sent, step_send};
@@ -113,7 +113,7 @@ pub(super) fn edit_in_composer(host: &mut dyn SendFailedHost, s: Sent) {
             }
         }
     }
-    if !opencode_ui::style::touch_controls() {
+    if !arcnave_ui::style::touch_controls() {
         host.composer_mut().focused = true;
     }
 }

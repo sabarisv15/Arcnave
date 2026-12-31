@@ -9,10 +9,10 @@
 
 #![deny(unsafe_code)]
 
-use opencode_feature_session_menu::{Item, Line, Spot, Target, copy};
-use opencode_kit::servers::ServerKey;
-use opencode_kit::wire_error::WireError;
-use opencode_ui::popup::{self, Menu};
+use arcnave_feature_session_menu::{Item, Line, Spot, Target, copy};
+use arcnave_kit::servers::ServerKey;
+use arcnave_kit::wire_error::WireError;
+use arcnave_ui::popup::{self, Menu};
 use rune::Tx;
 use serde_json::Value;
 
@@ -21,7 +21,7 @@ use crate::App;
 
 pub(super) fn manual_unread(s: &App, server: &ServerKey, id: &str) -> bool {
     s.kernel.slots.get(&MENUS).unread_generation() != 0
-        && opencode_feature_session_menu::unread::has_manual(server, id)
+        && arcnave_feature_session_menu::unread::has_manual(server, id)
 }
 
 fn item(id: &'static str, title: impl Into<String>, enabled: bool) -> Line {
@@ -36,7 +36,7 @@ fn mute_line(server: &ServerKey, id: &str) -> Line {
     let muted = super::super::preferences::muted(server, id);
     item(
         "mute-toggle",
-        if muted { opencode_i18n::t!("sidebar.recent.unmute") } else { opencode_i18n::t!("sidebar.recent.mute") },
+        if muted { arcnave_i18n::t!("sidebar.recent.unmute") } else { arcnave_i18n::t!("sidebar.recent.mute") },
         true,
     )
 }
@@ -45,7 +45,7 @@ fn audio_line(s: &App, server: &ServerKey, id: &str) -> Option<Line> {
     let muted = s.session_browser_audio(server, id)?;
     Some(item(
         "audio-toggle",
-        if muted { opencode_i18n::t!("rune.browser.audio.unmuteSession") } else { opencode_i18n::t!("rune.browser.audio.muteSession") },
+        if muted { arcnave_i18n::t!("rune.browser.audio.unmuteSession") } else { arcnave_i18n::t!("rune.browser.audio.muteSession") },
         true,
     ))
 }
@@ -75,9 +75,9 @@ pub(super) fn read_toggle_line(s: &App, t: &Target) -> Option<Line> {
         s.checkout.read_menu(&t.server, &t.id)
     }?;
     Some(if read {
-        item("read", opencode_i18n::t!("session.markRead"), true)
+        item("read", arcnave_i18n::t!("session.markRead"), true)
     } else {
-        item("unread", opencode_i18n::t!("session.markUnread"), true)
+        item("unread", arcnave_i18n::t!("session.markUnread"), true)
     })
 }
 
@@ -108,16 +108,16 @@ pub(super) fn plugin_lines(s: &App, session_id: &str) -> Vec<Line> {
 
 pub(super) fn copy_submenu(s: &App, server: &ServerKey, id: &str) -> Option<Line> {
     let (title, project_id) = super::super::session_copy_info(s, server, id)?;
-    let mut sub = Menu::new(opencode_i18n::t!("session.copy"))
+    let mut sub = Menu::new(arcnave_i18n::t!("session.copy"))
         .min_width(164.0)
-        .item(popup::Item::new(copy::COPY_ID, opencode_i18n::t!("session.copy.id")));
+        .item(popup::Item::new(copy::COPY_ID, arcnave_i18n::t!("session.copy.id")));
     if !copy::is_fallback_title(&title) {
-        sub = sub.item(popup::Item::new(copy::COPY_TITLE, opencode_i18n::t!("session.copy.title")));
+        sub = sub.item(popup::Item::new(copy::COPY_TITLE, arcnave_i18n::t!("session.copy.title")));
     }
     if !project_id.is_empty() {
-        sub = sub.item(popup::Item::new(copy::COPY_PROJECT_ID, opencode_i18n::t!("session.copy.projectID")));
+        sub = sub.item(popup::Item::new(copy::COPY_PROJECT_ID, arcnave_i18n::t!("session.copy.projectID")));
     }
-    Some(Line::Sub { id: "copy-menu".into(), title: opencode_i18n::t!("session.copy").into(), enabled: true, menu: sub })
+    Some(Line::Sub { id: "copy-menu".into(), title: arcnave_i18n::t!("session.copy").into(), enabled: true, menu: sub })
 }
 
 fn copy_run(s: &mut App, server: &ServerKey, id: &str, picked: &str, tx: &mut Tx) -> bool {
@@ -193,16 +193,16 @@ pub(super) fn open_lines(s: &mut App, t: &Target) -> Vec<Line> {
             let at = shown.iter().position(|x| x.uid == uid);
             let known = known.is_some() || known_elsewhere;
             let close = [
-                item("close", opencode_i18n::t!("common.closeTab"), true),
-                item("close-others", opencode_i18n::t!("common.closeOtherTabs"), shown.iter().any(|x| x.uid != uid)),
+                item("close", arcnave_i18n::t!("common.closeTab"), true),
+                item("close-others", arcnave_i18n::t!("common.closeOtherTabs"), shown.iter().any(|x| x.uid != uid)),
                 item(
                     "close-right",
                     if s.tab_layout().has_sidebar() {
-                        opencode_i18n::t!("common.closeTabsBelow")
-                    } else if opencode_i18n::direction() == opencode_i18n::Direction::Rtl {
-                        opencode_i18n::t!("common.closeTabsToLeft")
+                        arcnave_i18n::t!("common.closeTabsBelow")
+                    } else if arcnave_i18n::direction() == arcnave_i18n::Direction::Rtl {
+                        arcnave_i18n::t!("common.closeTabsToLeft")
                     } else {
-                        opencode_i18n::t!("common.closeTabsToRight")
+                        arcnave_i18n::t!("common.closeTabsToRight")
                     },
                     at.is_some_and(|i| i + 1 < shown.len()),
                 ),
@@ -212,7 +212,7 @@ pub(super) fn open_lines(s: &mut App, t: &Target) -> Vec<Line> {
                 let sep = (!extra.is_empty()).then_some(Line::Sep);
                 return extra.into_iter().chain(sep).chain(close).collect();
             }
-            [item("rename", opencode_i18n::t!("common.rename"), known && !regenerating)]
+            [item("rename", arcnave_i18n::t!("common.rename"), known && !regenerating)]
                 .into_iter()
                 .chain(extra)
                 .chain(read_toggle_line(s, t))
@@ -224,18 +224,18 @@ pub(super) fn open_lines(s: &mut App, t: &Target) -> Vec<Line> {
                 .chain(plugins)
                 .chain([Line::Sep])
                 .chain(close)
-                .chain([Line::Sep, item("delete", asks(opencode_i18n::t!("common.delete")), known)])
+                .chain([Line::Sep, item("delete", asks(arcnave_i18n::t!("common.delete")), known)])
                 .collect()
         }
         Spot::Row | Spot::Header if known.is_none_or(|i| i.parent.is_some() && t.spot == Spot::Header) => Vec::new(),
-        Spot::Header => [item("rename", opencode_i18n::t!("common.rename"), !regenerating)]
+        Spot::Header => [item("rename", arcnave_i18n::t!("common.rename"), !regenerating)]
             .into_iter()
             .chain(super::super::pin_menu_extra(s, &t.server, &t.id))
             .chain([super::facades::export::submenu(!exporting)])
             .chain(plugins)
-            .chain([Line::Sep, item("delete", asks(opencode_i18n::t!("common.delete")), true)])
+            .chain([Line::Sep, item("delete", asks(arcnave_i18n::t!("common.delete")), true)])
             .collect(),
-        Spot::Row => [item("rename", opencode_i18n::t!("common.rename"), !regenerating)]
+        Spot::Row => [item("rename", arcnave_i18n::t!("common.rename"), !regenerating)]
             .into_iter()
             .chain(read_toggle_line(s, t))
             .chain((!t.id.is_empty()).then(|| mute_line(&t.server, &t.id)))
@@ -244,7 +244,7 @@ pub(super) fn open_lines(s: &mut App, t: &Target) -> Vec<Line> {
             .chain(copy_submenu(s, &t.server, &t.id))
             .chain([super::facades::export::submenu(!exporting)])
             .chain(plugins)
-            .chain([Line::Sep, item("delete", asks(opencode_i18n::t!("common.delete")), true)])
+            .chain([Line::Sep, item("delete", asks(arcnave_i18n::t!("common.delete")), true)])
             .collect(),
     }
 }
@@ -314,7 +314,7 @@ pub(super) fn session_write_replied(s: &mut App, data: &Value, error: Option<Wir
     }
     match (error, kind) {
         (Some(e), Some("rename" | "archive" | "unarchive")) => {
-            crate::status_toast::failed_wire(s, opencode_i18n::t!("common.requestFailed"), &e);
+            crate::status_toast::failed_wire(s, arcnave_i18n::t!("common.requestFailed"), &e);
         }
         (Some(e), _) => crate::status_toast::from_wire(s, e),
         (None, _) => {}

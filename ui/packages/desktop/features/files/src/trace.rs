@@ -16,7 +16,7 @@ use std::sync::OnceLock;
 #[cfg(not(target_arch = "wasm32"))]
 use std::sync::mpsc::Sender;
 
-use opencode_code_view::{CodeDocState, TraceHooks};
+use arcnave_code_view::{CodeDocState, TraceHooks};
 use rune::time::Instant;
 #[cfg(not(target_arch = "wasm32"))]
 use rustc_hash::FxHashMap;
@@ -99,7 +99,7 @@ pub fn row(key: &str, n: u32) {
     });
 }
 
-/// Frame-trace hooks wired into [`opencode_code_view::CodeViewer::trace`].
+/// Frame-trace hooks wired into [`arcnave_code_view::CodeViewer::trace`].
 pub fn hooks() -> TraceHooks {
     TraceHooks { on, view, row }
 }

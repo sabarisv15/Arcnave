@@ -3,7 +3,7 @@
 //! toolbar, editor state machine/mentions, and reveal/resync).
 //!
 //! Compiled strictly under `all(target_arch = "wasm32", rune_wasm_split)`. Native desktop calls
-//! `opencode_feature_annotations::line_comments` directly, and unsplit `-Dev` web builds install
+//! `arcnave_feature_annotations::line_comments` directly, and unsplit `-Dev` web builds install
 //! `CardsHooks` and mark `LineComments::set_ui_ready()` eagerly before Frame 0.
 //! Per-window state lives inside [`ANNOTATIONS_SPLIT`] and shares its `App::deliverer()`-backed
 //! poll waker (`0` new `App` fields, `0` extra `StateSlots`, `0` explicitly declared `WakeKey`s).
@@ -15,14 +15,14 @@
 use std::cell::Cell;
 use std::sync::Arc;
 
-use opencode_code_view::notes::Handoff;
-use opencode_feature_annotations::line_comments::{
+use arcnave_code_view::notes::Handoff;
+use arcnave_feature_annotations::line_comments::{
     self, Discarded, HostCast, LineCommentsHost, Range, Spot, machine, selection,
 };
-use opencode_feature_annotations::quote::comment::{Config, FieldEvent};
+use arcnave_feature_annotations::quote::comment::{Config, FieldEvent};
 use rune::split::{SplitSlot, slot};
 use rune::tracked::Paused;
-use opencode_kit::servers::ServerKey;
+use arcnave_kit::servers::ServerKey;
 use rune::{Cx, El, Mods, Tracked, Tx};
 use rune_kit::diff::Side;
 use session_view::palette::Pal;

@@ -71,7 +71,7 @@ pub struct Settings {
     pub auto_accept: bool,
     /// Projects whose own Auto-accept permissions overrides that default, by project id.
     pub project_auto_accept: BTreeMap<String, bool>,
-    /// Desktop's colour theme id (`opencode_ui::themes`); `oc-2` is OpenCode's own.
+    /// Desktop's colour theme id (`arcnave_ui::themes`); `oc-2` is OpenCode's own.
     pub theme: String,
     pub reduce_motion: ReduceMotion,
     pub screen_reader: ScreenReaderMode,
@@ -135,7 +135,7 @@ pub struct Settings {
     /// pass straight to the terminal and pressing the leader key first dispatches OpenCode
     /// shortcuts; pressing it twice sends the leader keystroke to the terminal.
     pub terminal_leader_key: Option<String>,
-    /// The display language Settings picked (Desktop's `language` store), an `opencode_i18n`
+    /// The display language Settings picked (Desktop's `language` store), an `arcnave_i18n`
     /// locale id; `None` follows the system's languages.
     pub language: Option<String>,
     /// Where a new session starts (`workspaces.startIn`).
@@ -178,7 +178,7 @@ pub struct Settings {
     /// Preferences › Timeline: what of a turn's work shows (`general.timelineDetail`), the
     /// column (`timelineWidth`), where background work shows (`backgroundActivity`) and
     /// whether a finished turn lists its changed files (`showTurnDiffs`).
-    pub timeline_detail: opencode_runtime::detail::Detail,
+    pub timeline_detail: arcnave_runtime::detail::Detail,
     pub timeline_width: TimelineWidth,
     pub background_activity: BackgroundActivity,
     pub turn_diffs: bool,
@@ -203,7 +203,7 @@ impl Default for Settings {
             notify: NotifyKinds::default(),
             auto_accept: false,
             project_auto_accept: BTreeMap::new(),
-            theme: opencode_ui::themes::DEFAULT.into(),
+            theme: arcnave_ui::themes::DEFAULT.into(),
             reduce_motion: ReduceMotion::default(),
             screen_reader: ScreenReaderMode::default(),
             text_renderer: TextRenderer::default(),
@@ -251,7 +251,7 @@ impl Default for Settings {
             sounds: Sounds::default(),
             keybinds: BTreeMap::new(),
             keep_screen_active: false,
-            timeline_detail: opencode_runtime::detail::Detail::default(),
+            timeline_detail: arcnave_runtime::detail::Detail::default(),
             timeline_width: TimelineWidth::default(),
             background_activity: BackgroundActivity::default(),
             turn_diffs: false,
@@ -390,7 +390,7 @@ impl Settings {
             terminal_option_meta: v["terminal"]["optionAsMeta"].as_bool().unwrap_or(false),
             terminal_marks: strings(&v["terminal"]["marks"]),
             terminal_leader_key: parse_leader_key(v["terminal"]["leaderKey"].as_str()),
-            language: v["language"].as_str().filter(|l| opencode_i18n::locales().iter().any(|locale| locale.id() == *l)).map(str::to_owned),
+            language: v["language"].as_str().filter(|l| arcnave_i18n::locales().iter().any(|locale| locale.id() == *l)).map(str::to_owned),
             start_in: StartIn::parse(v["workspaces"]["startIn"].as_str()),
             worktree: match v["workspaces"]["worktree"].as_str() {
                 Some(name) => Worktree::parse(Some(name)),
@@ -404,7 +404,7 @@ impl Settings {
                         .filter_map(|(k, v)| match v.as_str()? {
                             "default" | "local" => Some((k.clone(), "default".to_owned())),
                             "workspace" => Some((k.clone(), "workspace".to_owned())),
-                            dir if opencode_kit::path::is_absolute(dir) => Some((k.clone(), dir.to_owned())),
+                            dir if arcnave_kit::path::is_absolute(dir) => Some((k.clone(), dir.to_owned())),
                             _ => None,
                         })
                         .collect()
@@ -424,7 +424,7 @@ impl Settings {
             sounds: if v["sounds"].is_object() { Sounds::from_json(&v["sounds"]) } else { Sounds::default() },
             keybinds: parse_keybinds(&v["keybinds"]),
             keep_screen_active: v["keepScreenActive"].as_bool().unwrap_or(false),
-            timeline_detail: opencode_runtime::detail::Detail::from_json(&v["timelineDetail"]),
+            timeline_detail: arcnave_runtime::detail::Detail::from_json(&v["timelineDetail"]),
             timeline_width: TimelineWidth::parse(v["timelineWidth"].as_str()),
             background_activity: BackgroundActivity::parse(v["backgroundActivity"].as_str()),
             turn_diffs: v["showTurnDiffs"].as_bool().unwrap_or(false),
@@ -565,7 +565,7 @@ fn parse_leader_key(raw: Option<&str>) -> Option<String> {
 /// characters, oversized values, and `CONTRAST`.
 fn is_valid_theme_id(id: &str) -> bool {
     !id.is_empty()
-        && id != opencode_ui::themes::CONTRAST
+        && id != arcnave_ui::themes::CONTRAST
         && id.len() <= 128
         && !id.chars().any(char::is_control)
 }
@@ -576,17 +576,17 @@ fn is_valid_theme_id(id: &str) -> bool {
 fn theme_id(id: &str) -> String {
     let trimmed = id.trim();
     if trimmed.is_empty()
-        || trimmed == opencode_ui::themes::DEFAULT
-        || trimmed == opencode_ui::themes::CONTRAST
+        || trimmed == arcnave_ui::themes::DEFAULT
+        || trimmed == arcnave_ui::themes::CONTRAST
     {
-        return opencode_ui::themes::DEFAULT.to_owned();
+        return arcnave_ui::themes::DEFAULT.to_owned();
     }
     // Check syntax before calling `themes::all()` so persisted valid ids do not parse the bundled
     // themes catalog on startup (while still accepting any already-registered id outside that rule).
-    if is_valid_theme_id(trimmed) || opencode_ui::themes::all().iter().any(|t| t.id == trimmed) {
+    if is_valid_theme_id(trimmed) || arcnave_ui::themes::all().iter().any(|t| t.id == trimmed) {
         return trimmed.to_owned();
     }
-    opencode_ui::themes::DEFAULT.to_owned()
+    arcnave_ui::themes::DEFAULT.to_owned()
 }
 
 /// The preferences, from memory (the boot packet before the first frame): Desktop's
@@ -612,7 +612,7 @@ pub fn open_settings_tx(host: &mut dyn SettingsHost, page: pages::Page, tx: &mut
 /// from another server's sidebar heading) never snap back to Settings' previous server key.
 pub fn open_settings_on_server_tx(
     host: &mut dyn SettingsHost,
-    server: opencode_kit::servers::ServerKey,
+    server: arcnave_kit::servers::ServerKey,
     page: pages::Page,
     tx: &mut Tx,
 ) {
@@ -623,7 +623,7 @@ pub fn open_settings_on_server_tx(
 fn open_settings_inner(
     host: &mut dyn SettingsHost,
     page: pages::Page,
-    server: Option<opencode_kit::servers::ServerKey>,
+    server: Option<arcnave_kit::servers::ServerKey>,
     return_focus: Option<String>,
 ) {
     host.before_settings_open();

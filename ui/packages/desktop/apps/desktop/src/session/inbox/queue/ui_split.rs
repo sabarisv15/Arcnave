@@ -1,7 +1,7 @@
 //! Lazy WebAssembly code-splitting boundary (`#[rune::split("inbox_ui")]`) for the rendered prompt
 //! queue tray, row launch/descent animations, and per-message send-status footer.
 //!
-//! `opencode-feature-inbox` has no `build.rs` check-cfg for `rune_wasm_split`, so
+//! `arcnave-feature-inbox` has no `build.rs` check-cfg for `rune_wasm_split`, so
 //! `ui_split_bridge` compiles strictly under `target_arch = "wasm32"`. Unsplit `wasm32` builds
 //! install both `InboxUiCoreOps` and live hooks synchronously via [`install_eager`] before Frame 0;
 //! split `wasm32` builds install `InboxUiCoreOps` synchronously from the already-loaded `inbox`
@@ -17,7 +17,7 @@
 #[cfg(all(target_arch = "wasm32", not(rune_wasm_split)))]
 #[inline]
 pub(super) fn install_eager() {
-    use opencode_feature_inbox::ui_split_bridge;
+    use arcnave_feature_inbox::ui_split_bridge;
     ui_split_bridge::install_core_ops(ui_split_bridge::build_core_ops::<crate::App>());
     ui_split_bridge::install_for::<crate::App>();
 }
@@ -32,12 +32,12 @@ pub(super) use imp::{
 mod imp {
     use std::cell::RefCell;
 
-    use opencode_feature_inbox::send_failed::{Phase, SlowSend, State};
-    use opencode_feature_inbox::ui_split_bridge::{self, EnqueueTarget, LoadState};
-    use opencode_kernel::Slot;
-    use opencode_kit::async_task::try_block_on_ready;
-    use opencode_kit::servers::ServerKey;
-    use opencode_ui::palette::Pal;
+    use arcnave_feature_inbox::send_failed::{Phase, SlowSend, State};
+    use arcnave_feature_inbox::ui_split_bridge::{self, EnqueueTarget, LoadState};
+    use arcnave_kernel::Slot;
+    use arcnave_kit::async_task::try_block_on_ready;
+    use arcnave_kit::servers::ServerKey;
+    use arcnave_ui::palette::Pal;
     use rune::tracked::Paused;
     use rune::{El, Tracked, Tx, WakeKey, Waker};
 
@@ -72,7 +72,7 @@ mod imp {
 
     #[allow(unused_braces)]
     mod core_loader {
-        use opencode_feature_inbox::ui_split_bridge::{self, InboxUiCoreOps};
+        use arcnave_feature_inbox::ui_split_bridge::{self, InboxUiCoreOps};
         use crate::App;
 
         #[rune::split("inbox", symbol = "inbox_ui_core_ops")]

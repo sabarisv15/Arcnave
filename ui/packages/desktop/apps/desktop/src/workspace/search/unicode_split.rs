@@ -1,17 +1,17 @@
 //! Lazy WebAssembly code-splitting boundary (`#[rune::split("search_unicode")]`) for
-//! `opencode-search`'s `icu_normalizer` NFKC/NFD tables and `rune-unicode` grapheme visitor hook
-//! (`opencode_search::default_unicode_ops`).
+//! `arcnave-search`'s `icu_normalizer` NFKC/NFD tables and `rune-unicode` grapheme visitor hook
+//! (`arcnave_search::default_unicode_ops`).
 //!
-//! Native desktop builds compile this module out because `opencode-search` binds ICU directly off
+//! Native desktop builds compile this module out because `arcnave-search` binds ICU directly off
 //! `wasm32`. Unsplit `wasm32` builds call `install_eager` synchronously from
 //! `SettingsFeature::register` before Frame 0 (and `request_unicode_ops` delegates to the same
 //! idempotent `OnceLock` installer). Split `wasm32` builds keep the sole static reference to
-//! `opencode_search::default_unicode_ops` inside the `search_unicode` chunk and drive its load via
+//! `arcnave_search::default_unicode_ops` inside the `search_unicode` chunk and drive its load via
 //! the shared `HookSplitDriver` (`HookMode::SilentSettle`, matching `table_split.rs` and
 //! `reveal_split.rs`) with `0` new `App` fields and no per-frame poll system.
 //!
 //! While `search_unicode` is still downloading (or if it settles failed after `SplitSlot`'s
-//! built-in retries), `opencode-search` keeps using its existing ASCII fast path and non-ASCII
+//! built-in retries), `arcnave-search` keeps using its existing ASCII fast path and non-ASCII
 //! `char::to_lowercase` / alphanumeric fallback without panicking or showing a toast.
 
 // `deny` instead of `forbid`: `#[rune::split]` expands `#[allow(unsafe_code)]` with
@@ -19,7 +19,7 @@
 #![deny(unsafe_code)]
 
 /// Adapts `rune-unicode`'s UAX #29 extended grapheme iterator (already linked in `app_bg.wasm`)
-/// to `opencode-search`'s plain `GraphemeVisitor` hook without adding a `rune-*` dependency.
+/// to `arcnave-search`'s plain `GraphemeVisitor` hook without adding a `rune-*` dependency.
 #[cfg(target_arch = "wasm32")]
 fn for_each_grapheme(s: &str, visit: &mut dyn FnMut(usize, &str) -> bool) {
     for (at, cluster) in rune::text::segmenter::grapheme_indices(s) {
@@ -29,14 +29,14 @@ fn for_each_grapheme(s: &str, visit: &mut dyn FnMut(usize, &str) -> bool) {
     }
 }
 
-/// Synchronously installs `opencode-search`'s Unicode hook table before Frame 0 on unsplit web.
+/// Synchronously installs `arcnave-search`'s Unicode hook table before Frame 0 on unsplit web.
 #[cfg(all(target_arch = "wasm32", not(rune_wasm_split)))]
 #[inline]
 pub(crate) fn install_eager() {
-    opencode_search::install_unicode_ops(opencode_search::default_unicode_ops(for_each_grapheme));
+    arcnave_search::install_unicode_ops(arcnave_search::default_unicode_ops(for_each_grapheme));
 }
 
-/// Ensures `opencode-search`'s Unicode hook table is installed on unsplit web (idempotent).
+/// Ensures `arcnave-search`'s Unicode hook table is installed on unsplit web (idempotent).
 #[cfg(all(target_arch = "wasm32", not(rune_wasm_split)))]
 #[inline]
 pub(crate) fn request_unicode_ops() {
@@ -52,7 +52,7 @@ pub(crate) use imp::{
 mod imp {
     use std::cell::{Cell, RefCell};
 
-    use opencode_kernel::Slot;
+    use arcnave_kernel::Slot;
     use rune::{Tx, WakeKey, Waker};
 
     use crate::App;
@@ -99,7 +99,7 @@ mod imp {
 
     #[inline(never)]
     fn install_hooks(s: &mut App, tx: &mut Tx) {
-        opencode_search::install_unicode_ops(opencode_search::default_unicode_ops(
+        arcnave_search::install_unicode_ops(arcnave_search::default_unicode_ops(
             super::for_each_grapheme,
         ));
         LOAD_REQ.set(false);
@@ -178,7 +178,7 @@ mod imp {
         if is_settled() {
             return true;
         }
-        if opencode_search::has_unicode_ops() {
+        if arcnave_search::has_unicode_ops() {
             STATE.set(LoadState::Ready);
             LOAD_REQ.set(false);
             return true;
@@ -205,7 +205,7 @@ mod imp {
         if STATE.get() != LoadState::Idle || LOAD_REQ.get() {
             return;
         }
-        if opencode_search::has_unicode_ops() {
+        if arcnave_search::has_unicode_ops() {
             STATE.set(LoadState::Ready);
             return;
         }
@@ -226,7 +226,7 @@ mod imp {
 
     /// Wires the `jobs.poll`-backed `App::deliverer()` waker before Frame 0 with no poll system.
     pub(crate) fn setup_waker(s: &mut App, waker: Waker) {
-        if opencode_search::has_unicode_ops() {
+        if arcnave_search::has_unicode_ops() {
             STATE.set(LoadState::Ready);
             LOAD_REQ.set(false);
         }

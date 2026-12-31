@@ -1,7 +1,7 @@
 //! Memoized and unmemoized row builders for delivered user prompts (`RowContent::User`) and
 //! undelivered steers (`RowContent::Pending`, `RowContent::PendingFooter`).
 
-use opencode_kit::model::{self, Message, Transcript};
+use arcnave_kit::model::{self, Message, Transcript};
 use rune::{El, col};
 
 use super::RowShell;
@@ -58,7 +58,7 @@ struct BubbleCall<'a> {
 }
 
 mod ops {
-    use opencode_kit::model::{Inbox, InboxItem, ProseText, Transcript};
+    use arcnave_kit::model::{Inbox, InboxItem, ProseText, Transcript};
     use rune::El;
 
     use super::super::super::stamp_cache::{self, CacheWrite};
@@ -158,7 +158,7 @@ fn prompt_viewport(
     if defer_badges
         && !scan.is_active()
         && body.len() <= crate::user_markdown::MAX_USER_MARKDOWN_BYTES
-        && (!opencode_kit::mention::user_mentions(id).is_empty() || body.contains("ses_"))
+        && (!arcnave_kit::mention::user_mentions(id).is_empty() || body.contains("ses_"))
     {
         0.0 // deferred to `user_bubble` against badge-expanded `shown`
     } else if crate::fold::needs_viewport_scan(scan, body.len()) {
@@ -210,7 +210,7 @@ fn unmemoized_prompt_fold(s: &dyn ops::PendingOps, session: &str, id: &str, body
 fn can_memo_prompt(menu_open: bool, id: &str, text: &str) -> bool {
     !menu_open
         && model::user_comments(id).is_empty()
-        && opencode_kit::mention::user_mentions(id).is_empty()
+        && arcnave_kit::mention::user_mentions(id).is_empty()
         && (text.len() > crate::user_markdown::MAX_USER_MARKDOWN_BYTES || !text.contains("ses_"))
 }
 
@@ -234,7 +234,7 @@ fn memo_user_row_inner(
     };
     if s.user_glow_or_menu(id)
         || !model::user_comments(id).is_empty()
-        || !opencode_kit::mention::user_mentions(id).is_empty()
+        || !arcnave_kit::mention::user_mentions(id).is_empty()
         || (text.len() <= crate::user_markdown::MAX_USER_MARKDOWN_BYTES && text.may_have_session_id())
     {
         return None;

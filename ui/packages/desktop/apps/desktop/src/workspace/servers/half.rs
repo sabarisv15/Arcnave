@@ -13,12 +13,12 @@ use std::cell::RefCell;
 use std::ops::{Deref, DerefMut};
 use std::sync::mpsc::Receiver;
 
-use opencode_kit::client::Incoming;
-use opencode_kit::model::{Model, Project};
-use opencode_kit::servers::ServerKey;
-use opencode_pickers::PickerCatalog;
-use opencode_runtime::TabStatus;
-use opencode_runtime::machines::request_reads::RequestReads;
+use arcnave_kit::client::Incoming;
+use arcnave_kit::model::{Model, Project};
+use arcnave_kit::servers::ServerKey;
+use arcnave_pickers::PickerCatalog;
+use arcnave_runtime::TabStatus;
+use arcnave_runtime::machines::request_reads::RequestReads;
 use rune::Tracked;
 use rune::machine::Attempt;
 use rustc_hash::FxHashMap;
@@ -49,7 +49,7 @@ impl std::fmt::Debug for Meta {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("Meta")
             .field("listing", &self.listing)
-            .field("base", &opencode_kit::servers::redact_url_userinfo(&self.base))
+            .field("base", &arcnave_kit::servers::redact_url_userinfo(&self.base))
             .field("auth", &self.auth.as_ref().map(|_| "[REDACTED]"))
             .finish()
     }

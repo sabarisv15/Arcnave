@@ -5,9 +5,9 @@
 //!
 //! Its `session.panel` menu items are its entries in the `+` menu and the New tab view.
 
-use opencode_plugin_runtime::contribs::Contrib;
-use opencode_plugin_spec::{PanelPane, PanelSpec, PanelTab};
-use opencode_ui::virtual_key::{with_prefixed_key, with_stack_key_parts};
+use arcnave_plugin_runtime::contribs::Contrib;
+use arcnave_plugin_spec::{PanelPane, PanelSpec, PanelTab};
+use arcnave_ui::virtual_key::{with_prefixed_key, with_stack_key_parts};
 use rune::{El, Tx, col};
 use rune_psychoscript::{Data, JsFn};
 
@@ -40,7 +40,7 @@ pub fn providers(app: &App) -> Vec<PanelRegistration> {
         .listed()
         .filter_map(|(_, p)| {
             let c = p.half.contribs.borrow();
-            let items = c.menu_items.iter().any(|m| m.spec.menu == opencode_plugin_spec::MenuName::SessionPanel);
+            let items = c.menu_items.iter().any(|m| m.spec.menu == arcnave_plugin_spec::MenuName::SessionPanel);
             if c.panels.is_empty() && !items {
                 return None;
             }
@@ -209,7 +209,7 @@ pub fn list(app: &App, ctx: &PanelSessionCtx) -> Vec<PanelTabDesc> {
 fn instance_tab(plugin: &str, icon: Option<&str>, group: &'static str, t: &PanelTab) -> PanelTabDesc {
     let icon = match (&t.icon, &t.file) {
         (Some(name), _) => resolve(plugin, name),
-        (None, Some(file)) => rune_theme_opencode::file_icons::file(opencode_kit::path::basename(file)).into(),
+        (None, Some(file)) => rune_theme_opencode::file_icons::file(arcnave_kit::path::basename(file)).into(),
         (None, None) => icon_of(plugin, icon),
     };
     let mut tab = PanelTabDesc::new(t.instance.clone(), t.title.clone()).icon(icon).group(group).missing(t.missing == Some(true));
@@ -364,7 +364,7 @@ fn files_drag_width(app: &App, ctx: &PanelViewCtx, surface: &str) -> f32 {
         else { FilesWidth::Split }
     };
     // Read the live pane so a sibling's bucket cannot delay the 420 pt switch.
-    let _ = opencode_ui::virtual_key::with_prefixed_key("pane-", ctx.pane.name(), move |k| rune::memo::layout_with(k, move |r| mode(r[2])));
+    let _ = arcnave_ui::virtual_key::with_prefixed_key("pane-", ctx.pane.name(), move |k| rune::memo::layout_with(k, move |r| mode(r[2])));
     let side = app.kernel.slots.untracked(&crate::panels::SIDE);
     let w = match ctx.pane {
         SessionPane::Bottom => side.laid_w.get() - app.sidebar_shown_w() - 16.0,
@@ -593,7 +593,7 @@ fn asleep_launchers(app: &App, ctx: &PanelSessionCtx) -> Vec<PanelLauncherDesc> 
     let fns = |key: &str, name: &str| dormant::recorded_fn(app, id, "panels", key, name);
     let c = p.half.contribs.borrow();
     let need_panel = c.panels.iter().any(|q| !fns(q.key, "list") && q.spec.launcher != Some(false) && fns(q.key, "enabled") && !(bundled && command_flags::handles_panel(id, q.key)));
-    let need_menu = c.menu_items.iter().any(|m| m.spec.menu == opencode_plugin_spec::MenuName::SessionPanel && dormant::recorded_fn(app, id, "menu_items", m.key, "when") && !(bundled && command_flags::handles_panel_menu(id, m.key, "when")));
+    let need_menu = c.menu_items.iter().any(|m| m.spec.menu == arcnave_plugin_spec::MenuName::SessionPanel && dormant::recorded_fn(app, id, "menu_items", m.key, "when") && !(bundled && command_flags::handles_panel_menu(id, m.key, "when")));
     if dormant::launchers_visible(app, ctx.session_id) && (need_panel || need_menu) {
         dormant::want_now(app, id);
     }
@@ -677,7 +677,7 @@ pub fn closed_info(app: &App, plugin: &str, session: &str, tab: &PanelTabDesc) -
         Some(f) => {
             let props = props(app, is_instance, session, &tab.id, false, "side", (0.0, 0.0));
             let answer = crate::plugin_host::runtime::engine::ready(app).and_then(|e| rune::Tracked::untracked(&app.plugins).list[i].adopted_script().and_then(|s| cx::enter(app, || (e.eval_fn)(s, &f, &[props]))));
-            match answer.and_then(|d| opencode_plugin_runtime::js::decode_data::<opencode_plugin_spec::ClosedTab>(&d).ok()) {
+            match answer.and_then(|d| arcnave_plugin_runtime::js::decode_data::<arcnave_plugin_spec::ClosedTab>(&d).ok()) {
                 Some(c) => c,
                 None => return ClosedTabInfo::Deny,
             }
@@ -749,7 +749,7 @@ pub fn wake_mobile_panels(app: &mut App) -> bool {
 
 /// The narrow-window views the plugins' panels offer the routed session (`PanelSpec.mobile`),
 /// each keyed by its panel's tab key, `<plugin>:<panel>`.
-pub fn narrow_views(app: &App) -> Vec<(String, opencode_plugin_spec::PanelMobileView)> {
+pub fn narrow_views(app: &App) -> Vec<(String, arcnave_plugin_spec::PanelMobileView)> {
     let (session, more_open) = (app.active_session_id().unwrap_or_default(), app.layout.narrow.more.is_open());
     fn owner(k: &str) -> Option<&str> { crate::panels::tabs::split_panel_key(k).map(|(id, _)| id) }
     let (active, drawn) = (owner(app.narrow_view()), app.layout.narrow.more.drawn_view().and_then(owner));
@@ -757,7 +757,7 @@ pub fn narrow_views(app: &App) -> Vec<(String, opencode_plugin_spec::PanelMobile
     for (_, p) in plugins.listed().filter(|(_, p)| !p.running()) {
         let pid = p.manifest.id.as_str();
         let shown = active == Some(pid) || drawn == Some(pid) || p.half.contribs.borrow().panels.iter().any(|c| {
-            c.spec.mobile.as_ref().is_some_and(|m| more_open || m.kind == opencode_plugin_spec::PanelMobileKind::Tab)
+            c.spec.mobile.as_ref().is_some_and(|m| more_open || m.kind == arcnave_plugin_spec::PanelMobileKind::Tab)
         });
         if shown { crate::plugin_host::dormant::want_now(app, pid); }
     }

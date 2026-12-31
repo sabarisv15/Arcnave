@@ -5,10 +5,10 @@
 use super::*;
 use crate::new_worktree::split;
 use crate::{servers::runtime, widgets};
-use opencode_kit::servers::ServerKey;
-use opencode_search::case_fold::LowerQuery;
-use opencode_ui::popover::ViewportWindow;
-use opencode_ui::virtual_key::{format_index_key, with_prefixed_key, with_stack_key_parts};
+use arcnave_kit::servers::ServerKey;
+use arcnave_search::case_fold::LowerQuery;
+use arcnave_ui::popover::ViewportWindow;
+use arcnave_ui::virtual_key::{format_index_key, with_prefixed_key, with_stack_key_parts};
 use rune::{Key, KeyEvent, TextEdit};
 use rune_kit::TextInput;
 use rustc_hash::FxHashSet;
@@ -75,7 +75,7 @@ fn dismiss(s: &mut App, restore: bool, tx: &mut Tx) {
         Browser::Closed => (None, false),
     };
     step(&mut s.kernel.slots.get_mut(&crate::projects::HOME_STATE).browser, Event::Close);
-    opencode_kernel::AppOverlays::on_overlay_closed(s, OVERLAY_ID);
+    arcnave_kernel::AppOverlays::on_overlay_closed(s, OVERLAY_ID);
     tx.instant();
     if !restore {
         return;
@@ -113,7 +113,7 @@ pub(crate) fn close_unloaded_silent(s: &mut App) {
     if !matches!(s.kernel.slots.untracked(&crate::projects::HOME_STATE).browser, Browser::Closed) {
         step(&mut s.kernel.slots.get_mut(&crate::projects::HOME_STATE).browser, Event::Close);
     }
-    opencode_kernel::AppOverlays::on_overlay_closed(s, OVERLAY_ID);
+    arcnave_kernel::AppOverlays::on_overlay_closed(s, OVERLAY_ID);
 }
 
 pub(crate) fn close_impl(s: &mut App, tx: &mut Tx) {
@@ -137,7 +137,7 @@ pub(crate) fn open_impl(s: &mut App, tx: &mut Tx) {
         restore_focus: restore_focus.clone(),
         restore_composer,
     });
-    opencode_kernel::AppOverlays::on_overlay_opened(s, OVERLAY_ID, restore_focus);
+    arcnave_kernel::AppOverlays::on_overlay_opened(s, OVERLAY_ID, restore_focus);
     tx.instant();
     tx.focus("browse-query", false);
 }
@@ -157,7 +157,7 @@ pub(crate) fn history_impl(s: &mut App, key: &ServerKey, project: &model::Projec
         restore_focus: restore_focus.clone(),
         restore_composer,
     });
-    opencode_kernel::AppOverlays::on_overlay_opened(s, OVERLAY_ID, restore_focus);
+    arcnave_kernel::AppOverlays::on_overlay_opened(s, OVERLAY_ID, restore_focus);
     tx.instant();
     tx.focus("browse-query", false);
 }

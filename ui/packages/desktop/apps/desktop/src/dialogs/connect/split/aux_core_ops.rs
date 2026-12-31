@@ -10,7 +10,7 @@
 //!
 //! `SplitOverlay::Unpaid` (and `open_unpaid`) live in `connect_accounts` via `accounts_loader`
 //! using `unpaid::{key_with, layer_with}` so provider-card presses route through `main`'s
-//! `split::open_connect` without retaining a static edge into `opencode_feature_connect::open`.
+//! `split::open_connect` without retaining a static edge into `arcnave_feature_connect::open`.
 //! `<App as ConnectHost>` is already in `main` (via `integrations`, `provider_infos`,
 //! `sync_catalogs`, and `run::apply_catalog_reply_on`), while `<App as McpHost>` stays isolated
 //! in `connect_aux` (Settings row trailing controls use `mcp::view::trailing_with` and route
@@ -20,21 +20,21 @@
 
 use std::collections::VecDeque;
 
-use opencode_feature_connect::{Connect, Modal, usage_limit, welcome};
+use arcnave_feature_connect::{Connect, Modal, usage_limit, welcome};
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
-use opencode_feature_mcp::{
+use arcnave_feature_mcp::{
     Toggle, prompt_sign_out as mcp_prompt_sign_out, run_reserved_toggle as mcp_run_reserved_toggle,
 };
-use opencode_feature_mcp::{
+use arcnave_feature_mcp::{
     McpReply, McpRequest, OVERLAY_ID as MCP_OVERLAY_ID, SIGN_OUT_OVERLAY_ID as MCP_SIGN_OUT_OVERLAY_ID, apply_reply_on as mcp_apply_reply_on, close_dialog as mcp_close_dialog,
     close_for_server as mcp_close_for_server_impl, close_sign_out as mcp_close_sign_out,
     execute_request as mcp_execute_request, key as mcp_key, open_dialog as mcp_open_dialog,
     sign_in as mcp_sign_in, toggle_dialog as mcp_toggle_dialog, view as mcp_view,
 };
-use opencode_kernel::{AppEnv, AppOverlays};
-use opencode_kit::async_task::BoxFuture;
-use opencode_kit::client::Server;
-use opencode_kit::servers::ServerKey;
+use arcnave_kernel::{AppEnv, AppOverlays};
+use arcnave_kit::async_task::BoxFuture;
+use arcnave_kit::client::Server;
+use arcnave_kit::servers::ServerKey;
 use rune::lazy::LazyView;
 use rune::split::SplitSlot;
 use rune::{Cx, El, KeyEvent, Tx, el};

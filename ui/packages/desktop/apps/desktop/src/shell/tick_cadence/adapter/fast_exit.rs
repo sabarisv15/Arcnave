@@ -11,12 +11,12 @@
 use std::cell::Cell;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use opencode_feature_tick_cadence::browser::BrowserDormancy;
-use opencode_feature_tick_cadence::cadence::{CadenceCells, FAST_EXIT_INTERVAL_SECS};
-use opencode_feature_tick_cadence::cert::{CadenceCertKey, PreambleCache};
-use opencode_feature_tick_cadence::skip_flags::FAST_EXIT_REQUIRED_SKIP_MASK;
+use arcnave_feature_tick_cadence::browser::BrowserDormancy;
+use arcnave_feature_tick_cadence::cadence::{CadenceCells, FAST_EXIT_INTERVAL_SECS};
+use arcnave_feature_tick_cadence::cert::{CadenceCertKey, PreambleCache};
+use arcnave_feature_tick_cadence::skip_flags::FAST_EXIT_REQUIRED_SKIP_MASK;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_feature_tick_cadence::skip_flags::SKIP_BROWSER_IDLE;
+use arcnave_feature_tick_cadence::skip_flags::SKIP_BROWSER_IDLE;
 use rune::{Tracked, Tx};
 
 use crate::App;

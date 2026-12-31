@@ -2,7 +2,7 @@
 //! tracking for the lazy `annotations_saved` WebAssembly chunk (persisted line-comment JSON
 //! decoding, legacy unscoped key migration, tombstone reconciliation, and writeback).
 //!
-//! Compiled strictly under `target_arch = "wasm32"` because `opencode-feature-annotations` has no
+//! Compiled strictly under `target_arch = "wasm32"` because `arcnave-feature-annotations` has no
 //! `build.rs` check-cfg for split web builds. Native builds bypass this module completely and
 //! call `saved::poll_with(host, ())` directly. Unsplit web builds install both [`SavedCoreOps`] and the live
 //! hooks synchronously before Frame 0; split web builds install [`SavedCoreOps`] strictly inside
@@ -15,12 +15,12 @@
 use std::any::Any;
 use std::cell::Cell;
 
-use opencode_kit::servers::ServerKey;
+use arcnave_kit::servers::ServerKey;
 
 use super::saved::Saved;
 use super::{EnsureSessionFn, LineComment, LineComments, LineCommentsHost};
 
-/// Load lifecycle mirrored from `opencode-desktop`'s `annotations_saved` split driver.
+/// Load lifecycle mirrored from `arcnave-desktop`'s `annotations_saved` split driver.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum LoadState {
     #[default]
@@ -166,7 +166,7 @@ pub fn reset_on_close() {
 mod core_cold {
     use std::any::Any;
 
-    use opencode_kit::servers::ServerKey;
+    use arcnave_kit::servers::ServerKey;
 
     use super::SavedCoreOps;
     use crate::line_comments::saved::Saved;

@@ -2,14 +2,14 @@
 //! (`packages/app/src/shell/deep-links/{deep-links.tsx,prompt-preview.ts}`, `opencode#65803`, `#67170`).
 
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_i18n::t;
+use arcnave_i18n::t;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_ui::dialog::TITLE;
-use opencode_ui::palette::Pal;
+use arcnave_ui::dialog::TITLE;
+use arcnave_ui::palette::Pal;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_ui::palette::kit;
+use arcnave_ui::palette::kit;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_ui::widgets::{BODY, DialogSize, Fit, button, dialog_window};
+use arcnave_ui::widgets::{BODY, DialogSize, Fit, button, dialog_window};
 use rune::{Cx, El, KeyEvent, Tx};
 #[cfg(not(target_arch = "wasm32"))]
 use rune::{Direction, Key, TextStyle, col, el, row, spacer, text};
@@ -169,7 +169,7 @@ pub(crate) fn dialog_ready(s: &App, p: &Pal, cx: &Cx<App>) -> Vec<El> {
         .py(2.0)
         .fill(p.text.alpha(0.08))
         .child(text(dir).font(FOLDER_CODE).color(p.text).dir(Direction::Ltr).wrap());
-    let card = opencode_ui::widgets::dialog_card(p, opencode_ui::widgets::DialogKind::Form)
+    let card = arcnave_ui::widgets::dialog_card(p, arcnave_ui::widgets::DialogKind::Form)
         .key("deep-link-card")
         .role("dialog")
         .label(title.clone())
@@ -220,7 +220,7 @@ pub(crate) fn dialog_ready(s: &App, p: &Pal, cx: &Cx<App>) -> Vec<El> {
                 .child(text(t!("deepLink.open.warning")).font(BODY).color(p.muted).wrap().w_full()),
         )
         .child(row().key("deep-link-footer").w_full().padding(16.0).gap(8.0).child(spacer()).child(cancel).child(open_btn));
-    opencode_ui::widgets::sized_modal("deep-link", p, DialogSize::Normal, Fit::Content, dialog_window(cx, s.effective_zoom()), card)
+    arcnave_ui::widgets::sized_modal("deep-link", p, DialogSize::Normal, Fit::Content, dialog_window(cx, s.effective_zoom()), card)
 }
 
 #[cfg(not(target_arch = "wasm32"))]

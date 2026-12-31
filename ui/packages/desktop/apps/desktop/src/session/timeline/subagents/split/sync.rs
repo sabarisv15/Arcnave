@@ -11,12 +11,12 @@
 use std::collections::{BTreeMap, HashSet, VecDeque};
 use std::sync::Weak;
 
-use opencode_feature_subagents::marks::{messages_failed, transcript_failed};
-use opencode_kit::client::is_job_endpoint_unsupported;
-use opencode_kit::model::{JobKind, Message, SessionInfo, is_job_event, parse_job_updated};
-use opencode_kit::servers::ServerKey;
-use opencode_kit::wire_error::WireError;
-use opencode_search::query::percent_encode;
+use arcnave_feature_subagents::marks::{messages_failed, transcript_failed};
+use arcnave_kit::client::is_job_endpoint_unsupported;
+use arcnave_kit::model::{JobKind, Message, SessionInfo, is_job_event, parse_job_updated};
+use arcnave_kit::servers::ServerKey;
+use arcnave_kit::wire_error::WireError;
+use arcnave_search::query::percent_encode;
 use rune::{Tracked, Tx};
 use serde_json::Value;
 

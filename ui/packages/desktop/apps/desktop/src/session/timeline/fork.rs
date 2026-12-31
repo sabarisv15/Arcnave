@@ -1,4 +1,4 @@
-//! Desktop host adapter for `opencode-feature-history::fork` (`features/history`).
+//! Desktop host adapter for `arcnave-feature-history::fork` (`features/history`).
 //!
 //! Lightweight metadata (`FORK_OVERLAY_ID`, `ForkState`) and the `FORK` slot stay in `main.wasm`
 //! because unmodified callers read `FORK` via `StateSlots::get` / `untracked`; modal rendering,
@@ -10,13 +10,13 @@
 
 pub(crate) mod split;
 
-pub use opencode_feature_history::fork::{FORK_OVERLAY_ID, ForkState};
+pub use arcnave_feature_history::fork::{FORK_OVERLAY_ID, ForkState};
 
-use opencode_feature_history::fork::{ForkHost, history};
-use opencode_feature_history::rewind::SavedDraft;
-use opencode_kit::client::Write;
-use opencode_kit::model::{SessionInfo, Transcript};
-use opencode_kit::wire_error::WireError;
+use arcnave_feature_history::fork::{ForkHost, history};
+use arcnave_feature_history::rewind::SavedDraft;
+use arcnave_kit::client::Write;
+use arcnave_kit::model::{SessionInfo, Transcript};
+use arcnave_kit::wire_error::WireError;
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
 use rune::Key;
 use rune::{KeyEvent, Tx};
@@ -26,7 +26,7 @@ use split::{HistoryOverlay, PendingAction};
 use crate::pickers::PickerHost as _;
 use crate::{App, Route, Source};
 
-pub(crate) static FORK: opencode_kernel::Slot<ForkState> = opencode_kernel::Slot::new();
+pub(crate) static FORK: arcnave_kernel::Slot<ForkState> = arcnave_kernel::Slot::new();
 
 /// Whether `session` still has older unloaded messages behind its history cursor or boot preview.
 pub(crate) fn has_unloaded_history(s: &App, session: &str) -> bool {
@@ -144,7 +144,7 @@ impl ForkHost for App {
             && !self.transcripts.get(session).is_some_and(Transcript::has_cold)
     }
 
-    fn active_server(&self) -> opencode_kit::servers::ServerKey {
+    fn active_server(&self) -> arcnave_kit::servers::ServerKey {
         crate::servers::runtime::active(self).clone()
     }
 
@@ -154,7 +154,7 @@ impl ForkHost for App {
         let expected_server = request.server.clone();
         let expected_base = server.base.clone();
         let deliver = self.deliverer();
-        opencode_kit::async_task::spawn_async("fork-history", async move {
+        arcnave_kit::async_task::spawn_async("fork-history", async move {
             let reply = history::fetch(&server, &request).await;
             deliver(Box::new(move |s: &mut App, _tx: &mut Tx| {
                 let same_source = matches!(&*s.source, Source::Live { server, .. } if server.base == expected_base);

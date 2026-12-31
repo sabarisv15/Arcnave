@@ -1,5 +1,5 @@
 //! Row lookup and family costs for a large session catalog.
 
-pub use opencode_runtime::catalog::*;
+pub use arcnave_runtime::catalog::*;
 
-pub(crate) static CATALOG: opencode_kernel::Slot<Catalog> = opencode_kernel::Slot::new();
+pub(crate) static CATALOG: arcnave_kernel::Slot<Catalog> = arcnave_kernel::Slot::new();

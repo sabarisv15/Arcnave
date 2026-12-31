@@ -655,7 +655,7 @@ pub(crate) fn follow_with_flags(
         Target::File { .. } if shift_only => return,
         Target::File { path, line } => {
             let path = path.replace('\\', "/");
-            let abs = if opencode_kit::path::is_absolute(&path) || folder.is_empty() {
+            let abs = if arcnave_kit::path::is_absolute(&path) || folder.is_empty() {
                 path
             } else {
                 [folder.replace('\\', "/").trim_end_matches('/'), "/", path.trim_start_matches("./")].concat()

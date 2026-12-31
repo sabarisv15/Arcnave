@@ -22,8 +22,8 @@
 
 use std::cell::RefCell;
 
-use opencode_kernel::Slot;
-use opencode_kit::servers::ServerKey;
+use arcnave_kernel::Slot;
+use arcnave_kit::servers::ServerKey;
 use rune::tracked::Paused;
 use rune::{El, Tracked, Tx};
 

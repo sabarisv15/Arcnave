@@ -2,7 +2,7 @@
 //! `scanner.tsx`): 160 pt OpenCode wordmark, pairing link / password form, camera scan button and
 //! availability hints, live QR scanner view, and selectable `opencode pair` footer pill.
 
-use opencode_i18n::t;
+use arcnave_i18n::t;
 use rune::{Align, Color, Cx, Direction, El, TextEdit, TextStyle, Tx, col, el, row, text};
 use rune_kit::{ButtonVariant, TextInput};
 
@@ -33,7 +33,7 @@ fn scan_error_words(e: ScanError) -> &'static str {
 
 /// 160 pt OpenCode wordmark matching `@opencode/ui/wordmark` (`screen.css:19-23`).
 fn brand_wordmark(p: &Pal) -> El {
-    opencode_ui::widgets::arcnave_wordmark(p)
+    arcnave_ui::widgets::arcnave_wordmark(p)
 }
 
 #[allow(deprecated)]

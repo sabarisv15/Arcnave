@@ -40,8 +40,8 @@ pub(crate) fn rest_trim_impl(full_rest: bool) {
 
 use std::collections::HashMap;
 
-use opencode_kit::model::{JobInfo, JobProgress, Message, Part, ToolPart, ToolPayload, ToolStatus};
-use opencode_ui::virtual_key::with_prefixed_key;
+use arcnave_kit::model::{JobInfo, JobProgress, Message, Part, ToolPart, ToolPayload, ToolStatus};
+use arcnave_ui::virtual_key::with_prefixed_key;
 use rune::{El, col, el, row, text, text_static};
 
 use super::{Call, Ctx, Trigger, body, busy};
@@ -123,7 +123,7 @@ struct ToolGalleryArgs<'a> {
 }
 
 mod ops {
-    use opencode_kit::model::{JobInfo, Transcript};
+    use arcnave_kit::model::{JobInfo, Transcript};
     use rune::{El, Tx};
     use rune_knobs::Knobs;
 
@@ -340,7 +340,7 @@ fn whole_s(v: f64) -> u64 {
 }
 
 #[inline(never)]
-pub(crate) fn call_index(t: &opencode_kit::model::Transcript, call_id: &str) -> Option<usize> {
+pub(crate) fn call_index(t: &arcnave_kit::model::Transcript, call_id: &str) -> Option<usize> {
     // Scan from the newest message first (matching `super::console::with_call`).
     t.messages.iter().rposition(|m| match m {
         Message::Assistant(a) => a
@@ -355,7 +355,7 @@ pub(crate) fn call_index(t: &opencode_kit::model::Transcript, call_id: &str) -> 
     })
 }
 
-fn turn_prose_media_in(t: &opencode_kit::model::Transcript, call_id: &str) -> Option<Vec<String>> {
+fn turn_prose_media_in(t: &arcnave_kit::model::Transcript, call_id: &str) -> Option<Vec<String>> {
     let idx = call_index(t, call_id)?;
     let range = crate::media::turn::turn_range(t, idx);
     Some(crate::media::turn::turn_media(&t.messages[range], "", &[]))
@@ -418,9 +418,9 @@ fn tool_inner(
     kind: MediaTag,
 ) -> El {
     let title = match kind {
-        MediaTag::Image => opencode_i18n::t!("rune.mediaTool.image"),
-        MediaTag::Video => opencode_i18n::t!("rune.mediaTool.video"),
-        MediaTag::Audio => opencode_i18n::t!("rune.mediaTool.speech"),
+        MediaTag::Image => arcnave_i18n::t!("rune.mediaTool.image"),
+        MediaTag::Video => arcnave_i18n::t!("rune.mediaTool.video"),
+        MediaTag::Audio => arcnave_i18n::t!("rune.mediaTool.speech"),
     };
     let meta = wire::media_meta_with_input(kind, c.payload);
     let d = s.display_of(cx, c, false);
@@ -469,7 +469,7 @@ pub(crate) fn tool_impl<S: TimelineHost>(
 
 #[inline(never)]
 fn preview_button_face(p: &Pal, url: &str) -> El {
-    let label = opencode_i18n::t!("rune.mediaTool.render.preview");
+    let label = arcnave_i18n::t!("rune.mediaTool.render.preview");
     el().key("preview-btn")
         .role("button")
         .h(24.0)
@@ -531,7 +531,7 @@ fn running_body_frame(
             .is_some_and(|ph| ph.eq_ignore_ascii_case("refining"));
         if refining && let (Some(step), Some(total)) = (r.refine_step, r.refine_total) {
             has_left = true;
-            let label = opencode_i18n::t!(
+            let label = arcnave_i18n::t!(
                 "rune.mediaTool.render.refiningStep",
                 step = step,
                 total = total
@@ -546,13 +546,13 @@ fn running_body_frame(
         } else if refining {
             has_left = true;
             meta_left = meta_left.child(
-                text_static(opencode_i18n::t!("rune.mediaTool.render.refining"))
+                text_static(arcnave_i18n::t!("rune.mediaTool.render.refining"))
                     .font(UI_SMALL)
                     .color(p.muted),
             );
         } else if let (Some(w), Some(total)) = (r.window, r.total_windows) {
             has_left = true;
-            let label = opencode_i18n::t!("rune.mediaTool.render.window", window = w, total = total);
+            let label = arcnave_i18n::t!("rune.mediaTool.render.window", window = w, total = total);
             meta_left = meta_left.child(odometer(
                 ["media-win-", call_id].concat(),
                 label,
@@ -591,7 +591,7 @@ fn running_body_frame(
                     p.muted,
                 )
             }
-            None => text_static(opencode_i18n::t!("rune.mediaTool.render.rendering"))
+            None => text_static(arcnave_i18n::t!("rune.mediaTool.render.rendering"))
                 .font(UI_SMALL)
                 .color(p.muted),
         };
@@ -607,7 +607,7 @@ fn running_body_frame(
         .child(meta_left);
     if let Some(eta) = r.eta_s {
         let secs = whole_s(eta);
-        let eta_label = opencode_i18n::t!("rune.mediaTool.render.eta", seconds = secs);
+        let eta_label = arcnave_i18n::t!("rune.mediaTool.render.eta", seconds = secs);
         meta_bar = meta_bar.child(odometer_end(
             ["media-eta-", call_id].concat(),
             eta_label,
@@ -659,7 +659,7 @@ fn running_body_frame(
                 p.muted,
             )
         }
-        _ => text_static(opencode_i18n::t!("rune.mediaTool.render.rendering"))
+        _ => text_static(arcnave_i18n::t!("rune.mediaTool.render.rendering"))
             .font(UI)
             .color(p.faint),
     };
@@ -747,8 +747,8 @@ fn finished_body(
         )
     })
         .unwrap_or_else(|| {
-            let names: Vec<_> = paths.iter().map(|path| (opencode_kit::path::basename(path), false)).collect();
-            s.loaded_item(p, opencode_i18n::t!("rune.mediaTool.saved"), &names).w_full()
+            let names: Vec<_> = paths.iter().map(|path| (arcnave_kit::path::basename(path), false)).collect();
+            s.loaded_item(p, arcnave_i18n::t!("rune.mediaTool.saved"), &names).w_full()
         });
     Some(body(content, true, 8.0))
 }

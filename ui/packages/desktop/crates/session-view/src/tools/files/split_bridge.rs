@@ -13,7 +13,7 @@ use std::cell::Cell;
 use std::collections::HashSet;
 use std::rc::Rc;
 
-use opencode_ui::virtual_key::{with_prefixed_key, with_u64_key};
+use arcnave_ui::virtual_key::{with_prefixed_key, with_u64_key};
 use rune::{El, Tracked, Tx, col, el, row, text};
 
 use super::super::{Call, Ctx, fallback, script, still};
@@ -292,7 +292,7 @@ pub(super) fn shut_files<S: TimelineHost>(
         CardSpec {
             prefix: "ft-shut-",
             id: call_id,
-            label: opencode_i18n::t!("ui.tool.patch"),
+            label: arcnave_i18n::t!("ui.tool.patch"),
             height: stacked_height(rows),
             rows,
             bordered: true,
@@ -316,8 +316,8 @@ pub(in super::super) fn fallback_view<S: TimelineHost>(
         p.theme,
         p.generation,
         p.dark,
-        opencode_i18n::locale().id(),
-        opencode_i18n::direction() as u8,
+        arcnave_i18n::locale().id(),
+        arcnave_i18n::direction() as u8,
         bottom_r.to_bits(),
         state,
     );
@@ -351,7 +351,7 @@ pub(in super::super) fn script_changes<S: TimelineHost>(
         CardSpec {
             prefix: "ft-sc-",
             id: &key_id,
-            label: opencode_i18n::t!("ui.tool.patch"),
+            label: arcnave_i18n::t!("ui.tool.patch"),
             height,
             rows,
             bordered: true,
@@ -362,9 +362,9 @@ pub(in super::super) fn script_changes<S: TimelineHost>(
 
 fn group_label(name: &str) -> &'static str {
     match name {
-        "edit" | "multiedit" => opencode_i18n::t!("ui.messagePart.title.edit"),
-        "write" => opencode_i18n::t!("ui.messagePart.title.write"),
-        _ => opencode_i18n::t!("ui.tool.patch"),
+        "edit" | "multiedit" => arcnave_i18n::t!("ui.messagePart.title.edit"),
+        "write" => arcnave_i18n::t!("ui.messagePart.title.write"),
+        _ => arcnave_i18n::t!("ui.tool.patch"),
     }
 }
 
@@ -469,9 +469,9 @@ fn estimate_script_placeholder<S: TimelineHost>(
 
 fn recovery_button(p: &Pal, stale: bool) -> El {
     let label = if stale {
-        opencode_i18n::t!("rune.plugins.reload")
+        arcnave_i18n::t!("rune.plugins.reload")
     } else {
-        opencode_i18n::t!("common.retry")
+        arcnave_i18n::t!("common.retry")
     };
     let btn = row()
         .role("button")
@@ -496,8 +496,8 @@ fn unloaded_card(p: &Pal, spec: CardSpec<'_>) -> El {
         p.theme,
         p.generation,
         p.dark,
-        opencode_i18n::locale().id(),
-        opencode_i18n::direction() as u8,
+        arcnave_i18n::locale().id(),
+        arcnave_i18n::direction() as u8,
         spec.label,
         spec.height.to_bits(),
         (spec.rows, spec.bordered),
@@ -533,7 +533,7 @@ fn unloaded_card_face(
     head = match state {
         FileToolsLoadState::Failed { stale } => head
             .child(
-                text(opencode_i18n::t!("ui.sessionTurn.diffs.failed"))
+                text(arcnave_i18n::t!("ui.sessionTurn.diffs.failed"))
                     .key("status")
                     .font(UI)
                     .color(p.faint)
@@ -544,7 +544,7 @@ fn unloaded_card_face(
             .child(rune::spacer())
             .child(recovery_button(p, stale).key("action")),
         FileToolsLoadState::Idle | FileToolsLoadState::Loading | FileToolsLoadState::Ready => head
-            .child(text(opencode_i18n::t!("common.loading")).key("status").font(UI).color(p.faint)),
+            .child(text(arcnave_i18n::t!("common.loading")).key("status").font(UI).color(p.faint)),
     };
     if !bordered {
         return head;
@@ -593,7 +593,7 @@ fn unloaded_fallback_face(p: &Pal, bottom_r: f32, state: FileToolsLoadState) -> 
     bar = match state {
         FileToolsLoadState::Failed { stale } => bar
             .child(
-                text(opencode_i18n::t!("ui.sessionTurn.diffs.failed"))
+                text(arcnave_i18n::t!("ui.sessionTurn.diffs.failed"))
                     .key("msg")
                     .font(UI.lh(19.5))
                     .color(p.muted)
@@ -605,7 +605,7 @@ fn unloaded_fallback_face(p: &Pal, bottom_r: f32, state: FileToolsLoadState) -> 
             .child(recovery_button(p, stale).key("action")),
         FileToolsLoadState::Idle | FileToolsLoadState::Loading | FileToolsLoadState::Ready => bar
             .child(
-                text(opencode_i18n::t!("rune.file.loading"))
+                text(arcnave_i18n::t!("rune.file.loading"))
                     .key("msg")
                     .font(UI.lh(19.5))
                     .color(p.muted)

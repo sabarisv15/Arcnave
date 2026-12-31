@@ -1,8 +1,8 @@
 //! Stage layout and Chromium-style playback controls for a video open in the Files panel.
 
-use opencode_ui::palette::{Pal, kit, pal};
-use opencode_ui::video_overlay::{sound, speed};
-use opencode_ui::widgets::button as ui_button;
+use arcnave_ui::palette::{Pal, kit, pal};
+use arcnave_ui::video_overlay::{sound, speed};
+use arcnave_ui::widgets::button as ui_button;
 use rune::{
     Anim, Color, Curve, Cx, Direction, Easing, El, Family, Icon, Key, Shadow, SurfaceFit, TextStyle, Tx, el,
     icon, row, text,
@@ -38,7 +38,7 @@ fn failed_stage<H: FilesHost + 'static>(s: &H, p: &Pal, session_id: &str, path: 
         && s.can_preview_in_browser(session_id);
     let primary = can_browser.then(|| {
         let (sid, at) = (session_id.to_owned(), path.to_owned());
-        ui_button(opencode_i18n::t!("plugin.file.view.openInBrowser"), ButtonVariant::Neutral)
+        ui_button(arcnave_i18n::t!("plugin.file.view.openInBrowser"), ButtonVariant::Neutral)
             .build(&kit(p))
             .key("artifact-video-open-browser")
             .on_press(move |h: &mut H, tx: &mut Tx| {
@@ -53,8 +53,8 @@ fn failed_stage<H: FilesHost + 'static>(s: &H, p: &Pal, session_id: &str, path: 
         "artifact-stage",
         "artifact-video-unsupported",
         "artifact-video-reveal",
-        opencode_i18n::t!("rune.files.video.unsupported"),
-        opencode_i18n::t!("rune.files.video.unsupportedHint"),
+        arcnave_i18n::t!("rune.files.video.unsupported"),
+        arcnave_i18n::t!("rune.files.video.unsupportedHint"),
         primary,
     )
 }
@@ -73,7 +73,7 @@ fn stage_box_size(s: &dyn FilesHost, v: &FileVideo) -> (f32, f32) {
 #[inline(never)]
 fn loading_overlay(p: &Pal) -> El {
     // `MediaLoading`: Desktop's Loader at 16 pt in `text-weak`, over the stage.
-    el().pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0)).center().inert().child(opencode_ui::widgets::loader().size(16.0).build(&kit(p)))
+    el().pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0)).center().inert().child(arcnave_ui::widgets::loader().size(16.0).build(&kit(p)))
 }
 
 #[inline(never)]
@@ -146,7 +146,7 @@ fn fullscreen_picture_face(v: &FileVideo, controls: Option<El>) -> El {
 
 #[inline(never)]
 fn fullscreen_stage_shell(p: &Pal, path: &str, picture: El, loading: bool) -> El {
-    el().key("artifact-video-fullscreen-stage").role("dialog").label(opencode_kit::path::basename(path).to_owned())
+    el().key("artifact-video-fullscreen-stage").role("dialog").label(arcnave_kit::path::basename(path).to_owned())
         .absolute(0.0, 0.0).w_full().h_full().fill(Color::BLACK)
         .child(picture)
         .children(loading.then(|| loading_overlay(p)))
@@ -227,14 +227,14 @@ fn controls<H: FilesHost + 'static>(sid: &str, path: &str, v: &FileVideo, w: f32
     let time = match v.scrub() { Scrub::Dragging { preview, .. } => preview.at(), Scrub::Idle => player.time() };
     let playing = player.is_playing();
     let play_btn = button::<H>(
-        sid, path, "media-play", if playing { &PAUSE } else { &PLAY }, if playing { opencode_i18n::t!("lab.pause") } else { opencode_i18n::t!("lab.play") },
+        sid, path, "media-play", if playing { &PAUSE } else { &PLAY }, if playing { arcnave_i18n::t!("lab.pause") } else { arcnave_i18n::t!("lab.play") },
         |v| if v.player.is_playing() { v.player.pause() } else { v.player.play() },
     );
     // A clip with no sound track greys its mute button, as Chromium disables it.
     let mute_btn = match player.has_sound() {
-        Some(false) => disabled_button("media-mute", &sound::SOUND, opencode_i18n::t!("rune.video.mute")),
+        Some(false) => disabled_button("media-mute", &sound::SOUND, arcnave_i18n::t!("rune.video.mute")),
         _ => button::<H>(
-            sid, path, "media-mute", if player.muted() { &sound::MUTED } else { &sound::SOUND }, if player.muted() { opencode_i18n::t!("rune.video.unmute") } else { opencode_i18n::t!("rune.video.mute") },
+            sid, path, "media-mute", if player.muted() { &sound::MUTED } else { &sound::SOUND }, if player.muted() { arcnave_i18n::t!("rune.video.unmute") } else { arcnave_i18n::t!("rune.video.mute") },
             |v| v.player.set_muted(!v.player.muted()),
         ),
     };
@@ -342,7 +342,7 @@ fn timeline_shell(track: f32, played: f32, scrubbing: bool) -> El {
         .pin(Some(0.0), None, Some(0.0), Some(BUTTON))
         .h(TIMELINE)
         .role("slider").dir(Direction::Ltr)
-        .label_static(opencode_i18n::t!("rune.video.seek"))
+        .label_static(arcnave_i18n::t!("rune.video.seek"))
         .child(
             el().absolute(TRACK_INSET, (TIMELINE - TRACK) * 0.5)
                 .w(track)
@@ -395,8 +395,8 @@ fn timeline<H: FilesHost + 'static>(sid: &str, path: &str, v: &FileVideo, w: f32
 #[inline(never)]
 fn expand_button_face(shown: bool) -> El {
     el().key("artifact-video-fullscreen").size(BUTTON, BUTTON).center().opacity(if shown { 1.0 } else { 0.0 })
-        .role("button").label_static(opencode_i18n::t!("plugin.file.view.fullscreen"))
-        .help(opencode_i18n::t!("plugin.file.view.fullscreen").to_owned())
+        .role("button").label_static(arcnave_i18n::t!("plugin.file.view.fullscreen"))
+        .help(arcnave_i18n::t!("plugin.file.view.fullscreen").to_owned())
         .child(el().size(HOVER_DISC, HOVER_DISC).radius(HOVER_DISC / 2.0).hover(Color::BLACK.alpha(0.55)).center().child(icon(&ic::OUTLINE_EXPAND, 20.0).color(Color::WHITE)))
 }
 
@@ -409,8 +409,8 @@ fn expand_button<H: FilesHost + 'static>(sid: &str, path: &str, shown: bool) -> 
 #[inline(never)]
 fn exit_fullscreen_button_face() -> El {
     el().key("artifact-video-exit-fullscreen").size(BUTTON, BUTTON).center()
-        .role("button").label_static(opencode_i18n::t!("rune.files.video.exitFullscreen"))
-        .help(opencode_i18n::t!("rune.files.video.exitFullscreen").to_owned())
+        .role("button").label_static(arcnave_i18n::t!("rune.files.video.exitFullscreen"))
+        .help(arcnave_i18n::t!("rune.files.video.exitFullscreen").to_owned())
         .child(
             el().size(HOVER_DISC, HOVER_DISC).radius(HOVER_DISC / 2.0).hover(hover())
                 .hover_motion(Anim::new(Curve::tween(0.25, Easing::EASE)), Anim::new(Curve::tween(0.25, Easing::EASE)))

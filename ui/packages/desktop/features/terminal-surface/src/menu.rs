@@ -2,7 +2,7 @@
 //! mouse): copy, paste, select all, find, quote into the composer, clear the screen. Desktop's
 //! terminal has none; every native terminal does.
 
-use opencode_i18n::t;
+use arcnave_i18n::t;
 use rune::{PointerPress, Tx};
 use terminal::SelectionOp;
 

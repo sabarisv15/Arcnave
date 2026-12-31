@@ -1,5 +1,5 @@
 //! Sibling [`RetainedRegion`] owners for the pinned session header overlay and bottom jump/pill
-//! controls, stored in [`opencode_kernel::StateSlots`] so `struct App` gains zero fields.
+//! controls, stored in [`arcnave_kernel::StateSlots`] so `struct App` gains zero fields.
 //!
 //! Both regions sit outside `"session-content-{target}"` as absolutely positioned siblings
 //! (`session-header-overlay` on `timeline-stack`, `session-jump-controls` on
@@ -12,8 +12,8 @@
 use std::cell::Cell;
 use std::hash::{DefaultHasher, Hash, Hasher};
 
-use opencode_kernel::Slot;
-use opencode_kit::model::{SessionInfo, SharedStr, intern_directory};
+use arcnave_kernel::Slot;
+use arcnave_kit::model::{SessionInfo, SharedStr, intern_directory};
 use rune::{Cx, El, RetainedRegion, Tx, col};
 
 use super::super::chrome::{WindowChrome, chrome, replace_chrome};
@@ -286,9 +286,9 @@ fn build_pills(
         p.dark,
         p.forced,
         p.readable,
-        opencode_ui::readability::stamp(),
+        arcnave_ui::readability::stamp(),
     );
-    let locale_id = opencode_i18n::locale().id();
+    let locale_id = arcnave_i18n::locale().id();
     let device_scale = session_view::scroller::device_scale().to_bits();
     let hover_none = session_view::style::hover_none();
     let settled_software = session_view::style::settled_software();

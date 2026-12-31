@@ -96,17 +96,17 @@ pub(super) struct FallbackViewArgs<'a> {
 /// Whether `path` is an absolute file outside the session's folder (the rows that do not get
 /// the actions menu).
 pub(super) fn is_external_file<S: TimelineHost>(s: &S, session: &str, path: &str) -> bool {
-    if !opencode_kit::path::is_absolute(path) {
+    if !arcnave_kit::path::is_absolute(path) {
         return false;
     }
     let Some(dir) = s.session_directory(session) else { return true };
-    dir.is_empty() || !opencode_kit::path::contains(dir, path)
+    dir.is_empty() || !arcnave_kit::path::contains(dir, path)
 }
 
 /// The direct view-file button on a file row: opens the current file in the host's file viewer,
 /// including files outside the session folder.
 pub(super) fn view_file_button<S: TimelineHost>(p: &Pal, session: &str, path: &str, row_key: &str) -> El {
-    let label = opencode_i18n::t!("rune.file.view");
+    let label = arcnave_i18n::t!("rune.file.view");
     let (session, path) = (session.to_owned(), path.to_owned());
     el()
         .key(format!("view-file-{session}-{row_key}"))
@@ -275,9 +275,9 @@ pub(super) fn group_entries_inner<'a>(
     if items.is_empty() {
         // Nothing changed yet: the first tool's title alone, its file count to come.
         let title = match spec.first.name {
-            "edit" | "multiedit" => opencode_i18n::t!("ui.messagePart.title.edit"),
-            "write" => opencode_i18n::t!("ui.messagePart.title.write"),
-            _ => opencode_i18n::t!("ui.tool.patch"),
+            "edit" | "multiedit" => arcnave_i18n::t!("ui.messagePart.title.edit"),
+            "write" => arcnave_i18n::t!("ui.messagePart.title.write"),
+            _ => arcnave_i18n::t!("ui.tool.patch"),
         };
         let pending = spec.calls.iter().find(|c| busy(c.status, cx.live)).unwrap_or(spec.first);
         return s.empty_group_trigger(p, cx, spec.first, pending, title);

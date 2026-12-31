@@ -1,6 +1,6 @@
 //! Object-safe host boundary for system notifications and actionable permission/question toasts.
 
-use opencode_kit::servers::ServerKey;
+use arcnave_kit::servers::ServerKey;
 use rune::Tx;
 use serde_json::Value;
 
@@ -17,9 +17,9 @@ pub enum NotificationReply<'a> {
 
 /// Object-safe host boundary for system notifications, actionable toasts, and plugin notifications.
 ///
-/// Every entrypoint in `opencode-feature-notifications` operates on non-generic
+/// Every entrypoint in `arcnave-feature-notifications` operates on non-generic
 /// `&dyn NotificationsHost` / `&mut dyn NotificationsHost`.
-pub trait NotificationsHost: opencode_kernel::AppEnv {
+pub trait NotificationsHost: arcnave_kernel::AppEnv {
     /// Per-window notifier state (read).
     fn notifier(&self) -> &Notifier;
     /// Per-window notifier state (write — callers only invoke when mutating).

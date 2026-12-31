@@ -2,9 +2,9 @@
 //! (view, credits, `legal.svg.body`, web brush SVG fetch/sanitizer, wordmark scramble poll, and
 //! third-party notices dialog).
 //!
-//! Compiled strictly under `target_arch = "wasm32"` because `opencode-feature-settings` has no
+//! Compiled strictly under `target_arch = "wasm32"` because `arcnave-feature-settings` has no
 //! `build.rs` check-cfg for split web builds. Native builds bypass this module completely.
-//! `opencode-desktop` installs [`AboutCoreOps`] and calls [`install_for`] together before Frame 0
+//! `arcnave-desktop` installs [`AboutCoreOps`] and calls [`install_for`] together before Frame 0
 //! on unsplit web builds, and inside the `settings` split loader (`load_settings_module`) on split
 //! builds; entry points no-op until installed.
 
@@ -13,7 +13,7 @@
 use std::any::Any;
 use std::cell::Cell;
 
-use opencode_ui::palette::Pal;
+use arcnave_ui::palette::Pal;
 use rune::{Cx, El, Tx, Waker, el};
 
 use crate::host::SettingsHost;
@@ -154,7 +154,7 @@ pub(super) fn notices_dialog<H: SettingsHost + 'static>(s: &H, p: &Pal, cx: &Cx<
 mod core_ops {
     use std::any::Any;
 
-    use opencode_ui::palette::Pal;
+    use arcnave_ui::palette::Pal;
     use rune::{El, Tx};
 
     use super::{AboutCoreOps, ClosePressFn};
@@ -189,7 +189,7 @@ mod core_ops {
 mod cold {
     use std::any::Any;
 
-    use opencode_ui::palette::Pal;
+    use arcnave_ui::palette::Pal;
     use rune::{Cx, El};
 
     use super::AboutHooks;

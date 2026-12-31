@@ -2,7 +2,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use opencode_kit::model::{Pending, Project, SessionInfo, Transcript};
+use arcnave_kit::model::{Pending, Project, SessionInfo, Transcript};
 use rustc_hash::{FxHashMap, FxHashSet};
 
 use super::super::session::{SessionFields, last_assistant_failure, resolve_project_id_fast};

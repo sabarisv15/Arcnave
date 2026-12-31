@@ -5,9 +5,9 @@
 //! host hooks shared with the `wasm32` PWA build.
 
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_plugin_runtime::bindings::TypedCompleter;
+use arcnave_plugin_runtime::bindings::TypedCompleter;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_plugin_spec::UpdaterState;
+use arcnave_plugin_spec::UpdaterState;
 use rune::Tx;
 #[cfg(not(target_arch = "wasm32"))]
 use rune_psychoscript::Data;

@@ -3,7 +3,7 @@
 
 use std::num::NonZeroU64;
 
-use opencode_kit::model::{
+use arcnave_kit::model::{
     ColdChunk, Message, ProseText, ReasoningText, TextAppendProof, ToolPart, Transcript,
 };
 
@@ -201,13 +201,13 @@ pub(super) fn scan_ref_text(
         return false;
     }
     let mut found = false;
-    for (_, sid) in opencode_kit::mention::session_tokens(text) {
+    for (_, sid) in arcnave_kit::mention::session_tokens(text) {
         if !sid.is_empty() {
             found = true;
             push_ref_id(ids, overflow, shown, sid);
         }
     }
-    for (_, sid) in opencode_kit::mention::find_session_ids(text) {
+    for (_, sid) in arcnave_kit::mention::find_session_ids(text) {
         if !sid.is_empty() {
             found = true;
             push_ref_id(ids, overflow, shown, sid);
@@ -353,7 +353,7 @@ pub(super) fn scan_tail_text(
 }
 
 fn has_inline_media_ext(tail: &[u8]) -> bool {
-    use opencode_kit::path::{
+    use arcnave_kit::path::{
         INLINE_AUDIO_EXTENSIONS, INLINE_IMAGE_EXTENSIONS, INLINE_VIDEO_EXTENSIONS,
     };
     if tail.len() < 3 || !tail[0].is_ascii_alphabetic() {
@@ -397,7 +397,7 @@ fn scan_live_media_delta(
     let mut st = *seen;
     if want_video
         && st & SEEN_VIDEO_EXT == 0
-        && opencode_kit::path::mentions_video(
+        && arcnave_kit::path::mentions_video(
             &s[s.floor_char_boundary(prev_len.saturating_sub(MAX_MEDIA_EXT_LEN))..],
         )
     {

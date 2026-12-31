@@ -1,9 +1,9 @@
 //! Thin `wasm32` forwarders for terminal overlay, find, menu, narrow, touch-key, quote, and link
 //! helpers after `terminal_overlays` folded into the `terminal_surface` chunk.
 //!
-//! Compiled strictly under `target_arch = "wasm32"` because `opencode-feature-terminal-surface`
+//! Compiled strictly under `target_arch = "wasm32"` because `arcnave-feature-terminal-surface`
 //! has no `build.rs` check-cfg for split web builds. Native builds bypass this module completely.
-//! `opencode-desktop` calls [`install_for`] inside `register_global_hooks` (before Frame 0 on
+//! `arcnave-desktop` calls [`install_for`] inside `register_global_hooks` (before Frame 0 on
 //! unsplit web builds, and inside `load_terminal_surface_module` before returning
 //! `TerminalSurfaceModule` on split builds) to register the five erased [`TerminalSurfaceHost`]
 //! callbacks, while the remaining helpers forward directly to their crate-local implementations.
@@ -14,8 +14,8 @@ pub(crate) mod core_ops;
 
 pub use self::core_ops::install_for;
 
-use opencode_kit::persistent_pty::PersistentPtyInfo;
-use opencode_ui::palette::Pal;
+use arcnave_kit::persistent_pty::PersistentPtyInfo;
+use arcnave_ui::palette::Pal;
 use rune::machine::Attempt;
 use rune::{Cx, El, PointerPress, Tx};
 use terminal::TerminalSnapshot;

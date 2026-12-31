@@ -147,7 +147,7 @@ pub(super) fn sync_markdown_find(
     };
     #[cfg(not(target_arch = "wasm32"))]
     let find_md = rune_kit::markdown::find_with;
-    let fold = rune_kit::search::Fold::for_language(opencode_i18n::locale().tag());
+    let fold = rune_kit::search::Fold::for_language(arcnave_i18n::locale().tag());
     let split = crate::frontmatter::split(raw_text);
     // The rendered body's offsets, which the highlights in [`rendered`] are given in.
     v.matches = find_md(&split.body, &q, Case::Folded(fold), super::DIALECT);

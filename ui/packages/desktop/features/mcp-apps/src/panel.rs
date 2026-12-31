@@ -4,8 +4,8 @@
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 
-use opencode_i18n::t;
-use opencode_ui::palette::Pal;
+use arcnave_i18n::t;
+use arcnave_ui::palette::Pal;
 use rune::{El, Tx, col};
 
 use super::host::McpAppsHost;

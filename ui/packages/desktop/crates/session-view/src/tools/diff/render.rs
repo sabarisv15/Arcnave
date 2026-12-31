@@ -131,7 +131,7 @@ fn view_inner_impl(
         } else {
             (Rc::from(plan_entries(items, &fd, &prepared, &look.theme, max_cols)), Rc::from(gap_prefix))
         };
-        if look.assistive { out = out.role("list").label_static(opencode_i18n::t!("rune.diff.label")); }
+        if look.assistive { out = out.role("list").label_static(arcnave_i18n::t!("rune.diff.label")); }
         let rows = VirtualItems { prepared, expanded, expand_stamp };
         return build_virtual(VirtualViewArgs { look, fd, rows, entries, max_cols, gap_prefix, scope, bottom_r, out });
     }
@@ -139,7 +139,7 @@ fn view_inner_impl(
         let entries = plan_entries(items, &fd, &prepared, &look.theme, max_cols);
         let (patch_hash, last_idx) = (prepared.rows_version(), entries.len().saturating_sub(1));
         let mut inner = col().w_full();
-        if look.assistive { inner = inner.role("list").label_static(opencode_i18n::t!("rune.diff.label")); }
+        if look.assistive { inner = inner.role("list").label_static(arcnave_i18n::t!("rune.diff.label")); }
         for (idx, entry) in entries.into_iter().enumerate() {
             let row_r = if idx == last_idx { bottom_r } else { 0.0 };
             match entry {
@@ -186,7 +186,7 @@ fn view_inner_impl(
                 Item::Separator(hi) => (3u8, hi).hash(&mut mh),
             }
         }
-        let ver = (prepared.id(), expand_stamp, mh.finish(), look.pal_stamp, look.plain_add, look.assistive, max_cols, opencode_i18n::locale().id(), gap_prefix, bottom_r.to_bits());
+        let ver = (prepared.id(), expand_stamp, mh.finish(), look.pal_stamp, look.plain_add, look.assistive, max_cols, arcnave_i18n::locale().id(), gap_prefix, bottom_r.to_bits());
         out.child(rune::memo(bk.as_str(), ver, build_inline))
     } else { out.child(build_inline()) }
 }
@@ -272,7 +272,7 @@ fn build_virtual_row_impl(c: &VirtualRowCtx<'_>, i: usize, gap_el: &GapElFn) -> 
                 Item::Separator(_) => round_non_line(look.separator_el()),
                 Item::Gap(gi) | Item::GapCollapse(gi) if memoize_rows => {
                     let (expanded, gap) = (matches!(item, Item::GapCollapse(_)), rows.prepared.gaps()[gi]);
-                    let (key, locale) = (StackRowKey::scoped(scope, item), opencode_i18n::locale().id());
+                    let (key, locale) = (StackRowKey::scoped(scope, item), arcnave_i18n::locale().id());
                     rune::memo(key.as_str(), (prepared_id, gi, gap, expanded, look.pal_stamp, locale, gap_prefix, row_r.to_bits()), || {
                         round_non_line(gap_el(look, gap, gap_key_for(gap_prefix, gap, patch_hash), expanded))
                     })
@@ -433,7 +433,7 @@ mod split_bridge {
                 out = out.corners([0.0, 0.0, bottom_r, bottom_r]);
             }
             if assistive {
-                out = out.role("list").label_static(opencode_i18n::t!("rune.diff.label"));
+                out = out.role("list").label_static(arcnave_i18n::t!("rune.diff.label"));
             }
             return out;
         }
@@ -454,8 +454,8 @@ mod split_bridge {
             p.theme,
             p.generation,
             p.dark,
-            opencode_i18n::locale().id(),
-            opencode_i18n::direction() as u8,
+            arcnave_i18n::locale().id(),
+            arcnave_i18n::direction() as u8,
             est_rows,
             bottom_r.to_bits(),
             assistive,
@@ -482,12 +482,12 @@ mod split_bridge {
             .px(12.0)
             .gap(8.0)
             .center_y()
-            .child(text(opencode_i18n::t!("rune.diff.label")).key("title").font(UI).color(p.muted));
+            .child(text(arcnave_i18n::t!("rune.diff.label")).key("title").font(UI).color(p.muted));
         let failed = matches!(state, DiffRenderLoadState::Failed { .. });
         header = match state {
             DiffRenderLoadState::Failed { stale } => header
                 .child(
-                    text(opencode_i18n::t!("ui.sessionTurn.diffs.failed"))
+                    text(arcnave_i18n::t!("ui.sessionTurn.diffs.failed"))
                         .key("status")
                         .font(UI)
                         .color(p.faint)
@@ -498,7 +498,7 @@ mod split_bridge {
                 .child(rune::spacer())
                 .child(recovery_button(p, stale).key("action")),
             DiffRenderLoadState::Idle | DiffRenderLoadState::Loading | DiffRenderLoadState::Ready => header
-                .child(text(opencode_i18n::t!("common.loading")).key("status").font(UI).color(p.faint)),
+                .child(text(arcnave_i18n::t!("common.loading")).key("status").font(UI).color(p.faint)),
         };
         let min_h = if failed { ROW } else { (est_rows as f32) * ROW };
         let mut out = col().w_full().min_h(min_h).fill(p.code_bg).child(header);
@@ -524,7 +524,7 @@ mod split_bridge {
             }
         }
         if assistive {
-            out = out.role("list").label_static(opencode_i18n::t!("rune.diff.label"));
+            out = out.role("list").label_static(arcnave_i18n::t!("rune.diff.label"));
         }
         if bottom_r > 0.0 {
             out = out.corners([0.0, 0.0, bottom_r, bottom_r]);

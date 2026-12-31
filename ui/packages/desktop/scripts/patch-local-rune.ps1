@@ -19,7 +19,7 @@
 
 .EXAMPLE
   pwsh scripts/patch-local-rune.ps1 -RunePath ..\rune
-  pwsh scripts/patch-local-rune.ps1 -RunePath ..\rune -Sccache -- check -p opencode-desktop
+  pwsh scripts/patch-local-rune.ps1 -RunePath ..\rune -Sccache -- check -p arcnave-desktop
   pwsh scripts/patch-local-rune.ps1 -RunePath ..\rune -AllowMismatch -Out target\rune.toml
   pwsh scripts/patch-local-rune.ps1 -RunePath ..\rune -Check
   pwsh scripts/patch-local-rune.ps1 -Restore

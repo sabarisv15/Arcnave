@@ -25,14 +25,14 @@ use std::sync::mpsc::{Receiver, Sender, channel};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 
-use opencode_kit::client::Server;
-use opencode_kit::client_mcp::{
+use arcnave_kit::client::Server;
+use arcnave_kit::client_mcp::{
     ClientMcp, ClientMcpOptions, McpCall, McpResult, RECONNECT_MAX, RECONNECT_MIN, UNSUPPORTED_RETRY,
 };
 use router::{RouterState, close_later};
-use opencode_kit::model::SessionInfo;
-use opencode_kit::path;
-use opencode_kit::servers::ServerKey;
+use arcnave_kit::model::SessionInfo;
+use arcnave_kit::path;
+use arcnave_kit::servers::ServerKey;
 use rune::time::Instant;
 use rune::{Tx, Waker};
 use rustc_hash::FxHashSet;
@@ -140,7 +140,7 @@ pub struct McpTab<'a> {
 }
 
 /// Object-safe host boundary for per-window `rune` client MCP registration, polling, and tool dispatch.
-pub trait RuneMcpHost: opencode_kernel::AppEnv {
+pub trait RuneMcpHost: arcnave_kernel::AppEnv {
     fn rune_mcp(&self) -> &WindowMcp;
     fn rune_mcp_mut(&mut self) -> &mut WindowMcp;
 

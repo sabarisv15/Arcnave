@@ -1,5 +1,5 @@
 //! Lazy WebAssembly code-splitting boundary (`#[rune::split("restore_snapshots")]`) for
-//! `opencode-feature-restore`'s offline transcript copies (`copies.rs`), binary session preview
+//! `arcnave-feature-restore`'s offline transcript copies (`copies.rs`), binary session preview
 //! encoder (`preview.rs`, `preview/previews.rs`), and debounced draft undo history (`undo.rs`),
 //! plus the `App` snapshot-dispatch methods and `restore.persist` tick coordinator.
 //!
@@ -15,9 +15,9 @@
 
 use std::sync::atomic::Ordering;
 
-use opencode_feature_restore::{RestoreHost, persist};
-use opencode_kernel::KernelBuilder;
-use opencode_storage::FlushReason;
+use arcnave_feature_restore::{RestoreHost, persist};
+use arcnave_kernel::KernelBuilder;
+use arcnave_storage::FlushReason;
 use rune::{Tracked, Tx};
 
 #[cfg(target_arch = "wasm32")]
@@ -113,8 +113,8 @@ impl App {
 
 #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]
 mod eager {
-    use opencode_feature_restore::{persist, preview, undo};
-    use opencode_kernel::KernelBuilder;
+    use arcnave_feature_restore::{persist, preview, undo};
+    use arcnave_kernel::KernelBuilder;
     use rune::{Tracked, Tx};
     use super::RESTORE;
     use crate::App;
@@ -124,16 +124,16 @@ mod eager {
     #[cfg(not(target_arch = "wasm32"))]
     #[inline] pub(super) fn note_flushed(_s: &mut App, _force: bool) {}
     #[cfg(target_arch = "wasm32")]
-    #[inline] pub(super) fn note_flushed(s: &mut App, force: bool) { if force { opencode_feature_restore::copies_bridge::flush_sync_any(s); } }
+    #[inline] pub(super) fn note_flushed(s: &mut App, force: bool) { if force { arcnave_feature_restore::copies_bridge::flush_sync_any(s); } }
     #[inline] pub(super) fn note_unhydrated() {}
     #[inline] pub(super) fn clean_tick_next_due(s: &App, now: f64, is_settings: bool) -> Option<f64> { persist::clean_tick_next_due(s, now, is_settings) }
-    #[inline] pub(super) fn save_on_close(s: &mut App) { opencode_feature_restore::save_on_close(s); }
-    #[inline] pub(super) fn save_on_quit(s: &mut App) { opencode_feature_restore::save_on_quit(s); }
+    #[inline] pub(super) fn save_on_close(s: &mut App) { arcnave_feature_restore::save_on_close(s); }
+    #[inline] pub(super) fn save_on_quit(s: &mut App) { arcnave_feature_restore::save_on_quit(s); }
     #[inline] pub(super) fn arm_undo_settle(s: &mut App, now: f64, tx: &mut Tx) {
         let (r, win, srv) = (s.kernel.slots.untracked(&RESTORE), &Tracked::untracked(&s.window).id, s.checkout.active_untracked());
         undo::arm_undo_settle(r, win, srv, Tracked::untracked(&s.composer), Tracked::version(&s.composer), now, tx);
     }
-    #[inline] pub(super) fn poll_places(s: &mut App, now: f64, tx: &mut Tx) -> bool { opencode_feature_restore::poll_places(s, now, tx) }
+    #[inline] pub(super) fn poll_places(s: &mut App, now: f64, tx: &mut Tx) -> bool { arcnave_feature_restore::poll_places(s, now, tx) }
     #[inline] pub(super) fn poll_preview(s: &mut App, now: bool) { preview::poll_preview_side(s, now); }
     #[inline] pub(super) fn poll_undo(s: &mut App, now: f64, tx: &mut Tx) { undo::poll_undo(s, now, tx); }
     #[inline] pub(super) fn poll_persist_tick_side(s: &mut App, now: f64, tx: &mut Tx, is_settings: bool) -> bool { persist::poll_persist_tick_side(s, now, tx, is_settings) }
@@ -145,10 +145,10 @@ mod lazy {
     use std::collections::VecDeque;
     use std::hash::{DefaultHasher, Hash, Hasher};
     use std::sync::Arc;
-    use opencode_feature_restore::{RestoreHost, RestoreVersions, persist, places};
-    use opencode_kernel::{KernelBuilder, Slot};
-    use opencode_kit::{model::{CompactionStatus, Message, Part, ToolStatus}, servers::ServerKey};
-    use opencode_storage::Lookup;
+    use arcnave_feature_restore::{RestoreHost, RestoreVersions, persist, places};
+    use arcnave_kernel::{KernelBuilder, Slot};
+    use arcnave_kit::{model::{CompactionStatus, Message, Part, ToolStatus}, servers::ServerKey};
+    use arcnave_storage::Lookup;
     use rune::{Tracked, Tx, WakeKey, Waker, split::{SplitSlot, slot}};
     use super::{InPersistTickGuard, RESTORE, SIDE_PERSIST};
     use crate::{App, Route, servers::runtime::same_peer_key, surfaces::split::{LoadPhase, WakeGate, arm_deadline, build_poll_waker, slot_failed_stale, wake_app}};
@@ -194,8 +194,8 @@ mod lazy {
     }
 
     mod loader {
-        use opencode_feature_restore::{copies_bridge, persist, preview};
-        use opencode_kit::servers::ServerKey;
+        use arcnave_feature_restore::{copies_bridge, persist, preview};
+        use arcnave_kit::servers::ServerKey;
         use rune::{Tracked, Tx};
         use super::super::RESTORE;
         use super::RestoreSnapshotsModule;
@@ -205,7 +205,7 @@ mod lazy {
             let (r, win, srv) = (s.kernel.slots.untracked(&RESTORE), &Tracked::untracked(&s.window).id, s.checkout.active_untracked());
             copies_bridge::arm_undo_settle(r, win, srv, Tracked::untracked(&s.composer), Tracked::version(&s.composer), now, tx);
         }
-        fn trim_impl(s: &mut App, force: bool, can_drop: Option<&dyn Fn(&ServerKey) -> bool>) { opencode_feature_restore::trim_restore(s, force, can_drop); }
+        fn trim_impl(s: &mut App, force: bool, can_drop: Option<&dyn Fn(&ServerKey) -> bool>) { arcnave_feature_restore::trim_restore(s, force, can_drop); }
         fn save_departed_impl(s: &mut App, server: &ServerKey, id: &str) {
             if same_peer_key(server, s.checkout.active_untracked()) { preview::save_departed_session(s, server, id); }
             else { let _ran = with_server_no_snap(s, server, |app| preview::save_departed_session(app, server, id)); }
@@ -216,10 +216,10 @@ mod lazy {
                 ask_copy: |s, srv, id| copies_bridge::ask_copy(s, srv, id), save_departed: save_departed_impl,
                 clean_tick_next_due: |s, now, is_settings| persist::clean_tick_next_due(s, now, is_settings),
                 poll_persist_tick_side: |s, now, tx, is_settings| persist::poll_persist_tick_side(s, now, tx, is_settings),
-                poll_preview_side: |s, now| preview::poll_preview_side(s, now), poll_places: |s, now, tx| opencode_feature_restore::poll_places(s, now, tx),
+                poll_preview_side: |s, now| preview::poll_preview_side(s, now), poll_places: |s, now, tx| arcnave_feature_restore::poll_places(s, now, tx),
                 poll_undo: |s, now, tx| copies_bridge::poll_undo(s, now, tx), arm_undo_settle: arm_undo_impl,
-                save_on_close: |s| opencode_feature_restore::save_on_close(s), save_on_quit: |s| opencode_feature_restore::save_on_quit(s),
-                stash_background_boot_previews: |s| opencode_feature_restore::stash_background_boot_previews(s),
+                save_on_close: |s| arcnave_feature_restore::save_on_close(s), save_on_quit: |s| arcnave_feature_restore::save_on_quit(s),
+                stash_background_boot_previews: |s| arcnave_feature_restore::stash_background_boot_previews(s),
                 clear_boot_preview: |s, srv, id| preview::clear_boot_preview(s, srv, id),
                 hydrate_boot_preview: |s, id| preview::hydrate_boot_preview(s, id), trim_restore: trim_impl,
             }
@@ -283,7 +283,7 @@ mod lazy {
     }
 
     fn ensure_waker(s: &mut App) {
-        opencode_feature_restore::copies_bridge::register_host(wake_host_poll);
+        arcnave_feature_restore::copies_bridge::register_host(wake_host_poll);
         let (needs_poll, needs_stale) = slot_ref(s).map_or((true, true), |st| (st.schedule_poll.is_none(), !st.stale_waker_set));
         if !needs_poll && !needs_stale { return; }
         let Some(window_waker) = Tracked::untracked(&s.waker).clone() else { return };
@@ -320,7 +320,7 @@ mod lazy {
 
     fn setup_waker(s: &mut App, waker: Waker) {
         super::copies_split::mark_open();
-        opencode_feature_restore::copies_bridge::register_host(wake_host_poll);
+        arcnave_feature_restore::copies_bridge::register_host(wake_host_poll);
         if ready_module(s).is_some() {
             if !super::copies_split::is_ready() {
                 let schedule = build_poll_waker(s, poll_slot);
@@ -565,7 +565,7 @@ mod lazy {
         if composer.history_len() != (0, 0) { return true; }
         let (tabs_ver, checkout_ver, parked_ver) = (Tracked::version(&s.tabs), s.checkout.version(), r.parked_drafts_version());
         if LAST_EMPTY_UNDO.with(|c| c.borrow().as_ref().is_some_and(|p| p.window == *window_id && p.key == key && p.tabs_ver == tabs_ver && p.checkout_ver == checkout_ver && p.parked_ver == parked_ver)) { return false; }
-        let doc = opencode_feature_restore::undo_document(window_id, &opencode_feature_restore::draft_tab_key(s, key));
+        let doc = arcnave_feature_restore::undo_document(window_id, &arcnave_feature_restore::draft_tab_key(s, key));
         match crate::storage::doc(&doc) {
             Lookup::Ready(None) => { LAST_EMPTY_UNDO.with(|c| *c.borrow_mut() = Some(EmptyUndoKey { window: window_id.clone(), key: key.to_owned(), tabs_ver, checkout_ver, parked_ver })); false }
             Lookup::Ready(Some(_)) | Lookup::Pending => true,

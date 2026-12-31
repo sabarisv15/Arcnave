@@ -1,5 +1,5 @@
 [package]
-name = "opencode-rune-setup"
+name = "arcnave-setup"
 version = "0.0.1"
 description = "ArcNave's Windows setup: one click installs the app for the user, with no administrator"
 edition.workspace = true

@@ -1,11 +1,11 @@
-//! Desktop host adapter for `opencode-feature-composer-input::prompt_history`
+//! Desktop host adapter for `arcnave-feature-composer-input::prompt_history`
 //! (`features/composer-input`).
 
-pub use opencode_feature_composer_input::prompt_history::*;
+pub use arcnave_feature_composer_input::prompt_history::*;
 
 use crate::App;
 
-pub(crate) static PROMPTS: opencode_kernel::Slot<PromptHistory> = opencode_kernel::Slot::new();
+pub(crate) static PROMPTS: arcnave_kernel::Slot<PromptHistory> = arcnave_kernel::Slot::new();
 
 impl App {
     /// Runs `send`, and records the prompt in the composer if that sent it (the composer is

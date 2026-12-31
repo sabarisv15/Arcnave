@@ -378,7 +378,7 @@ const server = Bun.serve({
       sessions = structuredClone(initialSessions)
       messagesBySession = structuredClone(fixture.messages)
       // Emit `session.revert.committed` so the desktop app truncates streamed messages in place
-      // (`opencode-kit/src/model/transcript.rs`) instead of accumulating 50 KB per iteration.
+      // (`arcnave-kit/src/model/transcript.rs`) instead of accumulating 50 KB per iteration.
       for (const [sessionID, to] of toRevert) {
         broadcast({ type: "session.revert.committed", data: { sessionID, to } })
       }

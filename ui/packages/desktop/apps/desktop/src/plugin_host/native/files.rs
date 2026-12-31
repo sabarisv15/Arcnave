@@ -5,7 +5,7 @@
 
 use std::hash::{Hash, Hasher};
 
-use opencode_plugin_runtime::js::{HostCtx, JsError, JsResult, Val, arg_str, method};
+use arcnave_plugin_runtime::js::{HostCtx, JsError, JsResult, Val, arg_str, method};
 use rune::{El, KeyEvent, Tx, col};
 use rune_psychoscript::NodeArgs;
 
@@ -103,7 +103,7 @@ fn resolve_confined_session_path(
     };
     #[cfg(not(target_arch = "wasm32"))]
     if app.can_reveal_outside() && app.live() && !dir.is_empty() {
-        let abs = opencode_kit::path::absolute(&dir, &path);
+        let abs = arcnave_kit::path::absolute(&dir, &path);
         if browser_policy::verify_within_root(&abs, &dir, false).is_none() {
             return Err(JsError::runtime(format!("{what}: path '{path}' is outside the session folder")));
         }
@@ -116,7 +116,7 @@ pub(crate) fn open_file_spec(
     ctx: &mut HostCtx<'_>,
     sid: String,
     path: String,
-    options: Option<opencode_plugin_spec::OpenFileOptions>,
+    options: Option<arcnave_plugin_spec::OpenFileOptions>,
 ) -> JsResult<()> {
     let o = options.unwrap_or_default();
     let caller = vmx_of(ctx).map(|v| v.half.id.to_string());
@@ -145,7 +145,7 @@ pub(crate) fn open_file_spec(
         }
         #[cfg(not(target_arch = "wasm32"))]
         if in_tool && app.can_reveal_outside() && app.live() && !dir.is_empty() {
-            match std::fs::metadata(opencode_kit::path::absolute(&dir, &path)) {
+            match std::fs::metadata(arcnave_kit::path::absolute(&dir, &path)) {
                 Ok(m) if m.is_file() => {}
                 Ok(_) => return Err(JsError::runtime(format!("Not a file: {path}"))),
                 Err(_) => return Err(JsError::runtime(format!("File not found: {path}"))),
@@ -421,7 +421,7 @@ pub fn build(ctx: &mut HostCtx<'_>, obj: Val) -> JsResult<()> {
     Ok(())
 }
 
-fn session_doc<'a>(app: &'a App, sid: &str, path: &str) -> Option<&'a opencode_code_view::CodeDocState> {
+fn session_doc<'a>(app: &'a App, sid: &str, path: &str) -> Option<&'a arcnave_code_view::CodeDocState> {
     matching_session(app, app.kernel.slots.get(&crate::files::FILES), sid).and_then(|w| w.docs.get(path))
 }
 
@@ -489,7 +489,7 @@ fn document(ctx: &mut HostCtx<'_>, sid: &str, path: &str, tab_scoped: bool) -> V
 /// The session a tree of `directory` reads: the routed one when it's there (or no folder is
 /// given), else the first session open in it.
 fn session_for(app: &App, directory: &str) -> Option<String> {
-    let same = |d: &str| opencode_kit::path::same_directory(d, directory);
+    let same = |d: &str| arcnave_kit::path::same_directory(d, directory);
     let page = app.active_session_id();
     let routed = page.and_then(|id| app.session(id));
     if let Some(s) = routed.filter(|s| directory.is_empty() || same(s.directory.as_str())) {
@@ -544,7 +544,7 @@ fn hash_tree_header(w: &crate::files::SessionFiles, h: &mut impl Hasher) {
 fn hash_doc_state(
     w: &crate::files::SessionFiles,
     path: &str,
-    d: &opencode_code_view::CodeDocState,
+    d: &arcnave_code_view::CodeDocState,
     h: &mut impl Hasher,
 ) {
     (
@@ -571,7 +571,7 @@ fn hash_image_state(img: &crate::files::image::FileImage, h: &mut impl Hasher) {
     hash_stage_zoom(&img.zoom, h);
 }
 
-fn hash_pdf_state(app: &App, session: &str, path: &str, pdf: &opencode_feature_files::pdf::FilePdf, h: &mut impl Hasher) {
+fn hash_pdf_state(app: &App, session: &str, path: &str, pdf: &arcnave_feature_files::pdf::FilePdf, h: &mut impl Hasher) {
     (pdf.size, pdf.bytes.is_some(), crate::surfaces::files::pdf::doc_version_stamp(app, session, path)).hash(h);
 }
 
@@ -704,7 +704,7 @@ pub fn doc_version(app: &App, session: &str, path: &str) -> u64 {
 pub(crate) fn doc_version_impl(app: &App, session: &str, path: &str) -> u64 {
     let mut h = std::hash::DefaultHasher::new();
     let plugins = rune::Tracked::untracked(&app.plugins);
-    (opencode_ui::style::a11y_active(), plugins.plugin_available(crate::surfaces::browser::PLUGIN)).hash(&mut h);
+    (arcnave_ui::style::a11y_active(), plugins.plugin_available(crate::surfaces::browser::PLUGIN)).hash(&mut h);
     let files = app.kernel.slots.get(&crate::files::FILES);
     files.read_width.hash(&mut h);
     if let Some(w) = matching_session(app, files, session) {
@@ -779,7 +779,7 @@ pub(crate) fn poll_impl(app: &mut App, tx: &mut Tx) -> bool {
     let mut changed = crate::files::poll_files(app, tx)
         | crate::surfaces::files::pdf::poll(app, tx)
         | crate::surfaces::files::html_preview::poll(app, tx);
-    if opencode_code_view::any_pending_docs() { changed |= poll_custom_diff_highlights(app, tx); }
+    if arcnave_code_view::any_pending_docs() { changed |= poll_custom_diff_highlights(app, tx); }
     changed
 }
 fn poll_custom_diff_highlights(app: &mut App, tx: &mut Tx) -> bool {

@@ -8,7 +8,7 @@ build = "build_support/entry.rs"
 
 [dependencies]
 memchr = "2"
-opencode-kit = { path = "../opencode-kit" }
+arcnave-kit = { path = "../arcnave-kit" }
 rune-core.workspace = true
 serde_json.workspace = true
 

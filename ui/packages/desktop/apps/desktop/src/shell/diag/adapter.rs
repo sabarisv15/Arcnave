@@ -1,24 +1,24 @@
 //! Desktop host adapter implementing [`DiagHost`] and kernel/slot/method wiring for
-//! `opencode-feature-diag` (`features/diag`).
+//! `arcnave-feature-diag` (`features/diag`).
 //!
 //! Stays in `apps/desktop` alongside `mod.rs` and the desktop-only `tab_profile.rs` benchmark.
 
 #[cfg(not(target_arch = "wasm32"))]
 use std::path::{Path, PathBuf};
 
-use opencode_feature_diag::capture::DiagCapture;
-use opencode_feature_diag::host::DiagHost;
+use arcnave_feature_diag::capture::DiagCapture;
+use arcnave_feature_diag::host::DiagHost;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_feature_diag::host::{BuildIdentity, FileDialogDone};
+use arcnave_feature_diag::host::{BuildIdentity, FileDialogDone};
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_feature_diag::motion_log::Events;
+use arcnave_feature_diag::motion_log::Events;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_feature_diag::viewer::CaptureViewerSlot;
+use arcnave_feature_diag::viewer::CaptureViewerSlot;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_feature_diag::{capture, viewer};
-use opencode_kernel::Slot;
+use arcnave_feature_diag::{capture, viewer};
+use arcnave_kernel::Slot;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_kernel::{CommandEntry, EscapeLayer, Feature, KernelBuilder, OverlayRegistration};
+use arcnave_kernel::{CommandEntry, EscapeLayer, Feature, KernelBuilder, OverlayRegistration};
 #[cfg(not(target_arch = "wasm32"))]
 use rune::{FileDialogOptions, Tx, Waker};
 
@@ -240,11 +240,11 @@ impl Feature<App> for CaptureViewerFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "diag.open_capture",
-                opencode_i18n::key!("rune.command.diag.openCapture"),
+                arcnave_i18n::key!("rune.command.diag.openCapture"),
                 crate::commands::order::DIAG_OPEN_CAPTURE,
                 |s, tx| viewer::open_picker(s, tx),
             )
-            .describe(opencode_i18n::key!(
+            .describe(arcnave_i18n::key!(
                 "rune.command.diag.openCapture.description"
             )),
         );

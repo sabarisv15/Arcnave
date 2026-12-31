@@ -78,7 +78,7 @@ pub fn band<S: TimelineHost>(s: &S, w: f32) -> Band {
 
 #[inline(never)]
 fn band_of_in(k: &rune_knobs::Knobs, words: &str) -> Band {
-    let waiting = words == opencode_i18n::t!("session.timeline.status.waitingShell");
+    let waiting = words == arcnave_i18n::t!("session.timeline.status.waitingShell");
     band_for(k, width(words), if waiting { WAITING_SPEED } else { k.get(&WORKING_SPEED) })
 }
 
@@ -132,13 +132,13 @@ pub(crate) fn reveal<S: TimelineHost>(s: &S, fades: Option<&super::Fades>, words
 
 #[cfg_attr(all(target_arch = "wasm32", rune_wasm_split), inline(never))]
 pub(super) fn reveal_impl<S: TimelineHost>(s: &S, fades: Option<&super::Fades>, words: &str, word: El) -> El {
-    let edge = opencode_ui::roll::EDGE_X;
+    let edge = arcnave_ui::roll::EDGE_X;
     let reverse = s.knobs().get(&WORKING_DIRECTION) > 0.5;
     // Keep the same padded slot through handoff. Its edge has to follow
     // the drum's width spring when a shorter label rolls in.
     let mut slot = rune::row().key("word-reveal").h(super::H).center_y().child(word);
     if s.smooth_timeline() && !s.reduced_motion() && !s.software_decorative_reduced() {
-        slot = slot.motion(opencode_ui::roll::SLIDE).width_leads().animated_changes();
+        slot = slot.motion(arcnave_ui::roll::SLIDE).width_leads().animated_changes();
     }
     let slot = if reverse { slot.pl(edge).ml(-edge) } else { slot.pr(edge).mr(-edge) };
     let Some(fades) = fades else { return slot };

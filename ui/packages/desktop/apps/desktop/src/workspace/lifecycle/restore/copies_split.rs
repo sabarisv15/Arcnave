@@ -1,5 +1,5 @@
 //! Lazy WebAssembly code-splitting boundary (`#[rune::split("restore_copies")]`) for
-//! `opencode-feature-restore`'s offline transcript cache (`copies.rs`) and 10 s debounced draft
+//! `arcnave-feature-restore`'s offline transcript cache (`copies.rs`) and 10 s debounced draft
 //! undo-history persistence (`undo.rs`).
 //!
 //! Hosted via `#[path = "copies_split.rs"]` from `workspace/lifecycle/restore/split.rs` so
@@ -18,7 +18,7 @@
 #[cfg(all(target_arch = "wasm32", not(rune_wasm_split)))]
 #[inline]
 pub(super) fn install_eager() {
-    use opencode_feature_restore::copies_bridge;
+    use arcnave_feature_restore::copies_bridge;
 
     copies_bridge::install_core_for::<crate::App>();
     copies_bridge::install_for::<crate::App>();
@@ -35,8 +35,8 @@ mod imp {
     use std::cell::Cell;
     use std::sync::Arc;
 
-    use opencode_feature_restore::copies_bridge::{self, LoadState, PendingCopiesWork};
-    use opencode_kit::servers::ServerKey;
+    use arcnave_feature_restore::copies_bridge::{self, LoadState, PendingCopiesWork};
+    use arcnave_kit::servers::ServerKey;
     use rune::split::{SplitSlot, slot};
     use rune::tracked::Paused;
     use rune::{Tracked, Tx, Waker};
@@ -62,7 +62,7 @@ mod imp {
     struct CopiesModule(fn());
 
     mod loader {
-        use opencode_feature_restore::copies_bridge;
+        use arcnave_feature_restore::copies_bridge;
 
         use super::CopiesModule;
         use crate::App;

@@ -43,9 +43,9 @@ pub(super) fn connected_bases_version() -> u64 {
     CONNECTED_BASES_VER.load(Ordering::Relaxed)
 }
 
-use opencode_kit::browser_rpc::{AbortHandle, AttachOutcome, RpcCallError};
-use opencode_kit::client::PluginEndpoint;
-use opencode_kit::model::PluginState;
+use arcnave_kit::browser_rpc::{AbortHandle, AttachOutcome, RpcCallError};
+use arcnave_kit::client::PluginEndpoint;
+use arcnave_kit::model::PluginState;
 use rune::Waker;
 
 use super::WorkerMsg;
@@ -145,7 +145,7 @@ pub(super) fn list_plugins(att: &SessionAttachment, attempt: u64, tx: Sender<Wor
     let wake_err = wake.clone();
     if rune::task::spawn("browser-rpc-plugins", move || {
         let (any, browser_active) =
-            match opencode_kit::async_task::block_on_fast(server.list_plugins(Some(&directory))) {
+            match arcnave_kit::async_task::block_on_fast(server.list_plugins(Some(&directory))) {
                 Ok(PluginEndpoint::Supported(plugins)) => (
                     !plugins.is_empty(),
                     plugins.iter().any(|p| {

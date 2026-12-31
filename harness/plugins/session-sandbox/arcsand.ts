@@ -11,7 +11,7 @@
  *   1. Library used by `index.ts` (settings, command preparation, path mapping, sandbox removal).
  *   2. Command-line client. The plugin rewrites every shell command into
  *        "<opencode executable>" "<this file>" "<request.json>"
- *      (run with BUN_BE_BUN=1 so the bundled OpenCode binary acts as the JavaScript runtime).
+ *      (run with BUN_BE_BUN=1 so the bundled runtime binary acts as the JavaScript runtime).
  *      No model-controlled text is ever placed on the host command line: the command lives in the
  *      request file and is only ever executed inside the sandbox.
  *

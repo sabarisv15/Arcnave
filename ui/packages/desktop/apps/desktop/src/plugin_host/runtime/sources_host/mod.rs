@@ -14,12 +14,12 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use opencode_kit::client::Server;
-use opencode_kit::servers::ServerKey;
-use opencode_plugin_runtime::machines::Trust;
-use opencode_plugin_runtime::sources::Found;
-use opencode_plugin_runtime::sources::{Origin, Tier};
-use opencode_plugin_spec::Manifest;
+use arcnave_kit::client::Server;
+use arcnave_kit::servers::ServerKey;
+use arcnave_plugin_runtime::machines::Trust;
+use arcnave_plugin_runtime::sources::Found;
+use arcnave_plugin_runtime::sources::{Origin, Tier};
+use arcnave_plugin_spec::Manifest;
 use rune::{Tx, Waker};
 use rune_psychoscript::LogLevel;
 use serde_json::Value;
@@ -34,7 +34,7 @@ pub(in crate::plugin_host::runtime) fn env() -> PluginSourcesEnv {
     adapter::sources_env()
 }
 
-/// Per-window reconciliation watermark stored in `opencode_kernel::StateSlots` (zero fields
+/// Per-window reconciliation watermark stored in `arcnave_kernel::StateSlots` (zero fields
 /// added to `struct App`).
 #[derive(Default)]
 pub(crate) struct WindowSidecarSync {

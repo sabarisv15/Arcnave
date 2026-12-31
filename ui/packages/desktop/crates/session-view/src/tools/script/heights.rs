@@ -4,7 +4,7 @@ mod fallback;
 
 use std::collections::{HashMap, HashSet};
 
-use opencode_kit::model::{ToolFileSummary, ToolPayload};
+use arcnave_kit::model::{ToolFileSummary, ToolPayload};
 
 pub(super) use self::fallback::block_has_open_fallback_in;
 pub(crate) use self::fallback::has_open_fallback;
@@ -384,7 +384,7 @@ fn estimate_files_row_lower_bound_in(
                 let path: &str = &file.file;
                 if !file.is_card() {
                     if find_path_index(index_by_path.as_ref(), &items, path).is_none() {
-                        if file.status == Some(opencode_kit::model::FileChangeStatus::Deleted) {
+                        if file.status == Some(arcnave_kit::model::FileChangeStatus::Deleted) {
                             deleted_plain.insert(path);
                         } else {
                             // Patchless Added/Modified is expandable in `script::changes` and owns
@@ -605,7 +605,7 @@ fn estimate_changes_height_in(
             let (m, sc, idx, file, _) = list[i];
             let expandable = file.is_card()
                 || match file.status {
-                    Some(opencode_kit::model::FileChangeStatus::Deleted) => {
+                    Some(arcnave_kit::model::FileChangeStatus::Deleted) => {
                         matches!(fallback(m, &file.file), crate::ScriptFileFallback::Diff(_))
                     }
                     _ => true,
@@ -690,7 +690,7 @@ fn is_expandable_in(
         return true;
     }
     match file.status {
-        Some(opencode_kit::model::FileChangeStatus::Deleted) => {
+        Some(arcnave_kit::model::FileChangeStatus::Deleted) => {
             matches!(
                 s.script_file_fallback(session, msg, &file.file, false),
                 crate::ScriptFileFallback::Diff(_)

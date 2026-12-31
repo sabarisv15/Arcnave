@@ -14,8 +14,8 @@ use std::cell::Cell;
 
 use rustc_hash::FxHashMap;
 
-use opencode_i18n::t;
-use opencode_ui::virtual_key::with_stack_key_parts;
+use arcnave_i18n::t;
+use arcnave_ui::virtual_key::with_stack_key_parts;
 use rune::{Align, Cursor, Drag, El, KeyEvent, Phase, PointerPress, PopupAnchor, Tx, col, el, row};
 use rune_kit::headless::split_drag::{
     self, DragDirection, SplitDragConfig, SplitDragEffect, SplitDragEffects, SplitDragEvent,
@@ -80,8 +80,8 @@ pub struct PluginPanelSidebars {
 }
 
 /// Kernel slot storing isolated third-party `ui.panelSidebar` state keyed by `"{plugin}:{id}"`.
-pub static PLUGIN_PANEL_SIDEBARS: opencode_kernel::Slot<PluginPanelSidebars> =
-    opencode_kernel::Slot::new();
+pub static PLUGIN_PANEL_SIDEBARS: arcnave_kernel::Slot<PluginPanelSidebars> =
+    arcnave_kernel::Slot::new();
 
 pub fn reap_plugin(app: &mut App, plugin: &str) {
     let Some(slot) = app.kernel.slots.try_get_mut(&PLUGIN_PANEL_SIDEBARS) else { return };
@@ -245,7 +245,7 @@ impl PanelSidebar {
     }
 
     fn drag_config(at: Side) -> SplitDragConfig {
-        let rtl = opencode_i18n::direction() == opencode_i18n::Direction::Rtl;
+        let rtl = arcnave_i18n::direction() == arcnave_i18n::Direction::Rtl;
         SplitDragConfig::points()
             .direction(DragDirection::from_reversed((at == Side::End) ^ rtl))
             .bucket_step(Some(DRAG_STEP_PX))
@@ -326,7 +326,7 @@ fn toggle_for_width(s: &mut App, tree: Tree, pane_w: f32, tx: &mut Tx) {
 /// `opencode#66372`): Left and Right, the physical edges, so right is the end edge left to right
 /// and the start edge right to left. A text field in the sidebar keeps its own menu.
 fn open_side_menu_at(s: &mut App, anchor: PopupAnchor, custom_key: Option<String>, tx: &mut Tx) {
-    let rtl = opencode_i18n::direction() == opencode_i18n::Direction::Rtl;
+    let rtl = arcnave_i18n::direction() == arcnave_i18n::Direction::Rtl;
     let side = match custom_key.as_deref() {
         Some(k) => s.kernel.slots.untracked(&PLUGIN_PANEL_SIDEBARS).map.get(k).map_or(Side::Start, |st| st.side),
         None => s.workspace_panes.panel_sidebar.side,

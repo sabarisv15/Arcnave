@@ -296,7 +296,7 @@ fn spawn_fetcher(queue: Arc<FetchQueue>, state: Arc<Mutex<FxHashMap<String, Fetc
 
 #[cfg(not(target_arch = "wasm32"))]
 fn fetch_into_state(fetch: &Fetch, hash: String, state: &Mutex<FxHashMap<String, Fetched>>, landed: &AtomicBool, version: &AtomicU64, wake: &Waker) {
-    let result = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| opencode_kit::async_task::block_on_fast(fetch(&hash)))) {
+    let result = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| arcnave_kit::async_task::block_on_fast(fetch(&hash)))) {
         Ok(Ok(bytes)) => Fetched::Ready(bytes.into()),
         Ok(Err(e)) => Fetched::Failed(e),
         Err(_) => Fetched::Failed("image fetch panicked".into()),
@@ -516,7 +516,7 @@ impl WebWorker {
         ok
     }
     fn spawn(&self, slot: usize) -> bool {
-        if opencode_kit::async_task::spawn_async("opencode-media", self.clone().drain(slot)).is_ok() { return true; }
+        if arcnave_kit::async_task::spawn_async("opencode-media", self.clone().drain(slot)).is_ok() { return true; }
         self.apply_effects(step_web_queue_locked(&self.queue, WebQueueEvent::SpawnFailed { slot }))
     }
     async fn drain(self, slot: usize) {

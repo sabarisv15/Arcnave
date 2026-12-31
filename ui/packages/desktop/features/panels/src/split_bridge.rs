@@ -3,18 +3,18 @@
 //!
 //! Compiled strictly under `target_arch = "wasm32"` (this feature crate has no `build.rs`
 //! check-cfg for split web builds). Native builds bypass this module completely with direct calls.
-//! `opencode-desktop` calls [`install_panel_chrome_hooks`] synchronously before Frame 0 on unsplit
+//! `arcnave-desktop` calls [`install_panel_chrome_hooks`] synchronously before Frame 0 on unsplit
 //! `wasm32` builds and exclusively inside its lazy `panel_chrome` loader on split builds.
 
 #![forbid(unsafe_code)]
 
 use std::{any::Any, cell::Cell, rc::Rc, sync::OnceLock};
-use opencode_i18n::t;
-use opencode_ui::{focus::FocusExt, palette::Pal, style::UI};
+use arcnave_i18n::t;
+use arcnave_ui::{focus::FocusExt, palette::Pal, style::UI};
 use rune::{Align, Drag, El, PointerPress, Tracked, Transition, Tx, col, el, row, text};
 use crate::{SessionPane, host::PanelsHost, state::{ResolvedEntry, ResolvedRegion, SideMenu}};
 
-/// Load lifecycle mirrored from `opencode-desktop`'s `panel_chrome` split loader.
+/// Load lifecycle mirrored from `arcnave-desktop`'s `panel_chrome` split loader.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum LoadState { #[default] Idle, Loading, Ready, Failed { stale: bool } }
 
@@ -245,7 +245,7 @@ pub(crate) fn context_menus<H: PanelsHost + 'static>(host: &H, p: &Pal) -> Vec<E
         .w_full().h_full().focusable(false).a11y_hidden().press_focuses_below()
         .on_press(|s: &mut H, tx: &mut Tx| dismiss_menu(s, tx))
         .on_secondary_press(|s: &mut H, _: PointerPress, tx: &mut Tx| dismiss_menu(s, tx));
-    vec![if opencode_ui::popup::PRESS_ON_DOWN { scrim.press_on_down() } else { scrim }]
+    vec![if arcnave_ui::popup::PRESS_ON_DOWN { scrim.press_on_down() } else { scrim }]
 }
 
 pub(crate) fn side_tab_gesture(host: &mut dyn PanelsHost, args: TabGestureArgs<'_>, tx: &mut Tx) {

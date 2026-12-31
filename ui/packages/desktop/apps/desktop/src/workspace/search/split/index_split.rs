@@ -1,5 +1,5 @@
 //! Dedicated lazy WebAssembly code-splitting boundary (`#[rune::split("session_search")]`) for
-//! `opencode_feature_switcher::search_index` (`SessionSearchHost`, index building/querying,
+//! `arcnave_feature_switcher::search_index` (`SessionSearchHost`, index building/querying,
 //! polling, and idle eviction), decoupled from `#[rune::split("switcher")]`.
 //!
 //! `impl SessionSearchHost for App` lives here across all targets with only the narrow methods
@@ -14,8 +14,8 @@
 // `link_section` / `extern "C"` glue under `all(target_arch = "wasm32", rune_wasm_split)`.
 #![deny(unsafe_code)]
 
-use opencode_feature_switcher::Switcher;
-use opencode_feature_switcher::search_index::{SessionSearch, SessionSearchHost};
+use arcnave_feature_switcher::Switcher;
+use arcnave_feature_switcher::search_index::{SessionSearch, SessionSearchHost};
 use rune::{Tracked, Waker};
 
 use super::SWITCHER;
@@ -50,8 +50,8 @@ mod imp {
     use std::cell::{Cell, RefCell};
     use std::sync::{Arc, OnceLock};
 
-    use opencode_feature_switcher::search_index::{self, HookLoadState};
-    use opencode_feature_switcher::{Scope, SwitcherMode};
+    use arcnave_feature_switcher::search_index::{self, HookLoadState};
+    use arcnave_feature_switcher::{Scope, SwitcherMode};
     use rune::split::{SplitSlot, slot};
     use rune::tracked::Paused;
     use rune::{Tracked, Tx, Waker};

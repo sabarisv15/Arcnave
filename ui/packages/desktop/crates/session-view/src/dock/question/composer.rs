@@ -25,7 +25,7 @@ const COMPOSER_INPUT: TextStyle = TextStyle::new(13.0, 440.0).lh(20.0);
 const FOOTER_H: f32 = 52.0;
 
 fn answer_label() -> &'static str {
-    opencode_i18n::t!("ui.question.custom.placeholder")
+    arcnave_i18n::t!("ui.question.custom.placeholder")
 }
 
 #[inline(never)]
@@ -364,7 +364,7 @@ fn key_with_ops(
     if ops::question_step_back_or_advance(s, bound, &f, tab, ev, submit_list_answer_ops, tx) {
         return true;
     }
-    let nav_step = opencode_ui::popover::nav_step_tx(ev, false, tx);
+    let nav_step = arcnave_ui::popover::nav_step_tx(ev, false, tx);
     if s.dock().is_minimized(&f.id)
         || editing_here
         || ev.mods.alt
@@ -585,7 +585,7 @@ fn typed_key_with_ops(s: &mut dyn ops::DockOps, bound: &std::rc::Rc<BoundRequest
     if ops::question_step_back_or_advance(s, bound, &f, tab, ev, advance_next, tx) {
         return true;
     }
-    if opencode_ui::popover::nav_step_tx(ev, false, tx) == Some(-1) {
+    if arcnave_ui::popover::nav_step_tx(ev, false, tx) == Some(-1) {
         let n = row_count(&f.fields[tab]);
         let collapsed = n > 0
             && s.dock()

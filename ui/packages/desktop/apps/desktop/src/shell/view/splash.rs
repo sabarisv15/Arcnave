@@ -12,7 +12,7 @@ use std::cell::Cell;
 #[cfg(not(target_arch = "wasm32"))]
 use std::time::Duration;
 
-use opencode_kernel::Slot;
+use arcnave_kernel::Slot;
 #[cfg(not(target_arch = "wasm32"))]
 use rune::machine::Effects;
 #[cfg(not(target_arch = "wasm32"))]
@@ -251,7 +251,7 @@ fn step(state: &mut State, event: Event) -> Effects<Effect> {
     }
 }
 
-/// Per-window splash state stored in `opencode_kernel::StateSlots` (zero `struct App` fields).
+/// Per-window splash state stored in `arcnave_kernel::StateSlots` (zero `struct App` fields).
 #[cfg(not(target_arch = "wasm32"))]
 #[derive(Default)]
 pub(crate) struct Splash {
@@ -575,7 +575,7 @@ pub(super) fn view(s: &App, p: &Pal, cx: &Cx<App>, safe: [f32; 4], reduced_motio
             .opacity(if slot.fading.get() { 0.0 } else { 1.0 })
             .opacity_motion(rune::Curve::tween(0.28, Easing::EASE_OUT))
             .transition(Transition::none())
-            .child(opencode_ui::widgets::arcnave_wordmark(p)));
+            .child(arcnave_ui::widgets::arcnave_wordmark(p)));
     }
     if state == State::Booting {
         for _ in step(&mut state, Event::Activate { show: should_show(s), now, reduced_motion }) {}
@@ -633,7 +633,7 @@ pub(super) fn view(s: &App, p: &Pal, cx: &Cx<App>, safe: [f32; 4], reduced_motio
             .unmirrored()
             .paint_contained(main)
             .child(
-                opencode_ui::widgets::arcnave_wordmark(p).opacity(progress as f32)
+                arcnave_ui::widgets::arcnave_wordmark(p).opacity(progress as f32)
                     .key("first-launch-splash-mark")
                     .absolute(mark_x, mark_y)
                     .size(mark_w, mark_h)

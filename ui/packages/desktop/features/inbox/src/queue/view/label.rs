@@ -1,6 +1,6 @@
 //! Queued-row preview and count extraction (`queuedPromptRows`, `opencode#67544`).
 
-use opencode_kit::model::{self, InboxItem, PromptComment};
+use arcnave_kit::model::{self, InboxItem, PromptComment};
 
 use super::super::machine::Queue;
 
@@ -91,7 +91,7 @@ pub fn pending_label(item: &InboxItem) -> String {
     if !item.text.trim().is_empty() {
         return item.text.clone();
     }
-    let files = item.files.len() + opencode_kit::mention::user_path_attachments(&item.id).len();
+    let files = item.files.len() + arcnave_kit::mention::user_path_attachments(&item.id).len();
     let comments = model::user_comments(&item.id);
     let quotes = comments.iter().filter(|c| matches!(c, PromptComment::Quote(_) | PromptComment::Note(_))).count();
     let file_comments = comments.iter().filter(|c| matches!(c, PromptComment::File(_))).count();
@@ -100,7 +100,7 @@ pub fn pending_label(item: &InboxItem) -> String {
 
 /// Extracts text, optional preview, remaining counts, and file attachment count for a queued prompt.
 pub(crate) fn row_label(item: &InboxItem) -> RowLabel {
-    let files = item.files.len() + opencode_kit::mention::user_path_attachments(&item.id).len();
+    let files = item.files.len() + arcnave_kit::mention::user_path_attachments(&item.id).len();
     row_label_from_parts(&item.text, &model::user_comments(&item.id), files)
 }
 
@@ -162,18 +162,18 @@ pub(super) fn format_counts(preview: Option<&Preview>, quotes: usize, file_comme
     let file_preview = matches!(preview, Some(Preview::File { .. }));
     let quote_label = (quotes > 0).then(|| {
         if quote_preview {
-            opencode_i18n::plural!("session.queue.moreQuotes", quotes)
+            arcnave_i18n::plural!("session.queue.moreQuotes", quotes)
         } else {
-            opencode_i18n::plural!("session.queue.quotes", quotes)
+            arcnave_i18n::plural!("session.queue.quotes", quotes)
         }
     });
     let comment_label = (file_comments > 0).then(|| {
         if file_preview {
-            opencode_i18n::plural!("session.queue.moreComments", file_comments)
+            arcnave_i18n::plural!("session.queue.moreComments", file_comments)
         } else {
-            opencode_i18n::plural!("session.queue.comments", file_comments)
+            arcnave_i18n::plural!("session.queue.comments", file_comments)
         }
     });
-    let file_label = (files > 0).then(|| opencode_i18n::plural!("session.queue.attachments", files));
+    let file_label = (files > 0).then(|| arcnave_i18n::plural!("session.queue.attachments", files));
     [quote_label, comment_label, file_label].into_iter().flatten().collect::<Vec<_>>().join(", ")
 }

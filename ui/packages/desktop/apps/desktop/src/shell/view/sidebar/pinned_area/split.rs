@@ -5,12 +5,12 @@
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::rc::Rc;
 
-use opencode_feature_settings::new_navigation::RowAction;
-use opencode_i18n::t;
-use opencode_kit::model;
-use opencode_ui::focus::FocusExt as _;
-use opencode_ui::tab::TabExt as _;
-use opencode_ui::virtual_key::{with_prefixed_key, with_stack_key_parts};
+use arcnave_feature_settings::new_navigation::RowAction;
+use arcnave_i18n::t;
+use arcnave_kit::model;
+use arcnave_ui::focus::FocusExt as _;
+use arcnave_ui::tab::TabExt as _;
+use arcnave_ui::virtual_key::{with_prefixed_key, with_stack_key_parts};
 use rune::{Color, El, Spring, Tx, col, el, icon, row, text};
 use rune_kit::shell::TabItemStatus;
 use rune_theme_opencode::icons as ic;
@@ -188,14 +188,14 @@ pub(super) fn vertical_with_nav(s: &App, p: &Pal, divider: bool, nav_order: &[&s
     let tabs = pins::TabIndex::new(&s.tabs, if collapsed { 0 } else { pins::item_pin_count(&items) });
     let marks = if collapsed { None } else { pins::marks_for_items(s, &items) };
     let ctx = VerticalPinCtx {
-        pal_key: (p.theme, p.generation, p.dark, p.forced, p.readable, opencode_ui::readability::stamp()),
+        pal_key: (p.theme, p.generation, p.dark, p.forced, p.readable, arcnave_ui::readability::stamp()),
         icons_ver: (
             rune::Tracked::id(&s.appearance_state.icons),
             rune::Tracked::version(&s.appearance_state.icons),
         ),
         scale_bits: session_view::scroller::device_scale().to_bits(),
-        locale_id: opencode_i18n::locale().id(),
-        rtl: opencode_i18n::direction() == opencode_i18n::Direction::Rtl,
+        locale_id: arcnave_i18n::locale().id(),
+        rtl: arcnave_i18n::direction() == arcnave_i18n::Direction::Rtl,
         hover_none: session_view::style::hover_none(),
         show_hints,
         recent: nav.recent_list(),
@@ -439,7 +439,7 @@ fn horizontal_session(s: &App, p: &Pal, r: &PinRef, nav_order: &[&str], show_hin
     let mut lead = if let Some(dot) = dot {
         // `El::cutout_circle` is physical (not mirrored in RTL), while `.pin(..., Some(-3.0), ...)`
         // mirrors to the start edge in RTL, so place the hole at physical `[0.0, 0.0]` in RTL.
-        let cut_x = if opencode_i18n::direction() == opencode_i18n::Direction::Rtl { 0.0 } else { 16.0 };
+        let cut_x = if arcnave_i18n::direction() == arcnave_i18n::Direction::Rtl { 0.0 } else { 16.0 };
         let mark = el().key("mark").size(16.0, 16.0).center().cutout_circle([cut_x, 0.0], 4.0, 5.0).child(avatar);
         el().size(16.0, 16.0).center().child(mark).child(
             el().key("dot").pin(None, Some(-3.0), Some(-3.0), None).size(DOT_BADGE, DOT_BADGE).radius(DOT_BADGE / 2.0).fill(dot_color(p, dot)).a11y_hidden(),
@@ -588,7 +588,7 @@ fn vertical_group(s: &App, p: &Pal, g: &PinGroup, nav_order: &[&str], ctx: Verti
 
 fn horizontal_group(s: &App, p: &Pal, g: &PinGroup, nav_order: &[&str], show_hints: bool, tabs: &pins::TabIndex<'_>, marks: Option<&MarksSnapshot<'_>>) -> El {
     let open = !pins::state(s).doc.collapsed.get(&g.id).copied().unwrap_or(false);
-    let rtl = opencode_i18n::direction() == opencode_i18n::Direction::Rtl;
+    let rtl = arcnave_i18n::direction() == arcnave_i18n::Direction::Rtl;
     let marker = group_marker(p, g.color, pins::hidden_mark_with(s, g, tabs, marks), false, rtl);
     let (_, _, outline) = group_colors(g.color, p.dark);
     let toggle_id = g.id.clone();

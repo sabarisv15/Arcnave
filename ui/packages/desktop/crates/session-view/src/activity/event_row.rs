@@ -10,9 +10,9 @@ mod split_bridge;
 #[doc(hidden)]
 pub use split_bridge::ActivityRowsLoadState;
 
-use opencode_ui::inline::InlineSwap;
-use opencode_ui::roll::SLIDE;
-use opencode_ui::virtual_key::{format_index_key, with_stack_key_parts};
+use arcnave_ui::inline::InlineSwap;
+use arcnave_ui::roll::SLIDE;
+use arcnave_ui::virtual_key::{format_index_key, with_stack_key_parts};
 use rune::{Color, El, Icon, Spring, Transition, Tx, col, el, icon, row, text};
 
 use super::events::{self, Event, Verb};
@@ -54,7 +54,7 @@ fn counted_detail(odo_key: &str, phrase: &str, count: usize, color: Color, anima
             .truncate_fade()
             .transition(Transition::none())
     };
-    if !animate || opencode_i18n::direction() == opencode_i18n::Direction::Rtl || has_bidi(phrase) {
+    if !animate || arcnave_i18n::direction() == arcnave_i18n::Direction::Rtl || has_bidi(phrase) {
         return plain();
     }
     let digits = count.to_string();
@@ -214,7 +214,7 @@ fn build_grouped_words<'a>(
             })
         };
         let failed_row = row().key("failed").gap(5.0).ml(4.0).center_y()
-            .child(mark_with(p, Mark::Failed, opencode_i18n::t!("ui.toolErrorCard.failed"), animate))
+            .child(mark_with(p, Mark::Failed, arcnave_i18n::t!("ui.toolErrorCard.failed"), animate))
             .child(count_el);
         words = words.child(failed_row);
     }
@@ -234,13 +234,13 @@ fn bucket_phrases(buckets: &[events::Bucket], failed: usize, total: usize) -> Bu
     let mut parts = Vec::with_capacity(buckets.len());
     let mut cap = 0;
     for b in buckets {
-        let (verb, detail) = (events::verb_word(b.verb), opencode_i18n::plural!("ui.timeline.event.shells", b.count));
+        let (verb, detail) = (events::verb_word(b.verb), arcnave_i18n::plural!("ui.timeline.event.shells", b.count));
         cap += verb.len() + 1 + detail.len();
         parts.push((verb, detail));
     }
     let fail = (failed > 0).then(|| {
         let all = failed == total;
-        let words = if all { opencode_i18n::t!("ui.timeline.event.allFailed").to_owned() } else { opencode_i18n::t!("ui.timeline.event.failed", count = failed) };
+        let words = if all { arcnave_i18n::t!("ui.timeline.event.allFailed").to_owned() } else { arcnave_i18n::t!("ui.timeline.event.failed", count = failed) };
         (words, all)
     });
     let fail_len = fail.as_ref().map_or(0, |(w, _)| w.len());
@@ -385,7 +385,7 @@ fn state_ink(p: &Pal, m: Mark) -> Color {
 }
 
 mod ops {
-    use opencode_kit::model::Transcript;
+    use arcnave_kit::model::Transcript;
 
     use crate::TimelineHost;
 
@@ -512,7 +512,7 @@ pub fn subagent_with<S: TimelineHost>(
     p: &Pal,
     session: &str,
     e: &Event,
-    call: Option<(&str, &opencode_kit::model::ToolStatus)>,
+    call: Option<(&str, &arcnave_kit::model::ToolStatus)>,
     stagger: usize,
 ) -> El {
     #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]
@@ -523,7 +523,7 @@ pub fn subagent_with<S: TimelineHost>(
 
 fn subagent_with_impl<S: TimelineHost>(
     s: &S, p: &Pal, session: &str, e: &Event,
-    call: Option<(&str, &opencode_kit::model::ToolStatus)>, stagger: usize,
+    call: Option<(&str, &arcnave_kit::model::ToolStatus)>, stagger: usize,
 ) -> El {
     if s.timeline_tiles() {
         return subagent_tile(s, p, session, e, call, stagger);
@@ -569,7 +569,7 @@ fn subagent_tile_inner(
     e: &Event,
     call: SubagentCall<'_>,
     opts: TileOpts,
-    model: Option<&opencode_kit::model::ModelRef>,
+    model: Option<&arcnave_kit::model::ModelRef>,
     resolved: Option<String>,
     can_open: bool,
 ) -> (El, Option<(String, String)>) {
@@ -616,7 +616,7 @@ fn subagent_tile_inner(
     let (title_el, rhs_agent) = if !shown_title.is_empty() {
         (subagent_title_el(shown_title, p.text), (!name.is_empty()).then_some(name.as_str()))
     } else {
-        let fallback = if !name.is_empty() { name.clone() } else { opencode_i18n::t!("ui.tool.agent.default").to_owned() };
+        let fallback = if !name.is_empty() { name.clone() } else { arcnave_i18n::t!("ui.tool.agent.default").to_owned() };
         (text(fallback).key("title").font(UI).color(p.muted).truncate_fade().shrink().min_w(0.0), None)
     };
     let left = row().key("left").gap(6.0).center_y().shrink().min_w(0.0)
@@ -639,7 +639,7 @@ fn subagent_tile_inner(
     });
     let right = tiles::right_meta(p, pres.right_word, rhs_agent, time);
     let glyph = model
-        .and_then(|m| opencode_ui::provider_mark::icon_for(&m.provider, None, Some(&m.id)))
+        .and_then(|m| arcnave_ui::provider_mark::icon_for(&m.provider, None, Some(&m.id)))
         .unwrap_or_else(|| tiles::glyph_of(TileKind::Subagent));
     let slot_el = tiles::slot_with_glyph(p, opts, TileKind::Subagent, pres.tile_state, glyph);
     let err = e.error.clone().or(run_err);
@@ -659,7 +659,7 @@ fn subagent_tile<S: TimelineHost>(
     p: &Pal,
     session: &str,
     e: &Event,
-    call: Option<(&str, &opencode_kit::model::ToolStatus)>,
+    call: Option<(&str, &arcnave_kit::model::ToolStatus)>,
     stagger: usize,
 ) -> El {
     let resolved = s.resolve_subagent(session, e.subagent_target()).map(str::to_owned);
@@ -670,7 +670,7 @@ fn subagent_tile<S: TimelineHost>(
             child_waiting: resolved.as_deref().is_some_and(|c| s.subagent_waiting(c)),
         },
         None => SubagentCall::Event {
-            run: resolved.as_deref().map(|c| s.subagent_run(session, "", Some(c), &opencode_kit::model::ToolStatus::Completed)),
+            run: resolved.as_deref().map(|c| s.subagent_run(session, "", Some(c), &arcnave_kit::model::ToolStatus::Completed)),
         },
     };
     let opts = TileOpts::from_knobs(s.knobs(), stagger, s.reduced_motion() || s.software_decorative_reduced());
@@ -717,7 +717,7 @@ fn open_subagent_press<S: TimelineHost>(parent: &str, child: String, title: Stri
 
 #[inline]
 fn subagent_classic<S: TimelineHost>(
-    s: &S, p: &Pal, session: &str, e: &Event, call: Option<(&str, &opencode_kit::model::ToolStatus)>,
+    s: &S, p: &Pal, session: &str, e: &Event, call: Option<(&str, &arcnave_kit::model::ToolStatus)>,
 ) -> El {
     let animate = s.smooth_timeline() && !s.reduced_motion();
     let resolved = s.resolve_subagent(session, e.subagent_target()).map(str::to_owned);

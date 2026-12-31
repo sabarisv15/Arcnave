@@ -8,7 +8,7 @@
 use std::cell::RefCell;
 use std::hash::{DefaultHasher, Hash, Hasher};
 
-use opencode_ui::palette::{Elevate as _, Pal};
+use arcnave_ui::palette::{Elevate as _, Pal};
 #[cfg(not(target_arch = "wasm32"))]
 use rune::Direction;
 use rune::{Align, Color, El, Shadow, Side, Spring, TextStyle, col, row, text};
@@ -237,9 +237,9 @@ pub(super) fn fallback_card(
         )
             .hash(&mut h);
         (
-            opencode_ui::style::settled_software(),
-            opencode_ui::themes::raised_contrast(),
-            opencode_ui::readability::stamp(),
+            arcnave_ui::style::settled_software(),
+            arcnave_ui::themes::raised_contrast(),
+            arcnave_ui::readability::stamp(),
             rune::theme::blends_srgb(),
             metrics,
             rune::text::font_epoch(),

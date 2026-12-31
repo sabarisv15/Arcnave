@@ -7,11 +7,11 @@ mod plan;
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use opencode_code_view::diff::view::{DiffRowRenderer, MAX_WHOLE_ROWS, row_count};
-use opencode_code_view::notes::LineNotes;
-use opencode_code_view::data::review::ReviewFileMeta;
-use opencode_code_view::{CodeLook, DiffViewer};
-use opencode_ui::palette::Pal;
+use arcnave_code_view::diff::view::{DiffRowRenderer, MAX_WHOLE_ROWS, row_count};
+use arcnave_code_view::notes::LineNotes;
+use arcnave_code_view::data::review::ReviewFileMeta;
+use arcnave_code_view::{CodeLook, DiffViewer};
+use arcnave_ui::palette::Pal;
 use rune::{El, Tx, col, el, memo};
 
 pub(super) use self::plan::NarrowPlan;
@@ -78,10 +78,10 @@ struct TriggerArgs<'a> {
 mod flat_ops {
     use std::rc::Rc;
 
-    use opencode_code_view::LINE_H;
-    use opencode_code_view::data::review::ReviewFileMeta;
-    use opencode_code_view::notes::LineNotes;
-    use opencode_ui::palette::Pal;
+    use arcnave_code_view::LINE_H;
+    use arcnave_code_view::data::review::ReviewFileMeta;
+    use arcnave_code_view::notes::LineNotes;
+    use arcnave_ui::palette::Pal;
     use rune::{El, Tx};
 
     use super::plan::{emit_flat_row_key, estimate_flat_row};
@@ -258,7 +258,7 @@ fn build_flat_row(
                     (
                         ctx.sid.as_str(),
                         ctx.look.version,
-                        opencode_i18n::locale().id(),
+                        arcnave_i18n::locale().id(),
                         m.path.as_str(),
                         m.status,
                         m.additions,
@@ -287,12 +287,12 @@ fn list_virtual_inner(
     ops: &dyn flat_ops::FlatListOps,
 ) -> El {
     let scroll_key = format!("narrow-review-scroll-{id}");
-    let touch = opencode_ui::style::touch_controls();
+    let touch = arcnave_ui::style::touch_controls();
     let plan = sr.narrow.plan(sr, touch);
     let look = Rc::new(CodeLook::new(p));
     #[cfg(target_arch = "wasm32")]
     let keys_version = plan.keys_version
-        ^ opencode_code_view::diff::split_bridge::ready_rev().wrapping_mul(0x9e37_79b9_7f4a_7c15);
+        ^ arcnave_code_view::diff::split_bridge::ready_rev().wrapping_mul(0x9e37_79b9_7f4a_7c15);
     #[cfg(not(target_arch = "wasm32"))]
     let keys_version = plan.keys_version;
     let density = if touch { "t" } else { "m" };

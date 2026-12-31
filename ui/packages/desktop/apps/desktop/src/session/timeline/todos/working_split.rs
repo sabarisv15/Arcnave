@@ -13,7 +13,7 @@
 
 use std::{cell::{Cell, RefCell}, sync::Arc, time::Duration};
 
-use opencode_kernel::Slot;
+use arcnave_kernel::Slot;
 use rune::{Tracked, Tx, WakeKey, Waker, split::{DEFAULT_SPLIT_SLOT_OPTIONS, SplitSlot, slot_with}};
 use session_view::working::split_bridge::{
     has_request, is_holding_any_turn, is_ready, mark_failed_stale, mark_loading,

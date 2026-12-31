@@ -5,15 +5,15 @@
 use std::hash::{Hash, Hasher};
 use std::ops::Range;
 
-use opencode_kit::client::PathAttachment;
-use opencode_kit::model::{Attachment, PromptComment};
-use opencode_kit::servers::{ServerKey, TabKey};
-use opencode_runtime::composer_mode::Mode;
+use arcnave_kit::client::PathAttachment;
+use arcnave_kit::model::{Attachment, PromptComment};
+use arcnave_kit::servers::{ServerKey, TabKey};
+use arcnave_runtime::composer_mode::Mode;
 use rustc_hash::{FxHashSet, FxHasher};
 
 use crate::draft_doc::{BlobStub, PartsFiles};
 use crate::state::DraftText;
-use opencode_kit::model::content_hash_bytes;
+use arcnave_kit::model::content_hash_bytes;
 use crate::{ContextFile, Parked, ParkedFile, RestoreHost, RestoreRoute, draft_doc};
 
 struct HashWriter<'a, H>(&'a mut H);
@@ -31,7 +31,7 @@ impl<H: Hasher> std::io::Write for HashWriter<'_, H> {
 
 fn hash_json<T: serde::Serialize + ?Sized>(v: &T, h: &mut impl Hasher) -> Option<()> {
     0u8.hash(h);
-    opencode_kit::json::to_writer_dyn(&mut HashWriter(h), v).ok()
+    arcnave_kit::json::to_writer_dyn(&mut HashWriter(h), v).ok()
 }
 
 fn hash_draft_tab_key(

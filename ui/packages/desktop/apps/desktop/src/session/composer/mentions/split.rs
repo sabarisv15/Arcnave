@@ -1,4 +1,4 @@
-//! Lazy Wasm split boundary (`#[rune::split("composer_input", symbol = "mentions")]`) for `opencode-feature-mentions`
+//! Lazy Wasm split boundary (`#[rune::split("composer_input", symbol = "mentions")]`) for `arcnave-feature-mentions`
 //! (`@` context popover, wire/badge encoding, and session chip context menu). All `@` row
 //! indexing (including bare-`@` empty-query rows), live search, the session index,
 //! `fuzzysort`/`query`, `/cd` directory completion, and `search_unicode` live behind
@@ -22,11 +22,11 @@ use std::rc::Rc;
 use std::sync::OnceLock;
 
 #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]
-use opencode_feature_mentions::{Item, Wire, directory};
+use arcnave_feature_mentions::{Item, Wire, directory};
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
-use opencode_feature_mentions::{Item, Wire};
-use opencode_kernel::Slot;
-use opencode_kit::servers::ServerKey;
+use arcnave_feature_mentions::{Item, Wire};
+use arcnave_kernel::Slot;
+use arcnave_kit::servers::ServerKey;
 use rune::split::{SplitSlot, slot};
 use rune::{Cx, El, PointerPress, Tx, Waker};
 
@@ -99,22 +99,22 @@ mod loader {
 }
 
 fn resolve_skill_id_for_impl<'a>(s: &'a App, server: &ServerKey, dir: &str, name_or_id: &str) -> Option<&'a str> {
-    opencode_feature_mentions::resolve_skill_id_for(s, server, dir, name_or_id)
+    arcnave_feature_mentions::resolve_skill_id_for(s, server, dir, name_or_id)
 }
 
 #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]
 fn build_module() -> MentionsModule {
     MentionsModule {
         resolve_skill_id_for: resolve_skill_id_for_impl,
-        mention_items_shared: |s| opencode_feature_mentions::mention_items_shared(s),
-        mention_items: |s| opencode_feature_mentions::mention_items(s),
-        pick: |s, key| opencode_feature_mentions::pick(s, key),
-        sync_search: |s, tx| opencode_feature_mentions::sync_search(s, tx),
-        poll: |s, tx| opencode_feature_mentions::poll(s, tx),
-        mention_wire: |s| opencode_feature_mentions::mention_wire(s),
-        echo_mentions: |s, id| opencode_feature_mentions::echo_mentions(s, id),
-        open_session_chip_menu: |s, id, press, tx| opencode_feature_mentions::open_session_chip_menu(s, id, press, tx),
-        view: opencode_feature_mentions::view::<App>,
+        mention_items_shared: |s| arcnave_feature_mentions::mention_items_shared(s),
+        mention_items: |s| arcnave_feature_mentions::mention_items(s),
+        pick: |s, key| arcnave_feature_mentions::pick(s, key),
+        sync_search: |s, tx| arcnave_feature_mentions::sync_search(s, tx),
+        poll: |s, tx| arcnave_feature_mentions::poll(s, tx),
+        mention_wire: |s| arcnave_feature_mentions::mention_wire(s),
+        echo_mentions: |s, id| arcnave_feature_mentions::echo_mentions(s, id),
+        open_session_chip_menu: |s, id, press, tx| arcnave_feature_mentions::open_session_chip_menu(s, id, press, tx),
+        view: arcnave_feature_mentions::view::<App>,
         directory_sync: |s, query, tx| directory::sync(s, query, tx),
         directory_poll: |s, tx| directory::poll(s, tx),
         directory_paths: |s| directory::paths(s),
@@ -126,7 +126,7 @@ fn build_module() -> MentionsModule {
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
 fn build_module() -> MentionsModule {
     MentionsModule {
-        setup: |s, w| opencode_feature_mentions::setup(s, w),
+        setup: |s, w| arcnave_feature_mentions::setup(s, w),
         resolve_skill_id_for: resolve_skill_id_for_impl,
         mention_items_shared: |s| match search_split::ready_module(s) {
             Some(sm) => (sm.mention_items_shared)(s),
@@ -139,10 +139,10 @@ fn build_module() -> MentionsModule {
         pick: |s, key| if let Some(sm) = search_split::ready_module(s) { (sm.pick)(s, key); },
         sync_search: |s, tx| match search_split::ready_module(s) { Some(sm) => (sm.sync_search)(s, tx), None => search_split::sync_unloaded(s, tx) },
         poll: |s, tx| match search_split::ready_module(s) { Some(sm) => (sm.poll)(s, tx), None => false },
-        mention_wire: |s| opencode_feature_mentions::mention_wire(s),
-        echo_mentions: |s, id| opencode_feature_mentions::echo_mentions(s, id),
-        open_session_chip_menu: |s, id, press, tx| opencode_feature_mentions::open_session_chip_menu(s, id, press, tx),
-        view: opencode_feature_mentions::view::<App>,
+        mention_wire: |s| arcnave_feature_mentions::mention_wire(s),
+        echo_mentions: |s, id| arcnave_feature_mentions::echo_mentions(s, id),
+        open_session_chip_menu: |s, id, press, tx| arcnave_feature_mentions::open_session_chip_menu(s, id, press, tx),
+        view: arcnave_feature_mentions::view::<App>,
         directory_sync: |s, query, tx| match search_split::ready_module(s) { Some(sm) => (sm.directory_sync)(s, query, tx), None => search_split::directory_sync_unloaded(s, query, tx) },
         directory_poll: |s, tx| match search_split::ready_module(s) { Some(sm) => (sm.directory_poll)(s, tx), None => false },
         directory_paths: |s| match search_split::ready_module(s) { Some(sm) => (sm.directory_paths)(s), None => Vec::new() },
@@ -178,7 +178,7 @@ pub(super) fn setup_waker(s: &mut App, w: Waker) {
     #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]
     {
         #[cfg(target_arch = "wasm32")]
-        opencode_feature_mentions::index::install_items_hook(opencode_feature_mentions::mention_items_shared);
+        arcnave_feature_mentions::index::install_items_hook(arcnave_feature_mentions::mention_items_shared);
         rune::split::set_stale_build_waker(w.clone());
         s.kernel.slots.get_mut(&super::MENTIONS).set_waker(w.clone());
         let st = s.kernel.slots.get_or_default_mut_untracked(&MENTIONS_SPLIT);
@@ -216,7 +216,7 @@ pub(super) fn render_overlay(s: &App, cx: &Cx<App>) -> Vec<El> {
 pub(super) mod lazy {
     use std::sync::Arc;
 
-    use opencode_kit::servers::ServerKey;
+    use arcnave_kit::servers::ServerKey;
     use rune::{Cx, El, Key, KeyEvent, PointerPress, Tracked, Tx, Waker};
 
     use super::super::{composer_visible, timeline_chip_present, timeline_visible};

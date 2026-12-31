@@ -9,12 +9,12 @@ use std::collections::hash_map::Entry;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::{Arc, Mutex};
 
-use opencode_kit::json::lenient::{
+use arcnave_kit::json::lenient::{
     KeyStr, SeqItem, StrictIgnored, StrictLenientI64, StrictLenientStr, StrictLenientU64,
     StrictSeq, strict_map,
 };
-use opencode_kit::servers::ServerKey;
-use opencode_kit::servers::key::SCOPE_SEPARATOR;
+use arcnave_kit::servers::ServerKey;
+use arcnave_kit::servers::key::SCOPE_SEPARATOR;
 use rune_kit::diff::Side;
 use serde_json::{Value, json};
 
@@ -451,7 +451,7 @@ strict_map!('de, WireRoot, WireRoot(Vec::new()), |map| {
 
 // Reserved sentinel honored by `serde_json::Value` when the workspace's `raw_value` feature is
 // enabled (at any nesting depth, including ignored/unknown objects; mirrors
-// `opencode-storage/src/native/search/index.rs`). Every byte of the token is printable ASCII with
+// `arcnave-storage/src/native/search/index.rs`). Every byte of the token is printable ASCII with
 // no short JSON escape, so any key spelling it either contains the literal token or a `\u00XX`
 // escape; fall back to `Value` so those rare rows keep exact parity without changing shared
 // `StrictIgnored`.
@@ -521,7 +521,7 @@ fn is_deleted_comment(
 
 #[cfg(target_arch = "wasm32")]
 mod ops {
-    use opencode_kit::servers::ServerKey;
+    use arcnave_kit::servers::ServerKey;
     use crate::line_comments::{LineComment, LineComments, LineCommentsHost, SessionComments, saved::Saved};
     pub(super) type Core = crate::line_comments::saved_bridge::SavedCoreOps;
     #[inline] pub(super) fn resolve(h: &dyn LineCommentsHost, c: Core, s: &ServerKey) -> ServerKey { (c.resolve_bucket)(h, s) }
@@ -532,7 +532,7 @@ mod ops {
 }
 #[cfg(not(target_arch = "wasm32"))]
 mod ops {
-    use opencode_kit::servers::ServerKey;
+    use arcnave_kit::servers::ServerKey;
     use crate::line_comments::{LineComment, LineComments, LineCommentsHost, SessionComments, resolve_bucket, saved::Saved};
     pub(super) type Core = ();
     #[inline] pub(super) fn resolve(h: &dyn LineCommentsHost, _: (), s: &ServerKey) -> ServerKey { resolve_bucket(h, s) }

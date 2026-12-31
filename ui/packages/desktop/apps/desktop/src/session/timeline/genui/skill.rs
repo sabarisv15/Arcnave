@@ -123,7 +123,7 @@ pub fn maybe_cli() -> bool {
             Some(name) => match docs(Some(name)) {
                 Ok(text) => print!("{text}"),
                 Err(err) => {
-                    eprintln!("opencode-desktop: {err}");
+                    eprintln!("arcnave-desktop: {err}");
                     exit(1);
                 }
             },
@@ -132,7 +132,7 @@ pub fn maybe_cli() -> bool {
     }
     if let Some(pos) = args.iter().position(|a| a == "--check-ui") {
         let Some(path) = args.get(pos + 1) else {
-            eprintln!("usage: opencode-desktop --check-ui <FILE|->");
+            eprintln!("usage: arcnave-desktop --check-ui <FILE|->");
             exit(2);
         };
         let src = if path == "-" {
@@ -143,7 +143,7 @@ pub fn maybe_cli() -> bool {
         let src = match src {
             Ok(s) => s,
             Err(err) => {
-                eprintln!("opencode-desktop: {path}: {err}");
+                eprintln!("arcnave-desktop: {path}: {err}");
                 exit(1);
             }
         };

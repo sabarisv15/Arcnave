@@ -21,13 +21,13 @@ use std::path::Path;
 use std::rc::Rc;
 use std::time::Duration;
 
-use opencode_plugin_runtime::hot::Prepared;
-use opencode_plugin_runtime::icons;
-use opencode_plugin_runtime::machines::{LifeEvent, LiveVm, TrustEvent};
+use arcnave_plugin_runtime::hot::Prepared;
+use arcnave_plugin_runtime::icons;
+use arcnave_plugin_runtime::machines::{LifeEvent, LiveVm, TrustEvent};
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_plugin_runtime::process::flush_detached;
-use opencode_plugin_runtime::sources::Tier;
-use opencode_plugin_spec::DisposeReason;
+use arcnave_plugin_runtime::process::flush_detached;
+use arcnave_plugin_runtime::sources::Tier;
+use arcnave_plugin_spec::DisposeReason;
 use rune::Tx;
 use rune_psychoscript::{Data, LogLevel};
 

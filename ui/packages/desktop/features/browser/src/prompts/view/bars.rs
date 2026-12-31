@@ -1,16 +1,16 @@
 //! In-pane notices for blocked actions, pop-ups, and site permission requests.
 
 use browser_pane::{PermissionDecision, PermissionKind};
-use opencode_i18n::t;
-use opencode_ui::focus::FocusExt;
+use arcnave_i18n::t;
+use arcnave_ui::focus::FocusExt;
 use rune::{El, Tx, col, el, icon, row, text};
 use rune_kit::ButtonVariant;
 use rune_theme_opencode::icons as ic;
 
 use super::super::pane_modal_key;
 use super::{short_host, starts_with_ascii_icase, waiting_badge};
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::style::{UI, UI_MED, UI_SMALL};
+use arcnave_ui::palette::{Pal, kit};
+use arcnave_ui::style::{UI, UI_MED, UI_SMALL};
 use super::super::super::host::BrowserSurfaceHost;
 use super::super::super::openers::browser_tab_owner;
 
@@ -70,7 +70,7 @@ fn on_open_blocked_popup(app: &mut dyn BrowserSurfaceHost, tab_id: u64) {
 
 mod ops {
     use browser_pane::PermissionDecision;
-    use opencode_ui::palette::Pal;
+    use arcnave_ui::palette::Pal;
     use rune::{El, Tx};
     use rune_kit::ButtonVariant;
 
@@ -104,7 +104,7 @@ mod ops {
     impl<H: BrowserSurfaceHost + 'static> BarsOps for H {
         #[allow(deprecated)]
         fn import_btn(&self, k: &rune_kit::Kit, label: &str, key: String, tab_id: u64) -> El {
-            opencode_ui::widgets::button(label, ButtonVariant::Neutral)
+            arcnave_ui::widgets::button(label, ButtonVariant::Neutral)
                 .size(rune_kit::ButtonSize::Small)
                 // The import opens on the page's site, chosen already only in a tab of the person's;
                 // the notice stays until an import brings cookies (`panel.tsx:603-618`).
@@ -114,7 +114,7 @@ mod ops {
         }
         #[allow(deprecated)]
         fn reopen_btn(&self, k: &rune_kit::Kit, label: &str, key: String, tab_id: u64, url: String) -> El {
-            opencode_ui::widgets::button(label, ButtonVariant::Neutral)
+            arcnave_ui::widgets::button(label, ButtonVariant::Neutral)
                 .size(rune_kit::ButtonSize::Small)
                 .on_press(move |app: &mut H| on_reopen_controlled(app, tab_id, &url))
                 .build(k)
@@ -127,7 +127,7 @@ mod ops {
         }
         #[allow(deprecated)]
         fn popup_open_btn(&self, k: &rune_kit::Kit, label: &str, key: String, tab_id: u64) -> El {
-            opencode_ui::widgets::button(label, ButtonVariant::Neutral)
+            arcnave_ui::widgets::button(label, ButtonVariant::Neutral)
                 .size(rune_kit::ButtonSize::Small)
                 .on_press(move |app: &mut H| on_open_blocked_popup(app, tab_id))
                 .build(k)
@@ -348,7 +348,7 @@ fn perm_btn<H: BrowserSurfaceHost + 'static>(
     req_id: u64,
     decision: PermissionDecision,
 ) -> El {
-    opencode_ui::widgets::button(label, variant)
+    arcnave_ui::widgets::button(label, variant)
         .size(rune_kit::ButtonSize::Small)
         .on_press(move |app: &mut H| {
             if app.browser().host.tab(tab_id).is_some_and(|t| t.prompts.permission.armed()) {

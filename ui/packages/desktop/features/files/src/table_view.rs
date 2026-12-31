@@ -10,8 +10,8 @@ use std::sync::Arc;
 use rune::{El, GrowthSpec, ScrollSpec, TextHighlight, TextStyle, Tx, col, el, icon, row, text};
 use rune_kit::ScrollBar;
 use rune_theme_opencode::icons as ic;
-use opencode_ui::palette::Pal;
-use opencode_ui::style::{UI, UI_MED, UI_SMALL};
+use arcnave_ui::palette::Pal;
+use arcnave_ui::style::{UI, UI_MED, UI_SMALL};
 
 use super::delimited::{Table, format_cell_key, scroll_key};
 
@@ -101,9 +101,9 @@ fn prepare_table_meta(
             doc.total_rows,
             doc.columns,
             (p.theme, p.generation, p.dark, p.readable),
-            opencode_ui::readability::stamp(),
+            arcnave_ui::readability::stamp(),
             rune::text::font_epoch(),
-            opencode_i18n::locale().id(),
+            arcnave_i18n::locale().id(),
             find_stamp,
         )
             .hash(&mut h);
@@ -138,7 +138,7 @@ fn render_table_row(
     rune::memo(memo_key, (row_ver_base, n), || {
         if n == doc.shown() {
             return row().role("note").h(ROW_H).px(16.0).center_y().child(
-                text(opencode_i18n::t!(
+                text(arcnave_i18n::t!(
                     "plugin.file.view.table.truncated",
                     shown = doc.shown().saturating_sub(1),
                     total = doc.total_rows.saturating_sub(1)
@@ -157,8 +157,8 @@ fn render_table_row(
                 let copy = attach_copy(
                     el().key("copy")
                         .role("button")
-                        .label_static(opencode_i18n::t!("plugin.file.view.table.copyCell"))
-                        .help(opencode_i18n::t!("plugin.file.view.table.copyCell"))
+                        .label_static(arcnave_i18n::t!("plugin.file.view.table.copyCell"))
+                        .help(arcnave_i18n::t!("plugin.file.view.table.copyCell"))
                         .size(24.0, 24.0)
                         .radius(4.0)
                         .center()
@@ -234,7 +234,7 @@ fn wrap_table_view(key: String, p: &Pal, rows: El) -> El {
         .scroll(ScrollSpec { stick_bottom: false })
         .scroll_xy()
         .child(rows)
-        .scroll_bar_styled(opencode_ui::scroller::native_bar(p))
+        .scroll_bar_styled(arcnave_ui::scroller::native_bar(p))
 }
 
 /// Search supplies marks in decoded cell bytes for this immutable table. Only mounted cells
@@ -256,7 +256,7 @@ pub(crate) fn view<H: 'static>(
     let rows = table_rows_shell(path, meta.width).virtual_rows_key_with(
         count,
         ROW_H,
-        |_: &H, n, emit| opencode_ui::virtual_key::emit_index_key("tr-", n, emit),
+        |_: &H, n, emit| arcnave_ui::virtual_key::emit_index_key("tr-", n, emit),
         move |_: &H, n| {
             render_table_row(scope, row_ver_base, &pal, &doc, n, &marks, |btn, src, r, c| {
                 btn.on_press(move |_: &mut H, tx: &mut Tx| {

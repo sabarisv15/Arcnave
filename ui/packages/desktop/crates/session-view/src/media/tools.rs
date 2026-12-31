@@ -4,8 +4,8 @@
 
 use std::sync::Arc;
 
-use opencode_kit::model::Attachment;
-use opencode_ui::virtual_key::with_prefixed_key;
+use arcnave_kit::model::Attachment;
+use arcnave_ui::virtual_key::with_prefixed_key;
 use rune::{El, SurfaceFit, col, el, row};
 
 use crate::TimelineHost;
@@ -19,7 +19,7 @@ use crate::palette::Pal;
 const TILE_H: f32 = 88.0;
 
 mod ops {
-    use opencode_kit::model::Attachment;
+    use arcnave_kit::model::Attachment;
     use rune::{El, Image};
 
     use super::{LightboxStrip, opens};

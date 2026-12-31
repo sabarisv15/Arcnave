@@ -24,15 +24,15 @@ pub mod theme_picker;
 pub mod timeline;
 pub mod worktrees;
 
-use opencode_i18n::t;
-use opencode_ui::popup::{self, Menu, MenuButton as _, PopupHost};
-use opencode_ui::virtual_key::{with_prefixed_key, with_stack_key_parts};
+use arcnave_i18n::t;
+use arcnave_ui::popup::{self, Menu, MenuButton as _, PopupHost};
+use arcnave_ui::virtual_key::{with_prefixed_key, with_stack_key_parts};
 use rune::{El, Icon, Key, KeyEvent, TextEdit, TextStyle, Tx, col, el, icon, row, rule, text};
 use rune_kit::{Select, TextInput};
 use rune_theme_opencode::icons as ic;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::style::{UI, UI_MED};
+use arcnave_ui::focus::FocusExt;
+use arcnave_ui::palette::{Pal, kit};
+use arcnave_ui::style::{UI, UI_MED};
 
 use crate::host::SettingsHost;
 
@@ -51,7 +51,7 @@ pub struct State {
     /// Per-server cached global agent models and visible subagents (`opencode#69420`).
     pub roles: roles::State,
     /// Active drag-to-toggle paint state on Settings > Models (`opencode#67754`).
-    pub models_paint: opencode_ui::model_paint::PaintTracker,
+    pub models_paint: arcnave_ui::model_paint::PaintTracker,
 
     pub tab: ExtensionsTab,
     /// Server-wide Extensions page state (plugins, skills, plugin update machine).
@@ -161,7 +161,7 @@ pub fn show_page(host: &mut dyn SettingsHost, page: Page) {
             host.settings_pages_mut().fonts = fields;
             host.refresh_custom_themes();
             #[cfg(target_arch = "wasm32")]
-            opencode_ui::themes::retry_load();
+            arcnave_ui::themes::retry_load();
         }
         #[cfg(target_arch = "wasm32")]
         Page::About => about::request_brush_on_open(host.waker()),
@@ -467,7 +467,7 @@ pub(crate) fn filter_clear_face(p: &Pal, inset_right: bool) -> El {
 
 #[inline(never)]
 fn filter_input_face(p: &Pal, key: &str, placeholder: &str, edit: &TextEdit) -> El {
-    with_prefixed_key(key, "-input", |k| opencode_ui::style::field(edit, NAME_REGULAR).key(k)).single_line().grow(1.0).shrink().min_w(0.0)
+    with_prefixed_key(key, "-input", |k| arcnave_ui::style::field(edit, NAME_REGULAR).key(k)).single_line().grow(1.0).shrink().min_w(0.0)
         .color(p.text).placeholder(placeholder.to_owned(), p.faint).caret(p.text, p.selection)
         .selection_style(p.field_selection).label(placeholder.to_owned())
 }
@@ -657,17 +657,17 @@ pub fn tab_no_results(p: &Pal, key: &str, query: &str) -> El {
 /// `settings.search.empty`'s words, muted, around the query in quotes, which truncates.
 pub fn no_results_words(p: &Pal, query: &str) -> Vec<El> {
     let quoted = t!("settings.search.empty.query", query = query.trim());
-    opencode_i18n::parts(t!("settings.search.empty"))
+    arcnave_i18n::parts(t!("settings.search.empty"))
         .filter_map(|part| match part {
-            opencode_i18n::Part::Text(words) => (!words.trim().is_empty()).then(|| text(words.trim()).font(NAME_REGULAR).color(p.muted)),
-            opencode_i18n::Part::Arg(_) => Some(text(quoted.as_str()).font(NAME_REGULAR).color(p.text).truncate()),
+            arcnave_i18n::Part::Text(words) => (!words.trim().is_empty()).then(|| text(words.trim()).font(NAME_REGULAR).color(p.muted)),
+            arcnave_i18n::Part::Arg(_) => Some(text(quoted.as_str()).font(NAME_REGULAR).color(p.text).truncate()),
         })
         .collect()
 }
 
 /// Compact hash key for palette and readability state shared across Settings memos.
 pub(crate) fn pal_key(p: &Pal) -> (usize, u64, bool, bool, bool, u16) {
-    (p.theme, p.generation, p.dark, p.forced, p.readable, opencode_ui::readability::stamp())
+    (p.theme, p.generation, p.dark, p.forced, p.readable, arcnave_ui::readability::stamp())
 }
 
 /// Resolves the effective page rendered by [`view`], falling back to Models when Roles is disabled.

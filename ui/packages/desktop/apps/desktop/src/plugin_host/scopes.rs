@@ -11,7 +11,7 @@ use std::cell::{Cell, RefCell};
 use std::hash::{Hash, Hasher};
 use std::rc::Rc;
 
-use opencode_plugin_spec::{ContributionKind, MenuName, SlotName};
+use arcnave_plugin_spec::{ContributionKind, MenuName, SlotName};
 
 use super::{Overlay, feature, panels, plugin, ui};
 use crate::App;
@@ -164,7 +164,7 @@ fn surface_version_key(app: &App, scope: SurfaceScope, include_titlebar_hover: b
         contrib_epoch: super::contrib::epoch(),
         vm_entry_gen: VM_ENTRY_GEN.get(),
         renders: plugins.renders.get(),
-        locale: opencode_i18n::I18N.locale_untracked(),
+        locale: arcnave_i18n::I18N.locale_untracked(),
         laid_w_bits: app
             .kernel
             .slots
@@ -470,7 +470,7 @@ fn surfaces_version_for(app: &App, scope: SurfaceScope, include_titlebar_hover: 
 fn surfaces_version_for_uncached(app: &App, scope: SurfaceScope, include_titlebar_hover: bool) -> u64 {
     let plugins = rune::Tracked::untracked(&app.plugins);
     let mut h = std::hash::DefaultHasher::new();
-    (scope_epoch(scope), opencode_i18n::locale().id(), *app.appearance_state.reduced_motion).hash(&mut h);
+    (scope_epoch(scope), arcnave_i18n::locale().id(), *app.appearance_state.reduced_motion).hash(&mut h);
     if scope == SurfaceScope::Panels {
         (
             crate::files::split::ready_module(app).map_or(0, |m| (m.tree_width_generation)()),
@@ -608,7 +608,7 @@ pub fn header_surfaces_version(app: &App) -> u64 {
 pub fn composer_surfaces_version(app: &App) -> u64 {
     let scope = scope_epoch(SurfaceScope::Composer);
     let contrib = super::contrib::epoch();
-    let locale = opencode_i18n::locale().id();
+    let locale = arcnave_i18n::locale().id();
     let reduced_motion = *app.appearance_state.reduced_motion;
     let key = ComposerSurfacesKey {
         plugins_id: rune::Tracked::id(&app.plugins),
@@ -616,7 +616,7 @@ pub fn composer_surfaces_version(app: &App) -> u64 {
         scope_epoch: scope,
         contrib_epoch: contrib,
         vm_entry_gen: VM_ENTRY_GEN.get(),
-        locale: opencode_i18n::I18N.locale_untracked(),
+        locale: arcnave_i18n::I18N.locale_untracked(),
         reduced_motion,
     };
     if let Some((cached, ver)) = COMPOSER_VERSION_CACHE.get()

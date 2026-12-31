@@ -1,4 +1,4 @@
-//! Desktop host adapter for `opencode-feature-find` (`features/find`).
+//! Desktop host adapter for `arcnave-feature-find` (`features/find`).
 //!
 //! `FIND: Slot<Find>` stays registered eagerly (starting at `State::Closed`) because existing
 //! callers across `apps/desktop` read it directly via `StateSlots::get` / `untracked` / `get_mut`
@@ -17,12 +17,12 @@ pub(crate) mod split;
 
 use std::borrow::Cow;
 
-pub use opencode_feature_find::State;
+pub use arcnave_feature_find::State;
 #[cfg(all(not(target_arch = "wasm32"), feature = "stories"))]
-pub use opencode_feature_find::typed;
-use opencode_feature_find::{Find, FindHost, HighlightBatchCallback};
-use opencode_kernel::{CommandEntry, EscapeLayer, Feature, KernelBuilder, Slot};
-use opencode_kit::model::Transcript;
+pub use arcnave_feature_find::typed;
+use arcnave_feature_find::{Find, FindHost, HighlightBatchCallback};
+use arcnave_kernel::{CommandEntry, EscapeLayer, Feature, KernelBuilder, Slot};
+use arcnave_kit::model::Transcript;
 #[cfg(not(target_arch = "wasm32"))]
 use rune::MenuItem;
 use rune::{El, KeyEvent, Tx};
@@ -89,7 +89,7 @@ impl FindHost for App {
     }
 
     fn session_revert(&self, session: &str) -> Option<&str> {
-        self.session_untracked(session).and_then(opencode_kit::model::SessionInfo::revert)
+        self.session_untracked(session).and_then(arcnave_kit::model::SessionInfo::revert)
     }
 
     fn is_session_stopped(&self, session: &str) -> bool {
@@ -228,7 +228,7 @@ pub fn shortcut(s: &mut App, ev: &KeyEvent, tx: &mut Tx) -> bool {
 }
 
 /// Native Edit menu items (`Find…`, `Find Next`, `Find Previous`) routed through the split facade
-/// so constructing the menu bar never pulls `opencode-feature-find` into `main.wasm`.
+/// so constructing the menu bar never pulls `arcnave-feature-find` into `main.wasm`.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn menu_items() -> Vec<MenuItem<App>> {
     let item = |title, id, key: Bind, f: fn(&mut App, &mut Tx)| {
@@ -236,9 +236,9 @@ pub fn menu_items() -> Vec<MenuItem<App>> {
     };
     vec![
         MenuItem::separator().menu("Edit").after("selectAll:"),
-        item(opencode_i18n::t!("rune.menu.edit.find"), "Edit/Find", Bind::Find, split::open_from_menu),
-        item(opencode_i18n::t!("rune.menu.edit.findNext"), "Edit/FindNext", Bind::FindNext, |s, tx| split::step(s, 1, tx)),
-        item(opencode_i18n::t!("rune.menu.edit.findPrevious"), "Edit/FindPrevious", Bind::FindPrev, |s, tx| split::step(s, -1, tx)),
+        item(arcnave_i18n::t!("rune.menu.edit.find"), "Edit/Find", Bind::Find, split::open_from_menu),
+        item(arcnave_i18n::t!("rune.menu.edit.findNext"), "Edit/FindNext", Bind::FindNext, |s, tx| split::step(s, 1, tx)),
+        item(arcnave_i18n::t!("rune.menu.edit.findPrevious"), "Edit/FindPrevious", Bind::FindPrev, |s, tx| split::step(s, -1, tx)),
     ]
 }
 
@@ -278,7 +278,7 @@ impl Feature<App> for FindFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "find",
-                opencode_i18n::key!("rune.command.session.find"),
+                arcnave_i18n::key!("rune.command.session.find"),
                 crate::commands::order::FIND,
                 |s, tx| s.open_find(tx),
             )
@@ -286,7 +286,7 @@ impl Feature<App> for FindFeature {
             .when(|s| s.active_session_id().is_some()),
         );
         builder.register_overlay(
-            opencode_kernel::OverlayRegistration::<App>::new("overlay.find_preview")
+            arcnave_kernel::OverlayRegistration::<App>::new("overlay.find_preview")
                 .with_render(crate::overlays::layer::SURFACE_POPOVER, |s, cx| {
                     if s.window.is_settings()
                         || App::settings_open(s)
@@ -337,7 +337,7 @@ impl Feature<App> for FindFeature {
 
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
 mod attachment_chips_split {
-    use opencode_kernel::Slot;
+    use arcnave_kernel::Slot;
     use rune::{Tx, WakeKey, Waker};
     use session_view::composer::attachments::split_bridge::{
         AttachmentChipsLoadState, has_deferred, has_request, install_split_hooks, register_host,
@@ -397,7 +397,7 @@ mod attachment_chips_split {
 mod markdown_find_bridge {
     use std::cell::RefCell;
 
-    use opencode_feature_files::markdown::split_bridge::{self, MarkdownFindFn};
+    use arcnave_feature_files::markdown::split_bridge::{self, MarkdownFindFn};
     use rune::{Tx, Waker};
 
     use super::{FIND_SPLIT, split};

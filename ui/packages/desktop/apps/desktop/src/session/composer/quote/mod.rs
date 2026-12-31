@@ -1,4 +1,4 @@
-//! Desktop host adapter for `opencode-feature-annotations::quote` (`features/annotations`).
+//! Desktop host adapter for `arcnave-feature-annotations::quote` (`features/annotations`).
 //!
 //! `QUOTE` and lightweight types/predicates stay eagerly registered in `main.wasm` (`QUOTE_MORE`
 //! initializes on demand via `get_or_default`); `dyn QuoteHost` coercion, toolbar/editor views,
@@ -12,12 +12,12 @@ mod card_stories;
 #[cfg(all(not(target_arch = "wasm32"), feature = "stories"))]
 mod stories;
 
-pub use opencode_feature_annotations::quote::{
+pub use arcnave_feature_annotations::quote::{
     OUTLINE_QUOTE, QuoteHost, SelectionUpdate, comment, file_source, machine, quote_text,
 };
 
 pub mod cards {
-    pub use opencode_feature_annotations::quote::cards::chip_key;
+    pub use arcnave_feature_annotations::quote::cards::chip_key;
 
     use rune::El;
     use session_view::palette::Pal;
@@ -35,8 +35,8 @@ pub mod editor {
     pub fn modifiers(s: &mut App, mods: Mods, tx: &mut Tx) -> bool { super::split::editor_modifiers(s, mods, tx) }
 }
 
-use opencode_feature_annotations::quote::{FollowUp, Quotes, SendResult};
-use opencode_kit::client::Server;
+use arcnave_feature_annotations::quote::{FollowUp, Quotes, SendResult};
+use arcnave_kit::client::Server;
 use rune::{SelectionChange, TextMark, Tx};
 use rune_knobs::Knobs;
 use serde_json::Value;
@@ -72,7 +72,7 @@ pub(crate) fn quote_session_untracked(s: &App) -> Option<&str> {
     (!child && !shell && !settings).then_some(id.as_str())
 }
 
-pub(crate) static QUOTE: opencode_kernel::Slot<Quotes> = opencode_kernel::Slot::new();
+pub(crate) static QUOTE: arcnave_kernel::Slot<Quotes> = arcnave_kernel::Slot::new();
 
 /// Per-session expanded quote-card sets (`"Show more"` on sent prompts), isolated from global
 /// [`QUOTE`] composer edits so expanding quotes in Session B produces zero stamp changes in
@@ -105,7 +105,7 @@ impl QuoteMore {
     }
 }
 
-pub(crate) static QUOTE_MORE: opencode_kernel::Slot<QuoteMore> = opencode_kernel::Slot::new();
+pub(crate) static QUOTE_MORE: arcnave_kernel::Slot<QuoteMore> = arcnave_kernel::Slot::new();
 
 pub(crate) fn open_more(app: &mut App, session: Option<&str>, id: String) {
     if app.kernel.slots.try_untracked(&QUOTE_MORE).is_some_and(|m| m.open.contains(&id)) {
@@ -283,8 +283,8 @@ pub(crate) fn markdown_quote_visible_impl(s: &App, session: &str, path: &str) ->
 
 #[cfg(target_arch = "wasm32")]
 mod vtable {
-    use opencode_feature_annotations::quote::comment::Anchor;
-    use opencode_feature_annotations::quote::{self, SelectionUpdate, SendResult};
+    use arcnave_feature_annotations::quote::comment::Anchor;
+    use arcnave_feature_annotations::quote::{self, SelectionUpdate, SendResult};
     use rune::{Cx, El, Mods, SelectionChange, TextMark, Tx, Waker};
     use serde_json::Value;
     use session_view::palette::Pal;
@@ -360,15 +360,15 @@ mod vtable {
 mod split_pending {
     use std::borrow::Cow;
 
-    use opencode_feature_annotations::quote::cards::chip_key;
-    use opencode_feature_annotations::quote::comment::Anchor;
-    use opencode_feature_annotations::quote::machine::Ident;
-    use opencode_feature_annotations::quote::{MAX_LEN, QuoteHost, Quotes, SelectionUpdate};
-    use opencode_kit::model::Quote;
+    use arcnave_feature_annotations::quote::cards::chip_key;
+    use arcnave_feature_annotations::quote::comment::Anchor;
+    use arcnave_feature_annotations::quote::machine::Ident;
+    use arcnave_feature_annotations::quote::{MAX_LEN, QuoteHost, Quotes, SelectionUpdate};
+    use arcnave_kit::model::Quote;
     use serde_json::Value;
-    use opencode_i18n::t;
-    use opencode_kernel::AppEnv;
-    use opencode_ui::popover::{self, MENU};
+    use arcnave_i18n::t;
+    use arcnave_kernel::AppEnv;
+    use arcnave_ui::popover::{self, MENU};
     use rune::lazy::LazyError;
     use rune::split::SplitError;
     use rune::{Align, Cx, El, Key, KeyEvent, SelectionChange, TextMark, Transition, Tx, col, el, row, text};

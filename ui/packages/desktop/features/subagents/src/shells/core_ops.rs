@@ -2,7 +2,7 @@
 //! `subagent_shells` WebAssembly chunk from `subagents`-owned `lib`, `cache`, `jobs`, `marks`,
 //! `ownership`, and `<H as SubagentsHost>` vtable items.
 //!
-//! `opencode-feature-subagents` has no `build.rs` check-cfg for split web builds, so `wasm` and
+//! `arcnave-feature-subagents` has no `build.rs` check-cfg for split web builds, so `wasm` and
 //! [`wasm::CoreSubagentsOps`] are gated strictly on `#[cfg(target_arch = "wasm32")]`. Native
 //! builds invoke each underlying single-source helper directly; `wasm32` builds dispatch through
 //! `CORE_OPS` registered once by `subagents` (and eagerly before Frame 0 on unsplit web builds),

@@ -1,5 +1,5 @@
 //! Dedicated lazy WebAssembly code-splitting boundary (`#[rune::split("project_switcher")]`) for
-//! the Project / Worktree switcher (`Target::Project`, `opencode_feature_switcher::project`) and
+//! the Project / Worktree switcher (`Target::Project`, `arcnave_feature_switcher::project`) and
 //! the project-management / session-import vtable (`ProjectsVtable`), decoupled from
 //! `#[rune::split("switcher")]`.
 //!
@@ -16,10 +16,10 @@
 
 use std::sync::Arc;
 
-use opencode_feature_switcher::project::{self, ProjectSwitcher};
-use opencode_feature_switcher::{PROJECT_OVERLAY_ID, SwitcherPhase};
-use opencode_i18n::t;
-use opencode_kernel::{AppEnv, AppOverlays};
+use arcnave_feature_switcher::project::{self, ProjectSwitcher};
+use arcnave_feature_switcher::{PROJECT_OVERLAY_ID, SwitcherPhase};
+use arcnave_i18n::t;
+use arcnave_kernel::{AppEnv, AppOverlays};
 use rune::lazy::{LazyError, LazyView};
 use rune::split::{SplitError, SplitSlot, slot};
 use rune::tracked::Paused;
@@ -455,7 +455,7 @@ fn project_action_opens(s: &App, action: &ProjectAction<'_>) -> bool {
         ProjectAction::Worktrees(_) | ProjectAction::WorktreeDialog { .. } => true,
         ProjectAction::DrillWorktrees(_) => false,
         ProjectAction::GitLocation(true) if s.draft_creates() => false,
-        ProjectAction::GitLocation(_) => s.draft_project().is_some_and(|p| opencode_kit::project::project_git(&p.id)),
+        ProjectAction::GitLocation(_) => s.draft_project().is_some_and(|p| arcnave_kit::project::project_git(&p.id)),
     }
 }
 
@@ -494,7 +494,7 @@ pub(super) fn project_action(s: &mut App, action: ProjectAction<'_>, tx: &mut Tx
         ProjectAction::DrillWorktrees(id) if has_pending(s) => PendingProjectOpen::Worktrees(id.to_owned()),
         ProjectAction::DrillWorktrees(_) => return,
         ProjectAction::GitLocation(true) if s.draft_creates() => { s.open_branch_picker(tx); return; }
-        ProjectAction::GitLocation(base) if s.draft_project().is_some_and(|p| opencode_kit::project::project_git(&p.id)) => {
+        ProjectAction::GitLocation(base) if s.draft_project().is_some_and(|p| arcnave_kit::project::project_git(&p.id)) => {
             PendingProjectOpen::GitLocation(base)
         }
         ProjectAction::GitLocation(_) => return,

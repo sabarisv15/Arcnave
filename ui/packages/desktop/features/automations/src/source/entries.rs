@@ -5,8 +5,8 @@ use std::cell::OnceCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use opencode_kit::model::{AutomationAction, AutomationInfo, AutomationTarget, AutomationTrigger};
-use opencode_kit::servers::ServerKey;
+use arcnave_kit::model::{AutomationAction, AutomationInfo, AutomationTarget, AutomationTrigger};
+use arcnave_kit::servers::ServerKey;
 use serde_json::{Map, Value};
 
 use super::super::format::{compare_automations, local_tz_offsets, trigger_label};
@@ -337,7 +337,7 @@ pub fn projection(s: &dyn AutomationsHost) -> Projection {
         projects: s.projects_stamp(),
         sessions: s.sessions_structural_version(),
         tabs: s.tabs_stamp(),
-        locale: opencode_i18n::I18N.locale(),
+        locale: arcnave_i18n::I18N.locale(),
         tz_offsets: local_tz_offsets(s.now_minute_ms()),
     };
     if let Ok(cache) = st.entries_cache.try_borrow()
@@ -399,7 +399,7 @@ pub fn projection(s: &dyn AutomationsHost) -> Projection {
     let mut session_titles: Option<HashMap<&str, &str>> = None;
     if active_session_refs > 1
         && !sessions.is_empty()
-        && sessions.len() < opencode_runtime::catalog::THRESHOLD
+        && sessions.len() < arcnave_runtime::catalog::THRESHOLD
     {
         let mut map: HashMap<&str, &str> = HashMap::new();
         map.reserve(sessions.len());

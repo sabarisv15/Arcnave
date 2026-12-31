@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use opencode_feature_files::{FilesHost, data};
+use arcnave_feature_files::{FilesHost, data};
 use rune::Tx;
 
 use super::{app_link_directory, reply, split};
@@ -79,18 +79,18 @@ impl App {
     pub fn toggle_workspace_dir(&mut self, dir_path: &str) { split::toggle_workspace_dir(self, dir_path); }
     pub fn ensure_file_loaded(&mut self, session_id: &str, path: &str) { split::ensure_file_loaded(self, session_id, path); }
     pub fn open_workspace_file(&mut self, path: &str, preview: bool, line: Option<u32>, tx: &mut Tx) {
-        split::open_file_at(self, path, preview, line.map(|l| (l, l)), opencode_feature_files::ops::OpenOrigin::Elsewhere, tx);
+        split::open_file_at(self, path, preview, line.map(|l| (l, l)), arcnave_feature_files::ops::OpenOrigin::Elsewhere, tx);
     }
     pub fn open_workspace_file_at(&mut self, path: &str, preview: bool, lines: Option<(u32, u32)>, tx: &mut Tx) {
-        split::open_file_at(self, path, preview, lines, opencode_feature_files::ops::OpenOrigin::Elsewhere, tx);
+        split::open_file_at(self, path, preview, lines, arcnave_feature_files::ops::OpenOrigin::Elsewhere, tx);
     }
-    pub fn open_workspace_file_at_from(&mut self, path: &str, preview: bool, lines: Option<(u32, u32)>, origin: opencode_feature_files::ops::OpenOrigin, tx: &mut Tx) {
+    pub fn open_workspace_file_at_from(&mut self, path: &str, preview: bool, lines: Option<(u32, u32)>, origin: arcnave_feature_files::ops::OpenOrigin, tx: &mut Tx) {
         split::open_file_at(self, path, preview, lines, origin, tx);
     }
     pub fn open_workspace_file_for_session(&mut self, sid: &str, path: &str, preview: bool, lines: Option<(u32, u32)>, steal_focus: bool, tx: &mut Tx) {
-        split::open_file_for_session(self, sid, path, preview, lines, steal_focus, opencode_feature_files::ops::OpenOrigin::Elsewhere, tx);
+        split::open_file_for_session(self, sid, path, preview, lines, steal_focus, arcnave_feature_files::ops::OpenOrigin::Elsewhere, tx);
     }
-    pub fn open_workspace_file_from(&mut self, sid: &str, path: &str, preview: bool, lines: Option<(u32, u32)>, steal_focus: bool, origin: opencode_feature_files::ops::OpenOrigin, tx: &mut Tx) {
+    pub fn open_workspace_file_from(&mut self, sid: &str, path: &str, preview: bool, lines: Option<(u32, u32)>, steal_focus: bool, origin: arcnave_feature_files::ops::OpenOrigin, tx: &mut Tx) {
         split::open_file_for_session(self, sid, path, preview, lines, steal_focus, origin, tx);
     }
     pub fn open_workspace_file_viewer(&mut self, sid: &str, path: &str, preview: bool, lines: Option<(u32, u32)>, steal_focus: bool, tx: &mut Tx) {
@@ -109,7 +109,7 @@ impl App {
     pub fn request_sidebar_file_search(&mut self) { split::request_sidebar_file_search(self); }
     pub fn request_file_search(&mut self, session_id: &str, query: &str) { split::request_file_search(self, session_id, query); }
     pub fn link_directory(&self, sid: &str) -> String { app_link_directory(self, sid) }
-    pub fn open_reply_link(&mut self, href: &str, tx: &mut Tx) { split::open_reply_link(self, href, opencode_feature_files::ops::OpenOrigin::Timeline, tx); }
+    pub fn open_reply_link(&mut self, href: &str, tx: &mut Tx) { split::open_reply_link(self, href, arcnave_feature_files::ops::OpenOrigin::Timeline, tx); }
 
     /// Handles `Links:Open` from a third-party plugin or any tool-scoped call: refuses raw UNC,
     /// `file://`, `oc-preview://`, `workspace://`, and `artifact://` links; opens relative
@@ -142,7 +142,7 @@ impl App {
                 if !is_http {
                     if !agent && browser_policy::classify_app_link(&url, browser_policy::AppSchemeSource::Conversation).is_some() {
                         tx.copy(url.clone());
-                        crate::status_toast::say(self, opencode_i18n::t!("common.copied").to_owned(), String::new());
+                        crate::status_toast::say(self, arcnave_i18n::t!("common.copied").to_owned(), String::new());
                     }
                     return;
                 }

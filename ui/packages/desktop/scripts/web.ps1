@@ -146,7 +146,7 @@ if (-not $NoBuild) {
         $matchedWasmOutDir = $false
         & $runCargo @wrap @CargoArgs --message-format=json-render-diagnostics | ForEach-Object {
           $line = [string]$_
-          if ($line.StartsWith('{') -and $line.Contains('"build-script-executed"') -and $line.Contains('opencode-desktop')) {
+          if ($line.StartsWith('{') -and $line.Contains('"build-script-executed"') -and $line.Contains('arcnave-desktop')) {
             try {
               $msg = $line | ConvertFrom-Json
               if ($msg.reason -eq 'build-script-executed' -and $msg.out_dir -and $msg.package_id) {
@@ -154,7 +154,7 @@ if (-not $NoBuild) {
                 $outDir = [string]$msg.out_dir
                 # Match exact package_id across Cargo pkgid specs (and legacy format) without
                 # depending on the pre-1.100 build/<pkg>-<hash>/out directory layout.
-                $isDesktop = $pkgId -match '(?:^opencode-desktop |#opencode-desktop(?:@|$)|/opencode-desktop#[0-9])'
+                $isDesktop = $pkgId -match '(?:^arcnave-desktop |#arcnave-desktop(?:@|$)|/arcnave-desktop#[0-9])'
                 if ($isDesktop) {
                   $isWasmOut = ($outDir -match '[/\\]wasm32-unknown-unknown[/\\]') -or (Test-Path -LiteralPath (Join-Path (Join-Path $outDir 'web-plugins') 'index.json') -PathType Leaf)
                   if ($isWasmOut -or -not $matchedWasmOutDir) {
@@ -187,7 +187,7 @@ if (-not $NoBuild) {
       if ($null -ne $env:CARGO_BUILD_JOBS -and [string]::IsNullOrWhiteSpace($env:CARGO_BUILD_JOBS)) {
         Remove-Item Env:CARGO_BUILD_JOBS -ErrorAction SilentlyContinue
       }
-      $checkArgs = @('check', '-p', 'opencode-web', '--lib', '--target', 'wasm32-unknown-unknown')
+      $checkArgs = @('check', '-p', 'arcnave-web', '--lib', '--target', 'wasm32-unknown-unknown')
       if ($Playground) { $checkArgs += @('--features', 'playground') }
       Invoke-WebCargo -CargoArgs $checkArgs -SplitWasm
       if ($script:webCargoExit) { exit $script:webCargoExit }
@@ -213,7 +213,7 @@ if (-not $NoBuild) {
   }
   if (-not $js) { throw 'scripts/web.ps1 needs Bun or Node.js 18 or newer on PATH for its build steps (scripts/web-*.mjs); neither is there.' }
   Write-Host "Build steps run with $js"
-  $cargoArgs = @('build', '-p', 'opencode-web', '--lib', '--target', 'wasm32-unknown-unknown')
+  $cargoArgs = @('build', '-p', 'arcnave-web', '--lib', '--target', 'wasm32-unknown-unknown')
   if ($Playground) { $cargoArgs += @('--features', 'playground') }
   if (-not $Dev) {
     # Smallest Wasm bundle: opt-level = "z" + fat LTO + single codegen unit, while keeping hot
@@ -254,7 +254,7 @@ if (-not $NoBuild) {
   }
 
   # Runs an independent companion Cargo build with an isolated per-process environment (clearing
-  # host/wasm rustflags so companion builds never inherit or race on $env:* with opencode-web).
+  # host/wasm rustflags so companion builds never inherit or race on $env:* with arcnave-web).
   # When -CaptureOutput is set, stdout/stderr are drained asynchronously immediately after Start()
   # so OS pipe buffers cannot fill and deadlock, and are printed only if the child exits non-zero.
   function Start-CompanionBuild {
@@ -371,7 +371,7 @@ if (-not $NoBuild) {
     }
     # Populate the pinned Rune git checkout once up front so independent companion builds
     # (rune-cli, mermaid-wasm, spell-wasm, terminal-wasm) know their manifests and disjoint
-    # --target-dir paths before opencode-web starts.
+    # --target-dir paths before arcnave-web starts.
     $callerCwd = (Get-Location).ProviderPath
     Push-Location $root
     try {
@@ -393,7 +393,7 @@ if (-not $NoBuild) {
       $flagSep = [char]0x1f
       $companionFastArgs = @()
       if ($fastRelease) {
-        # Mirror `opencode-web`'s fast-release LTO/CGU overrides on Wasm companions while leaving
+        # Mirror `arcnave-web`'s fast-release LTO/CGU overrides on Wasm companions while leaving
         # their `opt-level`, full-release (`$fastRelease -eq $false`) defaults, and caller
         # `CARGO_PROFILE_RELEASE_*` env overrides untouched.
         if (-not $env:CARGO_PROFILE_RELEASE_LTO) { $companionFastArgs += @('--config', 'profile.release.lto="thin"') }
@@ -479,12 +479,12 @@ if (-not $NoBuild) {
         Write-Host ("Starting parallel companion builds (CARGO_BUILD_JOBS={0}): {1}" -f $env:CARGO_BUILD_JOBS, (@($companionSpecs.Keys) -join ', '))
       } else {
         # Cap total concurrent companion `CARGO_BUILD_JOBS` to half of `ProcessorCount` while
-        # leaving `opencode-web` uncapped so all cores stay available for its critical-path tail
+        # leaving `arcnave-web` uncapped so all cores stay available for its critical-path tail
         # once companions finish (Cargo cannot raise `-j` mid-build).
         $totalCores = [Math]::Max(1, [Environment]::ProcessorCount)
         $activeCompanions = $companionSpecs.Count
         $companionJobsLimit = [Math]::Max(1, [int][Math]::Floor([Math]::Floor($totalCores / 2) / $activeCompanions))
-        Write-Host ("Starting parallel companion builds ({0} jobs each; opencode-web uncapped; {1} cores): {2}" -f $companionJobsLimit, $totalCores, (@($companionSpecs.Keys) -join ', '))
+        Write-Host ("Starting parallel companion builds ({0} jobs each; arcnave-web uncapped; {1} cores): {2}" -f $companionJobsLimit, $totalCores, (@($companionSpecs.Keys) -join ', '))
       }
       foreach ($spec in $companionSpecs.Values) {
         $job = Start-CompanionBuild @spec -FileName $runCargo -PrefixArgs $wrap -Jobs $companionJobsLimit -CaptureOutput
@@ -500,7 +500,7 @@ if (-not $NoBuild) {
       } finally { Pop-Location }
     }
 
-    $wasm = Join-Path $meta.target_directory "wasm32-unknown-unknown/$buildProfile/opencode_web.wasm"
+    $wasm = Join-Path $meta.target_directory "wasm32-unknown-unknown/$buildProfile/arcnave_web.wasm"
     $want = (Select-String (Join-Path $root 'Cargo.lock') -Pattern '^name = "wasm-bindgen"$' -Context 0, 1).Context.PostContext[0] -replace '.*"(.*)".*', '$1'
     $have = (& wasm-bindgen --version) -replace 'wasm-bindgen ', ''
     if ($have -ne $want) { throw "wasm-bindgen $have doesn't match Cargo.lock's ${want}: cargo install wasm-bindgen-cli --version $want --locked" }
@@ -817,7 +817,7 @@ if (-not $NoBuild) {
       Remove-Item -Recurse -Force $splitStage -ErrorAction SilentlyContinue
       New-Item -ItemType Directory -Force $splitStage | Out-Null
 
-      # 1. Split `opencode_web.wasm` into `main.wasm` + lazy chunks before `wasm-bindgen` and `wasm-opt`.
+      # 1. Split `arcnave_web.wasm` into `main.wasm` + lazy chunks before `wasm-bindgen` and `wasm-opt`.
       & $runeCliExe split $wasm --out-dir $splitStage --pre-opt
       if ($LASTEXITCODE) { throw "rune split failed ($LASTEXITCODE)" }
       $stageManifestPath = Join-Path $splitStage 'split-manifest.json'
@@ -1089,7 +1089,7 @@ fs.writeFileSync(path.join(nextDir, 'split-manifest.json'), JSON.stringify(manif
   Copy-Item -Recurse (Join-Path $root 'apps/desktop/assets/sounds') (Join-Path $next 'sounds')
   # What a phone's Home Screen reads: the web app manifest and the app's icons (`apps/web/pwa`).
   Copy-Item -Recurse (Join-Path $root 'apps/web/pwa/*') $next
-  # Extended provider marks and file-type badges omitted from `opencode-web` under
+  # Extended provider marks and file-type badges omitted from `arcnave-web` under
   # `rune-theme-opencode/slim-web-icons`, fetched lazily after Frame 0 (`apps/web/src/icons.rs`).
   # Staged after `apps/web/pwa/*` so `Copy-Item -Recurse` does not collide on an existing `icons/` folder.
   $runeThemePkg = $meta.packages | Where-Object { $_.name -eq 'rune-theme-opencode' } | Select-Object -First 1
@@ -1109,7 +1109,7 @@ fs.writeFileSync(path.join(nextDir, 'split-manifest.json'), JSON.stringify(manif
     $sidecar = Get-Content -Raw -LiteralPath $wasmSidecar | ConvertFrom-Json
     $sidecarSha = [string]$sidecar.wasm_sha256
     if ($sidecarSha -ne $wasmSha256) {
-      throw "Stale web plugin build sidecar '$wasmSidecar' (expected opencode_web.wasm SHA-256 $sidecarSha, got $wasmSha256); rebuild without -SkipCargo."
+      throw "Stale web plugin build sidecar '$wasmSidecar' (expected arcnave_web.wasm SHA-256 $sidecarSha, got $wasmSha256); rebuild without -SkipCargo."
     }
     $resolvedDesktopOutDir = [string]$sidecar.out_dir
     if ([string]::IsNullOrWhiteSpace($resolvedDesktopOutDir)) {
@@ -1117,7 +1117,7 @@ fs.writeFileSync(path.join(nextDir, 'split-manifest.json'), JSON.stringify(manif
     }
   } else {
     if ([string]::IsNullOrWhiteSpace($script:opencodeDesktopOutDir)) {
-      throw 'Cargo build did not emit a wasm32 build-script-executed out_dir for opencode-desktop; cannot stage plugins/*.psbcpack safely.'
+      throw 'Cargo build did not emit a wasm32 build-script-executed out_dir for arcnave-desktop; cannot stage plugins/*.psbcpack safely.'
     }
     $resolvedDesktopOutDir = $script:opencodeDesktopOutDir
   }

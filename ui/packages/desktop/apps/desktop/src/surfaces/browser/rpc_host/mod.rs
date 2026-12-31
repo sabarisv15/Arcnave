@@ -6,11 +6,11 @@ mod tabs;
 
 use std::collections::BTreeSet;
 
-use opencode_kernel::{Feature, KernelBuilder, Slot};
-use opencode_kit::browser_rpc::CONTROL_EVENT;
-use opencode_kit::client::{EventReceiver, Incoming, Server};
-use opencode_kit::model::BrowserGrant;
-use opencode_kit::servers::ServerKey;
+use arcnave_kernel::{Feature, KernelBuilder, Slot};
+use arcnave_kit::browser_rpc::CONTROL_EVENT;
+use arcnave_kit::client::{EventReceiver, Incoming, Server};
+use arcnave_kit::model::BrowserGrant;
+use arcnave_kit::servers::ServerKey;
 use rune::{Tracked, Tx};
 use rustc_hash::FxHashSet;
 use serde_json::Value;

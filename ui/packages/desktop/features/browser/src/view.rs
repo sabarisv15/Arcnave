@@ -5,11 +5,11 @@
 use browser_pane::{Distrust, ENGINE_DOWNLOAD_MB, EngineStatus, Fault, Net};
 use std::sync::OnceLock;
 
-use opencode_ui::focus::FocusExt;
-use opencode_ui::odometer::odometer_end;
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::popover::MENU;
-use opencode_ui::style::{UI_MED, UI_SMALL};
+use arcnave_ui::focus::FocusExt;
+use arcnave_ui::odometer::odometer_end;
+use arcnave_ui::palette::{Pal, kit};
+use arcnave_ui::popover::MENU;
+use arcnave_ui::style::{UI_MED, UI_SMALL};
 use rune::{El, Spring, Tx, col, el, icon, row, text};
 use rune_kit::ButtonVariant;
 use rune_theme_opencode::icons as ic;
@@ -37,9 +37,9 @@ fn with_current_surface(mut f: impl FnMut(&str)) {
 /// and passes `external_url_allowed_for_tab`.
 fn open_external_btn<H: BrowserSurfaceHost + 'static>(s: &H, p: &Pal, tab_id: u64) -> Option<El> {
     s.browser_tab_external_url(tab_id)?;
-    let label = opencode_i18n::t!("plugin.browser.external.open");
+    let label = arcnave_i18n::t!("plugin.browser.external.open");
     Some(
-        opencode_ui::widgets::button(label, ButtonVariant::Neutral)
+        arcnave_ui::widgets::button(label, ButtonVariant::Neutral)
             .on_press(move |s: &mut H, tx: &mut Tx| s.open_browser_tab_externally(tab_id, tx))
             .build(&kit(p))
             .key("browser-open-external-btn")
@@ -178,8 +178,8 @@ fn on_page_stack_layout(app: &mut dyn BrowserSurfaceHost, w: f32, h: f32, tx: &m
 }
 
 mod ops {
-    use opencode_ui::palette::{Pal, kit};
-    use opencode_ui::popover::{MENU, surface as popover_surface};
+    use arcnave_ui::palette::{Pal, kit};
+    use arcnave_ui::popover::{MENU, surface as popover_surface};
     use rune::{El, MagnifyEvent, Tx};
     use rune_kit::ButtonVariant;
 
@@ -209,7 +209,7 @@ mod ops {
             open_external_btn(self, p, tab_id)
         }
         fn install_btn(&self, p: &Pal, label: &str, variant: ButtonVariant) -> El {
-            opencode_ui::widgets::button(label, variant)
+            arcnave_ui::widgets::button(label, variant)
                 .on_press(|s: &mut H| s.start_browser_install())
                 .build(&kit(p))
         }
@@ -290,9 +290,9 @@ fn surface_inner(
         EngineStatus::Unsupported => unsupported(p, requested_url(s, p, tab_id), ops.open_external_btn(p, tab_id)),
         EngineStatus::Downloading { .. } | EngineStatus::Verifying | EngineStatus::Paused(_) => unreachable!(),
         EngineStatus::NotInstalled => {
-            let dl_btn = ops.install_btn(p, opencode_i18n::t!("plugin.file.view.download"), ButtonVariant::Contrast)
+            let dl_btn = ops.install_btn(p, arcnave_i18n::t!("plugin.file.view.download"), ButtonVariant::Contrast)
                 .key("browser-download-btn")
-                .label_static(opencode_i18n::t!("rune.browser.engine.download"))
+                .label_static(arcnave_i18n::t!("rune.browser.engine.download"))
                 .focus_default(p);
             col()
                 .key("browser-download-prompt")
@@ -302,15 +302,15 @@ fn surface_inner(
                 .padding(28.0)
                 .gap(14.0)
                 .child(icon(&ic::GLOBE, 20.0).color(p.icon_muted))
-                .child(text(opencode_i18n::t!("rune.browser.engine.needsDownload", size = ENGINE_DOWNLOAD_MB)).font(UI_MED).color(p.text).truncate_fade())
+                .child(text(arcnave_i18n::t!("rune.browser.engine.needsDownload", size = ENGINE_DOWNLOAD_MB)).font(UI_MED).color(p.text).truncate_fade())
                 .child(row().gap(8.0).center_y().child(dl_btn).children(ops.open_external_btn(p, tab_id)))
         }
         EngineStatus::Failed(failure) => {
             let ext_btn = ops.open_external_btn(p, tab_id);
             let retry_btn = failure.fault.retryable().then(|| {
-                ops.install_btn(p, opencode_i18n::t!("rune.home.noServer.retryShort"), ButtonVariant::Neutral)
+                ops.install_btn(p, arcnave_i18n::t!("rune.home.noServer.retryShort"), ButtonVariant::Neutral)
                     .key("browser-retry-btn")
-                    .label_static(opencode_i18n::t!("rune.browser.engine.retryDownload"))
+                    .label_static(arcnave_i18n::t!("rune.browser.engine.retryDownload"))
                     .focus_default(p)
             });
             let actions = (retry_btn.is_some() || ext_btn.is_some())
@@ -345,7 +345,7 @@ fn surface_inner(
                         .a11y_hidden()
                         .ime_cursor()
                 });
-                let card = ops.ext_popup_card(p, opencode_i18n::t!("settings.tab.extensions"))
+                let card = ops.ext_popup_card(p, arcnave_i18n::t!("settings.tab.extensions"))
                     .pin(Some(4.0), Some(8.0), None, None)
                     .padding(MENU.inset)
                     .child(col().clip_rounded(MENU.row_radius).child(surface).children(popup_ime));
@@ -368,7 +368,7 @@ fn surface_inner(
                 )
                 .child(
                     ops.page_surface(surface_id, tab.id, scale, zoom)
-                        .description_static(opencode_i18n::t!("rune.a11y.browser.leave")),
+                        .description_static(arcnave_i18n::t!("rune.a11y.browser.leave")),
                 )
                 .children(ext_popup)
                 .children(comment_overlay)
@@ -413,7 +413,7 @@ fn set_browser_pane_size(app: &mut dyn BrowserSurfaceHost, w: f32, h: f32) {
 
 /// What failed, why, and what to do, in the app's language.
 pub fn fault_text(fault: &Fault) -> String {
-    use opencode_i18n::t;
+    use arcnave_i18n::t;
     let mb = |b: &u64| b.div_ceil(1_000_000);
     match fault {
         Fault::NotPublished => t!("rune.browser.engine.fault.notPublished").to_owned(),
@@ -466,9 +466,9 @@ pub fn engine_progress_card(
             let frac = total_bytes
                 .filter(|&t| t > 0)
                 .map_or(0.25, |t| (*downloaded_bytes as f32 / t as f32).clamp(0.03, 1.0));
-            (opencode_i18n::t!("rune.browser.engine.downloading"), Some((*downloaded_bytes, *total_bytes)), frac)
+            (arcnave_i18n::t!("rune.browser.engine.downloading"), Some((*downloaded_bytes, *total_bytes)), frac)
         }
-        EngineStatus::Verifying => (opencode_i18n::t!("rune.browser.engine.verifying"), None, 1.0),
+        EngineStatus::Verifying => (arcnave_i18n::t!("rune.browser.engine.verifying"), None, 1.0),
         EngineStatus::Paused(reason) => (reason.describe(), None, 0.25),
         _ => return None,
     };
@@ -515,8 +515,8 @@ fn unsupported(p: &Pal, url: Option<El>, ext_btn: Option<El>) -> El {
         .padding(28.0)
         .gap(8.0)
         .child(icon(&ic::GLOBE, 20.0).color(p.icon_muted))
-        .child(text(opencode_i18n::t!("rune.browser.unsupported.title")).font(UI_MED).color(p.text).truncate_fade())
-        .child(text(opencode_i18n::t!("rune.browser.unsupported.description")).font(UI_SMALL).color(p.muted).wrap().align(rune::Align::Center).max_w(320.0))
+        .child(text(arcnave_i18n::t!("rune.browser.unsupported.title")).font(UI_MED).color(p.text).truncate_fade())
+        .child(text(arcnave_i18n::t!("rune.browser.unsupported.description")).font(UI_SMALL).color(p.muted).wrap().align(rune::Align::Center).max_w(320.0))
         .children(url.map(|u| u.mt(6.0)))
         .children(ext_btn.map(|b| b.mt(6.0)))
 }

@@ -1,7 +1,7 @@
 //! Native status view shown in `ui.officePages` / `ui.officeSheet` while the standalone
-//! `opencode-office-engine` downloads, verifies, starts, or reports a retryable fault.
+//! `arcnave-office-engine` downloads, verifies, starts, or reports a retryable fault.
 
-use opencode_ui::palette::Pal;
+use arcnave_ui::palette::Pal;
 use rune::{El, TextStyle, col, el, row, text};
 
 use super::engine::{EngineStatus, Fault};
@@ -53,16 +53,16 @@ fn view_inner(p: &Pal, status: &EngineStatus, can_update: bool, ops: &dyn status
 
     match status {
         EngineStatus::Idle | EngineStatus::Starting => {
-            body = body.child(text(opencode_i18n::t!("rune.office.engine.starting")).font(TITLE).color(p.text));
+            body = body.child(text(arcnave_i18n::t!("rune.office.engine.starting")).font(TITLE).color(p.text));
         }
         EngineStatus::Downloading { downloaded_bytes, total_bytes } => {
             let label = match total_bytes {
                 Some(total) if *total > 0 => {
                     let dl = format!("{:.1}", *downloaded_bytes as f64 / 1_000_000.0);
                     let tot = format!("{:.1}", *total as f64 / 1_000_000.0);
-                    opencode_i18n::t!("rune.office.engine.downloadingProgress", downloaded = dl.as_str(), total = tot.as_str())
+                    arcnave_i18n::t!("rune.office.engine.downloadingProgress", downloaded = dl.as_str(), total = tot.as_str())
                 }
-                _ => opencode_i18n::t!("rune.office.engine.downloading").to_owned(),
+                _ => arcnave_i18n::t!("rune.office.engine.downloading").to_owned(),
             };
             let frac = match total_bytes {
                 Some(total) if *total > 0 => (*downloaded_bytes as f32 / *total as f32).clamp(0.0, 1.0),
@@ -79,25 +79,25 @@ fn view_inner(p: &Pal, status: &EngineStatus, can_update: bool, ops: &dyn status
             body = body
                 .child(text(label).font(TITLE).color(p.text))
                 .child(bar)
-                .child(text(opencode_i18n::t!("rune.office.engine.downloadedOnce")).font(SUBTITLE).color(p.muted));
+                .child(text(arcnave_i18n::t!("rune.office.engine.downloadedOnce")).font(SUBTITLE).color(p.muted));
         }
         EngineStatus::Verifying => {
             body = body
-                .child(text(opencode_i18n::t!("rune.office.engine.verifying")).font(TITLE).color(p.text))
-                .child(text(opencode_i18n::t!("rune.office.engine.verifyingDetail")).font(SUBTITLE).color(p.muted));
+                .child(text(arcnave_i18n::t!("rune.office.engine.verifying")).font(TITLE).color(p.text))
+                .child(text(arcnave_i18n::t!("rune.office.engine.verifyingDetail")).font(SUBTITLE).color(p.muted));
         }
         EngineStatus::Failed(fault) => {
             let detail = match fault {
                 Fault::Incompatible { expected, served } => {
-                    opencode_i18n::t!("rune.office.engine.fault.incompatible", expected = expected, served = served)
+                    arcnave_i18n::t!("rune.office.engine.fault.incompatible", expected = expected, served = served)
                 }
                 _ => fault.to_string(),
             };
             body = body
-                .child(text(opencode_i18n::t!("rune.office.engine.unavailable")).font(TITLE).color(p.text))
+                .child(text(arcnave_i18n::t!("rune.office.engine.unavailable")).font(TITLE).color(p.text))
                 .child(text(detail).font(SUBTITLE).color(p.muted).wrap().wrap_anywhere().max_w(460.0));
             let update_btn = (can_update && matches!(fault, Fault::Incompatible { .. })).then(|| {
-                let label = opencode_i18n::t!("error.page.action.checkUpdates").to_owned();
+                let label = arcnave_i18n::t!("error.page.action.checkUpdates").to_owned();
                 ops.wire_update(
                     row()
                         .key("office-engine-update")
@@ -114,7 +114,7 @@ fn view_inner(p: &Pal, status: &EngineStatus, can_update: bool, ops: &dyn status
                 .child(text(label).font(BUTTON).color(p.text))
             });
             let retry_btn = fault.retryable().then(|| {
-                let retry_label = opencode_i18n::t!("rune.office.engine.retry").to_owned();
+                let retry_label = arcnave_i18n::t!("rune.office.engine.retry").to_owned();
                 ops.wire_retry(
                     row()
                         .key("office-engine-retry")
@@ -135,7 +135,7 @@ fn view_inner(p: &Pal, status: &EngineStatus, can_update: bool, ops: &dyn status
             }
         }
         EngineStatus::Ready => {
-            body = body.child(text(opencode_i18n::t!("rune.office.engine.opening")).font(TITLE).color(p.muted));
+            body = body.child(text(arcnave_i18n::t!("rune.office.engine.opening")).font(TITLE).color(p.muted));
         }
     }
 

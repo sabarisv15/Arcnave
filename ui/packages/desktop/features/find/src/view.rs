@@ -1,10 +1,10 @@
 //! Session header Find bar (`TimelineSearchBar`), match preview popover, and native Edit menu items.
 
-use opencode_ui::find_bar::{COUNT_FONT, chrome_with_count, close_button_shell, input_base, step_button_shell};
-use opencode_ui::focus::FocusExt;
-use opencode_ui::keymap::Bind;
-use opencode_ui::palette::{Elevate as _, kit};
-use opencode_ui::virtual_key::with_u64_key;
+use arcnave_ui::find_bar::{COUNT_FONT, chrome_with_count, close_button_shell, input_base, step_button_shell};
+use arcnave_ui::focus::FocusExt;
+use arcnave_ui::keymap::Bind;
+use arcnave_ui::palette::{Elevate as _, kit};
+use arcnave_ui::virtual_key::with_u64_key;
 use rune::{
     Align, Color, Direction, El, MenuItem, PointerEvent, Shadow, Side, Span, Spring, TextStyle,
     Transition, Tx, WheelEvent, col, el, rich, row, text,
@@ -156,7 +156,7 @@ fn bar_inner(s: &dyn FindHost, p: &Pal, ops: &dyn FindBarOps) -> Option<El> {
         let trigger = row()
             .key("find-count")
             .role("button")
-            .label(opencode_i18n::t!("rune.a11y.find.match", at = shown, count = total))
+            .label(arcnave_i18n::t!("rune.a11y.find.match", at = shown, count = total))
             .h(20.0)
             .px(4.0)
             .center()
@@ -169,7 +169,7 @@ fn bar_inner(s: &dyn FindHost, p: &Pal, ops: &dyn FindBarOps) -> Option<El> {
         ops.wire_count(trigger)
             .child(text(label).font(COUNT_FONT).color(if open { p.text } else { p.muted }))
     });
-    let input = ops.wire_input(input_base(p, "find", &find.input, opencode_i18n::t!("session.search.placeholder"), s.spellcheck()));
+    let input = ops.wire_input(input_base(p, "find", &find.input, arcnave_i18n::t!("session.search.placeholder"), s.spellcheck()));
     let close = ops.wire_close(close_button_shell(p, "find"));
     let enabled = total > 0;
     let step = |up: bool| {
@@ -219,9 +219,9 @@ fn preview_overlay_inner(s: &dyn FindHost, p: &Pal, ops: &dyn PreviewOps) -> Opt
             .dir(Direction::Auto),
         None => {
             let role = if card.is_user {
-                opencode_i18n::t!("rune.find.preview.prompt")
+                arcnave_i18n::t!("rune.find.preview.prompt")
             } else {
-                opencode_i18n::t!("rune.find.preview.reply")
+                arcnave_i18n::t!("rune.find.preview.reply")
             };
             text(role)
                 .key("find-preview-prompt")
@@ -260,7 +260,7 @@ fn preview_overlay_inner(s: &dyn FindHost, p: &Pal, ops: &dyn PreviewOps) -> Opt
             col()
                 .key("find-preview-card")
                 .role("button")
-                .label(opencode_i18n::t!("rune.a11y.find.match", at = index + 1, count = results.total))
+                .label(arcnave_i18n::t!("rune.a11y.find.match", at = index + 1, count = results.total))
                 .grow(1.0)
                 .shrink()
                 .min_w(0.0)
@@ -282,7 +282,7 @@ fn preview_overlay_inner(s: &dyn FindHost, p: &Pal, ops: &dyn PreviewOps) -> Opt
             row()
                 .key("find-preview")
                 .role("dialog")
-                .label_static(opencode_i18n::t!("rune.find.preview.label"))
+                .label_static(arcnave_i18n::t!("rune.find.preview.label"))
                 .w(width)
                 .items_stretch()
                 .radius(8.0)
@@ -373,9 +373,9 @@ pub fn menu_items<H: FindHost + 'static>() -> Vec<MenuItem<H>> {
     };
     [
         MenuItem::separator().menu("Edit").after("selectAll:"),
-        item(opencode_i18n::t!("rune.menu.edit.find"), "Edit/Find", Bind::Find, |s, tx| crate::open_from_menu(s, tx)),
-        item(opencode_i18n::t!("rune.menu.edit.findNext"), "Edit/FindNext", Bind::FindNext, |s, tx| crate::step(s, 1, tx)),
-        item(opencode_i18n::t!("rune.menu.edit.findPrevious"), "Edit/FindPrevious", Bind::FindPrev, |s, tx| crate::step(s, -1, tx)),
+        item(arcnave_i18n::t!("rune.menu.edit.find"), "Edit/Find", Bind::Find, |s, tx| crate::open_from_menu(s, tx)),
+        item(arcnave_i18n::t!("rune.menu.edit.findNext"), "Edit/FindNext", Bind::FindNext, |s, tx| crate::step(s, 1, tx)),
+        item(arcnave_i18n::t!("rune.menu.edit.findPrevious"), "Edit/FindPrevious", Bind::FindPrev, |s, tx| crate::step(s, -1, tx)),
     ]
     .into()
 }

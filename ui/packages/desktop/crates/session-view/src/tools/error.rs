@@ -63,10 +63,10 @@ fn card_in_ops(s: &dyn ops::ErrorOps, p: &Pal, session: &str, c: &Call<'_>, defa
     let mark = if inner {
         rune::icon(&rune_theme_opencode::icons::OUTLINE_HEXAGONAL_WARNING, 14.0).color(p.danger)
     } else {
-        crate::activity::tag(p, opencode_i18n::t!("ui.toolErrorCard.failed"), true)
+        crate::activity::tag(p, arcnave_i18n::t!("ui.toolErrorCard.failed"), true)
     };
     words = words.child(mark.key("failed"));
-    let mut a11y_label = opencode_i18n::t!("rune.tool.failed", tool = title);
+    let mut a11y_label = arcnave_i18n::t!("rune.tool.failed", tool = title);
     if let Some(first) = sub.as_deref().and_then(|t| t.lines().next()).map(str::trim).filter(|s| !s.is_empty()) {
         a11y_label.push(' ');
         a11y_label.push_str(first);
@@ -124,7 +124,7 @@ fn card_in_ops(s: &dyn ops::ErrorOps, p: &Pal, session: &str, c: &Call<'_>, defa
         .tab_index(-1)
         .no_focus_ring()
         .role("group")
-        .label_static(opencode_i18n::t!("ui.tool.execute.error"));
+        .label_static(arcnave_i18n::t!("ui.tool.execute.error"));
     if let Some(t) = sub.filter(|_| clipped) {
         // `tool-error-card-subtitle`: a plain `overflow-y: auto` box's bar (`tool-error-card.css:117-122`).
         let full = col().w_full().max_h(super::console::MAX_H).mb(4.0);
@@ -148,7 +148,7 @@ fn card_in_ops(s: &dyn ops::ErrorOps, p: &Pal, session: &str, c: &Call<'_>, defa
 fn trigger_width(title: &str, sub: Option<&str>, font: rune::TextStyle) -> f32 {
     let name = rune::text::measure(title, &[], UI, None).0;
     let subject = sub.map_or(0.0, |text| rune::text::measure(text, &[], font, None).0 + 6.0);
-    name + subject + 6.0 + crate::activity::tag_width(opencode_i18n::t!("ui.toolErrorCard.failed")) + 6.0 + 14.0
+    name + subject + 6.0 + crate::activity::tag_width(arcnave_i18n::t!("ui.toolErrorCard.failed")) + 6.0 + 14.0
 }
 
 mod ops {
@@ -185,7 +185,7 @@ mod ops {
         fn copy_button(&self, p: &Pal, copy_key: String, cleaned: String) -> El {
             let glyph = crate::copied::glyph_of(self, &copy_key, 16.0, p.text, &rune_theme_opencode::icons::COPY);
             let copied = crate::copied::is_copied(self, &copy_key);
-            crate::copied::icon_button::<S>(p, "copy", copy_key, copied, opencode_i18n::t!("ui.toolErrorCard.copyError"), false, glyph, cleaned)
+            crate::copied::icon_button::<S>(p, "copy", copy_key, copied, arcnave_i18n::t!("ui.toolErrorCard.copyError"), false, glyph, cleaned)
         }
         fn scroll_subtitle(&self, p: &Pal, full: El, words: El) -> El { crate::scroller::scroller("subtitle-full").build::<S>(p, full, words) }
         fn execute_error_report(&self, p: &Pal, cleaned: &str) -> El { super::super::execute::error_report::<S>(p, cleaned) }
@@ -211,12 +211,12 @@ pub fn shut_width<S: TimelineHost>(s: &S, session: &str, c: &Call) -> f32 {
 /// The tool's name, as its trigger says it.
 fn name<'a>(c: &Call<'a>) -> &'a str {
     if c.is_script_error() {
-        return opencode_i18n::t!("ui.timeline.script.title");
+        return arcnave_i18n::t!("ui.timeline.script.title");
     }
     match c.name {
         // Named by what they did rather than the provider (`error-card.tsx`'s `titles`).
-        "websearch" => opencode_i18n::t!("ui.tool.searchWeb"),
-        "webfetch" => opencode_i18n::t!("ui.tool.fetch"),
+        "websearch" => arcnave_i18n::t!("ui.tool.searchWeb"),
+        "webfetch" => arcnave_i18n::t!("ui.tool.fetch"),
         "multiedit" => crate::turns::tool_title("edit"),
         other => crate::turns::tool_title(other),
     }
@@ -248,7 +248,7 @@ fn subtitle(s: &dyn ops::ErrorOps, session: &str, c: &Call<'_>) -> Option<String
         }
         "question" => match sum.input.questions_len().unwrap_or(0) {
             0 => return None,
-            n => format!("{n} {}", opencode_i18n::plural_text(opencode_i18n::plural_key!("ui.common.question"), n as u64)),
+            n => format!("{n} {}", arcnave_i18n::plural_text(arcnave_i18n::plural_key!("ui.common.question"), n as u64)),
         },
         "subagent" | "task" => non_empty(sum.input.description())?.to_owned(),
         _ => return None,
@@ -266,6 +266,6 @@ pub fn summary(tool: &str, cleaned: &str) -> String {
     let mut chars = head.chars();
     match chars.next() {
         Some(first) => first.to_uppercase().chain(chars).collect(),
-        None => opencode_i18n::t!("ui.toolErrorCard.failed").to_owned(),
+        None => arcnave_i18n::t!("ui.toolErrorCard.failed").to_owned(),
     }
 }

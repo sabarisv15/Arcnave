@@ -7,7 +7,7 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 use std::num::NonZeroU64;
 use std::rc::Rc;
 
-use opencode_kit::model::{Message, ToolStatus, Transcript};
+use arcnave_kit::model::{Message, ToolStatus, Transcript};
 
 use super::inner::{CacheKey, with_entry};
 use super::{CACHE, SessionLru, extra_after_for, ids_disclosure_stamp, steps_from_locs};
@@ -696,8 +696,8 @@ fn resolve_in<'a>(
     let version = s.transcript_version(session);
     let start_key = t.messages.get(start).map(Message::id).filter(|id| !id.is_empty()).ok_or(start);
     let mut h = DefaultHasher::new();
-    (key, start_key, live, after, detail, opencode_i18n::locale().id(),
-        opencode_ui::readability::stamp(), rune::text::font_epoch(), s.wrap_code_blocks(), s.session_directory(session)).hash(&mut h);
+    (key, start_key, live, after, detail, arcnave_i18n::locale().id(),
+        arcnave_ui::readability::stamp(), rune::text::font_epoch(), s.wrap_code_blocks(), s.session_directory(session)).hash(&mut h);
     let id = h.finish();
     let mut prefix = None;
     if let Some(version) = version {

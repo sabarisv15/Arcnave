@@ -10,9 +10,9 @@ use std::time::Duration;
 #[cfg(not(target_arch = "wasm32"))]
 use base64::Engine as _;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_plugin_runtime::js::json_into_data;
-use opencode_plugin_runtime::js::{Completer, Data, HostCtx, JsResult, Val};
-use opencode_plugin_spec::ColorSpec;
+use arcnave_plugin_runtime::js::json_into_data;
+use arcnave_plugin_runtime::js::{Completer, Data, HostCtx, JsResult, Val};
+use arcnave_plugin_spec::ColorSpec;
 #[cfg(not(target_arch = "wasm32"))]
 use rune::time::Instant;
 
@@ -60,10 +60,10 @@ const DRAIN_SAFETY_TIMEOUT: Duration = Duration::from_secs(60);
 pub(super) fn resolve_bg_color(spec: ColorSpec, dark: bool) -> rune::Color {
     match spec {
         ColorSpec::Token(tok) => {
-            opencode_plugin_runtime::theme::palette(tok.as_str(), dark)
-                .unwrap_or_else(|| opencode_ui::palette::pal(dark).bg_base)
+            arcnave_plugin_runtime::theme::palette(tok.as_str(), dark)
+                .unwrap_or_else(|| arcnave_ui::palette::pal(dark).bg_base)
         }
-        ColorSpec::Rgba(rgba) => opencode_plugin_runtime::theme::srgb_rgba8(rgba),
+        ColorSpec::Rgba(rgba) => arcnave_plugin_runtime::theme::srgb_rgba8(rgba),
     }
 }
 
@@ -515,7 +515,7 @@ pub(super) fn wrap_message_signal(
     raw_msg_sig: Val,
     on_msg_delta: Val,
 ) -> JsResult<Val> {
-    opencode_plugin_runtime::chunk::eval_call(
+    arcnave_plugin_runtime::chunk::eval_call(
         ctx,
         "=Embeds.Message",
         EMBED_MESSAGE_PROXY_JS,
@@ -669,7 +669,7 @@ pub(super) fn finish_capture(
     let plugin_id = plugin_id.to_string();
     let deliver = host.deliverer();
     let mut done = CaptureCompleter(Some(done));
-    opencode_plugin_runtime::tasks::run(move || {
+    arcnave_plugin_runtime::tasks::run(move || {
         let Ok(bytes) = base64::engine::general_purpose::STANDARD.decode(b64.as_bytes()) else {
             return;
         };

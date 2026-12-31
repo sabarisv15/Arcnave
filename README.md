@@ -159,7 +159,7 @@ docs/                Operational runbooks and deployment reference
 .github/assets/      arcnave & arc harness Jade Feather brand assets
 ```
 
-- Runtime CLI archives are version-pinned and verified by SHA-256 (`harness/sandbox/opencode-cli.sha256`); nothing is piped from the network into a shell.
+- Runtime CLI archives are version-pinned and verified by SHA-256 (`harness/sandbox/runtime-cli.sha256`); nothing is piped from the network into a shell.
 - Rust desktop builds run with `--locked` against committed `Cargo.lock`.
 - GitHub Actions and bundled ArcSand releases are pinned to immutable tags/commit SHAs.
 

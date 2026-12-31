@@ -1,16 +1,16 @@
 //! What the session menus and rename draw: the title field, Delete's confirmation, and a drawn
 //! copy of a menu for the storybook and stills (native menus never draw headless).
 
-use opencode_i18n::t;
-use opencode_ui::widgets::{BODY, DialogSize, Fit, button, dialog_window};
+use arcnave_i18n::t;
+use arcnave_ui::widgets::{BODY, DialogSize, Fit, button, dialog_window};
 use rune::{Cx, Direction, El, TextStyle, Tx, col, row, spacer, text};
 use rune_kit::ButtonVariant;
-use opencode_ui::palette::{Pal, kit};
+use arcnave_ui::palette::{Pal, kit};
 
 use crate::host::SessionMenuHost;
 use crate::{Line, Spot, Target};
 
-pub use opencode_ui::dialog::TITLE;
+pub use arcnave_ui::dialog::TITLE;
 
 /// Room past a hugging title field's text for Rune's 1.5 pt caret, with rounding slack.
 const CARET_ROOM: f32 = 2.0;
@@ -20,7 +20,7 @@ fn field_shell(host: &dyn SessionMenuHost, p: &Pal, target: &Target, style: Text
         return None;
     }
     let style = style.lh(style.line_px().max(20.0));
-    let input = opencode_ui::style::field(&host.menus().edit, style)
+    let input = arcnave_ui::style::field(&host.menus().edit, style)
         .key("rename")
         .label_static(t!("common.rename"))
         .spellcheck(host.spellcheck())
@@ -78,11 +78,11 @@ pub fn confirm<H: SessionMenuHost + 'static>(s: &H, p: &Pal, cx: &Cx<H>) -> Vec<
         .on_press(|s: &mut H, tx: &mut Tx| { crate::delete_session(s, tx); tx.animated(); })
         .build(k)
         .key("delete-confirm");
-    let delete = opencode_ui::widgets::danger_surface(p, delete);
+    let delete = arcnave_ui::widgets::danger_surface(p, delete);
     // `<Dialog fit>` (`shell/titlebar/project-session-row.tsx`): the normal size, shared 12 pt corners on `layer-01` with the
     // overlay elevation; a 16 pt header with the title (15/20 at 530) 4 over the description
     // (13/20 at 440, muted), and a 16 pt footer, its buttons 8 apart at its end.
-    let card = opencode_ui::widgets::dialog_card(p, opencode_ui::widgets::DialogKind::Form)
+    let card = arcnave_ui::widgets::dialog_card(p, arcnave_ui::widgets::DialogKind::Form)
         .key("delete-card")
         .role("alertdialog")
         .label_static(t!("session.delete.title"))
@@ -101,7 +101,7 @@ pub fn confirm<H: SessionMenuHost + 'static>(s: &H, p: &Pal, cx: &Cx<H>) -> Vec<
                 .child(text(t!("session.delete.confirm", name = name)).key("delete-desc").font(BODY).color(p.muted).wrap().w_full()),
         )
         .child(row().key("delete-footer").w_full().padding(16.0).gap(8.0).child(spacer()).child(cancel).child(delete));
-    opencode_ui::widgets::sized_modal("delete", p, DialogSize::Normal, Fit::Content, dialog_window(cx, s.zoom()), card)
+    arcnave_ui::widgets::sized_modal("delete", p, DialogSize::Normal, Fit::Content, dialog_window(cx, s.zoom()), card)
 }
 
 /// `lines` as the drawn menu draws them through [`SessionMenuHost::popup_surface`], item `hot`

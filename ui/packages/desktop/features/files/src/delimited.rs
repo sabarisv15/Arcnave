@@ -1,3 +1,3 @@
-//! Re-export of `opencode_code_view::data::delimited`.
+//! Re-export of `arcnave_code_view::data::delimited`.
 
-pub use opencode_code_view::data::delimited::*;
+pub use arcnave_code_view::data::delimited::*;

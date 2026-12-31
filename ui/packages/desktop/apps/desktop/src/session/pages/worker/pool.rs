@@ -345,7 +345,7 @@ fn worker_loop(foreground: bool) {
                     drop(state);
                     drop(dead);
                     if phase == WorkerPhase::NeedsCollect {
-                        opencode_kit::model::release_tls_zstd_contexts();
+                        arcnave_kit::model::release_tls_zstd_contexts();
                         crate::collect_thread_heap();
                         phase.step(WorkerEvent::Collected(now()));
                     }
@@ -387,7 +387,7 @@ fn worker_loop(foreground: bool) {
         let active_key = job.active_key();
         // Catch panics per job so a fault in one server fetch never kills a shared pool thread.
         let run = catch_unwind(AssertUnwindSafe(|| {
-            let _ = opencode_kit::async_task::block_on_fast(read(&shared, &fetch, &out, &wake, &images, foreground, job));
+            let _ = arcnave_kit::async_task::block_on_fast(read(&shared, &fetch, &out, &wake, &images, foreground, job));
         }));
         if run.is_err() {
             eprintln!("arcnave: session-pages worker caught panic in page fetch");

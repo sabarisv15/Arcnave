@@ -3,9 +3,9 @@
 use std::collections::BTreeSet;
 
 use browser_pane::PreviewSpec;
-use opencode_kit::client::Server;
-use opencode_kit::model::BrowserGrant;
-use opencode_kit::servers::ServerKey;
+use arcnave_kit::client::Server;
+use arcnave_kit::model::BrowserGrant;
+use arcnave_kit::servers::ServerKey;
 use rune::Tx;
 use rustc_hash::FxHashSet;
 use serde_json::Value;

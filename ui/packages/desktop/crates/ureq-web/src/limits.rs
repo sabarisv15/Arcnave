@@ -4,7 +4,7 @@ use wasm_bindgen::{JsCast, JsValue};
 
 /// Default response body cap when a caller does not set an explicit per-request limit (`64 MiB`).
 pub(crate) const DEFAULT_BODY_LIMIT: u64 = 64 << 20;
-/// Multi-message session page body cap (`32 MiB`, matching `opencode-kit::client::http`).
+/// Multi-message session page body cap (`32 MiB`, matching `arcnave-kit::client::http`).
 pub(crate) const MESSAGE_BODY_LIMIT: u64 = 32 << 20;
 /// Single-message fallback body cap (`64 MiB` on `wasm32`).
 pub(crate) const SINGLE_MESSAGE_BODY_LIMIT: u64 = 64 << 20;
@@ -70,7 +70,7 @@ pub(crate) fn js_limit_arg(limit: u64) -> Option<f64> {
 ///   `GET /api/experimental/media/<64-lowercase-hex>` responses
 ///   (`packages/protocol/src/groups/media.ts:5-11`), which are immutable.
 /// - `NoCache`: the unhashed same-origin `GET themes.json` catalog
-///   (`crates/opencode-ui/src/themes/web.rs`), matching `sw.js`, `scripts/web-serve.ts`, and
+///   (`crates/arcnave-ui/src/themes/web.rs`), matching `sw.js`, `scripts/web-serve.ts`, and
 ///   `packages/cli/src/services/web-ui.ts` (`Cache-Control: no-cache` + `ETag` conditional
 ///   revalidation) so repeat loads without an active service worker can take `304 Not Modified`
 ///   without risking stale RFC 9111 heuristic caching across deploys.

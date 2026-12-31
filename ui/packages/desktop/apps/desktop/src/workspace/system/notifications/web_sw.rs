@@ -1,7 +1,7 @@
 //! Browser Service Worker fallback (`ServiceWorkerRegistration.showNotification`) for platforms
 //! where page-level `new Notification(...)` throws `TypeError` (such as Android Chrome and iOS
 //! PWAs), plus a listener forwarding `NOTIFICATION_CLICK` messages from `sw.js` into
-//! `opencode-feature-notifications`.
+//! `arcnave-feature-notifications`.
 
 #[cfg(rune_wasm_split)]
 use std::cell::Cell;
@@ -10,7 +10,7 @@ use std::collections::HashMap;
 use std::sync::Once;
 
 use js_sys::{Array, Function, Object, Promise, Reflect};
-use opencode_kit::async_task::spawn_async;
+use arcnave_kit::async_task::spawn_async;
 use wasm_bindgen::closure::Closure;
 use wasm_bindgen::{JsCast, JsValue};
 use wasm_bindgen_futures::JsFuture;
@@ -286,7 +286,7 @@ fn normalize_http_base(raw: &str) -> Option<String> {
 
 fn resolve_server_url(raw: Option<&str>) -> String {
     let candidate = match raw.map(str::trim) {
-        Some(s) if !s.is_empty() && s != opencode_kit::servers::ServerKey::SIDECAR => {
+        Some(s) if !s.is_empty() && s != arcnave_kit::servers::ServerKey::SIDECAR => {
             normalize_http_base(s)
         }
         _ => crate::servers::runtime::own_server()
@@ -512,7 +512,7 @@ fn handle_sw_message(event: &JsValue) {
         }
     }
     #[cfg(not(rune_wasm_split))]
-    opencode_feature_notifications::clicked(&rune_notify::Click { id, info });
+    arcnave_feature_notifications::clicked(&rune_notify::Click { id, info });
     #[cfg(rune_wasm_split)]
     if let Some(handler) = CLICK_HANDLER.get() {
         handler(id, info);
@@ -522,7 +522,7 @@ fn handle_sw_message(event: &JsValue) {
 }
 
 pub(super) fn install_fallback() {
-    opencode_feature_notifications::set_web_fallback(post, remove);
+    arcnave_feature_notifications::set_web_fallback(post, remove);
 }
 
 pub(super) fn install_listener() {

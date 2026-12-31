@@ -7,11 +7,11 @@
 #[cfg(target_arch = "wasm32")]
 use std::time::Duration;
 
-use opencode_plugin_runtime::boot::{Boot, BootEffect, BootEvent, Doze};
-use opencode_plugin_runtime::dormant::Record;
-use opencode_plugin_runtime::machines::{LifeEvent, Trust, TrustEvent};
-use opencode_plugin_runtime::sources::{Found, Tier};
-use opencode_plugin_spec::Manifest;
+use arcnave_plugin_runtime::boot::{Boot, BootEffect, BootEvent, Doze};
+use arcnave_plugin_runtime::dormant::Record;
+use arcnave_plugin_runtime::machines::{LifeEvent, Trust, TrustEvent};
+use arcnave_plugin_runtime::sources::{Found, Tier};
+use arcnave_plugin_spec::Manifest;
 use rune::{Tx, Waker};
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -661,7 +661,7 @@ pub fn adopt_one(
     if existing.is_some() && replaces.is_none() && !shadows {
         return;
     }
-    let rec_key = opencode_plugin_runtime::sources::record_key(&id, found.server.as_deref());
+    let rec_key = arcnave_plugin_runtime::sources::record_key(&id, found.server.as_deref());
     let saved = host
         .text(TextQuery::TrustedHash { id: &rec_key, mode: ReadMode::Tracked })
         .map(str::to_owned);

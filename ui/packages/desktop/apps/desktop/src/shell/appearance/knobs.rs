@@ -2,13 +2,13 @@
 //! clipboard to paste back to an agent.
 
 #[cfg(feature = "knobs")]
-use opencode_feature_settings::Settings;
+use arcnave_feature_settings::Settings;
 #[cfg(feature = "knobs")]
-use opencode_feature_settings::pages::experimental;
+use arcnave_feature_settings::pages::experimental;
 #[cfg(feature = "knobs")]
-use opencode_feature_settings::preferences::{PreferenceControl, PreferenceRow, SwitchControl, SwitchWrite};
+use arcnave_feature_settings::preferences::{PreferenceControl, PreferenceRow, SwitchControl, SwitchWrite};
 #[cfg(feature = "knobs")]
-use opencode_ui::keymap::{Bind, is_bare_escape};
+use arcnave_ui::keymap::{Bind, is_bare_escape};
 #[cfg(feature = "knobs")]
 use rune::{KeyEvent, Tx};
 #[cfg(feature = "knobs")]
@@ -200,7 +200,7 @@ pub(crate) struct SavedKnobs {
 #[derive(Default)]
 pub(crate) struct SavedKnobs;
 
-pub(crate) static SAVED_KNOBS: opencode_kernel::Slot<SavedKnobs> = opencode_kernel::Slot::new();
+pub(crate) static SAVED_KNOBS: arcnave_kernel::Slot<SavedKnobs> = arcnave_kernel::Slot::new();
 
 const STORAGE_KEY: &str = "knobs";
 
@@ -225,7 +225,7 @@ const TILES_GROUP: Group =
 const BASE_GROUPS: &[Group] = &[
     Group::new("Global", "window", &[SPEED, SLOW]),
     session_view::jump::GROUP,
-    opencode_pickers::knobs::CHROME,
+    arcnave_pickers::knobs::CHROME,
     TABLES_GROUP,
     TILES_GROUP,
     session_view::media::knobs::GROUP,
@@ -594,14 +594,14 @@ pub(super) fn persist_host(host: &dyn AppearanceHost) {
 /// Applies `--table-look <name>` at launch without persisting the one-shot CLI choice.
 #[cfg(feature = "knobs")]
 pub(super) fn apply_table_look_host(host: &mut dyn AppearanceHost, name: &str) {
-    use opencode_ui::readability::TableLook;
+    use arcnave_ui::readability::TableLook;
     let idx = match TableLook::parse(name) {
         TableLook::Flat => 0.0,
         TableLook::ConsoleV2 => 1.0,
         TableLook::TonalTray => 2.0,
         TableLook::Hairline => 3.0,
         TableLook::LegacyTray => {
-            opencode_ui::readability::set_default_table_look(TableLook::LegacyTray);
+            arcnave_ui::readability::set_default_table_look(TableLook::LegacyTray);
             return;
         }
     };
@@ -610,9 +610,9 @@ pub(super) fn apply_table_look_host(host: &mut dyn AppearanceHost, name: &str) {
 
 #[cfg(all(not(feature = "knobs"), not(target_arch = "wasm32")))]
 pub(super) fn apply_table_look_host(_host: &mut dyn AppearanceHost, name: &str) {
-    use opencode_ui::readability::TableLook;
+    use arcnave_ui::readability::TableLook;
     if matches!(TableLook::parse(name), TableLook::LegacyTray) {
-        opencode_ui::readability::set_default_table_look(TableLook::LegacyTray);
+        arcnave_ui::readability::set_default_table_look(TableLook::LegacyTray);
     }
 }
 

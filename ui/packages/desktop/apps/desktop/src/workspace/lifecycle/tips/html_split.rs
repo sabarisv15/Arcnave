@@ -1,8 +1,8 @@
 //! Lazy WebAssembly code-splitting boundary (`#[rune::split("workspace_code", symbol = "workspace_html")]`)
-//! for `opencode-feature-files`' static inert HTML preview (`html::dom_lite`, `entities`, `parse`,
+//! for `arcnave-feature-files`' static inert HTML preview (`html::dom_lite`, `entities`, `parse`,
 //! `style`, rendering, Find slab scanning/reveal, and `estimated_bytes`).
 //!
-//! `opencode-feature-files` has no `build.rs` check-cfg for `rune_wasm_split`, so its
+//! `arcnave-feature-files` has no `build.rs` check-cfg for `rune_wasm_split`, so its
 //! `html::split_bridge` compiles under `target_arch = "wasm32"`. Unsplit `wasm32` builds install
 //! `HtmlCoreOps` and hooks synchronously via [`install_eager`] before Frame 0. Split `wasm32`
 //! builds load the `workspace_html` entrypoint from `workspace_code` on demand through
@@ -17,8 +17,8 @@
 #[cfg(all(target_arch = "wasm32", not(rune_wasm_split)))]
 #[inline]
 pub(super) fn install_eager() {
-    opencode_feature_files::html::split_bridge::install_core_for::<crate::App>();
-    opencode_feature_files::html::split_bridge::install_for::<crate::App>();
+    arcnave_feature_files::html::split_bridge::install_core_for::<crate::App>();
+    arcnave_feature_files::html::split_bridge::install_for::<crate::App>();
 }
 
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
@@ -26,8 +26,8 @@ pub(super) use imp::{on_close, setup_waker};
 
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
 mod imp {
-    use opencode_feature_files::html::split_bridge::{self, LoadState};
-    use opencode_kernel::Slot;
+    use arcnave_feature_files::html::split_bridge::{self, LoadState};
+    use arcnave_kernel::Slot;
     use rune::{Tx, WakeKey, Waker};
 
     use crate::App;

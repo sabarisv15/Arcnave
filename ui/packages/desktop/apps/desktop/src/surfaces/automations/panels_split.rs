@@ -1,4 +1,4 @@
-//! Lazy Wasm split boundary (`#[rune::split("panel_chrome")]`) for `opencode-feature-panels`
+//! Lazy Wasm split boundary (`#[rune::split("panel_chrome")]`) for `arcnave-feature-panels`
 //! open side-region chrome, pane frame/strip, context menus, and drag.
 //!
 //! Hosted in `AutomationsFeature::register` via `#[path = "panels_split.rs"]` from `adapter.rs`.
@@ -13,7 +13,7 @@
 
 #[cfg(all(target_arch = "wasm32", not(rune_wasm_split)))]
 #[inline]
-pub(super) fn install_eager() { opencode_feature_panels::split_bridge::install_panel_chrome_hooks::<crate::App>(); }
+pub(super) fn install_eager() { arcnave_feature_panels::split_bridge::install_panel_chrome_hooks::<crate::App>(); }
 
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
 pub(super) use lazy::setup_waker;
@@ -21,13 +21,13 @@ pub(super) use lazy::setup_waker;
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
 mod lazy {
     use std::{cell::RefCell, sync::Arc};
-    use opencode_feature_panels::split_bridge::{
+    use arcnave_feature_panels::split_bridge::{
         LoadState, bottom_dock_visible, has_deferred_rendered, has_request,
         install_panel_chrome_hooks, is_ready, register_host, set_load_state,
         take_deferred_rendered, take_requests, wait_for_reopen,
     };
-    use opencode_feature_panels::{SideMenu, side_open};
-    use opencode_kernel::Slot;
+    use arcnave_feature_panels::{SideMenu, side_open};
+    use arcnave_kernel::Slot;
     use rune::{Tracked, Tx, WakeKey, Waker, split::{DEFAULT_SPLIT_SLOT_OPTIONS, SplitSlot, slot_with}};
     use crate::{App, panels::SIDE};
     use crate::surfaces::split::{

@@ -2,9 +2,9 @@
 //! for the lazy `workspace_html` WebAssembly chunk (`dom_lite`, `entities`, `parse`, `style`,
 //! rendering, Find slab scanning/reveal, and `estimated_bytes`).
 //!
-//! Compiled strictly under `target_arch = "wasm32"` because `opencode-feature-files` has no
+//! Compiled strictly under `target_arch = "wasm32"` because `arcnave-feature-files` has no
 //! `build.rs` check-cfg for split web builds. Native builds bypass this module completely.
-//! `opencode-desktop` calls [`install_core_for`] and [`install_for`] synchronously before Frame 0
+//! `arcnave-desktop` calls [`install_core_for`] and [`install_for`] synchronously before Frame 0
 //! on unsplit `wasm32` builds, and loads [`HtmlCoreOps`] (from `workspace_code`) plus
 //! `WorkspaceHtmlHooks` (from `workspace_html`) concurrently on split builds.
 
@@ -14,9 +14,9 @@ use std::any::Any;
 use std::cell::Cell;
 use std::sync::Arc;
 
-use opencode_code_view::CodeDocState;
-use opencode_search::SlabMatch;
-use opencode_ui::palette::Pal;
+use arcnave_code_view::CodeDocState;
+use arcnave_search::SlabMatch;
+use arcnave_ui::palette::Pal;
 use rune::{El, TextHighlight, Tx, col};
 
 use super::Page;
@@ -24,7 +24,7 @@ use crate::cache_budget::EvictedPreview;
 use crate::markdown::ReadWidth;
 use crate::{FilesHost, FilesPane, SessionFiles};
 
-/// Load lifecycle mirrored from `opencode-desktop`'s `workspace_html` split driver.
+/// Load lifecycle mirrored from `arcnave-desktop`'s `workspace_html` split driver.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum LoadState {
     #[default]

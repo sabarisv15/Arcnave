@@ -6,9 +6,9 @@
 use std::cell::RefCell;
 use std::collections::HashMap;
 
-use opencode_kit::client::Write;
-use opencode_kit::model::{Delivery, InboxItem, Message, Transcript};
-use opencode_ui::prompt_history::Entry;
+use arcnave_kit::client::Write;
+use arcnave_kit::model::{Delivery, InboxItem, Message, Transcript};
+use arcnave_ui::prompt_history::Entry;
 
 mod restore;
 mod wake;
@@ -108,7 +108,7 @@ pub fn open_outbox(host: &mut dyn SendFailedHost) {
     let Some(base) = host.outbox_server() else { return };
     let (waker, token) = (host.waker(), host.peer_token());
     let has_waker = waker.is_some();
-    let is_sidecar = base == opencode_kit::servers::ServerKey::SIDECAR;
+    let is_sidecar = base == arcnave_kit::servers::ServerKey::SIDECAR;
     if host.unsent_untracked().store.server() == Some(base.as_str()) {
         if is_sidecar { host.note_outbox_sidecar_url(&live_base); }
         let wake_now = host.unsent_untracked().store.has_ready_read() || store::has_mail();
@@ -117,7 +117,7 @@ pub fn open_outbox(host: &mut dyn SendFailedHost) {
         if wake_now && let Some(w) = waker { w(); }
         return;
     }
-    if let Some(prev) = host.unsent_untracked().store.server() { opencode_storage::release_outbox_lease(prev); }
+    if let Some(prev) = host.unsent_untracked().store.server() { arcnave_storage::release_outbox_lease(prev); }
     *host.unsent_mut() = Log::default();
     if !host.persists() { return; }
     let window = host.window_id().to_owned();
@@ -202,7 +202,7 @@ fn stored_prompts(host: &mut dyn SendFailedHost, server: &str, rows: Result<Vec<
                 let unsent = host.unsent_mut();
                 let can_fallback = matches!(&unsent.store, Store::Reading { server: s, load } if s.as_str() == server && load.reads.is_empty());
                 if can_fallback {
-                    opencode_kernel::diag_eprintln!("opencode-rune: outbox not readable, kept in memory: {e}");
+                    arcnave_kernel::diag_eprintln!("opencode-rune: outbox not readable, kept in memory: {e}");
                     unsent.store = Store::Memory;
                 }
                 can_fallback
@@ -280,10 +280,10 @@ pub fn show_outbox(host: &mut dyn SendFailedHost) {
                     Some(at) => inbox.insert_at(at, item),
                     None => inbox.upsert(item),
                 }
-                opencode_kit::model::set_user_files(&s.id, s.files.clone());
-                opencode_kit::mention::set_user_path_attachments(&s.id, s.paths.clone());
+                arcnave_kit::model::set_user_files(&s.id, s.files.clone());
+                arcnave_kit::mention::set_user_path_attachments(&s.id, s.paths.clone());
                 if let Some(p) = &s.prompt {
-                    opencode_kit::model::set_user_comments(&s.id, p.comments.clone());
+                    arcnave_kit::model::set_user_comments(&s.id, p.comments.clone());
                 }
                 continue;
             }
@@ -317,9 +317,9 @@ pub fn show_outbox(host: &mut dyn SendFailedHost) {
             None => t.messages.push(msg),
         }
         t.bump_structural_rev();
-        opencode_kit::model::set_user_files(&s.id, s.files.clone());
+        arcnave_kit::model::set_user_files(&s.id, s.files.clone());
         if let Some(p) = &s.prompt {
-            opencode_kit::model::set_user_comments(&s.id, p.comments.clone());
+            arcnave_kit::model::set_user_comments(&s.id, p.comments.clone());
         }
     }
 }
@@ -473,7 +473,7 @@ fn enqueue_prompt_as(host: &mut dyn SendFailedHost, mut sent: Sent, write: Write
     let unsent = host.unsent_mut();
     if !preparing { unsent.retry = Retry::Ready; }
     unsent.note(sent);
-    opencode_platform::telemetry::send_receipt(&session, &id, "saved", 0);
+    arcnave_platform::telemetry::send_receipt(&session, &id, "saved", 0);
     pump_outbox(host);
     // Not its turn (offline, or behind another): its row holds it until it is.
     if host.unsent().state(&id) == Some(State::Waiting)
@@ -593,7 +593,7 @@ fn release_lease_if_idle(host: &dyn SendFailedHost) {
         s.journaled && matches!(s.phase, Phase::Waiting { .. } | Phase::Sending { .. } | Phase::Unconfirmed { .. })
     });
     if !active {
-        opencode_storage::release_outbox_lease(server);
+        arcnave_storage::release_outbox_lease(server);
     }
 }
 
@@ -619,7 +619,7 @@ fn pump_outbox_inner(host: &mut dyn SendFailedHost) -> PumpOutcome {
         Some(writer) if !reading => writer,
         _ => {
             if let Some(server) = host.unsent_untracked().store.server() {
-                opencode_storage::release_outbox_lease(server);
+                arcnave_storage::release_outbox_lease(server);
             }
             return if reading { PumpOutcome::AwaitingAsync } else { PumpOutcome::Blocked };
         }
@@ -647,7 +647,7 @@ fn pump_outbox_inner(host: &mut dyn SendFailedHost) -> PumpOutcome {
     };
     if let Some(ref server) = leased_server {
         let wake = host.waker().map(|w| Box::new(move || w()) as Box<dyn FnOnce() + Send>);
-        if opencode_storage::acquire_outbox_lease(server, wake) != opencode_storage::OutboxLease::Held {
+        if arcnave_storage::acquire_outbox_lease(server, wake) != arcnave_storage::OutboxLease::Held {
             return PumpOutcome::AwaitingAsync;
         }
     }
@@ -675,7 +675,7 @@ fn pump_outbox_inner(host: &mut dyn SendFailedHost) -> PumpOutcome {
         }
     }
     if let Some(ref server) = leased_server {
-        opencode_storage::release_outbox_lease(server);
+        arcnave_storage::release_outbox_lease(server);
     }
     PumpOutcome::Dispatched
 }
@@ -771,7 +771,7 @@ pub(super) fn take_from_outbox(host: &mut dyn SendFailedHost, id: &str) -> Optio
 /// The write of hand-off `handoff`, waiting for its row: on the lane already, making its request
 /// while the row commits (natively), or to go once it has (a page, whose one thread can't wait).
 /// None when the lane is gone.
-fn hand_over(writer: &opencode_kit::async_task::AsyncQueue<Write>, write: Write, handoff: u32) -> Option<Forward> {
+fn hand_over(writer: &arcnave_kit::async_task::AsyncQueue<Write>, write: Write, handoff: u32) -> Option<Forward> {
     #[cfg(not(target_arch = "wasm32"))]
     {
         let (gate, held) = std::sync::mpsc::sync_channel(1);

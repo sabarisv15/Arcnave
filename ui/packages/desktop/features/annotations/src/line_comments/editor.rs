@@ -2,7 +2,7 @@
 
 use std::collections::HashMap;
 
-use opencode_kit::servers::ServerKey;
+use arcnave_kit::servers::ServerKey;
 use rune::{Tx, WakeKey};
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -199,7 +199,7 @@ pub fn line_comment(host: &mut dyn LineCommentsHost, spot: &Spot, event: machine
             }
             machine::Effect::Discarded { comment, selection, edit } => {
                 let discarded = Discarded { spot: resolved.clone(), selection, comment, edit };
-                host.offer_discarded_comment(opencode_i18n::t!("rune.undo.commentDiscarded"), discarded);
+                host.offer_discarded_comment(arcnave_i18n::t!("rune.undo.commentDiscarded"), discarded);
             }
         }
     }

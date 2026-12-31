@@ -21,7 +21,7 @@ browser-extensions = { path = "../browser-extensions" }
 browser-policy = { path = "../browser-policy" }
 # The operating system's certificate check, as every request of the app (the engine download).
 net-trust = { path = "../net-trust", optional = true }
-opencode-i18n = { path = "../opencode-i18n" }
+arcnave-i18n = { path = "../arcnave-i18n" }
 rune.workspace = true
 rune-sha = { workspace = true, optional = true }
 serde = { version = "1", features = ["derive"] }

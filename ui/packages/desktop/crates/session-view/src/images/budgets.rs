@@ -7,7 +7,7 @@ use std::collections::hash_map::Entry;
 use std::hash::BuildHasher;
 use std::sync::Arc;
 
-use opencode_kit::model::{Attachment, Message, Part};
+use arcnave_kit::model::{Attachment, Message, Part};
 use rune::ImageCache;
 use rustc_hash::FxHashMap;
 
@@ -54,7 +54,7 @@ fn assistant_max_pt(parts: &[Part]) -> f32 {
 }
 
 pub(super) fn each_attachment_slice_rev(messages: &[Message], mut visit: impl FnMut(&[Attachment], f32)) {
-    use opencode_kit::model::user_files;
+    use arcnave_kit::model::user_files;
     for m in messages.iter().rev() {
         match m {
             Message::User { id, .. } => {
@@ -156,7 +156,7 @@ impl MediaStore {
     /// Closes any open lightbox, dropping its full-resolution image off the UI thread.
     pub fn clear_viewing(&mut self) {
         if let Some(viewing) = self.viewing.take() {
-            opencode_ui::drop_off_ui(viewing);
+            arcnave_ui::drop_off_ui(viewing);
         }
     }
 

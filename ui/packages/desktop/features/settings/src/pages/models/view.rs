@@ -8,16 +8,16 @@ use std::collections::HashSet;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::rc::Rc;
 
-use opencode_i18n::t;
-use opencode_kit::model::{FreeSplit, Model};
-use opencode_ui::focus::FocusExt;
-use opencode_ui::model_paint::Event as PaintEvent;
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::popup::{Item, Menu};
+use arcnave_i18n::t;
+use arcnave_kit::model::{FreeSplit, Model};
+use arcnave_ui::focus::FocusExt;
+use arcnave_ui::model_paint::Event as PaintEvent;
+use arcnave_ui::palette::{Pal, kit};
+use arcnave_ui::popup::{Item, Menu};
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_ui::popup::{self, PopupHost};
-use opencode_ui::virtual_key::with_prefixed_key;
-use opencode_ui::widgets::{self, badge};
+use arcnave_ui::popup::{self, PopupHost};
+use arcnave_ui::virtual_key::with_prefixed_key;
+use arcnave_ui::widgets::{self, badge};
 use rune::{Align, Drag, DragHandler, El, Phase, PointerButton, TextEdit, Tx, col, el, icon, row, text};
 use rune_kit::Switch;
 use rune_theme_opencode::icons as ic;
@@ -330,7 +330,7 @@ fn view_inner<H: ModelsHost>(s: &H, p: &Pal) -> El {
         return el();
     };
     let searching = !host.settings_pages().search.text.trim().is_empty();
-    let split = opencode_kit::model::split_free_models(groups(host));
+    let split = arcnave_kit::model::split_free_models(groups(host));
     retain_mounted_models(host, &split, searching);
     let mut sections = Vec::new();
     if !host.settings().model_roles() {
@@ -361,7 +361,7 @@ fn section_header_trigger_face(p: &Pal, key: &str, icon_el: El, title: &str, bad
         .child(
             el().size(20.0, 20.0).center()
                 // `.settings-models-group-chevron` (`provider-group.tsx:100`): default 16 pt `<Icon name="chevron-down" />`.
-                .child(opencode_ui::style::turn_icon(icon(&ic::CHEVRON_DOWN, 16.0).color(p.icon_muted), if open { 0.0 } else { -std::f32::consts::FRAC_PI_2 }).mirror_in_rtl()),
+                .child(arcnave_ui::style::turn_icon(icon(&ic::CHEVRON_DOWN, 16.0).color(p.icon_muted), if open { 0.0 } else { -std::f32::consts::FRAC_PI_2 }).mirror_in_rtl()),
         )
         .child(label)
 }
@@ -451,8 +451,8 @@ fn group<H: ModelsHost>(
         menu_open,
         rows_hash,
         pages::pal_key(p),
-        opencode_i18n::locale().id(),
-        opencode_ui::style::settled_software(),
+        arcnave_i18n::locale().id(),
+        arcnave_ui::style::settled_software(),
     );
     with_prefixed_key(PROVIDER_KEY_PREFIX, category, |key| {
         rune::memo(key, version, || {
@@ -498,7 +498,7 @@ fn build_group<H: ModelsHost>(
 #[inline(never)]
 fn model_row<H: ModelsHost>(host: &dyn SettingsHost, p: &Pal, m: &Model) -> El {
     let shown = host.model_visible(m);
-    let version = (&*m.key, &*m.name, shown, pages::pal_key(p), opencode_i18n::locale().id());
+    let version = (&*m.key, &*m.name, shown, pages::pal_key(p), arcnave_i18n::locale().id());
     with_prefixed_key("settings-model-", &m.key, |key| {
         rune::memo(key, version, || build_model_row::<H>(p, m, shown))
     })

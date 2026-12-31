@@ -6,7 +6,7 @@ use browser_pane::{
     BrowserHost, BrowserTab, ContextKind, DownloadState, PermissionKind, SiteSetting, TabDriver,
     destination_origin,
 };
-use opencode_kit::servers::ServerKey;
+use arcnave_kit::servers::ServerKey;
 use rune::Tx;
 
 use super::super::exec::settle::{CommitBaseline, FramesNow, TabNow, is_committed};
@@ -198,7 +198,7 @@ pub(in super::super) fn close_failed_open_if_eligible(
         return false;
     }
     if let Some(r) = reason {
-        opencode_kernel::diag_eprintln!(
+        arcnave_kernel::diag_eprintln!(
             "browser tab closed: its open failed (session={sid}, tab={}, reason={r})",
             item.host_id
         );

@@ -38,7 +38,7 @@ fn shared_status_eq(s: &SharedEngine, other: &EngineStatus) -> bool {
 /// Per-frame sidecar message slice caps when a waker is installed so bursts yield cleanly to render
 /// without stacking fresh budgets across same-frame multi-polls (`pollN = 1..=3`).
 const MAX_MSGS_PER_POLL: usize = 64;
-/// Matches `opencode_runtime::machines::stream_slice::STREAM_SLICE` (`800 µs`).
+/// Matches `arcnave_runtime::machines::stream_slice::STREAM_SLICE` (`800 µs`).
 const POLL_SLICE_BUDGET: Duration = Duration::from_micros(800);
 /// Shrink hysteresis thresholds for bounded transient queues.
 const HELD_SHRINK_THRESHOLD: usize = 8;

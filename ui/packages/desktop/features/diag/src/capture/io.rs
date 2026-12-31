@@ -8,7 +8,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::sync::{Arc, Mutex};
 
-use opencode_i18n::{plural, t};
+use arcnave_i18n::{plural, t};
 use rune::rewind::capture::{
     CaptureOptions, DEFAULT_CAPTURE_MAX_BYTES, PrivacyPolicy, Runecap, encode_runecap,
     prepare_from_runtime,
@@ -487,7 +487,7 @@ pub(super) fn format_write_failure(failure: &WriteFailure) -> String {
                 file = display_file_name(path)
             )
         }
-        WriteFailureKind::Io(why) => opencode_ui::toast::plain(why),
+        WriteFailureKind::Io(why) => arcnave_ui::toast::plain(why),
         WriteFailureKind::WorkerStopped => t!("rune.diagCapture.workerStopped").to_owned(),
     }
 }

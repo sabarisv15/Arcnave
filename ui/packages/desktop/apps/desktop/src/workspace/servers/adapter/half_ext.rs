@@ -6,9 +6,9 @@
 use std::any::Any;
 use std::collections::{HashMap, HashSet};
 
-use opencode_kit::model::{Inbox, Pending, Project, SessionInfo};
-use opencode_kit::servers::ServerKey;
-use opencode_pickers::PickerCatalog;
+use arcnave_kit::model::{Inbox, Pending, Project, SessionInfo};
+use arcnave_kit::servers::ServerKey;
+use arcnave_pickers::PickerCatalog;
 use rune::Tracked;
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -236,16 +236,16 @@ impl Checkout {
         let (_, _, half) = self.slot.parked.iter().find(|(k, ..)| k == server)?;
         let data = desktop(half.data.as_ref());
         let nw = Tracked::untracked(&data.new_worktree);
-        let dir = opencode_kit::path::trim(directory.trim());
+        let dir = arcnave_kit::path::trim(directory.trim());
         let pid = project_id.unwrap_or("");
         Tracked::untracked(&data.store)
             .with_home_data(|projects, _, _, _, _| {
                 if !dir.is_empty() {
-                    let exact = |p: &&Project| opencode_kit::path::same(opencode_kit::path::trim(&p.directory), dir);
+                    let exact = |p: &&Project| arcnave_kit::path::same(arcnave_kit::path::trim(&p.directory), dir);
                     let worktree = |p: &&Project| {
                         nw.has_listed_worktree(&p.id, dir)
-                            || opencode_kit::project::with_project_scope(server.as_str(), || {
-                                opencode_kit::project::project_has_sandbox(&p.id, dir)
+                            || arcnave_kit::project::with_project_scope(server.as_str(), || {
+                                arcnave_kit::project::project_has_sandbox(&p.id, dir)
                             })
                     };
                     if let Some(p) = (!pid.is_empty())
@@ -266,7 +266,7 @@ impl Checkout {
                 }
                 projects
                     .iter()
-                    .filter(|p| p.id != "global" && opencode_kit::path::contains(&p.directory, dir))
+                    .filter(|p| p.id != "global" && arcnave_kit::path::contains(&p.directory, dir))
                     .max_by_key(|p| p.directory.len())
                     .cloned()
             })

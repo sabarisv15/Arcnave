@@ -3,7 +3,7 @@
 
 use std::rc::Rc;
 
-use opencode_kit::model::{self, Message, Part, Transcript};
+use arcnave_kit::model::{self, Message, Part, Transcript};
 use rune::{El, Tx};
 
 use crate::TimelineHost;
@@ -255,14 +255,14 @@ pub fn turn_words((turn, turns): (usize, usize), more: bool, text: &str) -> Stri
         .take(TURN_WORDS)
         .collect();
     if more {
-        return opencode_i18n::t!(
+        return arcnave_i18n::t!(
             "rune.a11y.turnFromEnd",
             turn = turn,
             turns = turns,
             text = first
         );
     }
-    opencode_i18n::t!("rune.a11y.turn", turn = turn, turns = turns, text = first)
+    arcnave_i18n::t!("rune.a11y.turn", turn = turn, turns = turns, text = first)
 }
 
 /// Position-only heading for a user prompt (`"Prompt 3 of 12"` / `"Prompt 3 of 12 loaded"`),
@@ -270,9 +270,9 @@ pub fn turn_words((turn, turns): (usize, usize), more: bool, text: &str) -> Stri
 /// announcements keep calling [`turn_words`] with the prompt snippet.
 pub(crate) fn turn_heading_words((turn, turns): (usize, usize), more: bool) -> String {
     let raw = if more {
-        opencode_i18n::t!("rune.a11y.turnFromEnd", turn = turn, turns = turns, text = "")
+        arcnave_i18n::t!("rune.a11y.turnFromEnd", turn = turn, turns = turns, text = "")
     } else {
-        opencode_i18n::t!("rune.a11y.turn", turn = turn, turns = turns, text = "")
+        arcnave_i18n::t!("rune.a11y.turn", turn = turn, turns = turns, text = "")
     };
     raw.trim_end_matches(|c: char| {
         c.is_whitespace() || matches!(c, '\u{2066}'..='\u{2069}' | ':' | '\u{ff1a}' | '\u{1366}' | '\u{055d}' | '\u{17d6}' | '-')
@@ -313,7 +313,7 @@ struct TimelineVirtualEnv {
 mod timeline_ops {
     use std::rc::Rc;
 
-    use opencode_kit::model::Transcript;
+    use arcnave_kit::model::Transcript;
     use rune::{El, SelectionChange, Tx};
     use rune_knobs::Knobs;
 

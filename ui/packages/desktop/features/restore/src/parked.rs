@@ -14,11 +14,11 @@ use std::collections::HashSet;
 use std::ops::Range;
 use std::sync::Arc;
 
-use opencode_kit::client::{Mention, PathAttachment};
-use opencode_kit::model::{Attachment, PromptComment};
-use opencode_kit::servers::ServerKey;
-use opencode_runtime::SavedDraft;
-use opencode_runtime::composer_mode::Mode;
+use arcnave_kit::client::{Mention, PathAttachment};
+use arcnave_kit::model::{Attachment, PromptComment};
+use arcnave_kit::servers::ServerKey;
+use arcnave_runtime::SavedDraft;
+use arcnave_runtime::composer_mode::Mode;
 use rune::{Mark, MarkRange, TextEdit};
 
 mod staging;
@@ -89,7 +89,7 @@ pub(crate) fn deliver_parked_attachments(host: &mut dyn RestoreHost, key: &str) 
     }
 }
 
-pub use opencode_runtime::{ContextFile, DehydratedFile};
+pub use arcnave_runtime::{ContextFile, DehydratedFile};
 
 /// One parked attachment in its original order: either resident in memory (carrying
 /// `confirmed_blob_id: Some(id)` only when its bytes were read back from durable SQLite storage,
@@ -752,7 +752,7 @@ fn can_park_attachment(host: &dyn RestoreHost, server: &ServerKey, key: &str, sa
 /// A finished upload lands in the draft that started it on `server`, shown or not.
 /// Parks off-composer uploads under `(window_id, server, draft_key)` so remote paths from
 /// Server A can never restore onto Server B under the same draft key.
-pub fn land_upload(host: &mut dyn RestoreHost, server: &opencode_kit::servers::ServerKey, key: Option<&str>, r: PathAttachment) {
+pub fn land_upload(host: &mut dyn RestoreHost, server: &arcnave_kit::servers::ServerKey, key: Option<&str>, r: PathAttachment) {
     let redirected = key.and_then(|k| resolve_promoted_draft(host, server, k));
     let key = redirected.as_deref().or(key);
     let same_server = host.same_peer_key(&host.active_server(), server);
@@ -774,7 +774,7 @@ pub fn land_upload(host: &mut dyn RestoreHost, server: &opencode_kit::servers::S
 /// composer already held an identical inline attachment.
 pub fn land_inline(
     host: &mut dyn RestoreHost,
-    server: &opencode_kit::servers::ServerKey,
+    server: &arcnave_kit::servers::ServerKey,
     key: Option<&str>,
     file: Attachment,
 ) -> bool {

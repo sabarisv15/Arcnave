@@ -8,8 +8,8 @@ use std::collections::HashMap;
 use std::hash::{Hash, Hasher};
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use opencode_kit::model::turn::subagent_call_child;
-use opencode_kit::model::{Assistant, Message, NoticeKind, Part, ToolPart, ToolStatus};
+use arcnave_kit::model::turn::subagent_call_child;
+use arcnave_kit::model::{Assistant, Message, NoticeKind, Part, ToolPart, ToolStatus};
 
 static NEXT_LIVE_TIMER_ID: AtomicU64 = AtomicU64::new(1);
 use rune::{LiveText, Tx};

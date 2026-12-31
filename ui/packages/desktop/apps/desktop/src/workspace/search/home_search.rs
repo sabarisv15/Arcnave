@@ -1,20 +1,20 @@
-//! Desktop host adapter for `opencode-feature-workspace-tools::home_search`
+//! Desktop host adapter for `arcnave-feature-workspace-tools::home_search`
 //! (`features/workspace-tools`).
 //!
 //! On split `wasm32` builds, the search state machine, remote/project-session polling, and
 //! `<App as HomeSearchHost>` vtable sit behind `#[rune::split("workspace_tools")]` in
 //! `crate::new_worktree::split`. `HOME_SEARCH` and its synchronous readers remain eager.
 
-pub use opencode_feature_workspace_tools::home_search::{HOME_SESSION_LIMIT, HomeHold};
+pub use arcnave_feature_workspace_tools::home_search::{HOME_SESSION_LIMIT, HomeHold};
 #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]
-use opencode_feature_workspace_tools::home_search::Status;
-use opencode_feature_workspace_tools::home_search::{HomeSearch, HomeSearchHost};
+use arcnave_feature_workspace_tools::home_search::Status;
+use arcnave_feature_workspace_tools::home_search::{HomeSearch, HomeSearchHost};
 
 #[cfg(feature = "perf-monitor")]
 use std::collections::HashSet;
 
-use opencode_kit::model::{Project, SessionInfo};
-use opencode_kit::servers::ServerKey;
+use arcnave_kit::model::{Project, SessionInfo};
+use arcnave_kit::servers::ServerKey;
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
 use rune::Key;
 use rune::{KeyEvent, TextEdit, Tx};
@@ -23,7 +23,7 @@ use crate::new_worktree::split;
 use crate::pickers::PickerHost as _;
 use crate::{App, Source};
 
-pub(crate) static HOME_SEARCH: opencode_kernel::Slot<HomeSearch> = opencode_kernel::Slot::new();
+pub(crate) static HOME_SEARCH: arcnave_kernel::Slot<HomeSearch> = arcnave_kernel::Slot::new();
 
 /// Current Home search scope key (`"<server>\0<directory>"`) and whether the focused server is
 /// live and healthy. Kept eager so `shell/view/home.rs` does not reference `HomeSearchHost`.
@@ -41,9 +41,9 @@ pub(crate) fn home_search_scope(s: &App) -> (String, bool) {
 }
 
 fn session_in_project(s: &App, session: &SessionInfo, project: &Project) -> bool {
-    let dir = opencode_kit::path::trim(session.directory.trim());
-    let root = opencode_kit::path::trim(project.directory.trim());
-    if (!dir.is_empty() && opencode_kit::path::same(dir, root)) || s.has_worktree_at(project, dir) {
+    let dir = arcnave_kit::path::trim(session.directory.trim());
+    let root = arcnave_kit::path::trim(project.directory.trim());
+    if (!dir.is_empty() && arcnave_kit::path::same(dir, root)) || s.has_worktree_at(project, dir) {
         return true;
     }
     // Worktree inventories load on demand (`packages/app/src/home/sessions/records.ts:48-58`);

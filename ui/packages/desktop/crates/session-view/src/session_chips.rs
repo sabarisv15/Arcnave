@@ -11,7 +11,7 @@ pub mod preview;
 #[path = "session_chips/preview.rs"]
 mod preview_impl;
 
-pub use opencode_kit::mention::{
+pub use arcnave_kit::mention::{
     SessionRef, find_session_ids as find, plain_session_ids as plain_ids, short_session_label,
 };
 use rune::{LinkPaint, Span};
@@ -392,14 +392,14 @@ pub fn look(p: &Pal, url: &str) -> Option<(Span, LinkPaint)> {
 pub fn tip(info: &SessionRef, id: &str, now: i64) -> String {
     let mut lines = vec![info.label(id).to_owned()];
     match info.parent.as_deref() {
-        Some("") => lines.push(opencode_i18n::t!("rune.session.chip.subagent").to_owned()),
-        Some(parent) => lines.push(opencode_i18n::t!("rune.session.chip.subagentOf", parent = parent)),
+        Some("") => lines.push(arcnave_i18n::t!("rune.session.chip.subagent").to_owned()),
+        Some(parent) => lines.push(arcnave_i18n::t!("rune.session.chip.subagentOf", parent = parent)),
         None => {}
     }
     if info.busy {
-        lines.push(opencode_i18n::t!("rune.session.chip.running").to_owned());
+        lines.push(arcnave_i18n::t!("rune.session.chip.running").to_owned());
     } else if info.updated > 0 {
-        lines.push(opencode_i18n::t!("rune.session.chip.active", ago = ago(now, info.updated)));
+        lines.push(arcnave_i18n::t!("rune.session.chip.active", ago = ago(now, info.updated)));
     }
     lines.push(id.to_owned());
     lines.join("\n")
@@ -427,10 +427,10 @@ fn tips_inner(
 pub(super) fn ago(now: i64, then: i64) -> String {
     let s = ((now - then) / 1000).max(0);
     match s {
-        0..60 => opencode_i18n::t!("common.time.justNow").to_owned(),
-        60..3600 => opencode_i18n::t!("common.time.minutesAgo.short", count = s / 60),
-        3600..86_400 => opencode_i18n::t!("common.time.hoursAgo.short", count = s / 3600),
-        _ => opencode_i18n::t!("common.time.daysAgo.short", count = s / 86_400),
+        0..60 => arcnave_i18n::t!("common.time.justNow").to_owned(),
+        60..3600 => arcnave_i18n::t!("common.time.minutesAgo.short", count = s / 60),
+        3600..86_400 => arcnave_i18n::t!("common.time.hoursAgo.short", count = s / 3600),
+        _ => arcnave_i18n::t!("common.time.daysAgo.short", count = s / 86_400),
     }
 }
 

@@ -2,10 +2,10 @@
 //! `inbox_rewrite` WebAssembly chunk (queue edit load/confirm, reorder, queue-first activation,
 //! unwithdraw, rewrite execution, and rewrite/restore reply handling).
 //!
-//! Compiled strictly under `target_arch = "wasm32"` because `opencode-feature-inbox` has no
+//! Compiled strictly under `target_arch = "wasm32"` because `arcnave-feature-inbox` has no
 //! `build.rs` check-cfg for split web builds. Native builds bypass this module completely.
 //! `edit::{rows, base_rows, editing}`, `restore::retire_restores`, normal queue display, steer,
-//! cancel, and durable `send_failed` stay eager in `inbox`. `opencode-desktop` calls
+//! cancel, and durable `send_failed` stay eager in `inbox`. `arcnave-desktop` calls
 //! [`install_core_hooks`] before [`install`] synchronously prior to Frame 0 on unsplit web builds,
 //! and calls [`install_core_hooks`] inside `inbox`'s `build_module` plus [`install`] exclusively
 //! from its `inbox_rewrite` split loader on split builds.
@@ -14,7 +14,7 @@
 
 use std::any::Any;
 use std::cell::{Cell, RefCell};
-use opencode_kit::model::Delivery;
+use arcnave_kit::model::Delivery;
 use rune::machine::Attempt;
 pub use super::core_ops::wasm::{CoreQueueHooks, install_core_hooks};
 use super::{QueueHost, edit::ConfirmedEdit, machine::{Effect, Operation, Queue}, restore::Removed, run::{QueueJob, QueueReply}};
@@ -22,7 +22,7 @@ use super::{QueueHost, edit::ConfirmedEdit, machine::{Effect, Operation, Queue},
 const MAX_PENDING_FIRST: usize = 32;
 const MAX_PENDING_UNWITHDRAW: usize = 64;
 
-/// Load lifecycle mirrored from `opencode-desktop`'s `inbox_rewrite` split driver.
+/// Load lifecycle mirrored from `arcnave-desktop`'s `inbox_rewrite` split driver.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum LoadState { #[default] Idle, Loading, Ready, Failed { stale: bool } }
 
@@ -87,7 +87,7 @@ thread_local! {
 fn wake_host() { if let Some(wake) = HOST_WAKE.get() { wake(); } }
 fn is_stale() -> bool { matches!(LOAD_STATE.get(), LoadState::Failed { stale: true }) }
 fn drop_origin(origin_id: u64) { if origin_id != 0 && let Some(f) = HOST_DROP.get() { f(origin_id); } }
-fn toast_reverted(host: &mut dyn QueueHost) { host.toast_say(opencode_i18n::t!("session.queue.reverted").into(), String::new()); }
+fn toast_reverted(host: &mut dyn QueueHost) { host.toast_say(arcnave_i18n::t!("session.queue.reverted").into(), String::new()); }
 
 fn restore_to_composer(host: &mut dyn QueueHost, session: &str, removed: Removed, title: &str, desc: &str) {
     let _rest = super::edit::apply_draft_effect(host, session, Effect::Merge { text: removed.text, pills: Vec::new(), files: removed.files, paths: removed.paths, quotes: removed.comments });
@@ -290,7 +290,7 @@ pub(super) fn edit_queued(host: &mut dyn QueueHost, session: &str, id: &str) -> 
     if queue.is_some_and(|q| q.acting(id)) { return false; }
     let busy = queue.is_some_and(Queue::busy);
     if host.has_pending_draft_blobs(session) {
-        host.toast_say(opencode_i18n::t!("rune.send.loadingAttachments.title").into(), opencode_i18n::t!("rune.send.loadingAttachments.description").into());
+        host.toast_say(arcnave_i18n::t!("rune.send.loadingAttachments.title").into(), arcnave_i18n::t!("rune.send.loadingAttachments.description").into());
         return false;
     }
     if !host.inboxes().get(session).is_some_and(|i| i.queued().any(|i| i.id == id)) { return false; }
@@ -340,9 +340,9 @@ pub(super) fn first_queued(host: &mut dyn QueueHost, session: &str, id: &str, af
 
 pub(super) fn unwithdraw(host: &mut dyn QueueHost, session: &str, removed: Removed) {
     if let Some(hooks) = HOOKS.get() { (hooks.unwithdraw)(host, session, removed); return; }
-    if !host.queue_can_wait(session) { return restore_to_composer(host, session, removed, opencode_i18n::t!("rune.queue.restoredToComposer"), ""); }
-    if !host.is_fixture() && !host.can_write() { return restore_to_composer(host, session, removed, opencode_i18n::t!("rune.queue.restoreFailed"), opencode_i18n::t!("rune.send.disconnected")); }
-    if is_stale() || PENDING.with(|c| c.borrow().unwithdraw.len() >= MAX_PENDING_UNWITHDRAW) { return restore_to_composer(host, session, removed, opencode_i18n::t!("rune.queue.restoreFailed"), ""); }
+    if !host.queue_can_wait(session) { return restore_to_composer(host, session, removed, arcnave_i18n::t!("rune.queue.restoredToComposer"), ""); }
+    if !host.is_fixture() && !host.can_write() { return restore_to_composer(host, session, removed, arcnave_i18n::t!("rune.queue.restoreFailed"), arcnave_i18n::t!("rune.send.disconnected")); }
+    if is_stale() || PENDING.with(|c| c.borrow().unwithdraw.len() >= MAX_PENDING_UNWITHDRAW) { return restore_to_composer(host, session, removed, arcnave_i18n::t!("rune.queue.restoreFailed"), ""); }
     let origin_id = capture_origin(host, session, false);
     PENDING.with(|c| c.borrow_mut().unwithdraw.push(PendingUnwithdraw { origin_id, session: session.to_owned(), removed }));
     request_load_or_retry();

@@ -15,11 +15,11 @@ use std::cell::Cell;
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use opencode_i18n::t;
+use arcnave_i18n::t;
 use rune::{Cursor, El, Icon, Link, LinkPaint, TextStyle, Tx, WakeKey, col, el, icon, row, text};
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::Pal;
-use opencode_ui::virtual_key::{format_u64, with_stack_key_parts};
+use arcnave_ui::focus::FocusExt;
+use arcnave_ui::palette::Pal;
+use arcnave_ui::virtual_key::{format_u64, with_stack_key_parts};
 
 pub use self::notices::NoticesState;
 #[cfg(not(target_arch = "wasm32"))]
@@ -64,13 +64,13 @@ fn legal_icon() -> Option<&'static Icon> {
 }
 
 #[cfg(not(debug_assertions))]
-opencode_kit::pack_raw_deflate!(packed_legal, include_str!("../../assets/legal.svg.body").as_bytes());
+arcnave_kit::pack_raw_deflate!(packed_legal, include_str!("../../assets/legal.svg.body").as_bytes());
 
 #[cfg(not(debug_assertions))]
 #[cold]
 #[inline(never)]
 fn decode_legal() -> Option<Icon> {
-    let text = opencode_kit::json::decompress_raw_utf8_exact(&packed_legal::DATA, packed_legal::RAW_LEN)?;
+    let text = arcnave_kit::json::decompress_raw_utf8_exact(&packed_legal::DATA, packed_legal::RAW_LEN)?;
     Some(Icon { name: LEGAL_NAME, view: LEGAL_VIEW, body: Box::leak(text.into_boxed_str()) })
 }
 
@@ -262,7 +262,7 @@ fn build_about_page(_s: &dyn SettingsHost, p: &Pal, _others: u32, parts: [El; 3]
         .absolute(0.0, 0.0).w(1.0).h(1.0).clip_soft(0.0)
         .role("heading").level(1).label_static(t!("settings.tab.about"))
         .child(text(t!("settings.tab.about")).color(rune::Color::TRANSPARENT).nowrap());
-    let wordmark = opencode_ui::widgets::arcnave_wordmark(p).key("settings-about-wordmark");
+    let wordmark = arcnave_ui::widgets::arcnave_wordmark(p).key("settings-about-wordmark");
     let content = col().key("settings-about-content").w_full().max_w(560.0).pt(74.0).pb(48.0).gap(18.0).items_center()
         .child(heading)
         .child(wordmark.transition(rune::Transition::offset(0.0, 9.0).combined(rune::Transition::opacity())).transition_motion(rune::Curve::tween(0.32, rune::Easing::ENTER), rune::Anim::INSTANT).enter_in_instant())
@@ -595,8 +595,8 @@ mod brush_web {
     }
 
     fn spawn_fetch() {
-        let started = opencode_kit::async_task::spawn_async("about-brush", async {
-            let fetched = opencode_kit::client::Server::anonymous("")
+        let started = arcnave_kit::async_task::spawn_async("about-brush", async {
+            let fetched = arcnave_kit::client::Server::anonymous("")
                 .get_bytes_with_limit(URL, MAX_BYTES)
                 .await
                 .ok()

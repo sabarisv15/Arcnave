@@ -1,7 +1,7 @@
 //! Lazy WebAssembly code-splitting boundary (`#[rune::split("inbox_rewrite")]`) for queue edit,
-//! reorder, queue-first activation, unwithdraw, and `opencode_kit::client::rewrite` job execution.
+//! reorder, queue-first activation, unwithdraw, and `arcnave_kit::client::rewrite` job execution.
 //!
-//! `opencode-feature-inbox` has no `build.rs` check-cfg for `rune_wasm_split`, so
+//! `arcnave-feature-inbox` has no `build.rs` check-cfg for `rune_wasm_split`, so
 //! `queue::rewrite_bridge` compiles strictly under `target_arch = "wasm32"`. Unsplit `wasm32`
 //! builds call [`install_eager`] (installing `CoreQueueHooks` before `RewriteHooks`) before Frame 0;
 //! split builds install `CoreQueueHooks` inside `inbox`'s `build_module` and drive loads via `HookSplitSpec`
@@ -13,8 +13,8 @@
 #[cfg(all(target_arch = "wasm32", not(rune_wasm_split)))]
 #[inline]
 pub(super) fn install_eager() {
-    opencode_feature_inbox::queue::rewrite_bridge::install_core_hooks::<crate::App>();
-    opencode_feature_inbox::queue::rewrite_bridge::install();
+    arcnave_feature_inbox::queue::rewrite_bridge::install_core_hooks::<crate::App>();
+    arcnave_feature_inbox::queue::rewrite_bridge::install();
 }
 
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
@@ -23,10 +23,10 @@ pub(super) use imp::{cancel_for_server, cancel_for_sessions, flush_for_hide, on_
 #[cfg(all(target_arch = "wasm32", rune_wasm_split))]
 mod imp {
     use std::{any::Any, cell::{Cell, RefCell}};
-    use opencode_feature_inbox::queue::rewrite_bridge::{self, LoadState, PendingAction, PendingFirst, PendingUnwithdraw};
-    use opencode_feature_inbox::queue::{QueueReply, Removed, RestoreTask, RewriteTask, execute_restore, execute_rewrite};
-    use opencode_kernel::Slot;
-    use opencode_kit::{model::Delivery, servers::ServerKey};
+    use arcnave_feature_inbox::queue::rewrite_bridge::{self, LoadState, PendingAction, PendingFirst, PendingUnwithdraw};
+    use arcnave_feature_inbox::queue::{QueueReply, Removed, RestoreTask, RewriteTask, execute_restore, execute_rewrite};
+    use arcnave_kernel::Slot;
+    use arcnave_kit::{model::Delivery, servers::ServerKey};
     use rune::{Tracked, Tx, WakeKey, Waker, tracked::Paused};
     use super::super::{QUEUE_OPS, drafts, machine, split};
     use crate::App;
@@ -185,13 +185,13 @@ mod imp {
     }
     fn restore_removed_for_server(s: &mut App, server: &ServerKey, session: &str, removed: Removed) {
         if !(crate::restore::composer_holds(s, session) && drafts::owns_session_draft_for(s, server, session)) {
-            drafts::merge_parked_draft_for(s, server.clone(), session, opencode_ui::prompt_history::Entry { text: removed.text, pills: Vec::new() }, removed.files, removed.paths, removed.comments);
+            drafts::merge_parked_draft_for(s, server.clone(), session, arcnave_ui::prompt_history::Entry { text: removed.text, pills: Vec::new() }, removed.files, removed.paths, removed.comments);
             return;
         }
         let merged = machine::merged_text(&s.composer.text, &removed.text);
         let caret = merged.len();
         s.composer.replace_text(merged); s.composer.set_caret(caret);
-        if !opencode_ui::style::touch_controls() { s.composer.focused = true; }
+        if !arcnave_ui::style::touch_controls() { s.composer.focused = true; }
         s.composer_ext.attach.files.extend(removed.files);
         s.composer_ext.attach.paths.extend(removed.paths);
         if !removed.comments.is_empty() {

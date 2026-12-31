@@ -6,11 +6,11 @@
 //! `App::transcript_changed_from`, `Transcript::structural_rev`, `revert`, `user_created_generation`,
 //! and leading/boundary message IDs confirm the prefix did not change.
 
-use opencode_kit::model::{
+use arcnave_kit::model::{
     Assistant, Message, Part, Transcript, user_created, user_created_generation,
 };
-use opencode_kit::servers::ServerKey;
-use opencode_plugin_spec::{TurnRole, TurnSummary};
+use arcnave_kit::servers::ServerKey;
+use arcnave_plugin_spec::{TurnRole, TurnSummary};
 
 use super::TIMELINE_NAV;
 use crate::App;
@@ -485,7 +485,7 @@ pub fn collect_turns(app: &App, sid: &str) -> Vec<TurnSummary> {
         }
         return Vec::new();
     };
-    let revert = app.session(sid).and_then(opencode_kit::model::SessionInfo::revert);
+    let revert = app.session(sid).and_then(arcnave_kit::model::SessionInfo::revert);
     let busy = app.busy(sid);
     let visible_len = t.visible_len(revert);
     let server = crate::servers::runtime::active(app);

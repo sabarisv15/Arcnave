@@ -10,11 +10,11 @@ mod view;
 
 use std::collections::{HashMap, HashSet};
 
-use opencode_kit::client::{Prompt, Request, Write};
-use opencode_kit::model::{Project, project_git, project_sandboxes, set_project_sandboxes};
-use opencode_kit::path;
-use opencode_search::query::{Highlight, HighlightEvent};
-use opencode_ui::keymap::Bind;
+use arcnave_kit::client::{Prompt, Request, Write};
+use arcnave_kit::model::{Project, project_git, project_sandboxes, set_project_sandboxes};
+use arcnave_kit::path;
+use arcnave_search::query::{Highlight, HighlightEvent};
+use arcnave_ui::keymap::Bind;
 use rune::{Key, KeyEvent, TextEdit, Tx};
 
 pub use self::view::{picker, trigger};
@@ -400,7 +400,7 @@ pub fn managed_worktrees(host: &dyn NewWorktreeHost, project: &str) -> Vec<Strin
 /// An exact worktree in inventory order and server spelling, without building the picker.
 pub fn worktree_at(host: &dyn NewWorktreeHost, project: &str, dir: &str) -> Option<String> {
     host.new_worktree().listed.get(project).and_then(|dirs| dirs.get(dir)).map(str::to_owned)
-        .or_else(|| opencode_kit::project::project_sandbox_at(project, dir))
+        .or_else(|| arcnave_kit::project::project_sandbox_at(project, dir))
 }
 
 /// Membership doesn't need the picker's owned, deduplicated list.
@@ -411,7 +411,7 @@ pub fn has_worktree_at(host: &dyn NewWorktreeHost, project: &Project, dir: &str)
     // (packages/app/src/workspaces/paths.ts), without cloning it for every session watcher.
     if path::same(dir, root) { return false; }
     host.new_worktree().listed.get(&project.id).is_some_and(|dirs| dirs.contains(dir))
-        || opencode_kit::project::project_has_sandbox(&project.id, dir)
+        || arcnave_kit::project::project_has_sandbox(&project.id, dir)
 }
 
 /// Asks the server for `project`'s worktrees (the worktree step opening, or one changing).
@@ -558,12 +558,12 @@ fn branch_picker_key(host: &mut dyn NewWorktreeHost, ev: &KeyEvent, tx: &mut Tx)
         close_branch_picker(host, tx);
         return true;
     }
-    if let Some(step) = opencode_ui::popover::nav_step_tx(ev, false, tx) {
+    if let Some(step) = arcnave_ui::popover::nav_step_tx(ev, false, tx) {
         if rows.is_empty() {
             return false;
         }
         tx.instant();
-        let i = opencode_ui::popover::cycle(rows.len(), at, step);
+        let i = arcnave_ui::popover::cycle(rows.len(), at, step);
         tx.scroll_into_view_in("branch-picker-scroll", format!("branch-{}", rows[i]));
         host.new_worktree_mut().picker.active.set(rows[i].clone());
         return true;

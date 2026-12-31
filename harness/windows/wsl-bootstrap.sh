@@ -60,8 +60,8 @@ echo "[3/5] Installing ArcNave runtime engine..."
 if command -v opencode >/dev/null 2>&1; then
   echo "[3/5] ArcNave runtime already installed: $(opencode --version 2>/dev/null || echo ok)"
 else
-  # Version-pinned release archive, SHA-256 verified against sandbox/opencode-cli.sha256.
-  bash "$BUNDLE_DIR/sandbox/install-opencode.sh"
+  # Version-pinned release archive, SHA-256 verified against sandbox/runtime-cli.sha256.
+  bash "$BUNDLE_DIR/sandbox/install-runtime.sh"
   export PATH="$HOME/.opencode/bin:$HOME/.local/bin:$PATH"
 fi
 

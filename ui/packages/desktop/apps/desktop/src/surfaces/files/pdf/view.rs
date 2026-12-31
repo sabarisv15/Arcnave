@@ -4,8 +4,8 @@
 
 use std::sync::Arc;
 
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::{Pal, kit};
+use arcnave_ui::focus::FocusExt;
+use arcnave_ui::palette::{Pal, kit};
 use rune::{Align, El, Tx, col, el, icon, row, text};
 use rune_kit::ButtonVariant;
 use rune_theme_opencode::icons as ic;
@@ -69,9 +69,9 @@ fn view_inner(
     _bytes: Option<&Arc<[u8]>>,
     size: usize,
 ) -> El {
-    let kind = opencode_i18n::t!("model.details.input.pdf");
-    let title = opencode_i18n::t!("ui.fileMedia.state.unavailable", kind = kind);
-    let detail = opencode_i18n::t!("plugin.file.view.binary", size = opencode_i18n::bytes(size as u64));
+    let kind = arcnave_i18n::t!("model.details.input.pdf");
+    let title = arcnave_i18n::t!("ui.fileMedia.state.unavailable", kind = kind);
+    let detail = arcnave_i18n::t!("plugin.file.view.binary", size = arcnave_i18n::bytes(size as u64));
     fallback_card(app, p, path, &ic::OUTLINE_HEXAGONAL_WARNING, title, detail, None)
 }
 
@@ -84,9 +84,9 @@ fn view_inner(
     bytes: Option<&Arc<[u8]>>,
     size: usize,
 ) -> El {
-    let kind = opencode_i18n::t!("model.details.input.pdf");
-    let unavailable = opencode_i18n::t!("ui.fileMedia.state.unavailable", kind = kind);
-    let size_line = opencode_i18n::t!("plugin.file.view.binary", size = opencode_i18n::bytes(size as u64));
+    let kind = arcnave_i18n::t!("model.details.input.pdf");
+    let unavailable = arcnave_i18n::t!("ui.fileMedia.state.unavailable", kind = kind);
+    let size_line = arcnave_i18n::t!("plugin.file.view.binary", size = arcnave_i18n::bytes(size as u64));
     if bytes.is_none() {
         return fallback_card(app, p, path, &ic::OUTLINE_HEXAGONAL_WARNING, unavailable, size_line, None);
     }
@@ -103,27 +103,27 @@ fn view_inner(
     }
     match status {
         EngineStatus::Unsupported => {
-            let desc = opencode_i18n::t!("rune.browser.unsupported.description").to_owned();
+            let desc = arcnave_i18n::t!("rune.browser.unsupported.description").to_owned();
             fallback_card(app, p, path, &ic::GLOBE, unavailable, desc, None)
         }
         EngineStatus::NotInstalled => {
-            let dl_btn = crate::widgets::button(opencode_i18n::t!("plugin.file.view.download"), ButtonVariant::Contrast)
+            let dl_btn = crate::widgets::button(arcnave_i18n::t!("plugin.file.view.download"), ButtonVariant::Contrast)
                 .on_press(|s: &mut App| s.start_browser_install())
                 .build(&kit(p))
                 .key("files-pdf-download-engine-btn")
-                .label_static(opencode_i18n::t!("rune.browser.engine.download"))
+                .label_static(arcnave_i18n::t!("rune.browser.engine.download"))
                 .focus_default(p);
-            let hint = opencode_i18n::t!("rune.browser.engine.needsDownload", size = ENGINE_DOWNLOAD_MB);
+            let hint = arcnave_i18n::t!("rune.browser.engine.needsDownload", size = ENGINE_DOWNLOAD_MB);
             fallback_card(app, p, path, &ic::GLOBE, hint, size_line, Some(dl_btn))
         }
         EngineStatus::Downloading { .. } | EngineStatus::Verifying | EngineStatus::Paused(_) => unreachable!(),
         EngineStatus::Failed(failure) => {
             let retry_btn = failure.fault.retryable().then(|| {
-                crate::widgets::button(opencode_i18n::t!("rune.home.noServer.retryShort"), ButtonVariant::Contrast)
+                crate::widgets::button(arcnave_i18n::t!("rune.home.noServer.retryShort"), ButtonVariant::Contrast)
                     .on_press(|s: &mut App| s.start_browser_install())
                     .build(&kit(p))
                     .key("files-pdf-retry-engine-btn")
-                    .label_static(opencode_i18n::t!("rune.browser.engine.retryDownload"))
+                    .label_static(arcnave_i18n::t!("rune.browser.engine.retryDownload"))
                     .focus_default(p)
             });
             fallback_card(app, p, path, &ic::WARNING, unavailable, fault_text(&failure.fault), retry_btn)
@@ -169,7 +169,7 @@ fn view_inner(
                 .min_h(0.0)
                 .w_full()
                 .center()
-                .child(opencode_ui::widgets::loader().size(18.0).build(&kit(p)))
+                .child(arcnave_ui::widgets::loader().size(18.0).build(&kit(p)))
         }
     }
 }
@@ -184,7 +184,7 @@ fn fallback_actions(app: &App, p: &Pal, path: &str, has_primary: bool) -> Vec<El
         && let Some(cur) = app.open_in_current()
     {
         let at = path.to_owned();
-        let label = opencode_i18n::t!("plugin.file.open.ariaLabel", app = cur.label);
+        let label = arcnave_i18n::t!("plugin.file.open.ariaLabel", app = cur.label);
         actions.push(
             crate::widgets::button(label, ButtonVariant::Neutral)
                 .on_press(move |s: &mut App, tx: &mut Tx| {
@@ -198,13 +198,13 @@ fn fallback_actions(app: &App, p: &Pal, path: &str, has_primary: bool) -> Vec<El
     }
     if can_reveal {
         let at = path.to_owned();
-        let label = opencode_i18n::t!("plugin.file.view.reveal", app = app.open_in_finder_label());
+        let label = arcnave_i18n::t!("plugin.file.view.reveal", app = app.open_in_finder_label());
         let variant = if !has_primary && actions.is_empty() { ButtonVariant::Neutral } else { ButtonVariant::Ghost };
         actions.push(
             crate::widgets::button(label, variant)
                 .on_press(move |s: &mut App, tx: &mut Tx| {
                     tx.instant();
-                    if opencode_kit::path::is_absolute(&at) {
+                    if arcnave_kit::path::is_absolute(&at) {
                         crate::files::links::reveal_outside_file(s, &at);
                     } else {
                         s.open_in_reveal(&at);

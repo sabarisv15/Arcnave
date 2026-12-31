@@ -4,7 +4,7 @@
 //! completion, and `search_unicode` (`request_unicode_ops`).
 //!
 //! Compiled strictly under `all(target_arch = "wasm32", rune_wasm_split)`. Native desktop and
-//! unsplit `-Dev` web builds bind `opencode_feature_mentions` directly inside `super::build_module`
+//! unsplit `-Dev` web builds bind `arcnave_feature_mentions` directly inside `super::build_module`
 //! and install `index::install_items_hook` eagerly before Frame 0 on unsplit `wasm32`.
 //! Per-window state lives inside [`MENTIONS_SPLIT`] and reuses its `App::deliverer()`-backed poll
 //! waker (`0` new `App` fields, `0` extra `StateSlots`, `0` explicitly declared `WakeKey`s).
@@ -16,9 +16,9 @@
 use std::rc::Rc;
 use std::sync::Arc;
 
-use opencode_feature_mentions::{Item, MentionsHost, directory};
-use opencode_i18n::t;
-use opencode_kit::servers::ServerKey;
+use arcnave_feature_mentions::{Item, MentionsHost, directory};
+use arcnave_i18n::t;
+use arcnave_kit::servers::ServerKey;
 use rune::lazy::{LazyError, LazyView};
 use rune::split::{SplitError, SplitSlot, slot};
 use rune::tracked::Paused;
@@ -143,11 +143,11 @@ pub(super) struct MentionsSearchModule {
 
 fn build_module() -> MentionsSearchModule {
     MentionsSearchModule {
-        mention_items_shared: opencode_feature_mentions::mention_items_shared,
-        mention_items: opencode_feature_mentions::mention_items,
-        pick: opencode_feature_mentions::pick,
-        sync_search: opencode_feature_mentions::sync_search,
-        poll: opencode_feature_mentions::poll,
+        mention_items_shared: arcnave_feature_mentions::mention_items_shared,
+        mention_items: arcnave_feature_mentions::mention_items,
+        pick: arcnave_feature_mentions::pick,
+        sync_search: arcnave_feature_mentions::sync_search,
+        poll: arcnave_feature_mentions::poll,
         directory_sync: directory::sync,
         directory_poll: directory::poll,
         directory_paths: directory::paths,
@@ -614,7 +614,7 @@ pub(super) fn poll(s: &mut App, tx: &mut Tx) -> bool {
         Outcome::Ready { became_ready } => {
             if became_ready {
                 if let Some(module) = step.module {
-                    opencode_feature_mentions::index::install_items_hook(module.mention_items_shared);
+                    arcnave_feature_mentions::index::install_items_hook(module.mention_items_shared);
                 }
                 if s.kernel.slots.contains(&super::super::MENTIONS) {
                     s.kernel.slots.get_mut(&super::super::MENTIONS).invalidate_cache();
@@ -704,7 +704,7 @@ pub(super) fn render_slot_overlay<T>(
         .placeholder(|| skeleton(p)).failed(|err| failed(p, err, kind, on_retry)).ready(|_| skeleton(p))
         .finish().w_full();
     let frame = col()
-        .elevate(p.raised).key(frame_key).radius(10.0).fill(opencode_ui::style::composer_fill(p))
+        .elevate(p.raised).key(frame_key).radius(10.0).fill(arcnave_ui::style::composer_fill(p))
         .role("listbox").label(title).above("composer", 8.0)
         .w(if width > 0.0 { width } else { 280.0 }).clip_soft(0.0).transition(Transition::none())
         .preserve_focus_on_press(true).on_press(|_: &mut App| {}).child(body);

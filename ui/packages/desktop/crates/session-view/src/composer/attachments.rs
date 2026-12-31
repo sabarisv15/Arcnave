@@ -8,7 +8,7 @@ pub(crate) use chips::{card_ink, card_slot, file_subtitle, path_subtitle};
 
 use std::path::Path;
 
-use opencode_kit::model::{Attachment, Message, Transcript};
+use arcnave_kit::model::{Attachment, Message, Transcript};
 use rune::{ClipboardContent, Tx};
 
 use super::ComposerHost;
@@ -33,7 +33,7 @@ pub fn native_mime(path: &Path) -> Option<&'static str> {
 /// Like [`native_mime`], filtered to modalities the selected model reads natively
 /// (`packages/app/src/composer/attachments/attachments.ts` `native`), extended to audio that
 /// the server can forward (`packages/core/src/session/model-request.ts` `unsupportedMedia`).
-pub fn native_mime_for(path: &Path, input: opencode_kit::model::AttachmentInput) -> Option<&'static str> {
+pub fn native_mime_for(path: &Path, input: arcnave_kit::model::AttachmentInput) -> Option<&'static str> {
     match native_mime(path)? {
         "application/pdf" if input.pdf => Some("application/pdf"),
         m if m.starts_with("image/") && input.image => Some(m),
@@ -82,7 +82,7 @@ pub fn from_path(path: &Path) -> Result<Attachment, String> {
     Ok(Attachment { mime: mime.into(), name, bytes: bytes.into(), media: None })
 }
 
-pub use opencode_kit::prompt::{attachment_inputs as inputs, path_lines};
+pub use arcnave_kit::prompt::{attachment_inputs as inputs, path_lines};
 
 /// Whether the clipboard carries rich text (plain text plus RTF), as Word, Excel and other Office
 /// apps put beside a rendered image. Browsers' "Copy image" can put plain text and HTML beside
@@ -314,13 +314,13 @@ fn try_attach_pasted_image_inner(
         return outcome;
     }
     if bytes.len() > MAX_BYTES {
-        let title = opencode_i18n::t!("rune.attach.failed");
-        let desc = opencode_i18n::t!("desktop.picker.error.sizeLimit", limit = MAX_BYTES >> 20);
+        let title = arcnave_i18n::t!("rune.attach.failed");
+        let desc = arcnave_i18n::t!("desktop.picker.error.sizeLimit", limit = MAX_BYTES >> 20);
         s.composer_paste_rejected(title, &desc);
         return PasteOutcome::Rejected;
     }
     if !accepts {
-        let title = opencode_i18n::t!("rune.attach.failed");
+        let title = arcnave_i18n::t!("rune.attach.failed");
         s.composer_paste_rejected(title, "The selected model does not support image attachments.");
         return PasteOutcome::Rejected;
     }
@@ -587,9 +587,9 @@ fn launch_prompt_inner(
     let has_text = prompt.map(|(text, _)| text).unwrap_or_else(|| s.inbox_for(session)
         .and_then(|i| i.items.iter().find(|i| i.id == local))
         .is_some_and(|i| !i.text.trim().is_empty()));
-    let refs = opencode_kit::mention::user_path_attachments(local);
-    let files = opencode_kit::model::user_files(local);
-    let has_bubble = has_text || !opencode_kit::model::user_comments(local).is_empty() || (refs.is_empty() && files.is_empty());
+    let refs = arcnave_kit::mention::user_path_attachments(local);
+    let files = arcnave_kit::model::user_files(local);
+    let has_bubble = has_text || !arcnave_kit::model::user_comments(local).is_empty() || (refs.is_empty() && files.is_empty());
     let fades = &s.working_state().fades;
     if files.iter().any(|f| f.is_image()) { fades.launch_attachments(local); }
     // Pending owns its own presence fade. Only a real opening flight can hold Working.

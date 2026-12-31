@@ -11,11 +11,11 @@
 
 use std::hash::{DefaultHasher, Hash, Hasher};
 
-use opencode_i18n::t;
-use opencode_kernel::OverlayKind;
-use opencode_ui::keycap::{self, Size as KeycapSize, Tone as KeycapTone};
-use opencode_ui::keymap::sequence;
-use opencode_ui::palette::{Elevate, Pal};
+use arcnave_i18n::t;
+use arcnave_kernel::OverlayKind;
+use arcnave_ui::keycap::{self, Size as KeycapSize, Tone as KeycapTone};
+use arcnave_ui::keymap::sequence;
+use arcnave_ui::palette::{Elevate, Pal};
 use rune::{
     BufferedKey, Chord, ChordEffect, ChordEvent, ChordKey, ChordMachine, ChordMod, El, Key,
     KeyContext, KeyEvent, KeyPlatform, Modifier, Mods, PendingScope, StrokeRef, TextStyle, Tx, col,
@@ -46,7 +46,7 @@ pub(crate) struct State {
     leave_focus_key: Option<KeyEvent>,
 }
 
-pub(crate) static SEQUENCE: opencode_kernel::Slot<State> = opencode_kernel::Slot::new();
+pub(crate) static SEQUENCE: arcnave_kernel::Slot<State> = arcnave_kernel::Slot::new();
 
 /// Whether `s`'s multi-stroke chord machine currently awaits a continuation stroke.
 pub(crate) fn is_pending(s: &App) -> bool {

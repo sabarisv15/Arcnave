@@ -35,8 +35,8 @@ fn main() {
     // catalogs (English stays embedded), and built-in plugin `.psbcpack` bytecode bundles in its
     // bundle (`system::bundle`): `build-app.sh` sets the
     // variable and copies the files. On Windows, `OPENCODE_RUNE_BUNDLE_ASSETS=1` only externalizes
-    // non-English locales in `crates/opencode-i18n` (`i18n/` beside the exe); fonts stay
-    // demand-paged inside `opencode-desktop.dll` so Windows neither grows private heap RAM nor
+    // non-English locales in `crates/arcnave-i18n` (`i18n/` beside the exe); fonts stay
+    // demand-paged inside `arcnave-desktop.dll` so Windows neither grows private heap RAM nor
     // holds open file-mapping locks during updates.
     println!("cargo:rustc-check-cfg=cfg(bundle_assets)");
     println!("cargo:rerun-if-env-changed=OPENCODE_RUNE_BUNDLE_ASSETS");
@@ -78,7 +78,7 @@ fn main() {
         embed_js_plugins(manifest_path, out_path, wasm, office, bundle_assets, rune_pin.as_deref());
         #[cfg(not(feature = "embed-plugins"))]
         panic!(
-            "opencode-desktop requires the `embed-plugins` Cargo feature for packaged, release, \
+            "arcnave-desktop requires the `embed-plugins` Cargo feature for packaged, release, \
              wasm32, or OPENCODE_RUNE_EMBED_PLUGINS=1 builds (pass `--features embed-plugins`, keep \
              default features enabled, or set OPENCODE_RUNE_DISK_BUILTINS=1 for local non-packaged \
              release/perf builds)."
@@ -94,10 +94,10 @@ fn main() {
     if env("CARGO_CFG_TARGET_ENV").as_deref() == Some("gnu") {
         let direct = env("RUSTC_LINKER").is_some_and(|v| v.ends_with("rust-lld.exe"));
         let stack = if direct { "--stack=8388608" } else { "-Wl,--stack,8388608" };
-        println!("cargo:rustc-link-arg-bin=opencode-desktop={stack}");
+        println!("cargo:rustc-link-arg-bin=arcnave-desktop={stack}");
         if env("OPENCODE_RUNE_BUILD_CHANNEL").is_some_and(|c| c != "local") || env("PROFILE").as_deref() == Some("release") {
             let window = if direct { "--subsystem=windows" } else { "-mwindows" };
-            println!("cargo:rustc-link-arg-bin=opencode-desktop={window}");
+            println!("cargo:rustc-link-arg-bin=arcnave-desktop={window}");
         }
     } else {
         // A release build is a windowed program: no console window opens beside it from the Start
@@ -106,16 +106,16 @@ fn main() {
         // `--release` build is one too, so what it measures is what ships. Debug builds keep their
         // console for logs.
         if env("OPENCODE_RUNE_BUILD_CHANNEL").is_some_and(|c| c != "local") || env("PROFILE").as_deref() == Some("release") {
-            println!("cargo:rustc-link-arg-bin=opencode-desktop=/SUBSYSTEM:WINDOWS");
-            println!("cargo:rustc-link-arg-bin=opencode-desktop=/ENTRY:mainCRTStartup");
+            println!("cargo:rustc-link-arg-bin=arcnave-desktop=/SUBSYSTEM:WINDOWS");
+            println!("cargo:rustc-link-arg-bin=arcnave-desktop=/ENTRY:mainCRTStartup");
         }
         // System DLLs a first frame doesn't call load on first use instead of before `main`: the
         // loader maps every static import first (43 DLLs, about 14,100 µs on a Windows dev box; comctl32 alone
         // 2,800). The delay-load helper resolves each on its first call.
         for dll in DELAY_LOADED {
-            println!("cargo:rustc-link-arg-bin=opencode-desktop=/DELAYLOAD:{dll}");
+            println!("cargo:rustc-link-arg-bin=arcnave-desktop=/DELAYLOAD:{dll}");
         }
-        println!("cargo:rustc-link-arg-bin=opencode-desktop=delayimp.lib");
+        println!("cargo:rustc-link-arg-bin=arcnave-desktop=delayimp.lib");
         // The main thread reserves 8 MiB of stack, as macOS and Linux give a main thread; Windows'
         // default is 1 MiB. Layout recurses once per nesting level (about 14 KB a Markdown list level
         // in a release build), so a reply nested 60 deep overflowed 1 MiB and closed the app. Only
@@ -123,7 +123,7 @@ fn main() {
         // in .cargo/config.toml so it holds for every profile and for builds that set RUSTFLAGS (the
         // PGO recording does), and only for this executable.
         if env("CARGO_CFG_TARGET_ENV").as_deref() == Some("msvc") {
-            println!("cargo:rustc-link-arg-bin=opencode-desktop=/STACK:8388608");
+            println!("cargo:rustc-link-arg-bin=arcnave-desktop=/STACK:8388608");
         }
     }
     // The exe's icon (Explorer, the taskbar, Alt+Tab, a pinned shortcut), version and manifest.
@@ -177,7 +177,7 @@ pub static PSBC_PACKS: &[(&str, &str)] = &[];
 /// (`OPENCODE_RUNE_BUILD_STAMP`). Always honors an explicit `OPENCODE_RUNE_COMMIT` override.
 /// Resolves `git rev-parse HEAD` and watches `.git/HEAD` + `.git/logs/HEAD` only when
 /// `track_git_head` is set (packaged builds or `OPENCODE_RUNE_TRACK_GIT_HEAD=1`); untracked local
-/// builds omit the commit SHA so they neither recompile `opencode-desktop` on every commit,
+/// builds omit the commit SHA so they neither recompile `arcnave-desktop` on every commit,
 /// rebase, checkout, or `CI` env toggle, nor embed a stale SHA across commits.
 fn embed_build_commit(manifest_dir: &std::path::Path, track_git_head: bool) {
     println!("cargo:rerun-if-env-changed=OPENCODE_RUNE_COMMIT");

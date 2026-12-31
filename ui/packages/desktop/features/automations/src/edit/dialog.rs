@@ -3,11 +3,11 @@
 #[cfg(target_arch = "wasm32")]
 use std::any::Any;
 
-use opencode_i18n::t;
-use opencode_kit::model::AutomationAction;
-use opencode_ui::dialog::TITLE;
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::widgets::{DialogKind, DialogSize, Fit, button, dialog_card, dialog_window, sized_modal};
+use arcnave_i18n::t;
+use arcnave_kit::model::AutomationAction;
+use arcnave_ui::dialog::TITLE;
+use arcnave_ui::palette::{Pal, kit};
+use arcnave_ui::widgets::{DialogKind, DialogSize, Fit, button, dialog_card, dialog_window, sized_modal};
 use rune::{Cx, Direction, El, TextStyle, Tx, col, row, spacer, text};
 use rune_kit::{Button, ButtonVariant, ControlSize, Kit, TextArea, TextAreaMetrics, TextInput};
 

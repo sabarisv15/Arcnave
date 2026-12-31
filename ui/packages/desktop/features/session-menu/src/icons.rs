@@ -1,4 +1,4 @@
-use opencode_ui::popup::{Item, Menu};
+use arcnave_ui::popup::{Item, Menu};
 
 fn glyph(id: &str) -> Option<&'static rune::Icon> {
     Some(match id {

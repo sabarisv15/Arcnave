@@ -6,8 +6,8 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use opencode_kit::async_task::spawn_async;
-use opencode_kit::client::{PathAttachment, Server, UploadError};
+use arcnave_kit::async_task::spawn_async;
+use arcnave_kit::client::{PathAttachment, Server, UploadError};
 use rune::{Tx, WakeKey};
 use rune::machine::{Attempt, Effects};
 #[cfg(not(target_arch = "wasm32"))]
@@ -35,7 +35,7 @@ fn sync_wake(had_stall: bool, next_stall: Option<f64>, tx: &mut Tx) {
 #[cfg(not(target_arch = "wasm32"))]
 fn push_path_attachment(host: &mut dyn AttachmentsHost, attachment: PathAttachment) {
     if !host.attach_mut().add_path(attachment) {
-        host.toast_say(opencode_i18n::t!("prompt.toast.attachmentDuplicate.title").into(), String::new());
+        host.toast_say(arcnave_i18n::t!("prompt.toast.attachmentDuplicate.title").into(), String::new());
     }
 }
 
@@ -51,8 +51,8 @@ pub fn attach_path(host: &mut dyn AttachmentsHost, path: &Path) {
         Ok(m) => m,
         Err(e) => {
             host.toast_fail(
-                opencode_i18n::t!("rune.attach.failed").into(),
-                format!("{name}: {}", opencode_ui::toast::plain(&e.to_string())),
+                arcnave_i18n::t!("rune.attach.failed").into(),
+                format!("{name}: {}", arcnave_ui::toast::plain(&e.to_string())),
             );
             return;
         }
@@ -68,8 +68,8 @@ pub fn attach_path(host: &mut dyn AttachmentsHost, path: &Path) {
             .unwrap_or_else(|| path_str.clone());
         if host.live_server().is_some_and(|s| !s.is_local()) {
             host.toast_say(
-                opencode_i18n::t!("rune.attach.failed").into(),
-                opencode_i18n::t!("rune.attach.folder", name = dir_name),
+                arcnave_i18n::t!("rune.attach.failed").into(),
+                arcnave_i18n::t!("rune.attach.folder", name = dir_name),
             );
             return;
         }
@@ -77,7 +77,7 @@ pub fn attach_path(host: &mut dyn AttachmentsHost, path: &Path) {
             host,
             PathAttachment {
                 name: dir_name,
-                mime: opencode_kit::prompt::DIRECTORY_MIME.to_owned(),
+                mime: arcnave_kit::prompt::DIRECTORY_MIME.to_owned(),
                 path: path_str,
                 mentions: Vec::new(),
             },
@@ -86,8 +86,8 @@ pub fn attach_path(host: &mut dyn AttachmentsHost, path: &Path) {
     }
     if !meta.is_file() {
         host.toast_fail(
-            opencode_i18n::t!("rune.attach.failed").into(),
-            format!("{name}: {}", opencode_i18n::t!("common.requestFailed")),
+            arcnave_i18n::t!("rune.attach.failed").into(),
+            format!("{name}: {}", arcnave_i18n::t!("common.requestFailed")),
         );
         return;
     }
@@ -98,12 +98,12 @@ pub fn attach_path(host: &mut dyn AttachmentsHost, path: &Path) {
             Ok(a) if a.mime.starts_with("audio/") && !audio::has_magic(&a.mime, &a.bytes) => {}
             Ok(a) => {
                 if !host.attach_mut().add(a) {
-                    host.toast_say(opencode_i18n::t!("prompt.toast.attachmentDuplicate.title").into(), String::new());
+                    host.toast_say(arcnave_i18n::t!("prompt.toast.attachmentDuplicate.title").into(), String::new());
                 }
                 return;
             }
             Err(e) => {
-                host.toast_fail(opencode_i18n::t!("rune.attach.failed").into(), opencode_ui::toast::plain(&e));
+                host.toast_fail(arcnave_i18n::t!("rune.attach.failed").into(), arcnave_ui::toast::plain(&e));
                 return;
             }
         }
@@ -111,7 +111,7 @@ pub fn attach_path(host: &mut dyn AttachmentsHost, path: &Path) {
     let mime = match head(path) {
         Ok(h) => mime_for(path, &h).to_owned(),
         Err(e) => {
-            host.toast_fail(opencode_i18n::t!("rune.attach.failed").into(), opencode_ui::toast::plain(&e));
+            host.toast_fail(arcnave_i18n::t!("rune.attach.failed").into(), arcnave_ui::toast::plain(&e));
             return;
         }
     };
@@ -140,7 +140,7 @@ pub fn attach_path(_host: &mut dyn AttachmentsHost, _path: &Path) {}
 /// a remote file (`packages/app/src/composer/attachments/attachments.ts` `add` / `stage`).
 pub fn upload_clipboard(host: &mut dyn AttachmentsHost, name: String, mime: &str, bytes: Vec<u8>) {
     let Some(server) = host.live_server() else {
-        host.toast_fail(opencode_i18n::t!("rune.attach.failed").into(), opencode_i18n::t!("common.requestFailed").into());
+        host.toast_fail(arcnave_i18n::t!("rune.attach.failed").into(), arcnave_i18n::t!("common.requestFailed").into());
         return;
     };
     host.on_draft_edited();
@@ -209,7 +209,7 @@ pub(super) fn prepare_upload(
 ) -> Option<PreparedUpload> {
     // Each upload is its own (`attachments.ts:132`, a fresh id), so the same file twice
     // copies twice and lands once (`add_path` keeps one per path).
-    let id = opencode_kit::client::message_id();
+    let id = arcnave_kit::client::message_id();
     let attempt = {
         let a = host.attach_mut();
         uploads::step(
@@ -551,16 +551,16 @@ pub fn poll_uploads(host: &mut dyn AttachmentsHost, tx: &mut Tx) -> bool {
             Copied::UploadUnavailable { read_id } => {
                 host.attach_mut().runner.pending_handles.settle(read_id);
                 host.toast_fail(
-                    opencode_i18n::t!("rune.attach.failed").into(),
-                    opencode_i18n::t!("common.requestFailed").into(),
+                    arcnave_i18n::t!("rune.attach.failed").into(),
+                    arcnave_i18n::t!("common.requestFailed").into(),
                 );
                 changed = true;
             }
             Copied::ReadFailed { read_id, name, error } => {
                 host.attach_mut().runner.pending_handles.settle(read_id);
                 host.toast_fail(
-                    opencode_i18n::t!("rune.attach.failed").into(),
-                    format!("{name}: {}", opencode_ui::toast::plain(&error)),
+                    arcnave_i18n::t!("rune.attach.failed").into(),
+                    format!("{name}: {}", arcnave_ui::toast::plain(&error)),
                 );
                 changed = true;
             }
@@ -653,7 +653,7 @@ fn upload_effects(
                     let same_draft = host.active_server() == run.server && host.draft_key() == run.draft;
                     aborted_same_draft.push((attempt, same_draft));
                     run.stop.store(true, Ordering::Relaxed);
-                    opencode_kit::client::Server::abort_upload(&run.tag);
+                    arcnave_kit::client::Server::abort_upload(&run.tag);
                 }
             }
             uploads::Effect::Resolve(attempt) => {
@@ -693,11 +693,11 @@ fn upload_effects(
                     }
                 }
                 let line = match (why, &failed) {
-                    (uploads::Reject::Failed, Some(f)) => opencode_ui::toast::plain(&f.error),
-                    _ => opencode_i18n::t!("common.requestFailed").to_owned(),
+                    (uploads::Reject::Failed, Some(f)) => arcnave_ui::toast::plain(&f.error),
+                    _ => arcnave_i18n::t!("common.requestFailed").to_owned(),
                 };
                 // Desktop's `onUploadError` toast: no action, gone after the region's 5 s.
-                host.toast_say(opencode_i18n::t!("prompt.toast.uploadFailed.title").into(), line);
+                host.toast_say(arcnave_i18n::t!("prompt.toast.uploadFailed.title").into(), line);
                 tx.animated();
                 if same_draft {
                     tx.follow_edge();
@@ -719,7 +719,7 @@ pub fn cancel_upload(host: &mut dyn AttachmentsHost, id: &str) {
             && let Some(run) = host.attach_mut().runner.runs.remove(&attempt)
         {
             run.stop.store(true, Ordering::Relaxed);
-            opencode_kit::client::Server::abort_upload(&run.tag);
+            arcnave_kit::client::Server::abort_upload(&run.tag);
         }
     }
 }

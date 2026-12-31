@@ -3,7 +3,7 @@
 
 use std::hash::{DefaultHasher, Hash, Hasher};
 
-use opencode_kit::model::{self, Message, Transcript};
+use arcnave_kit::model::{self, Message, Transcript};
 use rune::{Color, El, col, el, row, text};
 
 use super::{PENDING_H, markdown_style};
@@ -51,9 +51,9 @@ pub(super) fn user_bubble_shell(
                 .opacity_motion(INSTANT),
         );
     }
-    let base_surface = opencode_ui::palette::flat(fill, p.bg_base);
+    let base_surface = arcnave_ui::palette::flat(fill, p.bg_base);
     let surface = if glow > 0.0 {
-        opencode_ui::palette::flat(p.lift.alpha(0.1 * glow), base_surface)
+        arcnave_ui::palette::flat(p.lift.alpha(0.1 * glow), base_surface)
     } else {
         base_surface
     };
@@ -89,7 +89,7 @@ pub(super) fn match_pending_el(e: El, pending: bool, session: &str, id: &str, rt
     if pending && !session.is_empty() && !rtl {
         e.matched(format!("pending-words-{session}-{id}"))
             .matched_crop()
-            .matched_motion(opencode_ui::roll::SLIDE)
+            .matched_motion(arcnave_ui::roll::SLIDE)
     } else {
         e
     }
@@ -236,9 +236,9 @@ pub(super) fn pending_footer_row_inner(p: &Pal, status: Option<El>) -> El {
     // The row owns the entry and exit. Changes inside the slot share a baseline
     // and never leave two different captions fading over each other.
     let label = status.unwrap_or_else(|| {
-        text(opencode_i18n::t!("ui.message.pending"))
+        text(arcnave_i18n::t!("ui.message.pending"))
             .key("pending")
-            .font(opencode_ui::style::UI_SMALL)
+            .font(arcnave_ui::style::UI_SMALL)
             .color(p.faint)
     });
     row()
@@ -254,7 +254,7 @@ pub(super) fn pending_footer_row_inner(p: &Pal, status: Option<El>) -> El {
 
 /// Relative age without falling back to a date (`relativeAge`, `relative-time.ts:29-45`, `opencode#67995`).
 fn relative_age(at_ms: i64, now_ms: i64) -> String {
-    use opencode_i18n::date::{Unit, relative};
+    use arcnave_i18n::date::{Unit, relative};
     const MINUTE: i64 = 60_000;
     const HOUR: i64 = 60 * MINUTE;
     const DAY: i64 = 24 * HOUR;
@@ -263,7 +263,7 @@ fn relative_age(at_ms: i64, now_ms: i64) -> String {
     const YEAR: i64 = 365 * DAY;
     let elapsed = (now_ms - at_ms).max(0);
     if elapsed < MINUTE {
-        opencode_i18n::t!("ui.message.time.justNow").to_owned()
+        arcnave_i18n::t!("ui.message.time.justNow").to_owned()
     } else if elapsed < HOUR {
         relative(-(elapsed / MINUTE), Unit::Minute)
     } else if elapsed < DAY {
@@ -324,11 +324,11 @@ pub(super) fn cache_bytes() -> usize {
 /// "Nov 7, 2025, 6:03 AM". `now` is the app's clock (ms). Cached per `(sent minute, now minute,
 /// locale)` so a timeline build skips `rune::LocalTime::at` for prompts it already labelled.
 pub(super) fn sent_label(id: &str, now: i64) -> Option<String> {
-    let ms = opencode_kit::mention::user_created(id)
+    let ms = arcnave_kit::mention::user_created(id)
         .or_else(|| model::user_created(id).filter(|&at| at > 0))?;
     let (at_min, now_min) = (ms.div_euclid(60_000), now.div_euclid(60_000));
-    let locale = opencode_i18n::locale().id();
-    let use_24h = opencode_i18n::date::uses_24_hour();
+    let locale = arcnave_i18n::locale().id();
+    let use_24h = arcnave_i18n::date::uses_24_hour();
     Some(
         SENT_CACHE.with_borrow_mut(|(cached_min, cached_locale, map, cached_24h)| {
             if *cached_min != now_min
@@ -352,7 +352,7 @@ pub(super) fn sent_label(id: &str, now: i64) -> Option<String> {
 }
 
 fn format_sent(ms: i64, now: i64) -> String {
-    use opencode_i18n::date::{self, Style};
+    use arcnave_i18n::date::{self, Style};
     let (sent, today) = (
         crate::turn_errors::moment(rune::LocalTime::at(ms)),
         crate::turn_errors::moment(rune::LocalTime::at(now)),
@@ -389,9 +389,9 @@ fn sent_time_tooltip(at_ms: i64, now_ms: i64) -> String {
     let rel = relative_age(at_ms, now_ms);
     let at_min = at_ms.div_euclid(60_000);
     let now_min = now_ms.div_euclid(60_000);
-    let locale_info = opencode_i18n::locale();
+    let locale_info = arcnave_i18n::locale();
     let locale = locale_info.id();
-    let use_24h = opencode_i18n::date::uses_24_hour();
+    let use_24h = arcnave_i18n::date::uses_24_hour();
     ABS_CACHE.with_borrow_mut(|(cached_min, cached_locale, map, cached_24h)| {
         if *cached_min != now_min
             || *cached_24h != use_24h
@@ -407,8 +407,8 @@ fn sent_time_tooltip(at_ms: i64, now_ms: i64) -> String {
             }
         }
         let abs = map.entry(at_min).or_insert_with(|| {
-            opencode_i18n::date::format(
-                opencode_i18n::date::Style::MonthDayYearTime,
+            arcnave_i18n::date::format(
+                arcnave_i18n::date::Style::MonthDayYearTime,
                 crate::turn_errors::moment(rune::LocalTime::at(at_ms)),
             )
         });
@@ -522,15 +522,15 @@ pub(super) fn build_reply_meta(
     if let Some((done, total)) = facts.duration {
         let tip = (done > 0).then(|| sent_time_tooltip(done, now_min.unwrap_or(0)));
         let label = if total < 60 {
-            opencode_i18n::t!(
+            arcnave_i18n::t!(
                 "ui.message.duration.seconds",
-                count = opencode_i18n::integer(total)
+                count = arcnave_i18n::integer(total)
             )
         } else {
-            opencode_i18n::t!(
+            arcnave_i18n::t!(
                 "ui.message.duration.minutesSeconds",
-                minutes = opencode_i18n::integer(total / 60),
-                seconds = opencode_i18n::integer(total % 60)
+                minutes = arcnave_i18n::integer(total / 60),
+                seconds = arcnave_i18n::integer(total % 60)
             )
         };
         items.push((label, false, tip));
@@ -540,9 +540,9 @@ pub(super) fn build_reply_meta(
     // `routes/session/index.tsx:2065-2067`).
     if let Some(tps) = facts.tps {
         items.push((
-            opencode_i18n::t!(
+            arcnave_i18n::t!(
                 "ui.message.tokensPerSecond",
-                value = opencode_i18n::fraction_digits(tps, 1, 1)
+                value = arcnave_i18n::fraction_digits(tps, 1, 1)
             ),
             false,
             None,
@@ -551,7 +551,7 @@ pub(super) fn build_reply_meta(
     items
 }
 
-/// Matches `opencode_ui::style::markdown_style`'s High-readability prose measure cap.
+/// Matches `arcnave_ui::style::markdown_style`'s High-readability prose measure cap.
 const READABLE_PROSE_W: f32 = 560.0;
 
 /// Maximum trailing-gutter breakout allowed before `TableBleed::EndFirst` centers a table.
@@ -561,18 +561,18 @@ const AUTO_RESCUE_MAX_W: f32 = 1440.0;
 
 /// Whether top-level reply tables may break out of `col_w` under `tw`.
 #[inline]
-pub(super) fn can_bleed(_p: &Pal, tw: opencode_ui::readability::TableWidth, _col_w: f32) -> bool {
-    tw != opencode_ui::readability::TableWidth::Column
+pub(super) fn can_bleed(_p: &Pal, tw: arcnave_ui::readability::TableWidth, _col_w: f32) -> bool {
+    tw != arcnave_ui::readability::TableWidth::Column
 }
 
 #[inline(never)]
 pub(super) fn bleed_style_for(
     p: &Pal,
-    tw: opencode_ui::readability::TableWidth,
+    tw: arcnave_ui::readability::TableWidth,
     col_w: f32,
     avail_w: f32,
 ) -> Option<(rune_kit::MarkdownStyle, bool, f32, f32)> {
-    use opencode_ui::readability::TableWidth;
+    use arcnave_ui::readability::TableWidth;
     if avail_w <= col_w || !can_bleed(p, tw, col_w) {
         return None;
     }
@@ -602,8 +602,8 @@ pub(super) fn bleed_style_for(
         TableWidth::BleedSymmetric => {
             // Normal tables stay capped at 1120 pt (via Rune's `STD_BLEED_MAX` under Optimal),
             // while dense wide tables keep the 1440 pt centered rescue on ultrawide panes.
-            let is_opt = opencode_ui::readability::table_columns()
-                == opencode_ui::readability::TableColumns::Optimal;
+            let is_opt = arcnave_ui::readability::table_columns()
+                == arcnave_ui::readability::TableColumns::Optimal;
             let cap = if is_opt { col_w.max(AUTO_RESCUE_MAX_W) } else { col_w.max(1120.0) };
             Some(centered(cap, rune_kit::TableBleed::Symmetric))
         }
@@ -611,8 +611,8 @@ pub(super) fn bleed_style_for(
             // Give the centered row enough symmetric gutter for a full 424 pt start-anchored
             // trailing breakout (and up to 1440 pt centered rescue under Optimal) without shifting
             // prose; non-Optimal shrink modes stay capped at 1120 pt.
-            let is_opt = opencode_ui::readability::table_columns()
-                == opencode_ui::readability::TableColumns::Optimal;
+            let is_opt = arcnave_ui::readability::table_columns()
+                == arcnave_ui::readability::TableColumns::Optimal;
             let cap = if is_opt {
                 (col_w + 2.0 * AUTO_END_BLEED_CAP).max(AUTO_RESCUE_MAX_W)
             } else {

@@ -1,4 +1,4 @@
-//! On-demand, lossless decoder for WAV sound clips packed by `opencode-platform/build.rs`.
+//! On-demand, lossless decoder for WAV sound clips packed by `arcnave-platform/build.rs`.
 //!
 //! Callers own the returned `Box<[u8]>` so this module retains zero persistent heap. Each clip
 //! begins with a 1-byte mode tag (outputs capped at `MAX_WAV_BYTES = 16 MiB`):
@@ -17,7 +17,7 @@
 
 #![forbid(unsafe_code)]
 
-use opencode_platform::packed_sounds;
+use arcnave_platform::packed_sounds;
 
 const BLOCK_LEN: usize = 128;
 const FRAME_LEN: usize = 512;

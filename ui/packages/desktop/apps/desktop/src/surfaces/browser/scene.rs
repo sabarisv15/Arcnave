@@ -21,7 +21,7 @@ fn scene(s: &mut App) {
 /// "Browser annotation") and a sent user bubble inline reference (selector only, no repeated
 /// "Browser annotation").
 fn browser_note_cards(s: &mut App) {
-    use opencode_kit::model::{Assistant, Message, NoteComment, Part, PromptComment};
+    use arcnave_kit::model::{Assistant, Message, NoteComment, Part, PromptComment};
     crate::scenes::open_settled(s);
     let commented = NoteComment {
         origin: "browser".into(),
@@ -52,7 +52,7 @@ fn browser_note_cards(s: &mut App) {
     q.push(bare);
     if let crate::Route::Session { id: sid, .. } = (*s.route).clone() {
         let msg_id = "msg_zzzzbrowsernotes0001".to_owned();
-        opencode_kit::model::set_user_comments(&msg_id, vec![PromptComment::Note(commented)]);
+        arcnave_kit::model::set_user_comments(&msg_id, vec![PromptComment::Note(commented)]);
         if let Some(t) = s.transcripts.get_mut(&sid) {
             t.messages.push(Message::User { id: msg_id, text: "Check the button alignment".into() });
             // Pair the prompt with a completed reply so fixture mode stays settled (no Working sheen).

@@ -7,9 +7,9 @@
 
 #![deny(unsafe_code)]
 
-use opencode_i18n::{plural, t};
-use opencode_kit::model::{Message, Part, SessionInfo, ToolPart, ToolStatus, Transcript};
-use opencode_ui::popover::{self, LIST};
+use arcnave_i18n::{plural, t};
+use arcnave_kit::model::{Message, Part, SessionInfo, ToolPart, ToolStatus, Transcript};
+use arcnave_ui::popover::{self, LIST};
 use rune::lazy::{LazyError, LazyView};
 use rune::split::SplitError;
 use rune::tracked::Paused;

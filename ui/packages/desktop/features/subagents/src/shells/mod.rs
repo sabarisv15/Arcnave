@@ -36,7 +36,7 @@ pub use wire::{JobListReply, StopTarget, SubagentJob, SubagentReply, SubagentReq
 use std::cell::{Cell, RefCell};
 use std::collections::{BTreeMap, HashSet};
 
-use opencode_kit::model::{Assistant, JobKind, JobTracker, Message, Part, ToolStatus};
+use arcnave_kit::model::{Assistant, JobKind, JobTracker, Message, Part, ToolStatus};
 use rune::Tx;
 use serde_json::Value;
 
@@ -355,7 +355,7 @@ pub fn event(host: &mut dyn SubagentsHost, ty: &str, data: &Value) -> bool {
             }
             let session = info["metadata"]["sessionID"].as_str().unwrap_or("");
             // `event_line()` copies top-level `location` into `data["eventLocation"]`
-            // (`crates/opencode-kit/src/client.rs`); fixtures may provide `data["location"]`.
+            // (`crates/arcnave-kit/src/client.rs`); fixtures may provide `data["location"]`.
             let directory = data["eventLocation"]["directory"]
                 .as_str()
                 .filter(|d| !d.is_empty())
@@ -424,7 +424,7 @@ fn apply_reply_non_jobs(host: &mut dyn SubagentsHost, reply: SubagentReply) {
             // toast failures and reconcile subagents while dropping cross-server replies.
             if !matches_stop && !same_server { return; }
             if same_server && host.active_route_matches_server() && ok { capsule::stop_settled(host); }
-            if same_server && !ok { host.toast_fail(opencode_i18n::t!("common.requestFailed").to_owned(), String::new()); }
+            if same_server && !ok { host.toast_fail(arcnave_i18n::t!("common.requestFailed").to_owned(), String::new()); }
             if matches_stop { dispatch_impl(host, Event::StopSettled { scope, attempt, stopped: ok, now }); }
             if same_server && reconcile { host.reconcile_subagent_stop(); }
         }

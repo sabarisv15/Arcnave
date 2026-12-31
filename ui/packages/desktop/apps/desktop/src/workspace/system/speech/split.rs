@@ -11,7 +11,7 @@
 // `#[unsafe(link_section)]` / `extern "C"` under `all(target_arch = "wasm32", rune_wasm_split)`.
 #![deny(unsafe_code)]
 
-use opencode_kit::model::{Message, Part, Pending};
+use arcnave_kit::model::{Message, Part, Pending};
 use rune::Tracked;
 
 use super::Say;
@@ -70,7 +70,7 @@ pub(super) fn dock_request(app: &App) -> Option<(String, String, String)> {
     let form = session_view::dock::question::asking(app)?;
     let field = form.fields.first();
     let ask = field.map(|f| if f.description.is_empty() { f.title.as_str() } else { f.description.as_str() }).unwrap_or("");
-    Some((form.id.clone(), format!("{}. {ask}", opencode_i18n::t!("notification.question.title")), session_view::dock::question::initial_focus(app)))
+    Some((form.id.clone(), format!("{}. {ask}", arcnave_i18n::t!("notification.question.title")), session_view::dock::question::initial_focus(app)))
 }
 
 pub(super) fn join_queued(mut queued: Vec<Say>) -> String {
@@ -87,7 +87,7 @@ pub(super) fn join_queued(mut queued: Vec<Say>) -> String {
 
 /// "Permission required. Run shell commands. git push origin main".
 pub(super) fn permission_words(action: &str, target: Option<&str>) -> String {
-    let title = opencode_i18n::t!("notification.permission.title");
+    let title = arcnave_i18n::t!("notification.permission.title");
     let what = session_view::dock::permission::description(action).unwrap_or_else(|| crate::turns::tool_title(action));
     let parts = [title, what, target.unwrap_or("")];
     let (mut cap, mut count) = (0usize, 0usize);
@@ -148,8 +148,8 @@ pub(crate) mod lazy {
     use std::collections::VecDeque;
     use std::sync::{Arc, Weak};
 
-    use opencode_kernel::Slot;
-    use opencode_kit::servers::ServerKey;
+    use arcnave_kernel::Slot;
+    use arcnave_kit::servers::ServerKey;
     use rune::split::{SplitSlot, slot};
     use rune::{Tracked, Tx, WakeKey, Waker};
     use serde_json::Value;

@@ -1,6 +1,6 @@
 //! Right-click menus on sessions and renaming them in place, as Desktop has them (`tab-nav.tsx`,
 //! `home/sessions/view.tsx`, `message-timeline.tsx`). The menus are native on macOS and drawn
-//! elsewhere (`opencode_ui::popup`); the actions go through the same calls Desktop's do
+//! elsewhere (`arcnave_ui::popup`); the actions go through the same calls Desktop's do
 //! (`PATCH /api/session/:id` with `{ title }`, `DELETE`, the Export JSON).
 //!
 //! | Where | Items |
@@ -30,11 +30,11 @@ pub mod rename_dialog;
 pub mod unread;
 pub mod view;
 
-use opencode_kit::model::SessionInfo;
-use opencode_kit::servers::ServerKey;
-use opencode_kit::wire_error::WireError;
-use opencode_ui::keymap::{BROWSER_RELOAD_PAGE, Bind};
-use opencode_ui::popup::{self, Menu};
+use arcnave_kit::model::SessionInfo;
+use arcnave_kit::servers::ServerKey;
+use arcnave_kit::wire_error::WireError;
+use arcnave_ui::keymap::{BROWSER_RELOAD_PAGE, Bind};
+use arcnave_ui::popup::{self, Menu};
 use rune::machine::Seq;
 use rune::{El, Key, KeyEvent, PointerPress, PopupAnchor, TextEdit, Tx};
 
@@ -46,10 +46,10 @@ pub use rename_dialog::{cancel as close_rename_dialog, open as open_rename_dialo
 
 use host::on_server;
 
-/// Overlay stack identifier for the session rename dialog (`opencode_kernel::OverlayStack`).
+/// Overlay stack identifier for the session rename dialog (`arcnave_kernel::OverlayStack`).
 pub const RENAME_OVERLAY_ID: &str = "dialog.session_rename";
 
-/// Overlay stack identifier for the session delete confirmation dialog (`opencode_kernel::OverlayStack`).
+/// Overlay stack identifier for the session delete confirmation dialog (`arcnave_kernel::OverlayStack`).
 pub const DELETE_OVERLAY_ID: &str = "dialog.session_delete";
 
 /// Where a session's title is drawn: each has its own menu and its own blur rule.
@@ -95,7 +95,7 @@ impl Target {
 /// Display title for `s`: its title, or Desktop's localized untitled fallback when empty.
 pub fn title_of(s: &SessionInfo) -> String {
     if s.title.is_empty() {
-        opencode_i18n::t!("rune.session.untitled").into()
+        arcnave_i18n::t!("rune.session.untitled").into()
     } else {
         s.title.to_string()
     }
@@ -220,7 +220,7 @@ fn mute_line(server: &ServerKey, id: &str) -> Line {
     let muted = preferences::muted(server, id);
     item(
         "mute-toggle",
-        if muted { opencode_i18n::t!("sidebar.recent.unmute") } else { opencode_i18n::t!("sidebar.recent.mute") },
+        if muted { arcnave_i18n::t!("sidebar.recent.unmute") } else { arcnave_i18n::t!("sidebar.recent.mute") },
         true,
     )
 }
@@ -230,7 +230,7 @@ fn audio_line(host: &dyn SessionMenuHost, server: &ServerKey, id: &str) -> Optio
     let muted = host.browser_audio(server, id)?;
     Some(item(
         "audio-toggle",
-        if muted { opencode_i18n::t!("rune.browser.audio.unmuteSession") } else { opencode_i18n::t!("rune.browser.audio.muteSession") },
+        if muted { arcnave_i18n::t!("rune.browser.audio.unmuteSession") } else { arcnave_i18n::t!("rune.browser.audio.muteSession") },
         true,
     ))
 }
@@ -295,9 +295,9 @@ pub fn read_toggle_line(host: &dyn SessionMenuHost, t: &Target) -> Option<Line> 
         host.checkout_read_menu(&t.server, &t.id)
     }?;
     Some(if read {
-        item("read", opencode_i18n::t!("session.markRead"), true)
+        item("read", arcnave_i18n::t!("session.markRead"), true)
     } else {
-        item("unread", opencode_i18n::t!("session.markUnread"), true)
+        item("unread", arcnave_i18n::t!("session.markUnread"), true)
     })
 }
 
@@ -347,17 +347,17 @@ fn lines_inner(host: &dyn SessionMenuHost, t: &Target, plugins: Option<Vec<Line>
             let at = shown.iter().position(|x| x.uid == uid);
             let known = known.is_some() || known_elsewhere;
             let close = [
-                item("close", opencode_i18n::t!("common.closeTab"), true),
-                item("close-others", opencode_i18n::t!("common.closeOtherTabs"), shown.iter().any(|x| x.uid != uid)),
+                item("close", arcnave_i18n::t!("common.closeTab"), true),
+                item("close-others", arcnave_i18n::t!("common.closeOtherTabs"), shown.iter().any(|x| x.uid != uid)),
                 // Side tabs run down the sidebar; horizontal tabs invert under RTL (`TabCloseMenuItems`, `tab-nav.tsx:52-58`).
                 item(
                     "close-right",
                     if host.layout_has_sidebar() {
-                        opencode_i18n::t!("common.closeTabsBelow")
-                    } else if opencode_i18n::direction() == opencode_i18n::Direction::Rtl {
-                        opencode_i18n::t!("common.closeTabsToLeft")
+                        arcnave_i18n::t!("common.closeTabsBelow")
+                    } else if arcnave_i18n::direction() == arcnave_i18n::Direction::Rtl {
+                        arcnave_i18n::t!("common.closeTabsToLeft")
                     } else {
-                        opencode_i18n::t!("common.closeTabsToRight")
+                        arcnave_i18n::t!("common.closeTabsToRight")
                     },
                     at.is_some_and(|i| i + 1 < shown.len()),
                 ),
@@ -372,7 +372,7 @@ fn lines_inner(host: &dyn SessionMenuHost, t: &Target, plugins: Option<Vec<Line>
             let regenerating = host.menus().generating(&t.server, &t.id);
             let copy_sub = copy::submenu(host, &t.server, &t.id);
             [
-                item("rename", opencode_i18n::t!("common.rename"), known && !regenerating),
+                item("rename", arcnave_i18n::t!("common.rename"), known && !regenerating),
             ]
             .into_iter()
             .chain(extra)
@@ -385,20 +385,20 @@ fn lines_inner(host: &dyn SessionMenuHost, t: &Target, plugins: Option<Vec<Line>
             .chain(plugins.unwrap_or_else(|| plugin_lines(host, &t.id)))
             .chain([Line::Sep])
             .chain(close)
-            .chain([Line::Sep, item("delete", asks(opencode_i18n::t!("common.delete")), known)])
+            .chain([Line::Sep, item("delete", asks(arcnave_i18n::t!("common.delete")), known)])
             .collect()
         }
         Spot::Row | Spot::Header if known.is_none_or(|i| i.parent.is_some() && t.spot == Spot::Header) => vec![],
         Spot::Header => {
             let regenerating = host.menus().generating(&t.server, &t.id);
             [
-                item("rename", opencode_i18n::t!("common.rename"), !regenerating),
+                item("rename", arcnave_i18n::t!("common.rename"), !regenerating),
             ]
             .into_iter()
             .chain(host.pin_menu_extra(&t.server, &t.id))
             .chain([export::submenu(!exporting(host, &t.server, &t.id))])
             .chain(plugins.unwrap_or_else(|| plugin_lines(host, &t.id)))
-            .chain([Line::Sep, item("delete", asks(opencode_i18n::t!("common.delete")), true)])
+            .chain([Line::Sep, item("delete", asks(arcnave_i18n::t!("common.delete")), true)])
             .collect()
         }
         Spot::Row => {
@@ -407,7 +407,7 @@ fn lines_inner(host: &dyn SessionMenuHost, t: &Target, plugins: Option<Vec<Line>
             let regenerating = host.menus().generating(&t.server, &t.id);
             let copy_sub = copy::submenu(host, &t.server, &t.id);
             [
-                item("rename", opencode_i18n::t!("common.rename"), !regenerating),
+                item("rename", arcnave_i18n::t!("common.rename"), !regenerating),
             ]
             .into_iter()
             .chain(read_toggle_line(host, t))
@@ -417,7 +417,7 @@ fn lines_inner(host: &dyn SessionMenuHost, t: &Target, plugins: Option<Vec<Line>
             .chain(copy_sub)
             .chain([export::submenu(!exporting(host, &t.server, &t.id))])
             .chain(plugins.unwrap_or_else(|| plugin_lines(host, &t.id)))
-            .chain([Line::Sep, item("delete", asks(opencode_i18n::t!("common.delete")), true)])
+            .chain([Line::Sep, item("delete", asks(arcnave_i18n::t!("common.delete")), true)])
             .collect()
         }
     }
@@ -428,7 +428,7 @@ pub use icons::{session_item, session_submenu, session_submenu_enabled};
 
 /// `lines` as the menu that shows them.
 pub fn menu(lines: &[Line]) -> Menu {
-    lines.iter().fold(Menu::new(opencode_i18n::t!("command.category.session")).min_width(160.0), |m, l| match l {
+    lines.iter().fold(Menu::new(arcnave_i18n::t!("command.category.session")).min_width(160.0), |m, l| match l {
         Line::Item(i) => m.item(session_item(i.id, i.title.clone()).enabled(i.enabled).danger(i.danger)),
         Line::Sep => m.separator(),
         Line::Extra(i) => m.item(i.clone()),
@@ -457,8 +457,8 @@ pub fn open_dialog(host: &mut dyn SessionMenuHost, t: Target, at: impl Into<Popu
 /// `HomeSessionRow`, upstream #65209 and #65212).
 pub fn open_home(host: &mut dyn SessionMenuHost, t: Target, at: impl Into<PopupAnchor>, tx: &mut Tx) {
     let lead = vec![
-        item("open", opencode_i18n::t!("common.open"), true),
-        item("open-background", opencode_i18n::t!("home.sessions.openInBackground"), true),
+        item("open", arcnave_i18n::t!("common.open"), true),
+        item("open-background", arcnave_i18n::t!("home.sessions.openInBackground"), true),
         Line::Sep,
     ];
     open_with(host, t, at.into(), false, lead, tx);
@@ -602,8 +602,8 @@ pub fn run(host: &mut dyn SessionMenuHost, t: &Target, id: &str, tx: &mut Tx) {
         "delete" => {
             ask_delete_on(host, &t.server, &t.id);
             if tx.system_screen_reader() && let Some(asked) = host.menus().asked() {
-                let title = opencode_i18n::t!("session.delete.title");
-                let confirm = opencode_i18n::t!("session.delete.confirm", name = asked.title.as_str());
+                let title = arcnave_i18n::t!("session.delete.title");
+                let confirm = arcnave_i18n::t!("session.delete.confirm", name = asked.title.as_str());
                 let msg = if confirm.starts_with(title) { confirm } else { format!("{title}. {confirm}") };
                 tx.announce(msg, rune::LiveRegion::Assertive);
             }
@@ -670,7 +670,7 @@ pub fn session_write_replied(host: &mut dyn SessionMenuHost, data: &serde_json::
         // server's words under it (`shell/titlebar/tab-nav.tsx:354-357`, `project-session-row.tsx:
         // 276-279`, `session/timeline/controller.tsx:480-482`,
         // `session/commands/use-session-commands.tsx:367`, `:383`).
-        (Some(e), Some("rename" | "archive" | "unarchive")) => host.toast_wire_error_titled(opencode_i18n::t!("common.requestFailed"), e),
+        (Some(e), Some("rename" | "archive" | "unarchive")) => host.toast_wire_error_titled(arcnave_i18n::t!("common.requestFailed"), e),
         (Some(e), _) => host.toast_wire_error(e),
         (None, _) => {}
     }

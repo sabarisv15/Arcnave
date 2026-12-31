@@ -4,10 +4,10 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
-use opencode_kit::client::rewrite::{Progress, Replace};
-use opencode_kit::client::{Server, Ticket, TicketKind, Write};
-use opencode_kit::model::{Delivery, InboxItem, InboxRead};
-use opencode_kit::wire_error::WireError;
+use arcnave_kit::client::rewrite::{Progress, Replace};
+use arcnave_kit::client::{Server, Ticket, TicketKind, Write};
+use arcnave_kit::model::{Delivery, InboxItem, InboxRead};
+use arcnave_kit::wire_error::WireError;
 use rune::Tx;
 use rune::machine::Attempt;
 
@@ -448,9 +448,9 @@ pub(super) fn apply_rollback(host: &mut dyn QueueHost, session: &str, pose: Admi
             let still_present = delivered(host, &moved_id)
                 || host.inboxes().get(session).is_some_and(|ib| ib.items.iter().any(|i| i.id == moved_id));
             if !still_present {
-                opencode_kit::model::set_user_files(&moved_id, Vec::new());
-                opencode_kit::mention::set_user_path_attachments(&moved_id, Vec::new());
-                opencode_kit::model::set_user_comments(&moved_id, Vec::new());
+                arcnave_kit::model::set_user_files(&moved_id, Vec::new());
+                arcnave_kit::mention::set_user_path_attachments(&moved_id, Vec::new());
+                arcnave_kit::model::set_user_comments(&moved_id, Vec::new());
                 host.on_steer_reverted(session, &moved_id);
             }
         }
@@ -519,7 +519,7 @@ fn fixture_rewrite(host: &mut dyn QueueHost, session: &str, operation: &Operatio
     }
 }
 
-fn remap_fixture_queued_edit(inbox: &mut opencode_kit::model::Inbox, e: &EditOp) {
+fn remap_fixture_queued_edit(inbox: &mut arcnave_kit::model::Inbox, e: &EditOp) {
     for (old, next) in &e.moved {
         inbox.remap_item(old, next, |item| {
             if *old == e.original {
@@ -530,27 +530,27 @@ fn remap_fixture_queued_edit(inbox: &mut opencode_kit::model::Inbox, e: &EditOp)
         });
         if old == next {
             if *old == e.original {
-                opencode_kit::model::set_user_comments(next, e.prompt.quotes.clone());
+                arcnave_kit::model::set_user_comments(next, e.prompt.quotes.clone());
             }
             continue;
         }
-        let comments = opencode_kit::model::user_comments(old).to_vec();
+        let comments = arcnave_kit::model::user_comments(old).to_vec();
         if *old == e.original {
-            let _ = opencode_kit::model::parse_inbox_item(&serde_json::json!({
+            let _ = arcnave_kit::model::parse_inbox_item(&serde_json::json!({
                 "id": next,
                 "type": "user",
                 "delivery": "queue",
                 "payload": e.admission,
             }));
-            opencode_kit::mention::set_user_path_attachments(next, e.prompt.paths.clone());
-            if !e.prompt.quotes.is_empty() && opencode_kit::model::user_comments(next).is_empty() {
-                opencode_kit::model::set_user_comments(next, e.prompt.quotes.clone());
+            arcnave_kit::mention::set_user_path_attachments(next, e.prompt.paths.clone());
+            if !e.prompt.quotes.is_empty() && arcnave_kit::model::user_comments(next).is_empty() {
+                arcnave_kit::model::set_user_comments(next, e.prompt.quotes.clone());
             }
         } else {
-            let files = opencode_kit::model::user_files(old).to_vec();
-            let paths = opencode_kit::mention::user_path_attachments(old).to_vec();
-            if let Some(payload) = opencode_kit::model::inbox_payload(old) {
-                let _ = opencode_kit::model::parse_inbox_item(&serde_json::json!({
+            let files = arcnave_kit::model::user_files(old).to_vec();
+            let paths = arcnave_kit::mention::user_path_attachments(old).to_vec();
+            if let Some(payload) = arcnave_kit::model::inbox_payload(old) {
+                let _ = arcnave_kit::model::parse_inbox_item(&serde_json::json!({
                     "id": next,
                     "type": "user",
                     "delivery": "queue",
@@ -558,27 +558,27 @@ fn remap_fixture_queued_edit(inbox: &mut opencode_kit::model::Inbox, e: &EditOp)
                 }));
             }
             if !files.is_empty() {
-                opencode_kit::model::set_user_files(next, files);
+                arcnave_kit::model::set_user_files(next, files);
             }
             if !paths.is_empty() {
-                opencode_kit::mention::set_user_path_attachments(next, paths);
+                arcnave_kit::mention::set_user_path_attachments(next, paths);
             }
-            if !comments.is_empty() && opencode_kit::model::user_comments(next).is_empty() {
-                opencode_kit::model::set_user_comments(next, comments);
+            if !comments.is_empty() && arcnave_kit::model::user_comments(next).is_empty() {
+                arcnave_kit::model::set_user_comments(next, comments);
             }
         }
-        opencode_kit::model::forget_inbox_payload(old);
-        opencode_kit::model::set_user_files(old, Vec::new());
-        opencode_kit::mention::set_user_path_attachments(old, Vec::new());
-        opencode_kit::model::set_user_comments(old, Vec::new());
+        arcnave_kit::model::forget_inbox_payload(old);
+        arcnave_kit::model::set_user_files(old, Vec::new());
+        arcnave_kit::mention::set_user_path_attachments(old, Vec::new());
+        arcnave_kit::model::set_user_comments(old, Vec::new());
     }
 }
 
 fn optimistic_steer_edit(host: &mut dyn QueueHost, session: &str, e: &EditOp, remove_original: bool) -> Option<u64> {
     let id = &e.moved_id;
-    opencode_kit::model::set_user_files(id, e.prompt.files.clone());
-    opencode_kit::mention::set_user_path_attachments(id, e.prompt.paths.clone());
-    opencode_kit::model::set_user_comments(id, e.prompt.quotes.clone());
+    arcnave_kit::model::set_user_files(id, e.prompt.files.clone());
+    arcnave_kit::mention::set_user_path_attachments(id, e.prompt.paths.clone());
+    arcnave_kit::model::set_user_comments(id, e.prompt.quotes.clone());
     let rev = {
         let inbox = host.inboxes_mut().entry(session.to_owned()).or_default();
         if remove_original {

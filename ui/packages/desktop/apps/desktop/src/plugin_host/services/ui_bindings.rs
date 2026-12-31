@@ -3,8 +3,8 @@
 
 use std::rc::Rc;
 
-use opencode_plugin_runtime::bindings::{Encoded, TypedCompleter, services as svc_bindings};
-use opencode_plugin_spec as spec;
+use arcnave_plugin_runtime::bindings::{Encoded, TypedCompleter, services as svc_bindings};
+use arcnave_plugin_spec as spec;
 
 use super::{Data, HostCtx, JsResult, Val, arg_str, method, with_app};
 use crate::App;
@@ -124,8 +124,8 @@ impl svc_bindings::dialog::Service for DialogHost {
             s.body,
             done.into_raw(),
             PromptDialogRequestKind::Confirm(ConfirmDialogSpec {
-                confirm_label: s.confirm_label.unwrap_or_else(|| opencode_i18n::t!("ui.common.confirm").to_owned()),
-                cancel_label: s.cancel_label.unwrap_or_else(|| opencode_i18n::t!("common.cancel").to_owned()),
+                confirm_label: s.confirm_label.unwrap_or_else(|| arcnave_i18n::t!("ui.common.confirm").to_owned()),
+                cancel_label: s.cancel_label.unwrap_or_else(|| arcnave_i18n::t!("common.cancel").to_owned()),
                 destructive: s.destructive == Some(true),
             }),
         )
@@ -137,7 +137,7 @@ impl svc_bindings::dialog::Service for DialogHost {
             s.body,
             done.into_raw(),
             PromptDialogRequestKind::Alert(AlertDialogSpec {
-                ok_label: s.ok_label.unwrap_or_else(|| opencode_i18n::t!("common.ok").to_owned()),
+                ok_label: s.ok_label.unwrap_or_else(|| arcnave_i18n::t!("common.ok").to_owned()),
             }),
         )
     }
@@ -150,8 +150,8 @@ impl svc_bindings::dialog::Service for DialogHost {
             PromptDialogRequestKind::Prompt {
                 spec: PromptInputSpec {
                     placeholder: s.placeholder.unwrap_or_default(),
-                    confirm_label: s.confirm_label.unwrap_or_else(|| opencode_i18n::t!("common.ok").to_owned()),
-                    cancel_label: s.cancel_label.unwrap_or_else(|| opencode_i18n::t!("common.cancel").to_owned()),
+                    confirm_label: s.confirm_label.unwrap_or_else(|| arcnave_i18n::t!("common.ok").to_owned()),
+                    cancel_label: s.cancel_label.unwrap_or_else(|| arcnave_i18n::t!("common.cancel").to_owned()),
                     secret: s.secret == Some(true),
                 },
                 initial: s.initial.unwrap_or_default(),
@@ -510,14 +510,14 @@ struct CommandsHost(Rc<crate::plugin_host::plugin::Half>);
 
 impl svc_bindings::commands::Service for CommandsHost {
     fn run(&self, _ctx: &mut HostCtx<'_>, id: String, input: Option<String>) -> JsResult<bool> {
-        if !opencode_plugin_runtime::capabilities::is_privileged_tier(self.0.tier) {
+        if !arcnave_plugin_runtime::capabilities::is_privileged_tier(self.0.tier) {
             super::require_active_server(self.0.server.as_deref(), "Commands.Run")?;
             let reserved = id.starts_with("server:") || id == "automations.open" || id == "session.export";
             let declares_own = !reserved && self.0.contribs.borrow().commands.iter().any(|c| c.key == id);
             let shadowed = declares_own && cx::with_app(|app| {
                 app.kernel.commands.get(&id).is_some()
                     || app.plugins.listed().any(|(_, p)| {
-                        opencode_plugin_runtime::capabilities::is_privileged_tier(p.tier)
+                        arcnave_plugin_runtime::capabilities::is_privileged_tier(p.tier)
                             && p.half.contribs.borrow().commands.iter().any(|c| c.key == id)
                     })
             })

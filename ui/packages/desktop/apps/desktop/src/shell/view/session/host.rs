@@ -4,8 +4,8 @@ pub(crate) mod state;
 
 pub(crate) use state::CodeWrapState;
 
-use opencode_kit::client::Request;
-use opencode_kit::model::{Inbox, Message, ModelRef, Transcript};
+use arcnave_kit::client::Request;
+use arcnave_kit::model::{Inbox, Message, ModelRef, Transcript};
 use rune::Tx;
 
 use crate::app::{AGENT_HOVER, CODE_WRAP};
@@ -185,16 +185,16 @@ impl session_view::TimelineHost for App {
         };
         let base_dir = self.session_directory(session).unwrap_or("").to_owned();
         let mut sid = session.to_owned(); let report = self.output_save_reporter();
-        if let Err(e) = opencode_kit::async_task::spawn_async("save-remote-artifact", async move {
-            let bytes = if opencode_kit::machine_path::is_machine_path(&source) {
+        if let Err(e) = arcnave_kit::async_task::spawn_async("save-remote-artifact", async move {
+            let bytes = if arcnave_kit::machine_path::is_machine_path(&source) {
                 server.machine_file(&source).await.map_err(|e| e.kind.to_string())
             } else {
-                let (dir, rel) = if let Some(rel) = opencode_kit::path::strip_dir(&source, &base_dir) {
+                let (dir, rel) = if let Some(rel) = arcnave_kit::path::strip_dir(&source, &base_dir) {
                     (base_dir, rel.replace('\\', "/"))
-                } else if opencode_kit::path::is_absolute(&source) {
-                    sid.clear(); let folder = opencode_kit::path::parent(&source);
+                } else if arcnave_kit::path::is_absolute(&source) {
+                    sid.clear(); let folder = arcnave_kit::path::parent(&source);
                     let loc = if folder.is_empty() { "/" } else { folder };
-                    (loc.to_owned(), opencode_kit::path::basename(&source).to_owned())
+                    (loc.to_owned(), arcnave_kit::path::basename(&source).to_owned())
                 } else {
                     (base_dir, source.replace('\\', "/"))
                 };
@@ -210,7 +210,7 @@ impl session_view::TimelineHost for App {
         }
     }
     fn output_save_failed(&mut self, reason: String) {
-        crate::status_toast::fail(self, opencode_i18n::t!("common.requestFailed"), reason);
+        crate::status_toast::fail(self, arcnave_i18n::t!("common.requestFailed"), reason);
     }
     fn output_save_reporter(&mut self) -> Box<dyn FnOnce(String) + Send> {
         let (send, _) = self
@@ -231,7 +231,7 @@ impl session_view::TimelineHost for App {
     fn shell_output_version(&self) -> u64 {
         self.kernel.slots.untracked(&crate::subagents::SHELLS).follow.version()
     }
-    fn running_job(&self, job_id: &str) -> Option<opencode_kit::model::JobInfo> {
+    fn running_job(&self, job_id: &str) -> Option<arcnave_kit::model::JobInfo> {
         self.running_jobs_untracked().find(|j| j.id == job_id).cloned()
     }
     fn turn_diffs(&self) -> bool {
@@ -398,7 +398,7 @@ impl session_view::TimelineHost for App {
         state::session_waiting(self, session)
     }
     fn session_revert(&self, session: &str) -> Option<&str> {
-        self.session_untracked(session).and_then(opencode_kit::model::SessionInfo::revert)
+        self.session_untracked(session).and_then(arcnave_kit::model::SessionInfo::revert)
     }
     fn session_fork(&self, session: &str) -> Option<(i64, Option<usize>)> {
         let info = self.session_untracked(session).filter(|i| i.parent.is_none())?;
@@ -607,14 +607,14 @@ impl session_view::TimelineHost for App {
     fn focus_composer(&mut self, tx: &mut Tx) {
         App::focus_composer(self, tx);
     }
-    fn model_name(&self, model: &opencode_kit::model::ModelRef) -> String {
+    fn model_name(&self, model: &arcnave_kit::model::ModelRef) -> String {
         let _paused = rune::tracked::Paused::new();
         self.composer_ext.pickers.model_name(model)
     }
     fn model_speed_switch(
         &self,
-        model: &opencode_kit::model::ModelRef,
-        previous: &opencode_kit::model::ModelRef,
+        model: &arcnave_kit::model::ModelRef,
+        previous: &arcnave_kit::model::ModelRef,
     ) -> Option<Option<String>> {
         if previous.provider != model.provider || previous.id == model.id {
             return None;
@@ -665,7 +665,7 @@ impl session_view::TimelineHost for App {
         parent: &str,
         call: &str,
         child: Option<&str>,
-        status: &opencode_kit::model::ToolStatus,
+        status: &arcnave_kit::model::ToolStatus,
     ) -> agent_rows::Run {
         state::subagent_run(self, parent, call, child, status)
     }
@@ -686,7 +686,7 @@ impl session_view::TimelineHost for App {
     }
     fn shell_job_running(&self, shell: &str) -> bool {
         self.running_jobs_untracked().any(|j| {
-            matches!(&j.kind, opencode_kit::model::JobKind::Shell { shell_id, .. } if shell_id == shell)
+            matches!(&j.kind, arcnave_kit::model::JobKind::Shell { shell_id, .. } if shell_id == shell)
         })
     }
     fn shell_running(&self, shell: &str) -> bool {
@@ -804,7 +804,7 @@ impl session_view::TimelineHost for App {
     fn queued_compaction(&self, session: &str) -> Option<&str> {
         state::queued_compaction(self, session)
     }
-    fn pending_steer_label(&self, item: &opencode_kit::model::InboxItem) -> String {
+    fn pending_steer_label(&self, item: &arcnave_kit::model::InboxItem) -> String {
         queue::pending_label(item)
     }
     fn turn_tail_extra(&self, p: &palette::Pal, session: &str, turn: &str) -> Option<rune::El> {

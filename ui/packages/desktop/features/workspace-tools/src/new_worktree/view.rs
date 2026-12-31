@@ -1,10 +1,10 @@
 //! Trigger and base-branch picker views for creating a new worktree.
 
-use opencode_ui::dialog as dlg;
-use opencode_ui::focus::FocusExt as _;
-use opencode_ui::keymap::Bind;
-use opencode_ui::palette::{Elevate as _, Pal};
-use opencode_ui::style::UI;
+use arcnave_ui::dialog as dlg;
+use arcnave_ui::focus::FocusExt as _;
+use arcnave_ui::keymap::Bind;
+use arcnave_ui::palette::{Elevate as _, Pal};
+use arcnave_ui::style::UI;
 use rune::{Align, Color, El, Side, Transition, Tx, col, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
 
@@ -16,7 +16,7 @@ use super::{
 mod picker_ops {
     use std::marker::PhantomData;
 
-    use opencode_ui::palette::Pal;
+    use arcnave_ui::palette::Pal;
     use rune::{El, Tx};
 
     use super::super::{
@@ -67,8 +67,8 @@ mod picker_ops {
         }
 
         fn build_scroll(&self, p: &Pal, vp: El, list: El) -> El {
-            opencode_ui::scroller::scroller("branch-picker-scroll")
-                .bar(opencode_ui::scroller::Bar::MenuScroll)
+            arcnave_ui::scroller::scroller("branch-picker-scroll")
+                .bar(arcnave_ui::scroller::Bar::MenuScroll)
                 .build::<H>(p, vp, list)
         }
 
@@ -82,14 +82,14 @@ fn trigger_shell(host: &dyn NewWorktreeHost, p: &Pal, current: TriggerBranch<'_>
     let open = host.new_worktree().picker.is_open();
     let display = draft_base(host).map_or(current, TriggerBranch::Branch);
     let label = match display {
-        TriggerBranch::Branch(branch) => Some(opencode_i18n::t!("session.new.workspace.fromBranch", branch = branch)),
-        TriggerBranch::Unresolved => Some(opencode_i18n::t!("rune.branch.choose").to_owned()),
+        TriggerBranch::Branch(branch) => Some(arcnave_i18n::t!("session.new.workspace.fromBranch", branch = branch)),
+        TriggerBranch::Unresolved => Some(arcnave_i18n::t!("rune.branch.choose").to_owned()),
         TriggerBranch::Pending | TriggerBranch::Skeleton => None,
     };
     let skeleton = matches!(display, TriggerBranch::Skeleton)
         .then(|| el().key("branch-skeleton").size(48.0, 8.0).radius(4.0).fill(p.layer2).a11y_hidden());
     let el = row()
-        .key(TRIGGER).role("button").label_static(opencode_i18n::t!("rune.branch.choose")).expanded(open)
+        .key(TRIGGER).role("button").label_static(arcnave_i18n::t!("rune.branch.choose")).expanded(open)
         .focus_inset(p)
         .hover_group().h(28.0).max_w(220.0).shrink().min_w(0.0).px(6.0).gap(6.0).center_y().radius(4.0)
         .fill(if open { p.pressed } else { Color::TRANSPARENT })
@@ -104,8 +104,8 @@ fn trigger_shell(host: &dyn NewWorktreeHost, p: &Pal, current: TriggerBranch<'_>
     }
     // Two commands, each with its shortcut: Choose worktree, then Choose branch (official
     // `new-session/workspace/selector.tsx` `BaseBranchPicker`, opencode#66097).
-    el.help(opencode_i18n::t!("session.location.worktree")).help_keys(Bind::LocationSelect.keycaps())
-        .help_row(opencode_i18n::t!("command.session.branch.choose")).help_keys(Bind::BranchChoose.keycaps())
+    el.help(arcnave_i18n::t!("session.location.worktree")).help_keys(Bind::LocationSelect.keycaps())
+        .help_row(arcnave_i18n::t!("command.session.branch.choose")).help_keys(Bind::BranchChoose.keycaps())
 }
 
 /// The branch beside a new worktree (`selector.tsx:159-176`): `from <branch>` after the
@@ -117,7 +117,7 @@ pub fn trigger<H: NewWorktreeHost + 'static>(s: &H, p: &Pal, current: TriggerBra
 
 fn picker_row_shell(p: &Pal, b: &str, active: Option<&str>, stale: bool, selected: Option<&str>, checkout_branch: &str) -> El {
     let checkout = b == CHECKOUT;
-    let title = if checkout { opencode_i18n::t!("session.new.workspace.useMainCheckout") } else { b };
+    let title = if checkout { arcnave_i18n::t!("session.new.workspace.useMainCheckout") } else { b };
     row()
         .key(format!("branch-{b}")).role("option").label(title.to_owned()).focus_selected(active == Some(b))
         .w_full().h(28.0).px(8.0).gap(8.0).center_y().radius(4.0)
@@ -144,14 +144,14 @@ fn picker_inner(host: &dyn NewWorktreeHost, p: &Pal, ops: &dyn picker_ops::Picke
     let checkout_branch = host.checkout_branch(source).unwrap_or("");
     let selected = draft_base(host).map(str::to_owned).or_else(|| host.checkout_branch(source).map(str::to_owned));
     // The search row: 32 tall, 12 in and 8 from the end, the glyph 8 before the field.
-    let placeholder = opencode_i18n::t!("session.new.workspace.branch.search.placeholder");
+    let placeholder = arcnave_i18n::t!("session.new.workspace.branch.search.placeholder");
     let input = ops.wire_input(dlg::combobox_field(
         dlg::compact_search_field_colored(&picker.search, p, "branch-picker-input", placeholder, p.faint).label_static(placeholder),
         active.as_deref().map(|b| format!("branch-{b}")),
     ));
     let clear = (!picker.search.text.is_empty()).then(|| {
         ops.wire_clear(
-            dlg::compact_icon_button(p, "branch-picker-clear", opencode_i18n::t!("ui.list.clearFilter"), icon(&ic::CIRCLE_XMARK, 14.0).color(p.icon_faint))
+            dlg::compact_icon_button(p, "branch-picker-clear", arcnave_i18n::t!("ui.list.clearFilter"), icon(&ic::CIRCLE_XMARK, 14.0).color(p.icon_faint))
                 .focus_inset(p),
         )
     });
@@ -159,7 +159,7 @@ fn picker_inner(host: &dyn NewWorktreeHost, p: &Pal, ops: &dyn picker_ops::Picke
     let mut list = col().key("branch-picker-rows").role("listbox").label_static(placeholder).w_full().padding(4.0);
     let list_h = 8.0 + if rows.is_empty() { 36.0 } else { 28.0 * rows.len() as f32 };
     if rows.is_empty() {
-        let words = if picker.typeahead.failed() { opencode_i18n::t!("rune.branch.loadFailed") } else { opencode_i18n::t!("palette.empty") };
+        let words = if picker.typeahead.failed() { arcnave_i18n::t!("rune.branch.loadFailed") } else { arcnave_i18n::t!("palette.empty") };
         list = list.child(row().key("branch-picker-empty").h(36.0).mx(4.0).px(8.0).py(4.0).center_y().child(text(words).font(UI).color(p.faint)));
     }
     for (idx, b) in rows.iter().enumerate() {
@@ -174,7 +174,7 @@ fn picker_inner(host: &dyn NewWorktreeHost, p: &Pal, ops: &dyn picker_ops::Picke
             col()
                 .key("branch-picker")
                 .role("dialog")
-                .label_static(opencode_i18n::t!("rune.branch.choose"))
+                .label_static(arcnave_i18n::t!("rune.branch.choose"))
                 .focus_return(TRIGGER)
                 .w(243.0).radius(8.0).fill(p.layer1).elevate(p.floating).clip_soft(0.0)
                 .transition(Transition::none()).motion(rune::Spring::NONE),

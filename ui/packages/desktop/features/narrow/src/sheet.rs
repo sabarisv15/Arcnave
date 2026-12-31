@@ -1,13 +1,13 @@
-//! The narrow window's two drawers (`opencode_ui::sheet`): the titlebar's tabs and the
+//! The narrow window's two drawers (`arcnave_ui::sheet`): the titlebar's tabs and the
 //! session's More, each on screen while its [`Presence`] says so.
 
 use rune::{Cx, Drag, El, Phase, Tx};
-use opencode_ui::palette::Pal;
+use arcnave_ui::palette::Pal;
 
 use crate::host::NarrowHost;
 use crate::machine::{MoreEvent, Presence, TabsEvent};
 
-pub(crate) use opencode_ui::sheet::Pull;
+pub(crate) use arcnave_ui::sheet::Pull;
 
 fn dismiss_tabs_dyn(host: &mut dyn NarrowHost, tx: &mut Tx) {
     crate::tabs_drawer(host, TabsEvent::Changed { open: false }, tx);
@@ -71,13 +71,13 @@ pub fn layer<H: NarrowHost + 'static>(s: &H, p: &Pal, cx: &Cx<H>) -> Vec<El> {
         };
         let travel = cx.layout_size(key).map_or(win_h, |[_, h]| h);
         let dy = pull.offset(key);
-        let mut handle = opencode_ui::sheet::handle(p);
+        let mut handle = arcnave_ui::sheet::handle(p);
         if cx.touch_controls() {
             handle = handle.on_drag(move |s: &mut H, d: &mut Drag, tx: &mut Tx| {
                 drag_sheet(s, key, d, travel, dismiss_dyn, tx);
             });
         }
-        out.extend(opencode_ui::sheet::draggable_sheet(p, key, leaving, travel, win_h, content(s, p, win_h), dismiss_h, dy, handle));
+        out.extend(arcnave_ui::sheet::draggable_sheet(p, key, leaving, travel, win_h, content(s, p, win_h), dismiss_h, dy, handle));
     }
     out
 }

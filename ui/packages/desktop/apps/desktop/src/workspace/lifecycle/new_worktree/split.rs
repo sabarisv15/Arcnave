@@ -1,5 +1,5 @@
 //! Lazy WebAssembly code-splitting boundary (`#[rune::split("workspace_tools")]`) for
-//! `opencode-feature-workspace-tools` (`new_worktree` and `home_search`) and the Home
+//! `arcnave-feature-workspace-tools` (`new_worktree` and `home_search`) and the Home
 //! project/session-history browser overlay (`shell/view/home/browse`).
 //!
 //! `fulltext` was already compiled out of `wasm32` in `#73926`, and `rune_mcp` remains eager.
@@ -28,7 +28,7 @@ mod vtable;
 #[cfg(not(all(target_arch = "wasm32", rune_wasm_split)))]
 use std::sync::OnceLock;
 
-use opencode_kernel::Slot;
+use arcnave_kernel::Slot;
 use rune::Waker;
 use rune::split::{SplitSlot, slot};
 

@@ -10,7 +10,7 @@ use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
 use std::hash::{Hash, Hasher};
 
-use opencode_kit::model::{SessionInfo, ToolStatus, Transcript};
+use arcnave_kit::model::{SessionInfo, ToolStatus, Transcript};
 use rune::{Tx, WakeKey};
 use serde_json::Value;
 use session_view::activity::tiles::SubagentTimer;
@@ -34,7 +34,7 @@ const SESSIONS_CAP: usize = 512;
 
 /// Object-safe host boundary for live subagent row tracking, steered-call windowing, and
 /// shared whole-second run-clock ticking.
-pub trait AgentRowsHost: opencode_kernel::AppEnv {
+pub trait AgentRowsHost: arcnave_kernel::AppEnv {
     fn agent_rows(&self) -> &Live;
     fn agent_rows_mut(&mut self) -> &mut Live;
     /// Server scope key isolating live subagent tracking across servers.
@@ -443,7 +443,7 @@ pub fn step_of(name: &str, input: &Value) -> String {
     let get = |k: &str| input[k].as_str();
     let target = match name {
         "shell" | "bash" => get("description").or_else(|| get("command")),
-        "read" | "write" | "edit" => get("filePath").or_else(|| get("path")).map(opencode_kit::path::basename),
+        "read" | "write" | "edit" => get("filePath").or_else(|| get("path")).map(arcnave_kit::path::basename),
         "grep" | "glob" => get("pattern"),
         "task" | "subagent" => get("description"),
         "webfetch" => get("url"),
@@ -453,10 +453,10 @@ pub fn step_of(name: &str, input: &Value) -> String {
     format_step_target(name, target)
 }
 
-pub fn step_of_summary(name: &str, sum: &opencode_kit::model::ToolSummary) -> String {
+pub fn step_of_summary(name: &str, sum: &arcnave_kit::model::ToolSummary) -> String {
     let target = match name {
         "shell" | "bash" => sum.input.description().or_else(|| sum.input.command()),
-        "read" | "write" | "edit" => sum.input.raw_file_or_path().map(opencode_kit::path::basename),
+        "read" | "write" | "edit" => sum.input.raw_file_or_path().map(arcnave_kit::path::basename),
         "grep" | "glob" => sum.input.pattern(),
         "task" | "subagent" => sum.input.description(),
         "webfetch" => sum.input.url(),
@@ -497,7 +497,7 @@ pub fn note_agent(host: &mut dyn AgentRowsHost, ty: &str, data: &Value, sid: &st
     }
     let step = match ty {
         "session.tool.called" => step_of(data["name"].as_str().unwrap_or(""), &data["input"]),
-        "session.reasoning.started" => opencode_i18n::t!("ui.sessionTurn.status.thinking").to_owned(),
+        "session.reasoning.started" => arcnave_i18n::t!("ui.sessionTurn.status.thinking").to_owned(),
         "session.execution.started" => {
             let key = (host.server_scope().to_owned(), sid.to_owned());
             return host.agent_rows_mut().step(LiveEvent::ExecutionStarted { key, now_ms });

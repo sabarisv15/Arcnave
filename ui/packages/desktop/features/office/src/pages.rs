@@ -7,8 +7,8 @@
 
 use std::hash::{DefaultHasher, Hash, Hasher};
 
-use opencode_ui::palette::{Elevate as _, Pal};
-use opencode_ui::virtual_key::{format_u64, with_u64_key};
+use arcnave_ui::palette::{Elevate as _, Pal};
+use arcnave_ui::virtual_key::{format_u64, with_u64_key};
 use rune::{El, ScrollPos, TextStyle, Tx, col, el, row, text};
 
 use super::registry;
@@ -122,9 +122,9 @@ impl RowEnv {
     fn new(p: &Pal, id: u64, width: f32, zoom: f32, labels: &Labels) -> Self {
         let mut h = DefaultHasher::new();
         (p.theme, p.generation, p.dark, p.forced, p.readable).hash(&mut h);
-        (opencode_ui::readability::stamp(), rune::text::font_epoch(), rune::theme::blends_srgb()).hash(&mut h);
-        (opencode_ui::themes::raised_contrast(), opencode_ui::style::settled_software()).hash(&mut h);
-        (opencode_i18n::direction() == opencode_i18n::Direction::Rtl, id, width.to_bits(), zoom.to_bits()).hash(&mut h);
+        (arcnave_ui::readability::stamp(), rune::text::font_epoch(), rune::theme::blends_srgb()).hash(&mut h);
+        (arcnave_ui::themes::raised_contrast(), arcnave_ui::style::settled_software()).hash(&mut h);
+        (arcnave_i18n::direction() == arcnave_i18n::Direction::Rtl, id, width.to_bits(), zoom.to_bits()).hash(&mut h);
         (&labels.page, &labels.hidden, &labels.failed, &labels.notes).hash(&mut h);
         Self { id, width, zoom, stamp: h.finish() }
     }
@@ -222,7 +222,7 @@ pub(crate) fn visible_window(pages: &[office_protocol::PageInfo], width: f32, zo
 
 /// A large ghost-muted `IconButton` with its tooltip above (`preview-controls.tsx`).
 fn control<H: 'static>(p: &Pal, id: u64, key: &'static str, label: &str, icon: &'static rune::Icon, disabled: bool, to: fn(f32) -> f32) -> El {
-    let target = if opencode_ui::style::touch_controls() { 44.0 } else { 28.0 };
+    let target = if arcnave_ui::style::touch_controls() { 44.0 } else { 28.0 };
     let b = row().key(key).role("button").label(label.to_owned()).help(label.to_owned()).help_above().size(target, target).radius(6.0).center().child(rune::icon(icon, 16.0).color(p.icon_muted));
     if disabled {
         return b.layer_opacity(0.5).disabled(true).hit().cursor(rune::Cursor::NotAllowed);

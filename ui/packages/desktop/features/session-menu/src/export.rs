@@ -3,9 +3,9 @@
 
 use std::collections::HashMap;
 
-use opencode_i18n::t;
-use opencode_kit::servers::ServerKey;
-use opencode_ui::popup::{self, Menu};
+use arcnave_i18n::t;
+use arcnave_kit::servers::ServerKey;
+use arcnave_ui::popup::{self, Menu};
 use rune::Tx;
 
 use crate::host::{SessionMenuHost, on_server};
@@ -148,11 +148,11 @@ pub fn export_session_as(host: &mut dyn SessionMenuHost, server: &ServerKey, id:
         return failed(host, &target, t!("toast.session.export.failed.description").to_owned());
     };
     let job = target.clone();
-    if let Err(e) = opencode_kit::async_task::spawn_async("session-export", async move {
+    if let Err(e) = arcnave_kit::async_task::spawn_async("session-export", async move {
         let result = match format {
             ExportFormat::Json => client.export_session(&job.1).await,
             ExportFormat::Markdown => client.export_payload(&job.1).await.map(|(info, messages)| {
-                (opencode_kit::client::export_filename_with_ext(&info, &job.1, format.ext()), crate::markdown::render(&info, &messages))
+                (arcnave_kit::client::export_filename_with_ext(&info, &job.1, format.ext()), crate::markdown::render(&info, &messages))
             }),
         };
         deliver(Box::new(move |h, tx| match result {
@@ -216,7 +216,7 @@ fn save(host: &mut dyn SessionMenuHost, tx: &mut Tx, target: ExportTarget, name:
 
 #[cfg(target_arch = "wasm32")]
 fn save(host: &mut dyn SessionMenuHost, _: &mut Tx, target: ExportTarget, name: String, text: String, format: ExportFormat) {
-    match opencode_kit::client::save_download_text(&name, &text, format.mime()) {
+    match arcnave_kit::client::save_download_text(&name, &text, format.mime()) {
         Ok(_) => saved(host, &target, &name),
         Err(e) => failed(host, &target, e),
     }

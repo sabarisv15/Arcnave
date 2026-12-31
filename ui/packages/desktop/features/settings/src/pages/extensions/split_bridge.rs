@@ -2,9 +2,9 @@
 //! WebAssembly (`pages::extensions` view, `pages::project_extensions` view,
 //! and `pages::plugin_update` transitions / `package_flags` / `dispatch_update`).
 //!
-//! Compiled strictly under `target_arch = "wasm32"` because `opencode-feature-settings` has no
+//! Compiled strictly under `target_arch = "wasm32"` because `arcnave-feature-settings` has no
 //! `build.rs` check-cfg for split web builds. Native builds bypass this module completely.
-//! `opencode-desktop` installs [`ExtensionsCoreOps`] and calls [`install_for`] together before
+//! `arcnave-desktop` installs [`ExtensionsCoreOps`] and calls [`install_for`] together before
 //! Frame 0 on unsplit web builds, and inside the `settings` split loader (`load_settings_module`)
 //! on split builds; entry points fall back to empty/no-op behavior until installed.
 
@@ -14,10 +14,10 @@ use std::any::Any;
 use std::cell::Cell;
 use std::collections::HashMap;
 
-use opencode_kit::model::{PluginInfo, Project};
-use opencode_kit::servers::ServerKey;
-use opencode_ui::palette::Pal;
-use opencode_ui::popup::PopupHost;
+use arcnave_kit::model::{PluginInfo, Project};
+use arcnave_kit::servers::ServerKey;
+use arcnave_ui::palette::Pal;
+use arcnave_ui::popup::PopupHost;
 use rune::{El, Tx, el};
 
 use crate::host::SettingsHost;
@@ -217,8 +217,8 @@ pub(crate) fn package_flags(plugins: &[PluginInfo]) -> HashMap<String, bool> {
 mod core_ops {
     use std::any::Any;
 
-    use opencode_ui::palette::Pal;
-    use opencode_ui::popup::PopupHost;
+    use arcnave_ui::palette::Pal;
+    use arcnave_ui::popup::PopupHost;
     use rune::El;
 
     use super::ExtensionsCoreOps;

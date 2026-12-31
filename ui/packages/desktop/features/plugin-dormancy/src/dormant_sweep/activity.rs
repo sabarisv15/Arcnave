@@ -2,8 +2,8 @@
 
 #![forbid(unsafe_code)]
 
-use opencode_plugin_runtime::dormant::{Record, Wait};
-use opencode_plugin_spec::ServerState;
+use arcnave_plugin_runtime::dormant::{Record, Wait};
+use arcnave_plugin_spec::ServerState;
 
 use super::super::dormant::host::{
     ContribsTarget, DormancyAction, HostQuery, HostText, PluginDormancyHost, PluginLife,

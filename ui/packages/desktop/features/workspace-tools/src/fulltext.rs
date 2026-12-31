@@ -1,7 +1,7 @@
 //! Full text (better-search.md tier 2): message text kept on this device, searched by the storage
-//! lane's tables (`opencode_storage::native::search`, STORAGE-4). They hold the copy of each
+//! lane's tables (`arcnave_storage::native::search`, STORAGE-4). They hold the copy of each
 //! recently shown session (its last 200 messages), every tab's draft and the queued prompts, and
-//! answer a query with up to 250 of the newest rows that match; `opencode_search::fulltext` ranks
+//! answer a query with up to 250 of the newest rows that match; `arcnave_search::fulltext` ranks
 //! them, two at most a session. The palette and Home's search each keep one, which asks for a
 //! query of two characters or more; the newest question wins (`SearchSurface`).
 //!
@@ -20,13 +20,13 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_kit::model::Project;
-use opencode_kit::model::SessionInfo;
+use arcnave_kit::model::Project;
+use arcnave_kit::model::SessionInfo;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_search::SearchFold;
-use opencode_search::fulltext::{Kind, Snippet};
+use arcnave_search::SearchFold;
+use arcnave_search::fulltext::{Kind, Snippet};
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_storage::Storage;
+use arcnave_storage::Storage;
 
 #[cfg(not(target_arch = "wasm32"))]
 mod plain;
@@ -52,7 +52,7 @@ pub const ROWS: usize = 20;
 
 /// Object-safe host boundary for local full-text message search across the palette and Home surfaces.
 #[cfg(not(target_arch = "wasm32"))]
-pub trait FulltextHost: opencode_kernel::AppEnv {
+pub trait FulltextHost: arcnave_kernel::AppEnv {
     fn fulltext(&self) -> &Surfaces;
     fn fulltext_mut(&mut self) -> &mut Surfaces;
 
@@ -92,7 +92,7 @@ pub trait FulltextHost: opencode_kernel::AppEnv {
     }
     /// Normalizes a project directory for equality checks within a [`QueryScope`].
     fn project_dir_key<'a>(&self, dir: &'a str) -> Cow<'a, str> {
-        Cow::Borrowed(opencode_kit::path::trim(dir.trim()))
+        Cow::Borrowed(arcnave_kit::path::trim(dir.trim()))
     }
     /// Runs `op` with `root_of`, `session`, `search_session`, and `project_for_session` scoped to
     /// `server` when it has a checked-out or parked window half. Returns `true` when `op` ran.
@@ -181,7 +181,7 @@ pub struct FullText {
     inbox: Arc<Mutex<Vec<Landed>>>,
     /// Lock-free flag mirroring `!inbox.is_empty()` so idle checks avoid locking the inbox mutex.
     has_inbox: Arc<AtomicBool>,
-    surface: opencode_storage::native::search::SearchSurface,
+    surface: arcnave_storage::native::search::SearchSurface,
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -403,7 +403,7 @@ pub fn poll_fulltext(host: &mut dyn FulltextHost) -> bool {
 
 #[cfg(not(target_arch = "wasm32"))]
 fn fulltext_ask(host: &dyn FulltextHost, which: Surface, query: String, scope: QueryScope) {
-    use opencode_storage::native::search::Scope;
+    use arcnave_storage::native::search::Scope;
     let ft = host.fulltext().get(which);
     let (surface, inbox, has_inbox, wake) =
         (ft.surface.clone(), ft.inbox.clone(), ft.has_inbox.clone(), host.waker());
@@ -419,8 +419,8 @@ fn fulltext_ask(host: &dyn FulltextHost, which: Surface, query: String, scope: Q
             let hits = result
                 .map(|(coverage, hits)| {
                     let coverage = match coverage {
-                        opencode_storage::native::search::Coverage::Complete => Coverage::Complete,
-                        opencode_storage::native::search::Coverage::Partial => Coverage::Partial,
+                        arcnave_storage::native::search::Coverage::Complete => Coverage::Complete,
+                        arcnave_storage::native::search::Coverage::Partial => Coverage::Partial,
                     };
                     (
                         coverage,
@@ -489,7 +489,7 @@ pub fn fulltext_row(host: &dyn FulltextHost, which: Surface, id: &str) -> Option
 
 /// Object-safe host boundary (empty on `wasm32`, where local SQLite FTS tables do not exist).
 #[cfg(target_arch = "wasm32")]
-pub trait FulltextHost: opencode_kernel::AppEnv {}
+pub trait FulltextHost: arcnave_kernel::AppEnv {}
 
 /// Zero-sized placeholder on `wasm32`, where local SQLite FTS tables do not exist.
 #[cfg(target_arch = "wasm32")]

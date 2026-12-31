@@ -19,7 +19,7 @@ use std::process::{Command, Stdio};
 use std::sync::{Mutex, OnceLock, mpsc};
 use std::time::{Duration, UNIX_EPOCH};
 
-use opencode_servers::sidecar::ConnectMode;
+use arcnave_servers::sidecar::ConnectMode;
 use rune_sha::Sha256;
 use serde::{Deserialize, Serialize};
 

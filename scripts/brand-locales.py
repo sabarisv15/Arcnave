@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DESKTOP = ROOT / "ui" / "packages" / "desktop"
 
 LOCALE_GLOBS = [
-    str(DESKTOP / "crates" / "opencode-i18n" / "locales" / "**" / "*.json"),
+    str(DESKTOP / "crates" / "arcnave-i18n" / "locales" / "**" / "*.json"),
     str(DESKTOP / "plugins" / "*" / "locales" / "*.json"),
 ]
 

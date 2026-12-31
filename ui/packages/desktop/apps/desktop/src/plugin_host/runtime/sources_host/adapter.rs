@@ -8,10 +8,10 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 use std::path::Path;
 use std::sync::Arc;
 
-use opencode_kit::path::{same_directory_key, trim};
-use opencode_kit::servers::ServerKey;
-use opencode_kit::servers::link::Link;
-use opencode_plugin_runtime::sources::Found;
+use arcnave_kit::path::{same_directory_key, trim};
+use arcnave_kit::servers::ServerKey;
+use arcnave_kit::servers::link::Link;
+use arcnave_plugin_runtime::sources::Found;
 use rune::{Tracked, Tx, Waker};
 use serde_json::Value;
 
@@ -26,8 +26,8 @@ use crate::plugin_host::{Life, LifeEvent, Origin, PluginHost, Tier, Trust, conso
 use crate::{App, Route};
 
 /// Registered in `PluginHostFeature::register`.
-pub(crate) static SIDECAR_GUI_SYNC: opencode_kernel::Slot<WindowSidecarSync> =
-    opencode_kernel::Slot::new();
+pub(crate) static SIDECAR_GUI_SYNC: arcnave_kernel::Slot<WindowSidecarSync> =
+    arcnave_kernel::Slot::new();
 
 #[inline]
 fn plugins_untracked(app: &App) -> &PluginHost {

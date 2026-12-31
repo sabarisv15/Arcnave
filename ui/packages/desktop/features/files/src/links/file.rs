@@ -1,6 +1,6 @@
 //! Opening a file link in the viewer once the file is known to exist, at its lines or heading.
 
-use opencode_kit::path;
+use arcnave_kit::path;
 use rune::Tx;
 
 use super::is_bare_word;
@@ -91,9 +91,9 @@ pub(crate) fn finish_file_link(host: &mut dyn FilesHost, sid: &str, path: &str, 
         }
         tx.instant();
         let title = if is_bare_word(path) {
-            opencode_i18n::t!("rune.files.link.nowhere")
+            arcnave_i18n::t!("rune.files.link.nowhere")
         } else {
-            opencode_i18n::t!("rune.files.link.notFound")
+            arcnave_i18n::t!("rune.files.link.notFound")
         };
         host.toast_say(title.to_owned(), path.to_owned());
         return;

@@ -56,7 +56,7 @@ mod native {
     use std::cell::{Cell, RefCell};
     use std::sync::mpsc::{self, TryRecvError};
 
-    use opencode_i18n::t;
+    use arcnave_i18n::t;
     use rune::rewind::capture::Runecap;
     use rune::{FileDialogOptions, FileDialogResult, Runtime, Tx};
 
@@ -426,7 +426,7 @@ mod native {
                     s.toast_dismiss(id);
                 }
                 let msg = match detail {
-                    FailDetail::Plain(why) => opencode_ui::toast::plain(&why),
+                    FailDetail::Plain(why) => arcnave_ui::toast::plain(&why),
                     FailDetail::WorkerStopped => t!("rune.diagCapture.workerStopped").to_owned(),
                 };
                 let title = match origin {
@@ -448,7 +448,7 @@ mod native {
                 false
             }
             Err(why) => {
-                opencode_kernel::diag_eprintln!("diagnostic capture encode: {why}");
+                arcnave_kernel::diag_eprintln!("diagnostic capture encode: {why}");
                 step_fail(s, Event::EncodeSpawnFailed { fence, why });
                 true
             }
@@ -500,7 +500,7 @@ mod native {
                         Err(WriteFailure::exists_after_extension(dest.into_path()))
                     }
                     Err(WriteError::Io(err)) => {
-                        opencode_kernel::diag_eprintln!("diagnostic capture save: {err}");
+                        arcnave_kernel::diag_eprintln!("diagnostic capture save: {err}");
                         Err(WriteFailure::io(err.to_string()))
                     }
                 };
@@ -513,7 +513,7 @@ mod native {
                 step_dismiss(s, Event::WriteStarted { fence, waiting_toast, rx });
             }
             Err(err) => {
-                opencode_kernel::diag_eprintln!("diagnostic capture save: {err}");
+                arcnave_kernel::diag_eprintln!("diagnostic capture save: {err}");
                 step_fail(s, Event::WriteSpawnFailed { fence, why: err.to_string() });
             }
         }

@@ -24,14 +24,14 @@ export interface LaunchMark {
 const EXCLUDED_MAC_BINARIES = new Set([
   "opencode-cli",
   "opencode-pty",
-  "opencode-browser-engine",
-  "opencode-office-engine",
+  "arcnave-browser-engine",
+  "arcnave-office-engine",
 ])
 
 const EXCLUDED_WIN_BINARIES = new Set(["opencode.exe", "ssh.exe", "wsl.exe"])
 
 const PREFERRED_MAC_BINARIES = [
-  "opencode-desktop",
+  "arcnave-desktop",
   "OpenCode",
   "OpenCode Dev",
   "opencode-dev",
@@ -587,8 +587,8 @@ function findExecutableInDir(dir: string): string | null {
   const entries = readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))
   // On case-insensitive NTFS, omit `OpenCode.exe` so it cannot match the `opencode.exe` CLI shim.
   const candidates = process.platform === "win32"
-    ? ["opencode-desktop.exe", "OpenCode Dev.exe"]
-    : ["opencode-desktop", "OpenCode", "OpenCode Dev"]
+    ? ["arcnave-desktop.exe", "OpenCode Dev.exe"]
+    : ["arcnave-desktop", "OpenCode", "OpenCode Dev"]
 
   for (const name of candidates) {
     const full = join(dir, name)
