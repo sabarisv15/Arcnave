@@ -18,17 +18,17 @@ Evaluated on `frontier-harness-eval-lite@v1.0.0` (25 tasks × 4 attempts = 100 t
 | --- | :---: | :---: | :---: | :---: | :---: |
 | Hermes Agent (`0.22.5`) | 81.0% (81/100) | 9% | 66.3% | $0.101 | 1136s |
 | Alma (`0.4.212`) | 80.0% (80/100) | 12% | 69.4% | $0.092 | 1022s |
+| **arc harness (`1.0.0`)** | **77.0% (77/100)** | **10%** | **91.1%** | **$0.025** | **299s** |
 | ZCode (`0.17.0`) | 77.0% (77/100) | 10% | 69.9% | $0.085 | 959s |
 | Codex CLI (`0.164.0`) | 76.0% (76/100) | 10% | 67.0% | $0.073 | 1188s |
-| **arc harness (`1.0.0`)** | **75.0% (75/100)** | **12%** | **90.3%** | **$0.031** | **431s** |
 | OpenCode v1 (`1.19.4`) | 75.0% (75/100) | 14% | 80.3% | $0.096 | 1036s |
 | Claude Code (`2.1.308`) | 74.0% (74/100) | 22% | 73.7% | $0.106 | 1302s |
 | Pi (`1.4.0`) | 73.0% (73/100) | 19% | 82.0% | $0.079 | 1078s |
 | OpenCode v2 (`2.2.7`) | 73.0% (73/100) | 16% | 86.2% | $0.052 | 948s |
 
-- **Public Harbor Hub Job:** [`hub.harborframework.com/jobs/1a6af7c5-9212-4236-8952-f904f77c443c`](https://hub.harborframework.com/jobs/1a6af7c5-9212-4236-8952-f904f77c443c)
-- **Pass@2 / Pass@4:** **87.3% / 96.0%** (24 / 25 tasks solved at least once; 13 / 25 at `4/4`, total cost `$2.33`).
-- **Speed & Cost:** Lowest cost per pass and fastest average completion time across all 22 core public harnesses on [FrontierHarness Arena Lite](https://arena.frontierharness.org/). See the root [`README.md`](../README.md#benchmarks) for full details.
+- **Public Harbor Hub Job:** [`hub.harborframework.com/jobs/41146a3d-c9c5-47ff-813a-9b8d99f451f6`](https://hub.harborframework.com/jobs/41146a3d-c9c5-47ff-813a-9b8d99f451f6)
+- **Pass@2 / Pass@4:** **86.7% / 92.0%** (23 / 25 tasks solved at least once; 15 / 25 at `4/4`; `78/100` verifier, `77/100` Arena-verified adjusted; total cost `$1.95`).
+- **Speed & Cost:** Lowest cost per pass and fastest average completion time across all 23 core public harnesses on [FrontierHarness Arena Lite](https://arena.frontierharness.org/). See the root [`README.md`](../README.md#benchmarks) for full details.
 
 ---
 

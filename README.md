@@ -13,7 +13,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-06241B?style=flat-square" /></a>
   <img alt="Harness: arc harness 1.0.0" src="https://img.shields.io/badge/Harness-arc%20harness%201.0.0-1C7A5C?style=flat-square" />
-  <a href="https://hub.harborframework.com/jobs/1a6af7c5-9212-4236-8952-f904f77c443c"><img alt="Arena Lite: 75.0% | $0.031/pass" src="https://img.shields.io/badge/Arena%20Lite%20(GLM--5.3--Flash)-75.0%25%20%7C%20%240.031%2Fpass-2E9E76?style=flat-square" /></a>
+  <a href="https://hub.harborframework.com/jobs/41146a3d-c9c5-47ff-813a-9b8d99f451f6"><img alt="Arena Lite: 77.0% | $0.025/pass" src="https://img.shields.io/badge/Arena%20Lite%20(GLM--5.3--Flash)-77.0%25%20%7C%20%240.025%2Fpass-2E9E76?style=flat-square" /></a>
   <img alt="Models: Any OpenAI-Compatible" src="https://img.shields.io/badge/Models-Any%20OpenAI--Compatible-0F172A?style=flat-square" />
 </p>
 
@@ -35,7 +35,7 @@
 | Capability | Details |
 | --- | --- |
 | **Model-agnostic** | Bring any local server (`llama.cpp`, `vLLM`, `Ollama`) or hosted OpenAI-compatible API. Switch models in one config file — no vendor lock-in. |
-| **Fast and low-cost** | Built for high prompt-cache reuse (`90.3%` on Arena Lite) and lean tool execution — lowest cost per pass (`$0.031`) and fastest average run time (`431s`) among all 22 core public harnesses on `GLM-5.3-Flash`. |
+| **Fast and low-cost** | Built for high prompt-cache reuse (`91.1%` on Arena Lite) and lean tool execution — lowest cost per pass (`$0.025`) and fastest average run time (`299s`) among all 23 core public harnesses on `GLM-5.3-Flash`. |
 | **Isolated by default** | Every conversation runs in its own sandbox (Bubblewrap on Linux/WSL2, ArcSand containers on Windows/macOS) with cross-session history access disabled. |
 | **Offline-first desktop & web UI** | Native Rust/GPU desktop app and WebAssembly interface with zero telemetry and zero cloud upsells. |
 | **Ready for real work** | Handles coding, shell automation, data analysis, SQL, spreadsheets, PDFs, scanned documents, financial reconciliation, and Office authoring out of the box. |
@@ -74,7 +74,7 @@ bash harness/sandbox/run-server.sh
 
 **arc harness 1.0.0** was evaluated on **[FrontierHarness Arena Lite](https://arena.frontierharness.org/)** (`frontier-harness-eval-lite@v1.0.0`, 25 terminal engineering tasks × 4 attempts = **100 trials** in a single Harbor job, `GLM-5.3-Flash`, effort `max`, `131,072` max output tokens, zero retries, unmodified task time limits).
 
-- **Public Harbor Hub Job:** [`hub.harborframework.com/jobs/1a6af7c5-9212-4236-8952-f904f77c443c`](https://hub.harborframework.com/jobs/1a6af7c5-9212-4236-8952-f904f77c443c)
+- **Public Harbor Hub Job:** [`hub.harborframework.com/jobs/41146a3d-c9c5-47ff-813a-9b8d99f451f6`](https://hub.harborframework.com/jobs/41146a3d-c9c5-47ff-813a-9b8d99f451f6)
 
 ### FrontierHarness Arena Lite — GLM-5.3-Flash (Core Public Harnesses)
 
@@ -84,9 +84,9 @@ Baseline scores from the official [FrontierHarness Arena Lite dataset](https://r
 | --- | :---: | :---: | :---: | :---: | :---: |
 | Hermes Agent (`0.22.5`) | 81.0% (81/100) | 9% | 66.3% | $0.101 | 1136s |
 | Alma (`0.4.212`) | 80.0% (80/100) | 12% | 69.4% | $0.092 | 1022s |
+| **arc harness (`1.0.0`)** | **77.0% (77/100)** | **10%** | **91.1%** | **$0.025** | **299s** |
 | ZCode (`0.17.0`) | 77.0% (77/100) | 10% | 69.9% | $0.085 | 959s |
 | Codex CLI (`0.164.0`) | 76.0% (76/100) | 10% | 67.0% | $0.073 | 1188s |
-| **arc harness (`1.0.0`)** | **75.0% (75/100)** | **12%** | **90.3%** | **$0.031** | **431s** |
 | OpenCode v1 (`1.19.4`) | 75.0% (75/100) | 14% | 80.3% | $0.096 | 1036s |
 | Claude Code (`2.1.308`) | 74.0% (74/100) | 22% | 73.7% | $0.106 | 1302s |
 | Pi (`1.4.0`) | 73.0% (73/100) | 19% | 82.0% | $0.079 | 1078s |
@@ -96,12 +96,12 @@ Baseline scores from the official [FrontierHarness Arena Lite dataset](https://r
 
 | Metric | Result | Highlights |
 | --- | --- | --- |
-| **Pass@1 (Official Mean)** | **75.0% (75 / 100)** | `#9 / 23` among core public harnesses on `GLM-5.3-Flash` |
-| **Pass@2 / Pass@4** | **87.3% / 96.0%** | `24 / 25` tasks solved at least once; `13 / 25` solved `4/4` |
-| **Cost / Pass** | **$0.031** (`$2.33` total) | Lowest across all 22 core public harnesses (`$0.025/pass` excl. 1 slow `video-processing` trial) |
-| **Avg Time** | **431s (7.2 min)** | Fastest across all 22 core public harnesses (2.2× faster than OpenCode v2, 3.0× faster than Claude Code) |
-| **Prompt Cache Hit** | **90.3%** | `39,803,392` cached / `44,087,225` input tokens |
-| **Attempts 1–4** | `76%` · `76%` · `80%` · `68%` | `19/25`, `19/25`, `20/25`, `17/25` (`0` non-timeout errors) |
+| **Pass@1 (Arena Verified)** | **77.0% (77 / 100)** | `78 / 100` verifier pass rate (`1` engine-use penalty on `chess-best-move`); tied `#7 / 23` among core public harnesses on `GLM-5.3-Flash` |
+| **Pass@2 / Pass@4** | **86.7% / 92.0%** | `23 / 25` tasks solved at least once; `15 / 25` solved `4/4` |
+| **Cost / Pass** | **$0.025** (`$1.95` total) | Lowest across all 23 core public harnesses (`4.2×` cheaper than Claude Code) |
+| **Avg Time** | **299s (5.0 min)** | Fastest across all 23 core public harnesses (`3.2×` faster than OpenCode v2, `4.4×` faster than Claude Code) |
+| **Prompt Cache Hit** | **91.1%** | `40,151,552` cached / `44,082,264` input tokens (`307,108` output tokens) |
+| **Attempts 1–4** | `68%` · `80%` · `80%` · `84%` | `17/25`, `20/25`, `20/25`, `21/25` verifier (`77/100` adjusted; `0` non-timeout errors) |
 
 ## Use Any Model
 
