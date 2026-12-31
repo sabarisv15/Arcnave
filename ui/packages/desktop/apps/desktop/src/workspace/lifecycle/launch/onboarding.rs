@@ -346,32 +346,14 @@ pub(crate) fn is_pending() -> bool {
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-fn non_empty_server_list(v: &serde_json::Value) -> bool {
-    v.get("servers")
-        .and_then(serde_json::Value::as_array)
-        .or_else(|| v.as_array())
-        .is_some_and(|list| !list.is_empty())
-}
-
-/// Non-blocking in-memory check for remembered or hydrated SSH/WSL plugin server inventories
-/// before those plugin halves finish booting.
-#[cfg(not(target_arch = "wasm32"))]
 fn has_saved_plugin_servers() -> bool {
-    crate::plugin_host::server_sources::remembers("ssh")
-        || crate::plugin_host::server_sources::remembers("wsl")
-        || [("plugin.ssh", "servers"), ("plugin.wsl", "servers")]
-            .into_iter()
-            .any(|(ns, key)| crate::storage::json(ns, key).as_ref().is_some_and(non_empty_server_list))
+    false
 }
 
-/// True while built-in server plugins are still queued in deferred post-first-frame boot or any
-/// registered plugin server source has not finished its initial listing yet.
+/// True while any registered plugin server source has not finished its initial listing yet.
 #[cfg(not(target_arch = "wasm32"))]
-fn plugin_server_discovery_pending(s: &App) -> bool {
-    let plugins = rune::Tracked::untracked(&s.plugins);
-    plugins.is_deferred("ssh")
-        || plugins.is_deferred("wsl")
-        || !crate::plugin_host::server_sources::pending_sources().is_empty()
+fn plugin_server_discovery_pending(_s: &App) -> bool {
+    !crate::plugin_host::server_sources::pending_sources().is_empty()
 }
 
 /// Resumes deferred first-launch evaluation once plugin server discovery settles or hits

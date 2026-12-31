@@ -55,7 +55,7 @@
   "automations.status.failed": "Hiba után szüneteltetve",
   "automations.status.paused": "Szüneteltetve",
   "automations.status.running": "Fut",
-  "automations.title": "Automatizálások",
+  "automations.title": "ArcMate",
   "automations.trigger.at": "Egyszer, {{date}}",
   "automations.trigger.daily": "Minden nap {{time}}-kor",
   "automations.trigger.days": "Minden {{days}} {{time}}-kor",

@@ -55,7 +55,7 @@
   "automations.status.failed": "Întreruptă după un eșec",
   "automations.status.paused": "Întreruptă",
   "automations.status.running": "Rulează",
-  "automations.title": "Automatizări",
+  "automations.title": "ArcMate",
   "automations.trigger.at": "O singură dată, {{date}}",
   "automations.trigger.daily": "În fiecare zi la {{time}}",
   "automations.trigger.days": "În fiecare {{days}} la {{time}}",

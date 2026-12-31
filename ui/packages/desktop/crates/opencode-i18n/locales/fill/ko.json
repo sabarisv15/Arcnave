@@ -55,7 +55,7 @@
   "automations.status.failed": "실패 후 일시 중지됨",
   "automations.status.paused": "일시 중지됨",
   "automations.status.running": "실행 중",
-  "automations.title": "자동화",
+  "automations.title": "ArcMate",
   "automations.trigger.at": "1회, {{date}}",
   "automations.trigger.daily": "매일 {{time}}",
   "automations.trigger.days": "매주 {{days}} {{time}}",

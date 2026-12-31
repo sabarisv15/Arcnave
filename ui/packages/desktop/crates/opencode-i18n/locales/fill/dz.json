@@ -55,7 +55,7 @@
   "automations.status.failed": "འཐུས་ཤོར་བྱུང་བའི་ཤུལ་ལུ་བར་བཞག་ཡོདཔ",
   "automations.status.paused": "བར་བཞག་ཡོདཔ",
   "automations.status.running": "གཡོག་བཀོལ་དོ",
-  "automations.title": "རང་བཞིན་ལཱ་ཚུ",
+  "automations.title": "ArcMate",
   "automations.trigger.at": "ཚར་གཅིག། {{date}}",
   "automations.trigger.daily": "ཉིན་བསྟར་བཞིན་ {{time}} ལུ",
   "automations.trigger.days": "{{days}} ཨ་རྟག་ར་ {{time}} ལུ",

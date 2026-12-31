@@ -50,7 +50,7 @@ pub fn warm_gpu_if_asked() {
     if std::env::args().nth(1).as_deref() != Some("--warm-gpu") { return; }
     let code = match rune::warm_gpu_cache() {
         Ok(()) => 0,
-        Err(why) => { eprintln!("opencode-rune: the GPU's cache was not made: {why}"); 1 }
+        Err(why) => { eprintln!("arcnave: the GPU's cache was not made: {why}"); 1 }
     };
     std::process::exit(code);
 }
@@ -547,7 +547,7 @@ pub(super) fn spawn_probe_waking(s: &App, beta_tabs: bool, fallback_fixture: boo
             out.send(Ready { server: Some(server), first: Some(first), ..Default::default() }).ok();
             if let Some(w) = &wake { w(); }
         }) {
-            eprintln!("opencode-rune: failed to spawn first reads: {e}");
+            eprintln!("arcnave: failed to spawn first reads: {e}");
         }
     }
     #[cfg(not(target_arch = "wasm32"))]
@@ -629,7 +629,7 @@ pub(super) fn spawn_probe_waking(s: &App, beta_tabs: bool, fallback_fixture: boo
             notify();
         };
         if let Err(e) = rune::task::spawn("opencode-first", work) {
-            eprintln!("opencode-rune: failed to spawn first reads: {e}");
+            eprintln!("arcnave: failed to spawn first reads: {e}");
         }
     }
     (rx, accepted)

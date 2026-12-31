@@ -46,14 +46,33 @@ BRAND_RE = re.compile(r"(?<![A-Za-z0-9_])OpenCode")
 ANOMALY_RE = re.compile(r"Anomaly\s+Innovations(?:,\s*Inc\.?)?", re.IGNORECASE)
 
 KEY_OVERRIDES: dict[str, str] = {
+    "automations.title": "ArcMate",
     "settings.about.copyright": "© ArcNave",
     "settings.about.website": "arcnave.in",
     "settings.about.trademark": "ArcNave — Offline AI Workspace",
 }
 
 EN_KEY_OVERRIDES: dict[str, str] = {
+    "automations.delete.title": "Delete ArcMate",
+    "automations.empty.cta": "Create an ArcMate",
+    "automations.empty.filtered": "No ArcMate tasks match your search.",
+    "automations.empty.title": "No ArcMate tasks yet",
+    "automations.failed": "Couldn’t load ArcMate.",
+    "automations.fixPrompt": "Fix the failing ArcMate “{{name}}” ({{id}}).",
+    "automations.fixPromptWithError": "Fix the failing ArcMate “{{name}}” ({{id}}).\n\nError:\n{{error}}",
+    "automations.loading": "Loading ArcMate…",
+    "automations.new": "New ArcMate",
+    "desktop.cli.installed.message": "CLI installed to {{path}}\n\nRestart your terminal to use the 'arcnave' command.",
+    "server.connect.link.expired": "This connection link expired or was already used. Generate a new link from your ArcNave server.",
+    "server.connect.link.invalid": "Paste the full connection link from your ArcNave server settings.",
+    "server.connect.link.legacy": "This connection link is from an older version of ArcNave. Update ArcNave on the server and try again.",
+    "server.connect.password.hint": "Check the password shown by your ArcNave server on that computer.",
+    "server.connect.scan.description": "Point your camera at the QR code shown by your ArcNave server.",
+    "server.connect.scan.invalid": "This is not a valid ArcNave connection code.",
     "settings.about.description": "ArcNave, the offline AI workspace",
     "settings.about.typeset": "Typeset in arcnave Glide, ARC Font and Inter",
+    "settings.providers.description": "Connect API keys for any model provider to test and switch models",
+    "settings.providers.title": "API Keys & Providers",
 }
 
 

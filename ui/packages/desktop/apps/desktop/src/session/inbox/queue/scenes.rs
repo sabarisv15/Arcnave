@@ -59,12 +59,12 @@ pub(super) fn seed_quotes(s: &mut App, session: &str) {
                 origin: "browser".into(),
                 label: "Page note".into(),
                 title: Some(
-                    "Hex Capture · Unified Settings Specification & Cross-Platform Backend Matrix — OpenCode Console (v4)"
+                    "ArcNave Capture · Unified Settings Specification & Cross-Platform Backend Matrix — ArcNave Workspace"
                         .into(),
                 ),
                 subtitle: Some("http://localhost:3000/settings".into()),
                 icon: Some("globe".into()),
-                subject: "page `Hex Capture · Unified Settings Specification & Cross-Platform Backend Matrix — OpenCode Console (v4)`".into(),
+                subject: "page `ArcNave Capture · Unified Settings Specification & Cross-Platform Backend Matrix — ArcNave Workspace`".into(),
                 comment: "skip the Linux section".into(),
                 ..Default::default()
             }

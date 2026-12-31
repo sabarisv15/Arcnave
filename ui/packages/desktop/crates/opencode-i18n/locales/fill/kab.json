@@ -55,7 +55,7 @@
   "automations.status.failed": "Teḥbes imi ur teddi ara",
   "automations.status.paused": "Teḥbes",
   "automations.status.running": "Tettwaselkam",
-  "automations.title": "Tigawin tiwurmanin",
+  "automations.title": "ArcMate",
   "automations.trigger.at": "Yiwet n tikkelt, {{date}}",
   "automations.trigger.daily": "Yal ass ɣef {{time}}",
   "automations.trigger.days": "Yal {{days}} ɣef {{time}}",

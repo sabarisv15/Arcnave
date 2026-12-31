@@ -55,7 +55,7 @@
   "automations.status.failed": "ފެއިލްވުމުން މެދުކަނޑާލާފައި",
   "automations.status.paused": "މެދުކަނޑާލާފައި",
   "automations.status.running": "ހިނގަމުންދަނީ",
-  "automations.title": "އޮޓޮމޭޝަންތައް",
+  "automations.title": "ArcMate",
   "automations.trigger.at": "އެއްފަހަރު, {{date}}",
   "automations.trigger.daily": "ކޮންމެ ދުވަހަކު {{time}} ގައި",
   "automations.trigger.days": "ކޮންމެ {{days}} ދުވަހަކު {{time}} ގައި",

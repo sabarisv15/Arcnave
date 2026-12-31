@@ -55,7 +55,7 @@
   "automations.status.failed": "失敗後已暫停",
   "automations.status.paused": "已暫停",
   "automations.status.running": "執行中",
-  "automations.title": "自動化",
+  "automations.title": "ArcMate",
   "automations.trigger.at": "單次，{{date}}",
   "automations.trigger.daily": "每天 {{time}}",
   "automations.trigger.days": "每逢 {{days}} {{time}}",

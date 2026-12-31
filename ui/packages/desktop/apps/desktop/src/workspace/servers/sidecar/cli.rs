@@ -369,7 +369,7 @@ fn resolve_uncached(env: &BTreeMap<String, String>, isolated: bool) -> Result<Re
                 #[cfg(target_os = "linux")]
                 Err(err) if std::env::var_os("APPDIR").is_none() => {
                     eprintln!(
-                        "opencode-rune: failed to stage bundled CLI ({err}); falling back to {}",
+                        "arcnave: failed to stage bundled CLI ({err}); falling back to {}",
                         bundled.display()
                     );
                     (bundled, None)

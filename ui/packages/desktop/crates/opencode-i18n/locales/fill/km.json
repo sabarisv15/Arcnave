@@ -55,7 +55,7 @@
   "automations.status.failed": "បានផ្អាកបន្ទាប់ពីបរាជ័យ",
   "automations.status.paused": "បានផ្អាក",
   "automations.status.running": "កំពុងដំណើរការ",
-  "automations.title": "ស្វ័យប្រវត្តិកម្ម",
+  "automations.title": "ArcMate",
   "automations.trigger.at": "ម្តង, {{date}}",
   "automations.trigger.daily": "រៀងរាល់ថ្ងៃ ម៉ោង {{time}}",
   "automations.trigger.days": "រៀងរាល់ {{days}} ម៉ោង {{time}}",

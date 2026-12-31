@@ -55,7 +55,7 @@
   "automations.status.failed": "Pozastavená po zlyhaní",
   "automations.status.paused": "Pozastavená",
   "automations.status.running": "Prebieha",
-  "automations.title": "Automatizácie",
+  "automations.title": "ArcMate",
   "automations.trigger.at": "Jednorazovo, {{date}}",
   "automations.trigger.daily": "Každý deň o {{time}}",
   "automations.trigger.days": "Každý týždeň: {{days}} o {{time}}",

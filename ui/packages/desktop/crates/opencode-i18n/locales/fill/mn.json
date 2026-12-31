@@ -55,7 +55,7 @@
   "automations.status.failed": "Алдаа гарсны дараа түр зогссон",
   "automations.status.paused": "Түр зогсоосон",
   "automations.status.running": "Ажиллаж байна",
-  "automations.title": "Автоматжуулалт",
+  "automations.title": "ArcMate",
   "automations.trigger.at": "Нэг удаа, {{date}}",
   "automations.trigger.daily": "Өдөр бүр {{time}} цагт",
   "automations.trigger.days": "{{days}} бүр {{time}} цагт",

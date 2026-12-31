@@ -55,7 +55,7 @@
   "automations.status.failed": "Steðgað eftir ein feil",
   "automations.status.paused": "Steðgað fyribils",
   "automations.status.running": "Koyrir",
-  "automations.title": "Sjálvvirkni",
+  "automations.title": "ArcMate",
   "automations.trigger.at": "Eina ferð, {{date}}",
   "automations.trigger.daily": "Hvønn dag kl. {{time}}",
   "automations.trigger.days": "Hvønn {{days}} kl. {{time}}",

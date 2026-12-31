@@ -55,7 +55,7 @@
   "automations.status.failed": "Pauzirano nakon pogreške",
   "automations.status.paused": "Pauzirano",
   "automations.status.running": "Izvodi se",
-  "automations.title": "Automatizacije",
+  "automations.title": "ArcMate",
   "automations.trigger.at": "Jednom, {{date}}",
   "automations.trigger.daily": "Svaki dan u {{time}}",
   "automations.trigger.days": "Svaki tjedan ({{days}}) u {{time}}",

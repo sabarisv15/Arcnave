@@ -48,7 +48,7 @@ function settingsEntries(i18n, caps) {
             id: "settings-browser-links",
             title: i18n.T("settings.links.title"),
             description: i18n.T("settings.links.description"),
-            keywords: "links open system default browser opencode's browser web shift click",
+            keywords: "links open system default browser arcnave's browser web shift click",
         },
         {
             id: "settings-browser-mute-agent",

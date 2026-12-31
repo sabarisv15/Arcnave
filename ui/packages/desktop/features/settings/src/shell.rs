@@ -85,7 +85,7 @@ pub(crate) fn groups_with(s: &dyn SettingsHost, plugin_pages: &[PluginPageMeta])
         }
     }
     last.extend([Page::Experimental, Page::About]);
-    [client, server, plugins, last].into_iter().filter(|group| !group.is_empty()).collect()
+    [server, client, plugins, last].into_iter().filter(|group| !group.is_empty()).collect()
 }
 
 /// Whether a built-in Settings page is included in [`groups_with`].
@@ -134,7 +134,6 @@ fn label_with(s: &dyn SettingsHost, page: &Page, frame: &FrameData) -> String {
 
 fn glyph_with(s: &dyn SettingsHost, page: &Page, frame: &FrameData) -> rune::IconSource {
     match page {
-        Page::Plugin(id) if id.contains("pair") => (&rune::Icon { name:"arc-pair", view:24.0, body:r#"<path d="M13 6h6q2 0 2 2v12h-8zM10 16H3V3h13M16 17h2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>"# }).into(),
         Page::Plugin(id) if id.contains("browser") => (&rune::Icon { name:"arc-web", view:24.0, body:r#"<path d="M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20M16 8l-2 6-6 2 2-6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>"# }).into(),
         Page::Plugin(id) => frame.plugin_pages(s).iter().find(|p| p.id == *id).map_or_else(|| (&ic::EXTENSIONS).into(), |p| p.icon.clone()),
         other => other.icon().into(),

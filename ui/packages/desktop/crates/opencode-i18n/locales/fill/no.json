@@ -55,7 +55,7 @@
   "automations.status.failed": "Satt på pause etter en feil",
   "automations.status.paused": "På pause",
   "automations.status.running": "Kjører",
-  "automations.title": "Automatiseringer",
+  "automations.title": "ArcMate",
   "automations.trigger.at": "Én gang, {{date}}",
   "automations.trigger.daily": "Hver dag kl. {{time}}",
   "automations.trigger.days": "Hver {{days}} kl. {{time}}",

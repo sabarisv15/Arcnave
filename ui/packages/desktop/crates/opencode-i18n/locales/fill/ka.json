@@ -55,7 +55,7 @@
   "automations.status.failed": "შეჩერდა შეცდომის შემდეგ",
   "automations.status.paused": "შეჩერებული",
   "automations.status.running": "მიმდინარეობს",
-  "automations.title": "ავტომატიზაციები",
+  "automations.title": "ArcMate",
   "automations.trigger.at": "ერთხელ, {{date}}",
   "automations.trigger.daily": "ყოველდღე, {{time}}-ზე",
   "automations.trigger.days": "ყოველ {{days}}, {{time}}-ზე",

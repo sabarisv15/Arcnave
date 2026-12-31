@@ -55,7 +55,7 @@
   "automations.status.failed": "ຢຸດຊົ່ວຄາວຫຼັງຈາກລົ້ມເຫຼວ",
   "automations.status.paused": "ຢຸດຊົ່ວຄາວແລ້ວ",
   "automations.status.running": "ກຳລັງຣັນ",
-  "automations.title": "ລະບົບອັດຕະໂນມັດ",
+  "automations.title": "ArcMate",
   "automations.trigger.at": "ຄັ້ງດຽວ, {{date}}",
   "automations.trigger.daily": "ທຸກໆມື້ເວລາ {{time}}",
   "automations.trigger.days": "ທຸກໆ {{days}} ເວລາ {{time}}",

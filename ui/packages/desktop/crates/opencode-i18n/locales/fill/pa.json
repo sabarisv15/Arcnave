@@ -55,7 +55,7 @@
   "automations.status.failed": "ناکامی توں بعد روکیا گیا",
   "automations.status.paused": "روکیا گیا",
   "automations.status.running": "چل رہیا",
-  "automations.title": "آٹومیشناں",
+  "automations.title": "ArcMate",
   "automations.trigger.at": "اک واری، {{date}}",
   "automations.trigger.daily": "ہر روز {{time}} تے",
   "automations.trigger.days": "ہر {{days}} نوں {{time}} تے",

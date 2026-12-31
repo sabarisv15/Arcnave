@@ -55,7 +55,7 @@
   "automations.status.failed": "หยุดชั่วคราวหลังเกิดข้อผิดพลาด",
   "automations.status.paused": "หยุดชั่วคราว",
   "automations.status.running": "กำลังทำงาน",
-  "automations.title": "การทำงานอัตโนมัติ",
+  "automations.title": "ArcMate",
   "automations.trigger.at": "ครั้งเดียว, {{date}}",
   "automations.trigger.daily": "ทุกวัน เวลา {{time}}",
   "automations.trigger.days": "ทุก {{days}} เวลา {{time}}",

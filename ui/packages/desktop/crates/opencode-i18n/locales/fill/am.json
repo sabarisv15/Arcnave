@@ -55,7 +55,7 @@
   "automations.status.failed": "ካልተሳካ በኋላ ለአፍታ ቆሟል",
   "automations.status.paused": "ለአፍታ ቆሟል",
   "automations.status.running": "በማሄድ ላይ",
-  "automations.title": "አውቶሜሽኖች",
+  "automations.title": "ArcMate",
   "automations.trigger.at": "አንድ ጊዜ፣ {{date}}",
   "automations.trigger.daily": "በየቀኑ በ{{time}}",
   "automations.trigger.days": "ሁልጊዜ {{days}} በ{{time}}",

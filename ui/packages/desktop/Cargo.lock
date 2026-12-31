@@ -1017,7 +1017,6 @@ dependencies = [
  "opencode-feature-terminal-surface",
  "opencode-feature-tick-cadence",
  "opencode-feature-timeline-extras",
- "opencode-feature-tips",
  "opencode-feature-windows",
  "opencode-feature-workspace-tools",
  "opencode-i18n",
@@ -1610,19 +1609,6 @@ dependencies = [
  "rune-knobs",
  "serde_json",
  "session-view",
-]
-
-[[package]]
-name = "opencode-feature-tips"
-version = "0.0.1"
-dependencies = [
- "harness-log",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-platform",
- "rune",
- "serde",
- "serde_json",
 ]
 
 [[package]]

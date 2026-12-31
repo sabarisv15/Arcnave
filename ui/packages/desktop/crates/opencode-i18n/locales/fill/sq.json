@@ -55,7 +55,7 @@
   "automations.status.failed": "Pezulluar pas një dështimi",
   "automations.status.paused": "Pezulluar",
   "automations.status.running": "Në ekzekutim",
-  "automations.title": "Automatizimet",
+  "automations.title": "ArcMate",
   "automations.trigger.at": "Një herë, {{date}}",
   "automations.trigger.daily": "Çdo ditë në {{time}}",
   "automations.trigger.days": "Çdo {{days}} në {{time}}",

@@ -426,33 +426,10 @@ pub(super) fn apply(app: &mut App, plugin: &std::rc::Rc<str>, request: Request, 
             });
         }
         Request::Notify(req) => crate::plugin_host::services::notifications::deliver(app, plugin, req),
-        Request::Menu { anchor, mut menu, done } => {
-            // `ServerRowItems` (`packages/app/src/servers/registry/row-items.tsx:24-33`, `opencode#67520`):
-            // plugin server rows (WSL, SSH) also offer Show/Hide in their Settings › Servers row menu.
-            let server_row_key = match &anchor {
-                crate::popup::PopupAnchor::Key(k) => [("wsl-row-menu-", "wsl"), ("ssh-row-menu-", "ssh")]
-                    .into_iter()
-                    .find_map(|(pfx, kind)| k.strip_prefix(pfx).map(|id| opencode_kit::servers::ServerKey::new(format!("{kind}:{id}")))),
-                _ => None,
-            };
-            if let Some(ref key) = server_row_key {
-                if crate::servers::registry::is_hidden(app, key) {
-                    menu = menu.item(crate::popup::Item::new("__host:server.show", opencode_i18n::t!("server.menu.show")));
-                } else if crate::servers::registry::can_hide(app, key) {
-                    menu = menu.item(crate::popup::Item::new("__host:server.hide", opencode_i18n::t!("server.menu.hide")));
-                }
-            }
+        Request::Menu { anchor, menu, done } => {
             let done = RefCell::new(Some(done));
-            crate::popup::open(app, menu, anchor, tx, move |app: &mut App, picked: Option<&str>, tx: &mut Tx| {
-                let forwarded = match (picked, &server_row_key) {
-                    (Some(p @ ("__host:server.show" | "__host:server.hide")), Some(key)) => {
-                        tx.instant();
-                        app.set_server_hidden_tx(key, p == "__host:server.hide", tx);
-                        None
-                    }
-                    (other, _) => other,
-                };
-                finish_once(&done, forwarded.map_or(Data::Nil, |p| Data::String(p.to_owned())));
+            crate::popup::open(app, menu, anchor, tx, move |_app: &mut App, picked: Option<&str>, _tx: &mut Tx| {
+                finish_once(&done, picked.map_or(Data::Nil, |p| Data::String(p.to_owned())));
             });
         }
         Request::PickFile { options, multiple, done } => {

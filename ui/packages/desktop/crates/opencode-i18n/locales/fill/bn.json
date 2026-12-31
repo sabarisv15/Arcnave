@@ -55,7 +55,7 @@
   "automations.status.failed": "ব্যর্থতার পর বিরতিতে আছে",
   "automations.status.paused": "বিরতিতে আছে",
   "automations.status.running": "চলছে",
-  "automations.title": "অটোমেশন",
+  "automations.title": "ArcMate",
   "automations.trigger.at": "একবার, {{date}}",
   "automations.trigger.daily": "প্রতিদিন {{time}}-এ",
   "automations.trigger.days": "প্রতি {{days}} {{time}}-এ",

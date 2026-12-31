@@ -55,7 +55,7 @@
   "automations.status.failed": "متوقفة مؤقتًا بعد فشل",
   "automations.status.paused": "متوقفة مؤقتًا",
   "automations.status.running": "قيد التشغيل",
-  "automations.title": "عمليات الأتمتة",
+  "automations.title": "ArcMate",
   "automations.trigger.at": "مرة واحدة، {{date}}",
   "automations.trigger.daily": "كل يوم الساعة {{time}}",
   "automations.trigger.days": "كل {{days}} الساعة {{time}}",

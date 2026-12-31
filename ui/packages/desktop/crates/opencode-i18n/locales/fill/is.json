@@ -55,7 +55,7 @@
   "automations.status.failed": "Sett í bið eftir bilun",
   "automations.status.paused": "Í bið",
   "automations.status.running": "Í gangi",
-  "automations.title": "Sjálfvirkni",
+  "automations.title": "ArcMate",
   "automations.trigger.at": "Einu sinni, {{date}}",
   "automations.trigger.daily": "Daglega kl. {{time}}",
   "automations.trigger.days": "Alla {{days}} kl. {{time}}",

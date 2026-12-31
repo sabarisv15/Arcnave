@@ -55,7 +55,7 @@
   "automations.status.failed": "Пас аз хатогӣ таваққуф карда шуд",
   "automations.status.paused": "Таваққуфшуда",
   "automations.status.running": "Дар ҳоли иҷро",
-  "automations.title": "Автоматикунониҳо",
+  "automations.title": "ArcMate",
   "automations.trigger.at": "Як бор, {{date}}",
   "automations.trigger.daily": "Ҳар рӯз соати {{time}}",
   "automations.trigger.days": "Ҳар {{days}} соати {{time}}",

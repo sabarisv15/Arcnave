@@ -55,7 +55,7 @@
   "automations.status.failed": "Dijeda setelah kegagalan",
   "automations.status.paused": "Dijeda",
   "automations.status.running": "Berjalan",
-  "automations.title": "Otomasi",
+  "automations.title": "ArcMate",
   "automations.trigger.at": "Sekali, {{date}}",
   "automations.trigger.daily": "Setiap hari pukul {{time}}",
   "automations.trigger.days": "Setiap {{days}} pukul {{time}}",

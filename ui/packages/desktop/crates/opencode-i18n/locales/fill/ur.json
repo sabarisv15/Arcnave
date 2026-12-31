@@ -55,7 +55,7 @@
   "automations.status.failed": "ناکامی کے بعد موقوف",
   "automations.status.paused": "موقوف",
   "automations.status.running": "جاری",
-  "automations.title": "آٹومیشنز",
+  "automations.title": "ArcMate",
   "automations.trigger.at": "ایک بار، {{date}}",
   "automations.trigger.daily": "روزانہ {{time}} پر",
   "automations.trigger.days": "ہر {{days}} کو {{time}} پر",

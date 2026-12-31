@@ -55,7 +55,7 @@
   "automations.status.failed": "失敗後に一時停止",
   "automations.status.paused": "一時停止中",
   "automations.status.running": "実行中",
-  "automations.title": "オートメーション",
+  "automations.title": "ArcMate",
   "automations.trigger.at": "1回のみ、{{date}}",
   "automations.trigger.daily": "毎日 {{time}}",
   "automations.trigger.days": "毎週 {{days}} {{time}}",

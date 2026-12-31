@@ -55,7 +55,7 @@
   "automations.status.failed": "Gepauzeerd na een fout",
   "automations.status.paused": "Gepauzeerd",
   "automations.status.running": "Wordt uitgevoerd",
-  "automations.title": "Automatiseringen",
+  "automations.title": "ArcMate",
   "automations.trigger.at": "Eenmalig, {{date}}",
   "automations.trigger.daily": "Elke dag om {{time}}",
   "automations.trigger.days": "Elke {{days}} om {{time}}",

@@ -55,7 +55,7 @@
   "automations.status.failed": "Đã tạm dừng sau lỗi",
   "automations.status.paused": "Đã tạm dừng",
   "automations.status.running": "Đang chạy",
-  "automations.title": "Tự động hóa",
+  "automations.title": "ArcMate",
   "automations.trigger.at": "Một lần, {{date}}",
   "automations.trigger.daily": "Mỗi ngày lúc {{time}}",
   "automations.trigger.days": "Mỗi {{days}} lúc {{time}}",

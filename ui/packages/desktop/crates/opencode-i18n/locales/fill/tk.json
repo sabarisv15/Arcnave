@@ -55,7 +55,7 @@
   "automations.status.failed": "Ýalňyşlykdan soň wagtlaýyn duruzyldy",
   "automations.status.paused": "Wagtlaýyn duruzyldy",
   "automations.status.running": "Işleýär",
-  "automations.title": "Awtomatlaşdyrmalar",
+  "automations.title": "ArcMate",
   "automations.trigger.at": "Bir gezek, {{date}}",
   "automations.trigger.daily": "Her gün {{time}} wagtynda",
   "automations.trigger.days": "Her {{days}} {{time}} wagtynda",

@@ -55,7 +55,7 @@
   "automations.status.failed": "Դադարեցված է խափանումից հետո",
   "automations.status.paused": "Դադարեցված",
   "automations.status.running": "Աշխատում է",
-  "automations.title": "Ավտոմատացումներ",
+  "automations.title": "ArcMate",
   "automations.trigger.at": "Մեկ անգամ, {{date}}",
   "automations.trigger.daily": "Ամեն օր՝ {{time}}-ին",
   "automations.trigger.days": "Ամեն {{days}}՝ {{time}}-ին",

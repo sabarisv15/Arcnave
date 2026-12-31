@@ -55,7 +55,7 @@
   "automations.status.failed": "Bir hata sonrası duraklatıldı",
   "automations.status.paused": "Duraklatıldı",
   "automations.status.running": "Çalışıyor",
-  "automations.title": "Otomasyonlar",
+  "automations.title": "ArcMate",
   "automations.trigger.at": "Bir kez, {{date}}",
   "automations.trigger.daily": "Her gün {{time}}",
   "automations.trigger.days": "Her {{days}} {{time}}",

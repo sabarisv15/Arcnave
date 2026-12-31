@@ -55,7 +55,7 @@
   "automations.status.failed": "Xatolikdan keyin toʻxtatib turildi",
   "automations.status.paused": "Toʻxtatib turildi",
   "automations.status.running": "Ishlamoqda",
-  "automations.title": "Avtomatlashtirishlar",
+  "automations.title": "ArcMate",
   "automations.trigger.at": "Bir marta, {{date}}",
   "automations.trigger.daily": "Har kuni soat {{time}} da",
   "automations.trigger.days": "Har {{days}} soat {{time}} da",

@@ -55,7 +55,7 @@
   "automations.status.failed": "In pausa dopo un errore",
   "automations.status.paused": "In pausa",
   "automations.status.running": "In esecuzione",
-  "automations.title": "Automazioni",
+  "automations.title": "ArcMate",
   "automations.trigger.at": "Una volta, {{date}}",
   "automations.trigger.daily": "Ogni giorno alle {{time}}",
   "automations.trigger.days": "Ogni {{days}} alle {{time}}",

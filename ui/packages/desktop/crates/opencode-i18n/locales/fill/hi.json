@@ -55,7 +55,7 @@
   "automations.status.failed": "विफलता के बाद रोका गया",
   "automations.status.paused": "रोका गया",
   "automations.status.running": "चल रहा है",
-  "automations.title": "ऑटोमेशन",
+  "automations.title": "ArcMate",
   "automations.trigger.at": "एक बार, {{date}}",
   "automations.trigger.daily": "हर दिन {{time}} बजे",
   "automations.trigger.days": "हर {{days}} को {{time}} बजे",

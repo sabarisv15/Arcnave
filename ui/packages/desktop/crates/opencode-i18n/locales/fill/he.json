@@ -55,7 +55,7 @@
   "automations.status.failed": "הושהתה לאחר כשל",
   "automations.status.paused": "מושהית",
   "automations.status.running": "פועלת",
-  "automations.title": "אוטומציות",
+  "automations.title": "ArcMate",
   "automations.trigger.at": "פעם אחת, {{date}}",
   "automations.trigger.daily": "כל יום בשעה {{time}}",
   "automations.trigger.days": "כל {{days}} בשעה {{time}}",

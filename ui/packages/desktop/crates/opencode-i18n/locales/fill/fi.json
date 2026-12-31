@@ -55,7 +55,7 @@
   "automations.status.failed": "Keskeytetty virheen vuoksi",
   "automations.status.paused": "Keskeytetty",
   "automations.status.running": "Käynnissä",
-  "automations.title": "Automaatiot",
+  "automations.title": "ArcMate",
   "automations.trigger.at": "Kerran: {{date}}",
   "automations.trigger.daily": "Päivittäin klo {{time}}",
   "automations.trigger.days": "Joka viikko: {{days}} klo {{time}}",

@@ -55,7 +55,7 @@
   "automations.status.failed": "Xətadan sonra dayandırıldı",
   "automations.status.paused": "Dayandırıldı",
   "automations.status.running": "İşləyir",
-  "automations.title": "Avtomatlaşdırmalar",
+  "automations.title": "ArcMate",
   "automations.trigger.at": "Bir dəfə, {{date}}",
   "automations.trigger.daily": "Hər gün saat {{time}}",
   "automations.trigger.days": "Hər {{days}}, saat {{time}}",

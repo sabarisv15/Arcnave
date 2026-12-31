@@ -474,7 +474,7 @@ fn poll(s: &mut App, tx: &mut Tx) -> bool {
         Outcome::Pending => changed,
         Outcome::Failed { stale, show_toast } => {
             if show_toast {
-                toast_load_failure(s, "Automations", stale);
+                toast_load_failure(s, "ArcMate", stale);
             }
             true
         }
@@ -539,7 +539,7 @@ pub(crate) fn render_page(s: &App, p: &Pal, panel_sz: [f32; 2]) -> El {
         let initialized = split.phase == LoadPhase::Initialized;
         let mut lazy = LazyView::new(&split.slot)
             .placeholder(|| loading_pane(p, "automations-split-loading", false))
-            .failed(|err| failed_pane(p, "automations-split", "Automations", err, retry_load))
+            .failed(|err| failed_pane(p, "automations-split", "ArcMate", err, retry_load))
             .ready(|m| {
                 if initialized {
                     (m.render_page)(s, p, panel_sz)

@@ -55,7 +55,7 @@
   "automations.status.failed": "අසාර්ථක වීමකින් පසු විරාම කර ඇත",
   "automations.status.paused": "විරාම කර ඇත",
   "automations.status.running": "ධාවනය වෙමින්",
-  "automations.title": "ස්වයංක්‍රීයකරණ",
+  "automations.title": "ArcMate",
   "automations.trigger.at": "එක් වරක්, {{date}}",
   "automations.trigger.daily": "සෑම දිනකම {{time}} ට",
   "automations.trigger.days": "සෑම {{days}} දිනකම {{time}} ට",

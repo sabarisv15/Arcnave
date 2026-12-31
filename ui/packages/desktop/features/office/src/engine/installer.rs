@@ -22,9 +22,9 @@ pub(crate) use net_trust::sidecar::{debug_env_os as dev_override, is_reparse_or_
 pub const OFFICE_ENGINE_REVISION: u32 = 15;
 
 pub const ENGINE_BUNDLE_NAME: &str = if cfg!(target_os = "macos") {
-    "OpenCode Office Engine.app"
+    "ArcNave Office Engine.app"
 } else {
-    "OpenCode Office Engine"
+    "ArcNave Office Engine"
 };
 pub const ENGINE_BIN_REL: &str = if cfg!(target_os = "macos") {
     "Contents/MacOS/opencode-office-engine"

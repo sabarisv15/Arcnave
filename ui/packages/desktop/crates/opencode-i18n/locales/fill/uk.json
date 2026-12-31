@@ -55,7 +55,7 @@
   "automations.status.failed": "Призупинено після збою",
   "automations.status.paused": "Призупинено",
   "automations.status.running": "Виконується",
-  "automations.title": "Автоматизації",
+  "automations.title": "ArcMate",
   "automations.trigger.at": "Одноразово, {{date}}",
   "automations.trigger.daily": "Щодня о {{time}}",
   "automations.trigger.days": "Щотижня ({{days}}) о {{time}}",

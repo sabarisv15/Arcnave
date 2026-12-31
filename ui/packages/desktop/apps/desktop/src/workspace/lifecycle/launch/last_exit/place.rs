@@ -581,7 +581,7 @@ unsafe fn describe(record: *const c_void, context: *const c_void, first_chance: 
         }
     };
     for (i, &frame) in frames.iter().take(SHOWN).enumerate() {
-        out.str(if i < 10 { "opencode-rune:   #0" } else { "opencode-rune:   #" });
+        out.str(if i < 10 { "arcnave:   #0" } else { "arcnave:   #" });
         out.dec(i as u64);
         out.str(" ");
         place(&mut out, name, frame);
@@ -625,7 +625,7 @@ pub(super) fn write_stack_record(header: &[u8]) {
         )
     });
     for (i, &frame) in frames.iter().take(captured.min(FRAMES - 1).min(SHOWN)).enumerate() {
-        out.str(if i < 10 { "opencode-rune:   #0" } else { "opencode-rune:   #" });
+        out.str(if i < 10 { "arcnave:   #0" } else { "arcnave:   #" });
         out.dec(i as u64);
         out.str(" ");
         place(&mut out, name, frame);

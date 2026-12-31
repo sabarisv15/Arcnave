@@ -55,7 +55,7 @@
   "automations.status.failed": "မအောင်မြင်ပြီးနောက် ခဏရပ်ထားသည်",
   "automations.status.paused": "ခဏရပ်ထားသည်",
   "automations.status.running": "လုပ်ဆောင်နေသည်",
-  "automations.title": "အလိုအလျောက်လုပ်ဆောင်မှုများ",
+  "automations.title": "ArcMate",
   "automations.trigger.at": "တစ်ကြိမ်၊ {{date}}",
   "automations.trigger.daily": "နေ့စဉ် {{time}} တွင်",
   "automations.trigger.days": "{{days}} တိုင်း {{time}} တွင်",

@@ -55,7 +55,7 @@
   "automations.status.failed": "Приостановлено после сбоя",
   "automations.status.paused": "Приостановлено",
   "automations.status.running": "Выполняется",
-  "automations.title": "Автоматизации",
+  "automations.title": "ArcMate",
   "automations.trigger.at": "Один раз, {{date}}",
   "automations.trigger.daily": "Каждый день в {{time}}",
   "automations.trigger.days": "Еженедельно ({{days}}) в {{time}}",

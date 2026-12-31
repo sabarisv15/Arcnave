@@ -524,7 +524,6 @@ pub(super) fn keymap_and_popups_bytes(app: &App) -> usize {
         .saturating_add(size_of::<crate::popup::Popup>())
         .saturating_add(rune::Tracked::untracked(&app.popup).estimated_bytes())
         .saturating_add(crate::menubar::estimated_bytes())
-        .saturating_add(crate::tips::estimated_bytes(app))
         .saturating_add(rune::Tracked::untracked(&app.services.deep_links).estimated_bytes())
         .saturating_add(
             slots

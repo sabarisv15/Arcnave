@@ -55,7 +55,7 @@
   "automations.status.failed": "Σε παύση μετά από αποτυχία",
   "automations.status.paused": "Σε παύση",
   "automations.status.running": "Σε εκτέλεση",
-  "automations.title": "Αυτοματισμοί",
+  "automations.title": "ArcMate",
   "automations.trigger.at": "Μία φορά, {{date}}",
   "automations.trigger.daily": "Κάθε ημέρα στις {{time}}",
   "automations.trigger.days": "Κάθε {{days}} στις {{time}}",

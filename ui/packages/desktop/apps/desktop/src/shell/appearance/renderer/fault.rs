@@ -87,7 +87,7 @@ fn parse_fault_log(text: &str) -> FaultLog {
     let mut saw_fatal = false;
     let mut saw_named = false;
     for line in text.lines() {
-        if let Some(rest) = line.strip_prefix("opencode-rune:   #") {
+        if let Some(rest) = line.strip_prefix("arcnave:   #") {
             if !in_fatal {
                 continue;
             }

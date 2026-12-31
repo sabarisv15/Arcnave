@@ -478,7 +478,7 @@ pub(crate) mod fallback {
         let done: opencode_storage::Done = Box::new(move |res| match res {
             Ok(()) => on_done(true),
             Err(e) => {
-                opencode_kernel::diag_eprintln!("opencode-rune: outbox row {row_id} not saved: {e}");
+                opencode_kernel::diag_eprintln!("arcnave: outbox row {row_id} not saved: {e}");
                 p_err.store(true, Ordering::Release);
                 on_done(false);
             }

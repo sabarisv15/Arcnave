@@ -55,7 +55,7 @@
   "automations.status.failed": "असफल भएपछि पज गरियो",
   "automations.status.paused": "पज गरिएको",
   "automations.status.running": "चल्दैछ",
-  "automations.title": "अटोमेसनहरू",
+  "automations.title": "ArcMate",
   "automations.trigger.at": "एक पटक, {{date}}",
   "automations.trigger.daily": "हरेक दिन {{time}} बजे",
   "automations.trigger.days": "हरेक {{days}} {{time}} बजे",

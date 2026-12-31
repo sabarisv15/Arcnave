@@ -306,7 +306,7 @@ impl App {
             self.finish_bridge(held.newest, held.messages, true, Some(cursor), Some(Instant::now()), tx);
             if self.route == Route::here(key.id.clone()) {
                 if error.transient() {
-                    eprintln!("opencode-rune: session read failed: {error}");
+                    eprintln!("arcnave: session read failed: {error}");
                 } else {
                     crate::status_toast::failed_wire(self, "Couldn't load this session", &error);
                 }
@@ -316,7 +316,7 @@ impl App {
         let mut changed = self.step_history(&key.id, HistoryEvent::Failed { sent: &cursor, now: Instant::now() }, tx);
         if self.route == Route::here(key.id.clone()) {
             if error.transient() {
-                eprintln!("opencode-rune: session read failed: {error}");
+                eprintln!("arcnave: session read failed: {error}");
                 return changed;
             }
             crate::status_toast::failed_wire(self, "Couldn't load this session", &error);

@@ -55,7 +55,7 @@
   "automations.status.failed": "Peatatud pärast tõrget",
   "automations.status.paused": "Peatatud",
   "automations.status.running": "Töötab",
-  "automations.title": "Automaatikad",
+  "automations.title": "ArcMate",
   "automations.trigger.at": "Üks kord, {{date}}",
   "automations.trigger.daily": "Iga päev kell {{time}}",
   "automations.trigger.days": "Iga {{days}} kell {{time}}",

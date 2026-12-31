@@ -61,17 +61,20 @@ pass "Shared ArcNave UI brand module, icons, and bundled fonts verified"
 for dead in \
   features/egg \
   features/dictation \
+  features/tips \
   features/updater \
   crates/hex-client \
   crates/update-delta \
   plugins/debug \
   plugins/pairing \
+  plugins/ssh \
   plugins/updater \
-  plugins/usage; do
+  plugins/usage \
+  plugins/wsl; do
   [[ ! -e "$DESKTOP/$dead" ]] || fail "Removed component reappeared: $dead"
 done
 [[ ! -e "$ROOT/ui/runtime" ]] || fail "Removed unlicensed font runtime dir reappeared: ui/runtime"
-pass "Removed crates (egg, dictation, hex-client, updater, update-delta) and plugins (debug, pairing, updater, usage) absent"
+pass "Removed crates (egg, dictation, tips, hex-client, updater, update-delta) and plugins (debug, pairing, ssh, updater, usage, wsl) absent"
 
 # 4. Offline lockdown & ArcNave brand markers must stay intact
 for marker in \
@@ -88,7 +91,7 @@ pass "Offline lockdown, brand, and cross-platform markers verified"
 
 # 5. Zero dangling references to deleted crates or cloud upsell URLs. No file is exempt:
 #    the former dictation.rs / egg.rs stubs are gone and must not come back.
-dangling="$(grep -rnE 'hex_client|opencode_feature_egg|opencode_feature_dictation|opencode_feature_updater|opencode-feature-updater|update-delta|update_delta|CuriousSans|CuriousSerif|Curious Sans|Curious Serif|go_meter|console_link|console_extensions|go_usage|anoma\.ly/hex|chatgpt\.com/settings/usage|https://opencode\.ai/go|opencode\.ai/console' \
+dangling="$(grep -rnE 'hex_client|opencode_feature_egg|opencode_feature_dictation|opencode_feature_tips|opencode-feature-tips|opencode_feature_updater|opencode-feature-updater|update-delta|update_delta|CuriousSans|CuriousSerif|Curious Sans|Curious Serif|go_meter|console_link|console_extensions|go_usage|anoma\.ly/hex|chatgpt\.com/settings/usage|https://opencode\.ai/go|opencode\.ai/console' \
   "$DESKTOP/Cargo.toml" "$DESKTOP/Cargo.lock" "$DESKTOP/apps" "$DESKTOP/crates" "$DESKTOP/features" "$DESKTOP/plugins" \
   --exclude-dir=locales --exclude-dir=pgo --exclude-dir=target 2>/dev/null | head -n 10 || true)"
 [[ -z "$dangling" ]] || fail "Found dangling reference to a removed crate or cloud upsell URL:
@@ -100,7 +103,7 @@ python3 - "$DESKTOP" <<'PY'
 import json, pathlib, sys, tomllib
 
 desktop = pathlib.Path(sys.argv[1])
-for rel in ("Cargo.toml", "apps/desktop/Cargo.toml", "apps/desktop-library/Cargo.toml", "features/tips/Cargo.toml"):
+for rel in ("Cargo.toml", "apps/desktop/Cargo.toml", "apps/desktop-library/Cargo.toml"):
     tomllib.load((desktop / rel).open("rb"))
 
 for rel in (
@@ -109,7 +112,7 @@ for rel in (
 ):
     data = json.load((desktop / rel).open("r", encoding="utf-8"))
     plugins = data.get("plugins", {})
-    for dead in ("debug", "pairing", "updater", "usage"):
+    for dead in ("debug", "pairing", "ssh", "updater", "usage", "wsl"):
         assert dead not in plugins, f"Dead plugin {dead} found in {rel}"
 PY
 pass "Cargo TOML manifests and prebaked plugin JSON caches valid"

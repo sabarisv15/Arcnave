@@ -55,7 +55,7 @@
   "automations.status.failed": "Pauzēta pēc kļūmes",
   "automations.status.paused": "Pauzēta",
   "automations.status.running": "Notiek izpilde",
-  "automations.title": "Automatizācijas",
+  "automations.title": "ArcMate",
   "automations.trigger.at": "Vienreiz, {{date}}",
   "automations.trigger.daily": "Katru dienu plkst. {{time}}",
   "automations.trigger.days": "Katru nedēļu ({{days}}) plkst. {{time}}",

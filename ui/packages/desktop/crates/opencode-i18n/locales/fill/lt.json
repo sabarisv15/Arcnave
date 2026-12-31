@@ -55,7 +55,7 @@
   "automations.status.failed": "Pristabdytas po klaidos",
   "automations.status.paused": "Pristabdytas",
   "automations.status.running": "Vykdomas",
-  "automations.title": "Automatizavimai",
+  "automations.title": "ArcMate",
   "automations.trigger.at": "Vieną kartą, {{date}}",
   "automations.trigger.daily": "Kasdien {{time}}",
   "automations.trigger.days": "Kiekvieną {{days}} {{time}}",
