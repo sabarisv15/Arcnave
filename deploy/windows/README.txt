@@ -56,7 +56,7 @@ port 4096 by default. Override with the ARCNAVE_PORT environment variable
 Shortcut options
 ----------------
 The shortcuts start ArcNave.exe with:
-  --color-theme arcnave --scheme light --tab-layout vertical --ui-font "Curious Sans"
+  --color-theme arcnave --scheme light --tab-layout vertical --ui-font "ARC Font"
 --tab-layout accepts vertical (sessions in a side rail, the default here) or horizontal.
 
 Uninstalling removes harness\, sandbox\ (including sandbox\.env) and fonts\.

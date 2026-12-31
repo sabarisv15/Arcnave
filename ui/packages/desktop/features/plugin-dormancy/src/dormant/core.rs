@@ -172,19 +172,8 @@ pub fn each_app_half<R>(running: &[String], mut f: impl FnMut(&str, &Contribs) -
     })
 }
 
-/// Debug-only scratch-root hold used to keep `updater` dormant while proving the Settings fallback.
-pub(in super::super) fn debug_held(id: &str) -> bool {
-    #[cfg(debug_assertions)]
-    {
-        id == "updater"
-            && std::env::var_os("OPENCODE_RUNE_HOLD_UPDATER_DORMANT").is_some()
-            && std::env::var_os("RUNE_DIRS_ROOT").is_some()
-    }
-    #[cfg(not(debug_assertions))]
-    {
-        let _ = id;
-        false
-    }
+pub(in super::super) fn debug_held(_id: &str) -> bool {
+    false
 }
 
 fn wake_ids(host: &mut dyn PluginDormancyHost, ids: impl IntoIterator<Item = String>) -> bool {

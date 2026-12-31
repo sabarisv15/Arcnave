@@ -9,6 +9,14 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "683d7910e743518b0e34f1186f92494becacb047c7b6bf616c96772180fef923"
 
 [[package]]
+name = "arcnave-icons"
+version = "0.0.1"
+dependencies = [
+ "rune",
+ "rune-theme-opencode",
+]
+
+[[package]]
 name = "authenticode"
 version = "0.0.1"
 dependencies = [
@@ -48,21 +56,6 @@ name = "base64"
 version = "0.23.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5"
-
-[[package]]
-name = "bidiff"
-version = "1.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ae58bd32799998ad11ed44ebd9f440a129352883ca082a836d073d8e15d8a9be"
-dependencies = [
- "byteorder",
- "divsufsort",
- "integer-encoding",
- "log",
- "rayon",
- "sacabase",
- "sacapart",
-]
 
 [[package]]
 name = "bitflags"
@@ -148,12 +141,6 @@ name = "bytemuck"
 version = "1.25.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "95832e849adfb21180ccb6826a99da14e5d266ae5c2e668e1602cf234f153797"
-
-[[package]]
-name = "byteorder"
-version = "1.5.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "34fb07aac3b9f547c7af8dc897dfe73c10847b6c71130c364bdd7891d979c816"
 
 [[package]]
 name = "bytes"
@@ -251,25 +238,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "crossbeam-deque"
-version = "0.8.8"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "622f3fc73690be383c7214310406f28a90e6edeadc3cea882f9d71e495b9711a"
-dependencies = [
- "crossbeam-epoch",
- "crossbeam-utils",
-]
-
-[[package]]
-name = "crossbeam-epoch"
-version = "0.9.21"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "dc74980687109a3b14c72fd458107bf0baa1da1a1a805e178d15501ba9b86d9d"
-dependencies = [
- "crossbeam-utils",
-]
-
-[[package]]
 name = "crossbeam-utils"
 version = "0.8.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -310,15 +278,6 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 3.0.9",
-]
-
-[[package]]
-name = "divsufsort"
-version = "2.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4e57e36c45fe0b4ef9bc690e53cce2f46dc193f7be3bc93bb7d23ca6dc1be820"
-dependencies = [
- "sacabase",
 ]
 
 [[package]]
@@ -717,12 +676,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "integer-encoding"
-version = "2.1.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c27df786dcc3a75ccd134f83ece166af0a1e5785d52b12b7375d0d063e1d5c47"
-
-[[package]]
 name = "itertools"
 version = "0.15.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -782,14 +735,6 @@ checksum = "07293a4e297ac234359b510362495713f75ea345d5307140414f20c69ffeb087"
 dependencies = [
  "bitflags",
  "libc",
-]
-
-[[package]]
-name = "arcnave-icons"
-version = "0.0.1"
-dependencies = [
- "rune",
- "rune-theme-opencode",
 ]
 
 [[package]]
@@ -1026,6 +971,7 @@ dependencies = [
 name = "opencode-desktop"
 version = "0.0.1"
 dependencies = [
+ "arcnave-icons",
  "base64",
  "browser-extensions",
  "browser-pane",
@@ -1034,7 +980,6 @@ dependencies = [
  "harness-log",
  "jpeg-encoder",
  "js-sys",
- "arcnave-icons",
  "libc",
  "mimalloc",
  "net-trust",
@@ -1073,7 +1018,6 @@ dependencies = [
  "opencode-feature-tick-cadence",
  "opencode-feature-timeline-extras",
  "opencode-feature-tips",
- "opencode-feature-updater",
  "opencode-feature-windows",
  "opencode-feature-workspace-tools",
  "opencode-i18n",
@@ -1159,8 +1103,8 @@ dependencies = [
 name = "opencode-feature-automations"
 version = "0.0.1"
 dependencies = [
- "js-sys",
  "arcnave-icons",
+ "js-sys",
  "opencode-i18n",
  "opencode-kernel",
  "opencode-kit",
@@ -1178,13 +1122,13 @@ dependencies = [
 name = "opencode-feature-browser"
 version = "0.0.1"
 dependencies = [
+ "arcnave-icons",
  "base64",
  "browser-extensions",
  "browser-pane",
  "browser-policy",
  "getrandom 0.4.3",
  "jpeg-encoder",
- "arcnave-icons",
  "opencode-i18n",
  "opencode-kernel",
  "opencode-kit",
@@ -1237,8 +1181,8 @@ dependencies = [
 name = "opencode-feature-connect"
 version = "0.0.1"
 dependencies = [
- "harness-log",
  "arcnave-icons",
+ "harness-log",
  "opencode-i18n",
  "opencode-kernel",
  "opencode-kit",
@@ -1288,9 +1232,9 @@ dependencies = [
 name = "opencode-feature-files"
 version = "0.0.1"
 dependencies = [
+ "arcnave-icons",
  "browser-policy",
  "harness-log",
- "arcnave-icons",
  "opencode-code-view",
  "opencode-i18n",
  "opencode-kernel",
@@ -1356,8 +1300,8 @@ dependencies = [
 name = "opencode-feature-mcp"
 version = "0.0.1"
 dependencies = [
- "harness-log",
  "arcnave-icons",
+ "harness-log",
  "opencode-i18n",
  "opencode-kernel",
  "opencode-kit",
@@ -1370,10 +1314,10 @@ dependencies = [
 name = "opencode-feature-mcp-apps"
 version = "0.0.1"
 dependencies = [
+ "arcnave-icons",
  "base64",
  "browser-pane",
  "getrandom 0.4.3",
- "arcnave-icons",
  "opencode-i18n",
  "opencode-kernel",
  "opencode-kit",
@@ -1404,8 +1348,8 @@ dependencies = [
 name = "opencode-feature-narrow"
 version = "0.0.1"
 dependencies = [
- "harness-log",
  "arcnave-icons",
+ "harness-log",
  "opencode-i18n",
  "opencode-kernel",
  "opencode-runtime",
@@ -1433,11 +1377,11 @@ dependencies = [
 name = "opencode-feature-office"
 version = "0.0.1"
 dependencies = [
+ "arcnave-icons",
  "authenticode",
  "browser-policy",
  "getrandom 0.4.3",
  "harness-log",
- "arcnave-icons",
  "net-trust",
  "office-protocol",
  "opencode-i18n",
@@ -1574,8 +1518,8 @@ dependencies = [
 name = "opencode-feature-settings"
 version = "0.0.1"
 dependencies = [
- "harness-log",
  "arcnave-icons",
+ "harness-log",
  "opencode-i18n",
  "opencode-kernel",
  "opencode-kit",
@@ -1633,8 +1577,8 @@ dependencies = [
 name = "opencode-feature-terminal-surface"
 version = "0.0.1"
 dependencies = [
- "browser-policy",
  "arcnave-icons",
+ "browser-policy",
  "opencode-i18n",
  "opencode-kernel",
  "opencode-kit",
@@ -1679,26 +1623,6 @@ dependencies = [
  "rune",
  "serde",
  "serde_json",
-]
-
-[[package]]
-name = "opencode-feature-updater"
-version = "0.0.1"
-dependencies = [
- "browser-policy",
- "harness-log",
- "net-trust",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-platform",
- "opencode-storage",
- "rune",
- "rune-json",
- "rune-update",
- "serde_json",
- "ureq",
- "url",
- "win-install",
 ]
 
 [[package]]
@@ -1819,11 +1743,11 @@ dependencies = [
 name = "opencode-plugin-runtime"
 version = "0.0.1"
 dependencies = [
+ "arcnave-icons",
  "base64",
  "browser-policy",
  "getrandom 0.4.3",
  "harness-log",
- "arcnave-icons",
  "libc",
  "net-trust",
  "notify",
@@ -1937,8 +1861,8 @@ dependencies = [
 name = "opencode-web"
 version = "0.0.1"
 dependencies = [
- "js-sys",
  "arcnave-icons",
+ "js-sys",
  "opencode-desktop",
  "opencode-i18n",
  "opencode-kit",
@@ -2403,26 +2327,6 @@ name = "raw-window-handle"
 version = "0.6.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "20675572f6f24e9e76ef639bc5552774ed45f1c30e2951e1e99c59888861c539"
-
-[[package]]
-name = "rayon"
-version = "1.12.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fb39b166781f92d482534ef4b4b1b2568f42613b53e5b6c160e24cfbfa30926d"
-dependencies = [
- "either",
- "rayon-core",
-]
-
-[[package]]
-name = "rayon-core"
-version = "1.13.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "22e18b0f0062d30d4230b2e85ff77fdfe4326feb054b9783a3460d8435c8ab91"
-dependencies = [
- "crossbeam-deque",
- "crossbeam-utils",
-]
 
 [[package]]
 name = "regress"
@@ -2966,11 +2870,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "rune-patch"
-version = "0.1.0"
-source = "git+https://github.com/anomalyco/rune?rev=68bbb641ccfa3d4f0539004b57fbacc8cc7c52cd#68bbb641ccfa3d4f0539004b57fbacc8cc7c52cd"
-
-[[package]]
 name = "rune-perf"
 version = "0.1.0"
 source = "git+https://github.com/anomalyco/rune?rev=68bbb641ccfa3d4f0539004b57fbacc8cc7c52cd#68bbb641ccfa3d4f0539004b57fbacc8cc7c52cd"
@@ -3358,18 +3257,15 @@ name = "rune-update"
 version = "0.0.1"
 source = "git+https://github.com/anomalyco/rune?rev=68bbb641ccfa3d4f0539004b57fbacc8cc7c52cd#68bbb641ccfa3d4f0539004b57fbacc8cc7c52cd"
 dependencies = [
- "bidiff",
  "libc",
  "rune-core",
  "rune-deflate",
  "rune-json",
  "rune-objc",
- "rune-patch",
  "rune-sha",
  "rune-unicode",
  "rune-win32",
  "rune-zstd",
- "zstd",
 ]
 
 [[package]]
@@ -3563,26 +3459,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f"
 
 [[package]]
-name = "sacabase"
-version = "2.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9883fc3d6ce3d78bb54d908602f8bc1f7b5f983afe601dabe083009d86267a84"
-dependencies = [
- "num-traits",
-]
-
-[[package]]
-name = "sacapart"
-version = "2.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "35d1b03f7f300330cd30da84fea80f64c1d20558c39dc04efbcba7ce52023971"
-dependencies = [
- "num-traits",
- "rayon",
- "sacabase",
-]
-
-[[package]]
 name = "same-file"
 version = "1.0.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3684,9 +3560,9 @@ dependencies = [
 name = "session-view"
 version = "0.0.1"
 dependencies = [
+ "arcnave-icons",
  "browser-policy",
  "harness-log",
- "arcnave-icons",
  "memchr",
  "opencode-i18n",
  "opencode-kit",
@@ -4004,13 +3880,6 @@ name = "untrusted"
 version = "0.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8ecb6da28b8a351d773b68d5825ac39017e680750f980f3a1a85cd8dd28a47c1"
-
-[[package]]
-name = "update-delta"
-version = "0.0.1"
-dependencies = [
- "rune-update",
-]
 
 [[package]]
 name = "ureq"

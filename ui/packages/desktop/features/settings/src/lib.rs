@@ -47,7 +47,6 @@ pub const OVERLAY_ID: &str = "dialog.settings";
 pub const PROVIDER_REMOVAL_OVERLAY_ID: &str = "dialog.settings.provider_removal";
 pub const WORKTREE_DELETE_OVERLAY_ID: &str = "dialog.settings.worktree_delete";
 pub const ABOUT_NOTICES_OVERLAY_ID: &str = "dialog.settings.about_notices";
-pub use pages::go_usage::OVERLAY_ID as GO_USAGE_OVERLAY_ID;
 pub use pages::theme_picker::OVERLAY_ID as THEME_PICKER_OVERLAY_ID;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -661,9 +660,7 @@ pub fn close_settings(host: &mut dyn SettingsHost) {
         p.wordmark.activate(false, now);
         p.shortcuts.capture = pages::shortcuts::Capture::Idle;
         p.models_reveal = pages::models::Reveal::Idle;
-        p.console_expanded = false;
     }
-    pages::go_usage::close(host);
     if was_open && host.settings_pages().page == pages::Page::Appearance {
         pages::appearance::commit_terminal_font_on_leave(host);
     }

@@ -123,19 +123,9 @@ pub fn motion_log() -> Option<PathBuf> {
     Some(logs()?.join("motion.jsonl"))
 }
 
-/// Where the updater downloads a release and keeps its records: the team bundle's caches on
-/// macOS (`ai.opencode.desktop` on stable, `ai.opencode.desktop.dev` on dev, beta its own), the
-/// app's cache folder elsewhere.
+/// Legacy cache directory helper (auto-updater removed in ArcNave).
 pub fn updates() -> Option<PathBuf> {
-    let app = app()?;
-    #[cfg(target_os = "macos")]
-    let cache = {
-        let bundle = opencode_feature_updater::mac::TEAM_BUNDLE_ID;
-        app.sibling(bundle).cache().join("Updates")
-    };
-    #[cfg(not(target_os = "macos"))]
-    let cache = app.cache().join("Updates");
-    Some(cache)
+    None
 }
 
 /// OpenCode Desktop's Electron `userData` folders in deterministic channel priority order

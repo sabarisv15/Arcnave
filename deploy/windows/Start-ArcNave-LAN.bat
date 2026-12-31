@@ -102,7 +102,7 @@ if not "!ARCNAVE_SERVER_URL!"=="!ARCNAVE_SERVER_URL: =!" goto :bad_url
 
 echo [2/2] Launching ArcNave Desktop - !ARCNAVE_SERVER_URL!
 set "ARCNAVE_REMOTE_FILES=1"
-start "" "%APP_DIR%ArcNave.exe" --server "!ARCNAVE_SERVER_URL!" --color-theme arcnave --scheme light --tab-layout vertical --ui-font "Curious Sans"
+start "" "%APP_DIR%ArcNave.exe" --server "!ARCNAVE_SERVER_URL!" --color-theme arcnave --scheme light --tab-layout vertical --ui-font "ARC Font"
 exit /b 0
 
 rem ---------------------------------------------------------------------------

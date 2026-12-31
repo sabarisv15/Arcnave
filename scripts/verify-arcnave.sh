@@ -52,7 +52,7 @@ for p in \
   apps/desktop/assets/icon-prod/icon.png \
   crates/opencode-ui/assets/fonts/arcnave-Glide.ttf \
   crates/opencode-ui/assets/fonts/arcnave-Glide-Sans.ttf \
-  crates/opencode-ui/assets/fonts/CuriousSans-Regular.ttf; do
+  crates/opencode-ui/assets/fonts/ARCFont-Regular.ttf; do
   [[ -f "$DESKTOP/$p" ]] || fail "Missing shared ArcNave UI brand asset: $p"
 done
 pass "Shared ArcNave UI brand module, icons, and bundled fonts verified"
@@ -61,20 +61,24 @@ pass "Shared ArcNave UI brand module, icons, and bundled fonts verified"
 for dead in \
   features/egg \
   features/dictation \
+  features/updater \
   crates/hex-client \
+  crates/update-delta \
   plugins/debug \
   plugins/pairing \
+  plugins/updater \
   plugins/usage; do
   [[ ! -e "$DESKTOP/$dead" ]] || fail "Removed component reappeared: $dead"
 done
-pass "Removed crates (egg, dictation, hex-client) and plugins (debug, pairing, usage) absent"
+[[ ! -e "$ROOT/ui/runtime" ]] || fail "Removed unlicensed font runtime dir reappeared: ui/runtime"
+pass "Removed crates (egg, dictation, hex-client, updater, update-delta) and plugins (debug, pairing, updater, usage) absent"
 
 # 4. Offline lockdown & ArcNave brand markers must stay intact
 for marker in \
   "ARCNAVE_ALLOW_ONLINE" \
   "arcnave.in" \
   "arcnave Glide" \
-  "Curious Sans" \
+  "ARC Font" \
   "ARCNAVE_REMOTE_FILES" \
   "find_python"; do
   grep -rq --include='*.rs' -F "$marker" "$DESKTOP/apps" "$DESKTOP/crates" "$DESKTOP/features" "$DESKTOP/plugins" \
@@ -84,7 +88,7 @@ pass "Offline lockdown, brand, and cross-platform markers verified"
 
 # 5. Zero dangling references to deleted crates or cloud upsell URLs. No file is exempt:
 #    the former dictation.rs / egg.rs stubs are gone and must not come back.
-dangling="$(grep -rnE 'hex_client|opencode_feature_egg|opencode_feature_dictation|anoma\.ly/hex|chatgpt\.com/settings/usage|https://opencode\.ai/go' \
+dangling="$(grep -rnE 'hex_client|opencode_feature_egg|opencode_feature_dictation|opencode_feature_updater|opencode-feature-updater|update-delta|update_delta|CuriousSans|CuriousSerif|Curious Sans|Curious Serif|go_meter|console_link|console_extensions|go_usage|anoma\.ly/hex|chatgpt\.com/settings/usage|https://opencode\.ai/go|opencode\.ai/console' \
   "$DESKTOP/Cargo.toml" "$DESKTOP/Cargo.lock" "$DESKTOP/apps" "$DESKTOP/crates" "$DESKTOP/features" "$DESKTOP/plugins" \
   --exclude-dir=locales --exclude-dir=pgo --exclude-dir=target 2>/dev/null | head -n 10 || true)"
 [[ -z "$dangling" ]] || fail "Found dangling reference to a removed crate or cloud upsell URL:
@@ -105,7 +109,7 @@ for rel in (
 ):
     data = json.load((desktop / rel).open("r", encoding="utf-8"))
     plugins = data.get("plugins", {})
-    for dead in ("debug", "pairing", "usage"):
+    for dead in ("debug", "pairing", "updater", "usage"):
         assert dead not in plugins, f"Dead plugin {dead} found in {rel}"
 PY
 pass "Cargo TOML manifests and prebaked plugin JSON caches valid"

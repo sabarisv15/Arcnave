@@ -105,7 +105,7 @@ fn later_kinds_for_page(page: SettingsPage<'_>) -> &'static [&'static str] {
 fn errored_matches_page(host: &dyn PluginDormancyHost, id: &str, page: SettingsPage<'_>) -> bool {
     let contribs = host.source_contributions(id);
     match page {
-        SettingsPage::General => id == "updater",
+        SettingsPage::General => false,
         SettingsPage::Extensions => contribs.contains(&"Setting"),
         SettingsPage::Servers => contribs.contains(&"ServerSource") && source_active(host, id),
         SettingsPage::Plugin(key) => {

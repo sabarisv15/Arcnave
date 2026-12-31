@@ -11,7 +11,6 @@ use rune::{Align, El, EscapeBand, Key, KeyEvent, Side, Transition, Tx, col, el, 
 use rune_theme_opencode::icons as ic;
 use rustc_hash::FxHashMap;
 
-use super::go_meter::GoUsage;
 use super::{Item, PickerHost, Pickers};
 
 /// Console integration id (`CONSOLE_INTEGRATION` in `dialog-machine.ts`).
@@ -36,14 +35,12 @@ pub struct WorkspaceAccount {
 /// Data the host supplies for the OpenCode group's header in the model picker.
 #[derive(Clone, Debug, PartialEq)]
 pub struct WorkspaceHeaderInfo {
-    /// The active Console connection's label, shown when it isn't an OAuth sign-in.
+    /// The active connection's label, shown when it isn't an OAuth sign-in.
     pub workspace: String,
     /// OAuth sign-in accounts, the active one first; empty when an API key is active or none exist.
     pub accounts: Vec<WorkspaceAccount>,
-    /// Whether the workspace has OpenCode Go (`opencode-go` in the Console group).
+    /// Whether the workspace has OpenCode Go (`opencode-go` in the group).
     pub has_go: bool,
-    /// OpenCode Go allowance windows when subscribed to Go in this workspace (`opencode#66849`).
-    pub go_usage: Option<GoUsage>,
 }
 
 /// The OpenCode integration's providers (`opencode`, `opencode-go` and the workspace's own).
@@ -61,21 +58,8 @@ impl ConsoleGroup {
 /// Finds the OpenCode integration's providers by id in `Pickers::provider_integrations`. A
 /// provider's name is Console's display value (`<workspace> / OpenCode` today): it is shown as
 /// sent and never read to decide anything.
-pub fn console_provider_group(pk: &Pickers) -> Option<ConsoleGroup> {
-    let cat = &*pk.catalog;
-    let is_console = |id: &str| {
-        cat.provider_integrations.get(id).map(String::as_str) == Some(CONSOLE_INTEGRATION)
-    };
-    if !cat.providers.contains_key(CONSOLE_INTEGRATION) || !is_console(CONSOLE_INTEGRATION) {
-        return None;
-    }
-    let provider_ids = cat
-        .providers
-        .keys()
-        .filter(|id| is_console(id))
-        .cloned()
-        .collect();
-    Some(ConsoleGroup { provider_ids })
+pub fn console_provider_group(_pk: &Pickers) -> Option<ConsoleGroup> {
+    None
 }
 
 /// Rank of a Console workspace provider within the OpenCode group (`picker-sections.ts:47-54`):
@@ -88,7 +72,7 @@ pub(super) fn workspace_provider_rank(provider_id: &str) -> usize {
     }
 }
 
-/// Explicit state machine for popovers opened from the model picker's OpenCode header.
+/// Explicit state machine for popovers opened from the model picker's header.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub enum HeaderMenu {
     #[default]
@@ -96,14 +80,10 @@ pub enum HeaderMenu {
     Accounts {
         active: Option<usize>,
     },
-    GoUsage {
-        active: Option<usize>,
-    },
 }
 
 pub enum HeaderMenuEvent {
     ToggleAccounts,
-    ToggleGo,
     Close,
 }
 
@@ -118,7 +98,7 @@ impl HeaderMenu {
 
     pub fn hover(&mut self, index: usize) {
         match self {
-            Self::Accounts { active } | Self::GoUsage { active } => *active = Some(index),
+            Self::Accounts { active } => *active = Some(index),
             Self::Closed => {}
         }
     }
@@ -129,8 +109,6 @@ fn dispatch_header_menu_inner(pk: &mut Pickers, event: HeaderMenuEvent, tx: &mut
     let next = match (&pk.header_menu, event) {
         (HeaderMenu::Accounts { .. }, HeaderMenuEvent::ToggleAccounts) => HeaderMenu::Closed,
         (_, HeaderMenuEvent::ToggleAccounts) => HeaderMenu::Accounts { active: None },
-        (HeaderMenu::GoUsage { .. }, HeaderMenuEvent::ToggleGo) => HeaderMenu::Closed,
-        (_, HeaderMenuEvent::ToggleGo) => HeaderMenu::GoUsage { active: None },
         (_, HeaderMenuEvent::Close) => HeaderMenu::Closed,
     };
     let opened = next.is_open();
@@ -237,7 +215,7 @@ fn static_account_face(p: &Pal, info: &WorkspaceHeaderInfo) -> El {
 }
 
 #[inline(never)]
-fn lead_header_frame(p: &Pal, account_el: El, go_el: Option<El>, item: &Item) -> El {
+fn lead_header_frame(p: &Pal, account_el: El, item: &Item) -> El {
     let provider_name = opencode_i18n::t!("provider.connect.opencode.name");
     let top_line = row()
         .key("model-dialog-header-line")
@@ -251,8 +229,7 @@ fn lead_header_frame(p: &Pal, account_el: El, go_el: Option<El>, item: &Item) ->
                 .color(p.faint),
         )
         .child(account_el)
-        .child(el().grow(1.0).min_w(0.0))
-        .children(go_el);
+        .child(el().grow(1.0).min_w(0.0));
     if !shows_sub_line(item) {
         return top_line;
     }
@@ -288,7 +265,6 @@ mod header_ops {
     use rune::{El, Tx};
     use rune_knobs::Knobs;
 
-    use super::super::go_meter::{self, GoUsage};
     use super::super::{PickerHost, Pickers};
     use super::{HeaderMenuEvent, WorkspaceAccount, dispatch_header_menu};
 
@@ -300,12 +276,9 @@ mod header_ops {
     pub(super) trait HeaderOps {
         fn pickers(&self) -> &Pickers;
         fn knobs(&self) -> &Knobs;
-        fn now_ms(&self) -> i64;
         fn wire_account_trigger(&self, btn: El, first_row_key: Option<String>) -> El;
         fn close_scrim(&self, key: &'static str) -> El;
         fn wire_popover_escape(&self, surface: El, return_key: &'static str) -> El;
-        fn go_trigger(&self, p: &Pal, go: &GoUsage, now_ms: i64, open: bool, first_row_key: Option<String>) -> El;
-        fn go_popover(&self, p: &Pal, go: &GoUsage, now_ms: i64, view_all_active: bool) -> El;
         fn menu_option(&self, p: &Pal, opt: pop::Opt, idx: usize, pick: AccountPick) -> El;
         fn menu_surface(&self, p: &Pal) -> El;
     }
@@ -315,7 +288,6 @@ mod header_ops {
     impl<S: PickerHost> HeaderOps for S {
         fn pickers(&self) -> &Pickers { <S as PickerHost>::pickers(self) }
         fn knobs(&self) -> &Knobs { <S as PickerHost>::knobs(self) }
-        fn now_ms(&self) -> i64 { self.picker_now_ms() }
         fn wire_account_trigger(&self, btn: El, first_row_key: Option<String>) -> El {
             let mut btn = btn.on_press(|s: &mut S, tx: &mut Tx| {
                 tx.instant();
@@ -344,12 +316,6 @@ mod header_ops {
                     tx.return_focus(return_key, tx.focus_visible());
                 }
             })
-        }
-        fn go_trigger(&self, p: &Pal, go: &GoUsage, now_ms: i64, open: bool, first_row_key: Option<String>) -> El {
-            go_meter::trigger::<S>(p, go, now_ms, open, first_row_key)
-        }
-        fn go_popover(&self, p: &Pal, go: &GoUsage, now_ms: i64, view_all_active: bool) -> El {
-            go_meter::popover::<S>(p, go, now_ms, view_all_active)
         }
         fn menu_option(&self, p: &Pal, opt: pop::Opt, idx: usize, pick: AccountPick) -> El {
             pop::option::<S>(
@@ -405,12 +371,11 @@ fn lead_header_inner(
     first_row_key: Option<String>,
 ) -> El {
     let accounts_open = matches!(s.pickers().header_menu, HeaderMenu::Accounts { .. });
-    let go_open = matches!(s.pickers().header_menu, HeaderMenu::GoUsage { .. });
     let account_el = match info.accounts.first() {
         Some(active) => {
             let btn = s.wire_account_trigger(
                 account_trigger_face(p, &active.label, info.has_go, accounts_open),
-                first_row_key.clone(),
+                first_row_key,
             );
             if let HeaderMenu::Accounts { active: lit } = s.pickers().header_menu {
                 let scrim = s.close_scrim("model-account-scrim").a11y_hidden();
@@ -428,23 +393,7 @@ fn lead_header_inner(
         }
         None => static_account_face(p, info),
     };
-    let now_ms = s.now_ms();
-    let go_el = info.go_usage.as_ref().map(|go| {
-        let mut trigger = s.go_trigger(p, go, now_ms, go_open, first_row_key);
-        if let HeaderMenu::GoUsage { active: lit } = s.pickers().header_menu {
-            let scrim = s.close_scrim("go-meter-scrim").a11y_hidden();
-            trigger = attach_header_popover(
-                s,
-                trigger,
-                scrim,
-                "go-meter-trigger",
-                Align::End,
-                s.go_popover(p, go, now_ms, lit == Some(0)),
-            );
-        }
-        row().key("go-meter-wrap").pl(8.0).shrink().min_w(0.0).child(trigger)
-    });
-    lead_header_frame(p, account_el, go_el, item)
+    lead_header_frame(p, account_el, item)
 }
 
 /// The OpenCode group's header in the model picker (`WorkspaceHeader`, `picker-header.tsx`,
@@ -563,9 +512,6 @@ fn step_header_menu_arrow(menu: &mut HeaderMenu, accounts_len: usize, step: i64)
                 };
             }
         }
-        HeaderMenu::GoUsage { .. } => {
-            *menu = HeaderMenu::GoUsage { active: Some(0) };
-        }
         HeaderMenu::Closed => {}
     }
 }
@@ -632,13 +578,6 @@ fn resolve_account_menu_pick(info: &WorkspaceHeaderInfo, idx: usize) -> AccountM
 fn activate_lit_menu_item<S: PickerHost>(s: &mut S, tx: &mut Tx) -> bool {
     match s.pickers().header_menu {
         HeaderMenu::Closed => false,
-        HeaderMenu::GoUsage { active } => {
-            if active.is_some() {
-                s.pickers_mut().header_menu.close();
-                s.picker_view_usage(tx);
-            }
-            true
-        }
         HeaderMenu::Accounts { active } => {
             let Some(idx) = active else { return true };
             let Some(info) = s.picker_workspace_header() else {

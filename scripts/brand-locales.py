@@ -53,7 +53,7 @@ KEY_OVERRIDES: dict[str, str] = {
 
 EN_KEY_OVERRIDES: dict[str, str] = {
     "settings.about.description": "ArcNave, the offline AI workspace",
-    "settings.about.typeset": "Typeset in arcnave Glide, Curious Sans and Curious Serif",
+    "settings.about.typeset": "Typeset in arcnave Glide, ARC Font and Inter",
 }
 
 

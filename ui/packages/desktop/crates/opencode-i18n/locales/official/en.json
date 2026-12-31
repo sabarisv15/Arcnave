@@ -1878,7 +1878,7 @@
   "settings.about.otherContributor.other": "{{count}} others",
   "settings.about.tagline": "AI can’t build great software, without you",
   "settings.about.trademark": "ArcNave — Offline AI Workspace",
-  "settings.about.typeset": "Typeset in arcnave Glide, Curious Sans and Curious Serif",
+  "settings.about.typeset": "Typeset in arcnave Glide, ARC Font and Inter",
   "settings.about.version": "Version {{version}}",
   "settings.about.website": "arcnave.in",
   "settings.about.writtenByNames": "Written by {{names}}",

@@ -283,7 +283,6 @@ pub fn start(server: Option<String>, password: Option<String>) {
 /// Attaches pre-Frame-0 WOFF2 fonts (`EAGER_FONT_URLS`) and post-Frame-1 deferred fonts
 /// (`LATE_FONTS`, excluding optional on-demand `CommitMono` cuts).
 fn attach_fonts(app: rune::App<App>) -> rune::App<App> {
-    let app = app.font_url("fonts/Local-Sans.ttf").font_url("fonts/Local-Serif.ttf").font_url("fonts/Local-Serif-Italic.ttf");
     let app = web_api::EAGER_FONT_URLS
         .iter()
         .copied()

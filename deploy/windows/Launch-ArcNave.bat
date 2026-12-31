@@ -19,7 +19,7 @@ if defined PORT_BAD goto :bad_port
 if not exist "%APP_DIR%ArcNave.exe" goto :missing_app
 
 set "ARCNAVE_REMOTE_FILES=1"
-start "" "%APP_DIR%ArcNave.exe" --server http://127.0.0.1:%LOCAL_PORT% --color-theme arcnave --scheme light --tab-layout vertical --ui-font "Curious Sans"
+start "" "%APP_DIR%ArcNave.exe" --server http://127.0.0.1:%LOCAL_PORT% --color-theme arcnave --scheme light --tab-layout vertical --ui-font "ARC Font"
 exit /b 0
 
 :bad_port

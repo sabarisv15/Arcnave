@@ -349,9 +349,29 @@ macro_rules! define_fonts {
 }
 define_fonts!(
     eager: ["InterVariable.ttf", "OpenMono-Regular.ttf", "OpenMono-Bold.ttf"],
-    eager_web: ["arcnave-Glide.woff2", "arcnave-Glide-Sans.woff2", "InterVariable.woff2", "OpenMono-Regular.woff2", "OpenMono-Bold.woff2"],
+    eager_web: [
+        "arcnave-Glide.woff2",
+        "arcnave-Glide-Sans.woff2",
+        "ARCFont-Regular.woff2",
+        "ARCFont-Medium.woff2",
+        "ARCFont-SemiBold.woff2",
+        "ARCFont-Bold.woff2",
+        "InterVariable.woff2",
+        "OpenMono-Regular.woff2",
+        "OpenMono-Bold.woff2"
+    ],
     italic: ["OpenMono-Italic.ttf"],
-    italic_web: ["OpenMono-Italic.woff2"],
+    italic_web: [
+        "ARCFont-Light.woff2",
+        "ARCFont-LightItalic.woff2",
+        "ARCFont-RegularItalic.woff2",
+        "ARCFont-MediumItalic.woff2",
+        "ARCFont-SemiBoldItalic.woff2",
+        "ARCFont-BoldItalic.woff2",
+        "ARCFont-ExtraBold.woff2",
+        "ARCFont-ExtraBoldItalic.woff2",
+        "OpenMono-Italic.woff2"
+    ],
     terminal: ["OpenMono-Icons.ttf"],
     terminal_web: ["OpenMono-Icons.woff2"],
     commit: ["CommitMono-400-Regular.otf", "CommitMono-700-Regular.otf", "CommitMono-400-Italic.otf", "CommitMono-700-Italic.otf"],
@@ -368,23 +388,6 @@ pub(crate) fn fonts() -> &'static [&'static [u8]] {
 }
 #[cfg(any(target_arch = "wasm32", not(bundle_assets)))]
 pub(crate) fn fonts() -> &'static [&'static [u8]] {
-    #[cfg(target_os = "windows")]
-    {
-        // Keep locally supplied web fonts outside the distributed desktop binary.
-        static LOCAL: std::sync::OnceLock<Vec<&'static [u8]>> = std::sync::OnceLock::new();
-        LOCAL.get_or_init(|| {
-            let mut fonts = FONTS.to_vec();
-            if let Ok(exe) = std::env::current_exe() && let Some(dir) = exe.parent() {
-                for name in ["Local-Sans.ttf", "Local-Serif.ttf", "Local-Serif-Italic.ttf"] {
-                    if let Ok(data) = std::fs::read(dir.join("fonts").join(name)) {
-                        fonts.push(Box::leak(data.into_boxed_slice()));
-                    }
-                }
-            }
-            fonts
-        })
-    }
-    #[cfg(not(target_os = "windows"))]
     FONTS
 }
 #[cfg(all(not(target_arch = "wasm32"), bundle_assets))]

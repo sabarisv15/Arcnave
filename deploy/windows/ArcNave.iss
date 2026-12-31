@@ -46,8 +46,8 @@ RestartApplications=no
 Source: "payload\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{group}\ArcNave"; Filename: "{app}\ArcNave.exe"; Parameters: "--color-theme arcnave --scheme light --tab-layout vertical --ui-font ""Curious Sans"""; WorkingDir: "{app}"
-Name: "{autodesktop}\ArcNave"; Filename: "{app}\ArcNave.exe"; Parameters: "--color-theme arcnave --scheme light --tab-layout vertical --ui-font ""Curious Sans"""; WorkingDir: "{app}"
+Name: "{group}\ArcNave"; Filename: "{app}\ArcNave.exe"; Parameters: "--color-theme arcnave --scheme light --tab-layout vertical --ui-font ""ARC Font"""; WorkingDir: "{app}"
+Name: "{autodesktop}\ArcNave"; Filename: "{app}\ArcNave.exe"; Parameters: "--color-theme arcnave --scheme light --tab-layout vertical --ui-font ""ARC Font"""; WorkingDir: "{app}"
 Name: "{group}\ArcNave Sandbox Setup"; Filename: "{app}\sandbox\installers\install-windows.bat"; IconFilename: "{app}\ArcNave.ico"; WorkingDir: "{app}\sandbox"
 Name: "{group}\ArcNave Sandbox Stop"; Filename: "{app}\sandbox\installers\stop-windows.bat"; IconFilename: "{app}\ArcNave.ico"; WorkingDir: "{app}\sandbox"
 Name: "{group}\ArcNave LAN"; Filename: "{app}\Start-ArcNave-LAN.bat"; IconFilename: "{app}\ArcNave.ico"; WorkingDir: "{app}"
@@ -56,7 +56,7 @@ Name: "{group}\Connection guide"; Filename: "{app}\README.txt"
 
 [Run]
 Filename: "{app}\sandbox\installers\install-windows.bat"; WorkingDir: "{app}\sandbox"; Description: "Set up the local ArcSand sandbox (requires Docker Desktop with WSL2)"; Flags: postinstall nowait skipifsilent unchecked
-Filename: "{app}\ArcNave.exe"; Parameters: "--color-theme arcnave --scheme light --tab-layout vertical --ui-font ""Curious Sans"""; Description: "Open ArcNave"; Flags: postinstall nowait skipifsilent unchecked
+Filename: "{app}\ArcNave.exe"; Parameters: "--color-theme arcnave --scheme light --tab-layout vertical --ui-font ""ARC Font"""; Description: "Open ArcNave"; Flags: postinstall nowait skipifsilent unchecked
 
 [UninstallRun]
 ; Stop and remove the ArcSand containers of this installation. Fails quietly when Docker is absent.

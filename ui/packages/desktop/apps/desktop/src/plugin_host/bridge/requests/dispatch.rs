@@ -510,11 +510,6 @@ pub(super) fn apply(app: &mut App, plugin: &std::rc::Rc<str>, request: Request, 
             crate::plugin_host::dormant::note_badge_scope(app, plugin);
             tx.instant();
         }
-        Request::SetGoUsage { vm, go } => {
-            app.plugins.set_go_usage(plugin, vm, go);
-            crate::plugin_host::dormant::note_badge_scope(app, plugin);
-            tx.instant();
-        }
         Request::OpenTab { server, session_id, draft_id, directory, focus } => {
             services::tabs::apply_open(app, server, session_id, draft_id, directory, focus, tx);
         }

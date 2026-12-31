@@ -4,7 +4,7 @@
 use opencode_i18n::t;
 use opencode_kit::client::{PluginEndpoint, Server};
 use opencode_kit::integration::location_query;
-use opencode_kit::model::{ConsoleMcp, PluginInfo, Project, SkillInfo, console_mcps, parse_project, plugin_labels};
+use opencode_kit::model::{PluginInfo, Project, SkillInfo, parse_project, plugin_labels};
 use opencode_kit::path::{same as same_path, trim as trim_path};
 use opencode_kit::servers::ServerKey;
 use opencode_kit::wire_error::{WireError, WireKind};
@@ -35,16 +35,9 @@ pub enum SettingsJob {
 pub enum SettingsRequest {
     LoadExtensions {
         server: ServerKey,
-        active_dir: Option<String>,
-        default_dir: Option<String>,
     },
     ReloadPlugins { server: ServerKey },
     ReloadSkills { server: ServerKey },
-    ReloadConsoleSources {
-        server: ServerKey,
-        active_dir: Option<String>,
-        default_dir: Option<String>,
-    },
     CheckPluginUpdates {
         server: ServerKey,
         attempt: u64,
@@ -108,11 +101,6 @@ pub enum SettingsRequest {
         key: ServerKey,
         value: bool,
     },
-    LoadGoUsage {
-        key: ServerKey,
-        active_dir: Option<String>,
-        generation: u64,
-    },
     LoadAgentModels { key: ServerKey },
     SetAgentModel {
         key: ServerKey,
@@ -166,7 +154,6 @@ pub enum SettingsReply {
         server: ServerKey,
         plugins: Result<Vec<PluginInfo>, ()>,
         skills: Option<Vec<SkillInfo>>,
-        sources: Result<Vec<ConsoleMcp>, ()>,
     },
     PluginsReloaded {
         server: ServerKey,
@@ -175,10 +162,6 @@ pub enum SettingsReply {
     SkillsReloaded {
         server: ServerKey,
         skills: Option<Vec<SkillInfo>>,
-    },
-    ConsoleSourcesReloaded {
-        server: ServerKey,
-        sources: Result<Vec<ConsoleMcp>, ()>,
     },
     PluginCheckSettled {
         server: ServerKey,
@@ -195,7 +178,6 @@ pub enum SettingsReply {
         dir: String,
         plugins: Result<(Vec<String>, Vec<String>), ()>,
         skills: Option<SkillPairs>,
-        sources: Result<Vec<ConsoleMcp>, ()>,
         lsps: Result<(bool, Vec<Lsp>), ()>,
     },
     ProjectLocationChecked {
@@ -238,11 +220,6 @@ pub enum SettingsReply {
         key: ServerKey,
         value: bool,
         outcome: Result<(), McpAppsSaveError>,
-    },
-    GoUsageLoaded {
-        key: ServerKey,
-        generation: u64,
-        go: Option<opencode_ui::go_meter::GoUsage>,
     },
     AgentModelsLoaded {
         key: ServerKey,
@@ -302,34 +279,20 @@ fn is_default_dir(dir: &str, default_dir: Option<&str>) -> bool {
     dir.is_empty() || default_dir.is_some_and(|d| !d.is_empty() && same_path(dir, trim_path(d)))
 }
 
-async fn load_console_sources(srv: &Server, active_dir: Option<&str>, default_dir: Option<&str>) -> Result<Vec<ConsoleMcp>, ()> {
-    let Some(entries) = ep_ok(srv.config_entries(None).await)? else { return Ok(Vec::new()) };
-    let active = match active_dir.filter(|d| !is_default_dir(d, default_dir)) {
-        Some(dir) => ep_ok(srv.config_entries(Some(dir)).await)?,
-        None => None,
-    };
-    Ok(console_mcps(&entries, active.as_deref()))
-}
-
 /// Executes a [`SettingsRequest`] off the UI thread against `srv`.
 pub async fn execute_request(srv: &Server, request: SettingsRequest) -> SettingsReply {
     match request {
-        SettingsRequest::LoadExtensions { server, active_dir, default_dir } => {
+        SettingsRequest::LoadExtensions { server } => {
             let plugins = load_plugins(srv, None).await;
             // 503 until the server's plugins load; a list that still fails keeps the last one.
             let skills = load_skills(srv, None).await;
-            let sources = load_console_sources(srv, active_dir.as_deref(), default_dir.as_deref()).await;
-            SettingsReply::ExtensionsLoaded { server, plugins, skills, sources }
+            SettingsReply::ExtensionsLoaded { server, plugins, skills }
         }
         SettingsRequest::ReloadPlugins { server } => {
             SettingsReply::PluginsReloaded { server, plugins: load_plugins(srv, None).await }
         }
         SettingsRequest::ReloadSkills { server } => {
             SettingsReply::SkillsReloaded { server, skills: load_skills(srv, None).await }
-        }
-        SettingsRequest::ReloadConsoleSources { server, active_dir, default_dir } => {
-            let sources = load_console_sources(srv, active_dir.as_deref(), default_dir.as_deref()).await;
-            SettingsReply::ConsoleSourcesReloaded { server, sources }
         }
         SettingsRequest::CheckPluginUpdates { server, attempt } => {
             let result = match srv.check_plugin_updates(None).await {
@@ -353,15 +316,13 @@ pub async fn execute_request(srv: &Server, request: SettingsRequest) -> Settings
                 _ => Err(()),
             };
             let skills = load_skills(srv, None).await.zip(load_skills(srv, Some(&dir)).await);
-            let global_cfg = ep_ok(srv.config_entries(None).await);
-            let project_cfg = if is_default_dir(&dir, default_dir.as_deref()) { global_cfg.clone() } else { ep_ok(srv.config_entries(Some(&dir)).await) };
-            let lsps = project_cfg.as_ref().map(|e| e.as_deref().map_or_else(|| (false, Vec::new()), configured_lsps_entries)).map_err(|_| ());
-            let sources = match (global_cfg, project_cfg) {
-                (Ok(None), _) => Ok(Vec::new()),
-                (Ok(Some(entries)), Ok(active)) => Ok(console_mcps(&entries, active.as_deref())),
-                _ => Err(()),
+            let project_cfg = if is_default_dir(&dir, default_dir.as_deref()) {
+                ep_ok(srv.config_entries(None).await)
+            } else {
+                ep_ok(srv.config_entries(Some(&dir)).await)
             };
-            SettingsReply::ProjectExtensionsLoaded { server, dir, plugins, skills, sources, lsps }
+            let lsps = project_cfg.as_ref().map(|e| e.as_deref().map_or_else(|| (false, Vec::new()), configured_lsps_entries)).map_err(|_| ());
+            SettingsReply::ProjectExtensionsLoaded { server, dir, plugins, skills, lsps }
         }
         SettingsRequest::CheckProjectLocation { server, dir } => {
             let path = format!("/api/location{}", location_query(Some(&dir)));
@@ -466,15 +427,6 @@ pub async fn execute_request(srv: &Server, request: SettingsRequest) -> Settings
             };
             SettingsReply::McpAppsSaved { key, value, outcome }
         }
-        SettingsRequest::LoadGoUsage { key, active_dir, generation } => {
-            let path = format!("/api/experimental/usage/limits{}", location_query(active_dir.as_deref()));
-            let go = srv
-                .get_json_with(&path, opencode_ui::go_meter::parse_go_usage_bytes)
-                .await
-                .ok()
-                .flatten();
-            SettingsReply::GoUsageLoaded { key, generation, go }
-        }
         SettingsRequest::LoadAgentModels { key } => {
             let snapshot = srv.get_json_with("/api/config", parse_global_agent_models_bytes).await.ok().flatten();
             SettingsReply::AgentModelsLoaded { key, snapshot }
@@ -531,7 +483,7 @@ fn apply_plugins_list(host: &mut dyn SettingsHost, plugins: Result<Vec<PluginInf
 /// Applies a completed [`SettingsReply`] back onto `host` on the UI thread.
 pub fn apply_reply(host: &mut dyn SettingsHost, reply: SettingsReply, tx: &mut Tx) {
     match reply {
-        SettingsReply::ExtensionsLoaded { server, plugins, skills, sources } => {
+        SettingsReply::ExtensionsLoaded { server, plugins, skills } => {
             if !check_extensions_server(host, &server, tx) {
                 return;
             }
@@ -539,7 +491,6 @@ pub fn apply_reply(host: &mut dyn SettingsHost, reply: SettingsReply, tx: &mut T
             if skills.is_some() {
                 ext.skills = skills;
             }
-            ext.sources.apply(sources);
             apply_plugins_list(host, plugins, tx);
         }
         SettingsReply::PluginsReloaded { server, plugins } => {
@@ -550,11 +501,6 @@ pub fn apply_reply(host: &mut dyn SettingsHost, reply: SettingsReply, tx: &mut T
         SettingsReply::SkillsReloaded { server, skills } => {
             if check_extensions_server(host, &server, tx) && skills.is_some() {
                 host.settings_pages_mut().extensions.skills = skills;
-            }
-        }
-        SettingsReply::ConsoleSourcesReloaded { server, sources } => {
-            if check_extensions_server(host, &server, tx) {
-                host.settings_pages_mut().extensions.sources.apply(sources);
             }
         }
         SettingsReply::PluginCheckSettled { server, attempt, result } => {
@@ -582,13 +528,13 @@ pub fn apply_reply(host: &mut dyn SettingsHost, reply: SettingsReply, tx: &mut T
             };
             extensions::dispatch_update(host, event, tx);
         }
-        SettingsReply::ProjectExtensionsLoaded { server, dir, plugins, skills, sources, lsps } => {
+        SettingsReply::ProjectExtensionsLoaded { server, dir, plugins, skills, lsps } => {
             let st = &host.settings_pages().project.extensions;
             if st.server.as_ref() != Some(&server) || st.dir != dir {
                 return;
             }
             tx.instant();
-            host.settings_pages_mut().project.extensions.apply_loaded(plugins, skills, sources, lsps);
+            host.settings_pages_mut().project.extensions.apply_loaded(plugins, skills, lsps);
         }
         SettingsReply::ProjectLocationChecked { server, dir, missing } => {
             let st = &host.settings_pages().project;
@@ -622,7 +568,6 @@ pub fn apply_reply(host: &mut dyn SettingsHost, reply: SettingsReply, tx: &mut T
             }
         }
         SettingsReply::ProviderDisconnected { server, name, result } => {
-            let ok = result.is_ok();
             match result {
                 Ok(()) => host.toast_succeed(
                     t!("provider.disconnect.toast.disconnected.title", provider = name),
@@ -630,20 +575,13 @@ pub fn apply_reply(host: &mut dyn SettingsHost, reply: SettingsReply, tx: &mut T
                 ),
                 Err(e) => host.toast_fail(t!("common.requestFailed").into(), e),
             }
-            if ok {
-                crate::pages::go_usage::invalidate(host, &server);
-            }
             host.sync_catalogs(None);
         }
-        SettingsReply::AccountWriteSettled { server, title, description, result } => {
-            let ok = result.is_ok();
+        SettingsReply::AccountWriteSettled { server: _, title, description, result } => {
             match result {
                 Ok(()) if !title.is_empty() => host.toast_succeed(title, description),
                 Ok(()) => {}
                 Err(e) => host.toast_fail(t!("common.requestFailed").into(), e),
-            }
-            if ok {
-                crate::pages::go_usage::invalidate(host, &server);
             }
             host.sync_catalogs(None);
         }
@@ -686,10 +624,6 @@ pub fn apply_reply(host: &mut dyn SettingsHost, reply: SettingsReply, tx: &mut T
                     host.toast_failed_wire(t!("common.requestFailed").into(), &e);
                 }
             }
-        }
-        SettingsReply::GoUsageLoaded { key, generation, go } => {
-            tx.instant();
-            crate::pages::go_usage::apply_loaded(host, key, generation, go);
         }
         SettingsReply::AgentModelsLoaded { key, snapshot } => {
             if let Some(snapshot) = snapshot {

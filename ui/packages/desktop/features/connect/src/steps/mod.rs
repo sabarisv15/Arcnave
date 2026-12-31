@@ -30,7 +30,6 @@ use crate::ConnectHost;
 const CODE_DIGIT: TextStyle = TextStyle::new(28.0, 530.0).mono().lh(32.0);
 /// `ConsoleStart` heading (`providers/connect/dialog.tsx:1000`, `opencode#66850`): `text-[15px] font-[530] leading-5 tracking-[-0.13px]`.
 const START_TITLE: TextStyle = TextStyle::new(15.0, 530.0).lh(20.0).tracking(-0.13);
-pub(super) const CONSOLE_URL: &str = "https://opencode.ai/console";
 
 /// Which step the inputs belong to: a new one starts them empty.
 pub fn inputs_id(d: &Dialog) -> String {
@@ -377,17 +376,12 @@ fn copy_link(host: &mut dyn ConnectHost, tx: &mut Tx) {
 }
 
 fn no_models<H: ConnectHost + 'static>(p: &Pal, pending: bool, refreshing: bool) -> El {
-    let open_again = (!pending).then(|| {
-        ui::button(opencode_i18n::t!("provider.connect.console.openAgain"), ButtonVariant::Ghost)
-            .on_press(|s: &mut H, tx: &mut Tx| open_url(s, CONSOLE_URL, tx))
-            .build(&kit(p))
-    });
     let refresh = ui::button(opencode_i18n::t!("provider.connect.console.refresh"), ButtonVariant::Submit)
         .disabled(refreshing)
         .on_press(|s: &mut H, tx: &mut Tx| input(s, Input::Refresh, tx))
         .build(&kit(p))
         .busy(refreshing);
-    build_no_models_layout(p, pending, open_again, refresh)
+    build_no_models_layout(p, pending, None, refresh)
 }
 
 #[inline(never)]

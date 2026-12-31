@@ -1,6 +1,6 @@
 //! Safe function-pointer hook table and [`ExtensionsCoreOps`] vtable for `pages::extensions` on
-//! WebAssembly (`pages::extensions` view, `pages::project_extensions` view, `pages::console_link`
-//! UI helpers, and `pages::plugin_update` transitions / `package_flags` / `dispatch_update`).
+//! WebAssembly (`pages::extensions` view, `pages::project_extensions` view,
+//! and `pages::plugin_update` transitions / `package_flags` / `dispatch_update`).
 //!
 //! Compiled strictly under `target_arch = "wasm32"` because `opencode-feature-settings` has no
 //! `build.rs` check-cfg for split web builds. Native builds bypass this module completely.

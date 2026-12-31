@@ -17,14 +17,12 @@ use opencode_ui::palette::Pal;
 use opencode_ui::popup::{Menu, PopupHost};
 use rune::{El, TextEdit, Tx, el};
 
-use super::ConsoleIds;
 use crate::host::SettingsHost;
 
 type ViewHook = fn(&dyn Any, &Pal) -> El;
 type PollHook = fn(&mut dyn SettingsHost, &mut Tx) -> bool;
 type AsSettingsHostFn = fn(&dyn Any) -> Option<&dyn SettingsHost>;
 type AsSettingsHostMutFn = fn(&mut dyn Any) -> Option<&mut dyn SettingsHost>;
-type ConsoleIdsFn = fn(&dyn SettingsHost) -> Option<ConsoleIds>;
 type GroupModelsFn = for<'a, 'b> fn(&'a [Model], &'b str) -> Vec<(String, Vec<&'a Model>)>;
 type TitleModelSectionFn = fn(&dyn Any, &Pal) -> El;
 type SwitcherFn = fn(&dyn Any, &Pal) -> Option<El>;
@@ -41,7 +39,6 @@ type OpenMenuFn = fn(&mut dyn Any, Menu, String, &mut Tx, MenuPickFn);
 pub struct ModelsCoreOps {
     as_settings_host: AsSettingsHostFn,
     as_settings_host_mut: AsSettingsHostMutFn,
-    console_ids: ConsoleIdsFn,
     group_models: GroupModelsFn,
     title_model_section: TitleModelSectionFn,
     switcher: SwitcherFn,
@@ -114,14 +111,6 @@ pub(super) fn with_settings_host_mut(host: &mut dyn Any, f: impl FnOnce(&mut dyn
         && let Some(h) = (core.as_settings_host_mut)(host)
     {
         f(h);
-    }
-}
-
-#[inline]
-pub(super) fn console_ids(s: &dyn SettingsHost) -> Option<ConsoleIds> {
-    match CORE_OPS.get() {
-        Some(core) => (core.console_ids)(s),
-        None => None,
     }
 }
 
@@ -236,7 +225,7 @@ mod core_ops {
 
     use super::{DotsMenuOpenFn, MenuPickFn, ModelsCoreOps};
     use crate::host::SettingsHost;
-    use crate::pages::models::{console_ids, group_models, search_filter_impl};
+    use crate::pages::models::{group_models, search_filter_impl};
     use crate::pages::{roles, servers};
 
     fn as_settings_host<H: SettingsHost + 'static>(host: &dyn Any) -> Option<&dyn SettingsHost> {
@@ -307,7 +296,6 @@ mod core_ops {
         ModelsCoreOps {
             as_settings_host: as_settings_host::<H>,
             as_settings_host_mut: as_settings_host_mut::<H>,
-            console_ids,
             group_models,
             title_model_section: title_model_section::<H>,
             switcher: switcher::<H>,

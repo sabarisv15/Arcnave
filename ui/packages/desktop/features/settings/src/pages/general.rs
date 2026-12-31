@@ -309,7 +309,7 @@ fn help_feedback_link_face(p: &Pal) -> El {
                         .child(rune::el().pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0)).fill(p.text).group_opacity(0.0, 1.0)),
                 ),
         )
-        .child(rune::icon(&super::console_link::ARROW_UP_RIGHT, 14.0).color(p.muted).group_color(p.text))
+        .child(rune::icon(&rune_theme_opencode::icons::ARROW_UP_RIGHT, 14.0).color(p.muted).group_color(p.text))
 }
 
 /// Official Preferences header link (`general.tsx:335-343`, `external-link.tsx:13`):

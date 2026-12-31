@@ -402,7 +402,7 @@ const fn font(name: &'static str, family: &'static str) -> Font {
 
 /// The UI font row's choices, Desktop's default first.
 pub const UI_FONTS: [Font; 5] = [
-    font("Curious Sans", "Curious Sans, Inter"),
+    font("ARC Font", "ARC Font, Inter"),
     font("Inter", "Inter"),
     font("SF Pro", "System Font, Inter"),
     font("OpenMono", "OpenMono, Inter"),

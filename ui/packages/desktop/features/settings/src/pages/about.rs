@@ -268,7 +268,7 @@ fn build_about_page(_s: &dyn SettingsHost, p: &Pal, _others: u32, parts: [El; 3]
         .child(wordmark.transition(rune::Transition::offset(0.0, 9.0).combined(rune::Transition::opacity())).transition_motion(rune::Curve::tween(0.32, rune::Easing::ENTER), rune::Anim::INSTANT).enter_in_instant())
         .child(version_button)
         .child(site)
-        .child(line("typeset", "arcnave Glide, Curious Sans & Curious Serif", true))
+        .child(line("typeset", "arcnave Glide, ARC Font & Inter", true))
         .child(line("license", t!("settings.about.license"), false))
         .child(notices)
         .child(line("copyright", t!("settings.about.copyright"), true));

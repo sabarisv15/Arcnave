@@ -479,7 +479,7 @@ fn eval_query(app: &App, query: Q<'_>) -> bool {
         Q::HasPendingRequest(id) => plugins_untracked(app).pending_requests.borrow().iter().any(|(p, _)| &**p == id),
         Q::HasUsageBadge(id) => {
             let p = plugins_untracked(app);
-            p.model_badges.get(id).is_some_and(|(_, m)| !m.is_empty()) || p.go_usage.contains_key(id)
+            p.model_badges.get(id).is_some_and(|(_, m)| !m.is_empty())
         }
         Q::ThemeOwnedBy(id) => app.settings.theme.strip_prefix(id).is_some_and(|r| r.starts_with(':')),
         Q::AppHalfHasRunning => app_half::has_running(),

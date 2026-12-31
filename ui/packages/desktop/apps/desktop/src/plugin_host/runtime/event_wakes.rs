@@ -559,7 +559,7 @@ pub(super) fn badge_scopes_bytes(scopes: &BTreeMap<String, (String, String)>) ->
 /// badges / Go usage so retained entries are never shown in a different workspace while dormant.
 pub(crate) fn note_badge_scope(app: &App, plugin: &str) {
     let plugins = rune::Tracked::untracked(&app.plugins);
-    let has_any = plugins.model_badges.contains_key(plugin) || plugins.go_usage.contains_key(plugin);
+    let has_any = plugins.model_badges.contains_key(plugin);
     let mut scopes = plugins.dormant.active.badge_scopes.borrow_mut();
     if has_any {
         let srv = active_server_id(app);
@@ -580,7 +580,7 @@ pub(crate) fn note_badge_scope(app: &App, plugin: &str) {
     }
 }
 
-/// Clears retained `model_badges` / `go_usage` for any dormant plugin whose recorded
+/// Clears retained `model_badges` for any dormant plugin whose recorded
 /// `(server_id, directory)` scope no longer matches the active composer workspace.
 pub(crate) fn prune_mismatched_badges(app: &mut App) {
     let plugins = rune::Tracked::untracked(&app.plugins);
@@ -666,7 +666,6 @@ fn usage_should_wake_on_execution(app: &App) -> bool {
         .model_badges
         .get("usage")
         .is_some_and(|(_, m)| m.values().any(|(_, _, left)| left.is_some()))
-        || plugins.go_usage.contains_key("usage")
 }
 
 /// Buffers server event `(server_id, ty, data)` in `dormant.catch_up[id]` for a deferred plugin
@@ -734,8 +733,7 @@ pub(crate) fn on_server_event(app: &mut App, srv: &str, ty: &str, data: &serde_j
         {
             let plugins = rune::Tracked::untracked(&app.plugins);
             let asleep_with_badges = plugins.dormant.asleep.contains_key("usage")
-                && (plugins.model_badges.contains_key("usage")
-                    || plugins.go_usage.contains_key("usage"));
+                && plugins.model_badges.contains_key("usage");
             if asleep_with_badges {
                 app.plugins.clear_model_badges("usage", None);
             }

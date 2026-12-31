@@ -19,10 +19,9 @@ use rune::{Cursor, El, TextEdit, Tx, WakeKey, row, text};
 use serde_json::{Value, json};
 
 use super::{NAME_REGULAR, filter_field};
-use crate::host::{ProviderRow, SettingsHost};
+use crate::host::SettingsHost;
 use crate::stored;
 
-const CONSOLE_GROUP_KEY: &str = "console:opencode";
 /// How long a Providers -> Models reveal waits for its provider to appear (`MODELS_REVEAL_TIMEOUT_MS`).
 const REVEAL_TIMEOUT_MS: i64 = 5_000;
 /// Keyed wake for Providers -> Models reveal timeouts (`0x0700_0E00_...`, even, disjoint).
@@ -36,55 +35,6 @@ pub enum Reveal {
     Waiting { provider: String, server: Option<String>, deadline_ms: i64, expanded: bool, armed_clock: Cell<Option<f64>> },
     Scroll { provider: String, server: Option<String> },
     Cancelling, // Deferred `cancel_wake` after `cancel_reveal` ran without a `Tx`.
-}
-
-/// A signed-in OpenCode connection's providers, found by integration id. Provider names are
-/// Console's display values: shown as sent, never read to decide anything.
-pub(super) struct ConsoleGroup {
-    /// The active Console connection's label.
-    pub workspace: String,
-    pub root_id: String,
-    pub ids: HashSet<String>,
-    pub providers: Vec<ProviderRow>,
-}
-
-/// Lightweight Console group view for Models (avoids cloning `ProviderRow`s or a `HashSet`).
-pub(crate) struct ConsoleIds {
-    workspace: String,
-    ids: Vec<String>,
-}
-
-impl ConsoleIds {
-    fn contains(&self, id: &str) -> bool {
-        self.ids.iter().any(|x| x == id)
-    }
-}
-
-fn console_workspace(s: &dyn SettingsHost) -> Option<String> {
-    let integrations = s.integrations(None)?;
-    Some(integrations.iter().find(|i| i.id == "opencode")?.accounts().first()?.label.clone())
-}
-
-fn console_ids(s: &dyn SettingsHost) -> Option<ConsoleIds> {
-    // Check integrations first (same `CATALOGS` slot read) so signed-out hosts skip `provider_rows`.
-    let workspace = console_workspace(s)?;
-    let providers = s.provider_rows(None);
-    if !providers.iter().any(|p| p.id == "opencode" && p.integration.as_deref() == Some("opencode")) {
-        return None;
-    }
-    let ids = providers.into_iter().filter(|p| p.integration.as_deref() == Some("opencode")).map(|p| p.id).collect();
-    Some(ConsoleIds { workspace, ids })
-}
-
-pub(super) fn console_group(s: &dyn SettingsHost) -> Option<ConsoleGroup> {
-    let workspace = console_workspace(s)?;
-    let providers = s.provider_rows(None);
-    if !providers.iter().any(|p| p.id == "opencode" && p.integration.as_deref() == Some("opencode")) {
-        return None;
-    }
-    let grouped: Vec<ProviderRow> = providers.into_iter().filter(|p| p.integration.as_deref() == Some("opencode")).collect();
-    let ids = grouped.iter().map(|p| p.id.clone()).collect();
-    Some(ConsoleGroup { workspace, root_id: "opencode".to_owned(), ids, providers: grouped })
 }
 
 fn is_reveal_armed(reveal: &Reveal) -> bool {
@@ -197,13 +147,7 @@ fn poll_impl(s: &mut dyn SettingsHost, tx: &mut Tx) -> bool {
         Reveal::Idle | Reveal::Cancelling => false,
         Reveal::Waiting { provider, server: reveal_server, expanded, .. } => {
             if !expanded {
-                let has_paid = s.models().iter().any(|m| m.provider() == provider && !m.free());
-                let in_console = has_paid && console_ids_resolved(s).is_some_and(|cg| cg.contains(&provider));
-                if in_console {
-                    Folds::expand(s, &[CONSOLE_GROUP_KEY, provider.as_str()]);
-                } else {
-                    Folds::expand(s, &[provider.as_str()]);
-                }
+                Folds::expand(s, &[provider.as_str()]);
             }
             s.settings_pages_mut().models_reveal = Reveal::Scroll { provider, server: reveal_server };
             tx.instant();
@@ -216,18 +160,6 @@ fn poll_impl(s: &mut dyn SettingsHost, tx: &mut Tx) -> bool {
             tx.focus(format!("settings-models-trigger-{provider}"), true);
             true
         }
-    }
-}
-
-#[inline]
-fn console_ids_resolved(s: &dyn SettingsHost) -> Option<ConsoleIds> {
-    #[cfg(target_arch = "wasm32")]
-    {
-        split_bridge::console_ids(s)
-    }
-    #[cfg(not(target_arch = "wasm32"))]
-    {
-        console_ids(s)
     }
 }
 

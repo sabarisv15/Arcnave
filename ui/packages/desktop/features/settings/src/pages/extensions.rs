@@ -14,7 +14,7 @@ use std::collections::HashSet;
 use std::marker::PhantomData;
 
 use opencode_i18n::t;
-use opencode_kit::integration::McpServer;
+use opencode_kit::integration::{McpServer, McpStatus};
 use opencode_kit::model::{PluginInfo, SkillInfo};
 use opencode_kit::servers::ServerKey;
 use opencode_ui::focus::FocusExt;
@@ -22,17 +22,119 @@ use opencode_ui::palette::{Pal, kit};
 use opencode_ui::popup::PopupHost;
 use opencode_ui::virtual_key::with_prefixed_key;
 use opencode_ui::widgets;
-use rune::{El, TextStyle, Tx, col, icon, row, rule, text};
+use rune::{El, Span, TextStyle, Tx, col, icon, row, rule, text};
 use rune_kit::{Button, ButtonVariant, ControlSize};
 use rune_theme_opencode::icons as ic;
 
-use super::console_link::{ConsoleHost, ConsoleSources, console_signed_in, load_failed_with, mcp_row_parts, skill_name, skills_link};
 use super::plugin_update::{self, Effect as UpdateEffect, Event as UpdateEvent, State as UpdateState};
 use super::{BODY, ExtensionsTab, LINE, NAME, Page};
 #[cfg(not(target_arch = "wasm32"))]
 use super::{catalog_with, header_with, page};
 use crate::host::SettingsHost;
 use crate::jobs::{SettingsJob, SettingsRequest};
+
+/// Split-safe host bridge for Settings › Extensions and Project › Extensions.
+pub(super) trait ExtensionHost: 'static + Sized {
+    fn open_link(el: El) -> El;
+    fn with_host_mut(host: &mut Self, f: impl FnOnce(&mut dyn SettingsHost));
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+impl<H: SettingsHost + 'static> ExtensionHost for H {
+    #[inline]
+    fn open_link(el: El) -> El {
+        el.on_link(|s: &mut H, url: &str, tx: &mut Tx| crate::open_external(s, url, tx))
+    }
+    #[inline]
+    fn with_host_mut(host: &mut Self, f: impl FnOnce(&mut dyn SettingsHost)) {
+        f(host);
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+impl<H: 'static> ExtensionHost for H {
+    #[inline]
+    fn open_link(el: El) -> El {
+        el.on_link(|s: &mut H, url: &str, tx: &mut Tx| {
+            split_bridge::with_settings_host_mut(s, |h| {
+                split_bridge::open_external(h, url, tx);
+            });
+        })
+    }
+    #[inline]
+    fn with_host_mut(host: &mut Self, f: impl FnOnce(&mut dyn SettingsHost)) {
+        split_bridge::with_settings_host_mut(host, f);
+    }
+}
+
+#[inline(never)]
+pub(super) fn skills_link<H: ExtensionHost>(p: &Pal, font: TextStyle) -> El {
+    let words = t!("settings.extensions.addSkills");
+    const URL: &str = "https://github.com/sabarisv15/arcnave#skills-and-capabilities";
+    <H as ExtensionHost>::open_link(
+        text(words)
+            .key("settings-extension-link")
+            .font(font)
+            .color(p.accent)
+            .spans(vec![Span::new(0, words.len()).underline(p.accent)])
+            .link(rune::Link::new(0..words.len(), URL).role("link").label(words).hover(rune::LinkPaint::new().color(p.accent_hover).underline(p.accent_hover))),
+    )
+}
+
+#[inline(never)]
+pub(super) fn mcp_row_parts(s: &dyn SettingsHost, p: &Pal, dir: &str, server: &McpServer, name_font: TextStyle) -> (El, El, El) {
+    let name = &server.name;
+    let disabled = server.status == McpStatus::Disabled;
+    let name_el = text(name.clone())
+        .font(name_font)
+        .color(if disabled { p.muted } else { p.text })
+        .truncate()
+        .help_when_truncated(name.clone())
+        .help_above()
+        .shrink()
+        .min_w(0.0);
+    let trailing = s.mcp_row_trailing(p, dir, server);
+    (widgets::status_dot(p, server.status.name()), name_el, trailing)
+}
+
+#[inline(never)]
+pub(super) fn skill_name(p: &Pal, skill: &SkillInfo, name_font: TextStyle) -> El {
+    text(skill.name.clone())
+        .font(name_font)
+        .color(p.text)
+        .truncate()
+        .help_when_truncated(skill.name.clone())
+        .help_above()
+        .shrink()
+        .min_w(0.0)
+}
+
+#[inline(never)]
+pub(super) fn load_failed_with<H: ExtensionHost>(
+    p: &Pal,
+    key: &str,
+    message: &str,
+    retry: &str,
+    on_retry: fn(&mut dyn SettingsHost, &mut Tx),
+) -> El {
+    let retry_btn = with_prefixed_key(key, "-retry", |k| text(retry.to_owned()).key(k))
+        .role("button")
+        .label(retry.to_owned())
+        .font(BODY)
+        .color(p.text)
+        .spans(vec![Span::new(0, retry.len()).underline(p.text)])
+        .on_press(move |s: &mut H, tx: &mut Tx| {
+            tx.instant();
+            <H as ExtensionHost>::with_host_mut(s, |h| on_retry(h, tx));
+        });
+    row()
+        .key(key.to_owned())
+        .role("alert")
+        .gap(8.0)
+        .center_y()
+        .child(text(message.to_owned()).font(BODY).color(p.danger))
+        .child(retry_btn)
+}
 
 /// A tab's label: 13 on 16 at 440.
 const TAB: TextStyle = TextStyle::new(13.0, 440.0).lh(16.0).tracking(-0.04);
@@ -43,7 +145,6 @@ pub struct State {
     pub active_dir: Option<String>,
     pub plugins: Option<Result<Vec<PluginInfo>, ()>>,
     pub skills: Option<Vec<SkillInfo>>,
-    pub sources: ConsoleSources,
     pub updates: UpdateState,
     /// Servers whose `/api/plugin/{check,update}` answered 404/405/501; cleared on reconnect.
     pub unsupported_update_servers: HashSet<ServerKey>,
@@ -56,7 +157,6 @@ impl Default for State {
             active_dir: None,
             plugins: None,
             skills: None,
-            sources: ConsoleSources::default(),
             updates: UpdateState::default(),
             unsupported_update_servers: HashSet::new(),
         }
@@ -70,7 +170,7 @@ pub(super) fn default_dir_for(s: &dyn SettingsHost, server: &ServerKey) -> Optio
     s.server_directory().filter(|d| !d.is_empty()).map(str::to_owned)
 }
 
-/// Reads the server's plugins, skills, MCPs, integrations, and Console extension sources.
+/// Reads the server's plugins, skills, MCPs, and integrations.
 pub fn load(s: &mut dyn SettingsHost) {
     let key = s.settings_pages().server.key.clone();
     let active_dir = s.active_session_directory();
@@ -79,7 +179,6 @@ pub fn load(s: &mut dyn SettingsHost) {
         st.server = key.clone();
         st.plugins = None;
         st.skills = None;
-        st.sources = ConsoleSources::default();
         let unsupported = st.unsupported_update_servers.contains(&key);
         plugin_update::reset_for_server(&mut st.updates, unsupported);
     }
@@ -89,10 +188,9 @@ pub fn load(s: &mut dyn SettingsHost) {
         s.sync_mcp(dir);
     }
     s.sync_catalogs(active_dir.as_deref());
-    let default_dir = default_dir_for(s, &key);
     s.spawn_job(SettingsJob::ForServer {
         server: key.clone(),
-        request: SettingsRequest::LoadExtensions { server: key, active_dir, default_dir },
+        request: SettingsRequest::LoadExtensions { server: key },
     });
 }
 
@@ -180,19 +278,8 @@ pub fn on_skill_updated(s: &mut dyn SettingsHost) {
     });
 }
 
-/// Called on `config.updated` SSE: refreshes Console extension sources when Extensions is open.
-pub fn on_config_updated(s: &mut dyn SettingsHost) {
-    if !on_extensions_page(s) || s.settings_pages().extensions.server != s.active_server_key() {
-        return;
-    }
-    let st = &s.settings_pages().extensions;
-    let (server, active_dir) = (st.server.clone(), st.active_dir.clone());
-    let default_dir = default_dir_for(s, &server);
-    s.spawn_job(SettingsJob::ForServer {
-        server: server.clone(),
-        request: SettingsRequest::ReloadConsoleSources { server, active_dir, default_dir },
-    });
-}
+/// Called on `config.updated` SSE.
+pub fn on_config_updated(_s: &mut dyn SettingsHost) {}
 
 /// Clears cached `Unsupported` update state for `server` on reconnect so an upgraded server can
 /// advertise plugin updates again without restarting the app.
@@ -210,16 +297,6 @@ pub fn on_server_reconnected(s: &mut dyn SettingsHost, server: &ServerKey) {
 fn select_tab(s: &mut dyn SettingsHost, tab: ExtensionsTab, tx: &mut Tx) {
     tx.instant();
     s.settings_pages_mut().tab = tab;
-}
-
-fn retry_sources(s: &mut dyn SettingsHost, _tx: &mut Tx) {
-    let st = &s.settings_pages().extensions;
-    let (server, active_dir) = (st.server.clone(), st.active_dir.clone());
-    let default_dir = resolve_default_dir_for(s, &server);
-    s.spawn_job(SettingsJob::ForServer {
-        server: server.clone(),
-        request: SettingsRequest::ReloadConsoleSources { server, active_dir, default_dir },
-    });
 }
 
 fn retry_plugins(s: &mut dyn SettingsHost, _tx: &mut Tx) {
@@ -296,24 +373,22 @@ trait ExtensionsOps {
     fn wire_tab(&self, pill: El, tab: ExtensionsTab) -> El;
     fn wire_check_updates(&self, btn: Button) -> Button;
     fn wire_update_plugin(&self, btn: Button, target: String) -> Button;
-    fn mcp_row_parts(&self, s: &dyn SettingsHost, p: &Pal, dir: &str, sources: &ConsoleSources, server: &McpServer) -> (El, El, Option<El>, El);
-    fn skill_name(&self, p: &Pal, sources: &ConsoleSources, signed_in: bool, key: String, skill: &SkillInfo) -> El;
     fn skills_link(&self, p: &Pal) -> El;
     fn load_failed(&self, p: &Pal, key: &str, message: &str, on_retry: fn(&mut dyn SettingsHost, &mut Tx)) -> El;
 }
 
 const _: Option<&dyn ExtensionsOps> = None;
 
-fn wire_tab_for<H: ConsoleHost>(pill: El, tab: ExtensionsTab) -> El {
-    pill.on_press(move |s: &mut H, tx: &mut Tx| <H as ConsoleHost>::with_host_mut(s, |h| select_tab(h, tab, tx)))
+fn wire_tab_for<H: ExtensionHost>(pill: El, tab: ExtensionsTab) -> El {
+    pill.on_press(move |s: &mut H, tx: &mut Tx| <H as ExtensionHost>::with_host_mut(s, |h| select_tab(h, tab, tx)))
 }
-fn wire_check_updates_for<H: ConsoleHost>(btn: Button) -> Button {
-    btn.on_press(|s: &mut H, tx: &mut Tx| <H as ConsoleHost>::with_host_mut(s, |h| dispatch_update_impl(h, UpdateEvent::CheckRequested, tx)))
+fn wire_check_updates_for<H: ExtensionHost>(btn: Button) -> Button {
+    btn.on_press(|s: &mut H, tx: &mut Tx| <H as ExtensionHost>::with_host_mut(s, |h| dispatch_update_impl(h, UpdateEvent::CheckRequested, tx)))
 }
-fn wire_update_plugin_for<H: ConsoleHost>(btn: Button, target: String) -> Button {
+fn wire_update_plugin_for<H: ExtensionHost>(btn: Button, target: String) -> Button {
     btn.on_press(move |s: &mut H, tx: &mut Tx| {
         let target = target.clone();
-        <H as ConsoleHost>::with_host_mut(s, |h| dispatch_update_impl(h, UpdateEvent::UpdateRequested { target }, tx));
+        <H as ExtensionHost>::with_host_mut(s, |h| dispatch_update_impl(h, UpdateEvent::UpdateRequested { target }, tx));
     })
 }
 
@@ -323,12 +398,6 @@ impl<H: SettingsHost + PopupHost + 'static> ExtensionsOps for H {
     fn wire_tab(&self, pill: El, tab: ExtensionsTab) -> El { wire_tab_for::<H>(pill, tab) }
     fn wire_check_updates(&self, btn: Button) -> Button { wire_check_updates_for::<H>(btn) }
     fn wire_update_plugin(&self, btn: Button, target: String) -> Button { wire_update_plugin_for::<H>(btn, target) }
-    fn mcp_row_parts(&self, s: &dyn SettingsHost, p: &Pal, dir: &str, sources: &ConsoleSources, server: &McpServer) -> (El, El, Option<El>, El) {
-        mcp_row_parts::<H>(s, p, dir, sources, "settings-mcp", server, NAME, true)
-    }
-    fn skill_name(&self, p: &Pal, sources: &ConsoleSources, signed_in: bool, key: String, skill: &SkillInfo) -> El {
-        skill_name::<H>(p, sources, signed_in, key, skill, NAME)
-    }
     fn skills_link(&self, p: &Pal) -> El { skills_link::<H>(p, LINE) }
     fn load_failed(&self, p: &Pal, key: &str, message: &str, on_retry: fn(&mut dyn SettingsHost, &mut Tx)) -> El {
         load_failed_with::<H>(p, key, message, t!("common.retry"), on_retry)
@@ -347,12 +416,6 @@ impl<H: 'static> ExtensionsOps for WasmExtensionsOps<'_, H> {
     fn wire_tab(&self, pill: El, tab: ExtensionsTab) -> El { wire_tab_for::<H>(pill, tab) }
     fn wire_check_updates(&self, btn: Button) -> Button { wire_check_updates_for::<H>(btn) }
     fn wire_update_plugin(&self, btn: Button, target: String) -> Button { wire_update_plugin_for::<H>(btn, target) }
-    fn mcp_row_parts(&self, s: &dyn SettingsHost, p: &Pal, dir: &str, sources: &ConsoleSources, server: &McpServer) -> (El, El, Option<El>, El) {
-        mcp_row_parts::<H>(s, p, dir, sources, "settings-mcp", server, NAME, true)
-    }
-    fn skill_name(&self, p: &Pal, sources: &ConsoleSources, signed_in: bool, key: String, skill: &SkillInfo) -> El {
-        skill_name::<H>(p, sources, signed_in, key, skill, NAME)
-    }
     fn skills_link(&self, p: &Pal) -> El { skills_link::<H>(p, LINE) }
     fn load_failed(&self, p: &Pal, key: &str, message: &str, on_retry: fn(&mut dyn SettingsHost, &mut Tx)) -> El {
         load_failed_with::<H>(p, key, message, t!("common.retry"), on_retry)
@@ -513,23 +576,6 @@ fn extension_row(p: &Pal, key: String, lead: El, name: El, badge: Option<El>, tr
 }
 
 #[inline(never)]
-fn finish_with_sources(p: &Pal, ops: &dyn ExtensionsOps, key: &str, rows: Vec<El>, sources_failed: bool) -> Vec<El> {
-    let mut out = Vec::new();
-    if !rows.is_empty() {
-        out.push(catalog_card(p, key, rows, false));
-    }
-    if sources_failed {
-        out.push(ops.load_failed(
-            p,
-            "settings-extensions-sources-failed",
-            t!("settings.extensions.sources.loadFailed"),
-            retry_sources,
-        ));
-    }
-    out
-}
-
-#[inline(never)]
 fn sorted_mcps(s: &dyn SettingsHost, dir: &str) -> Vec<McpServer> {
     let active = (!dir.is_empty()).then(|| s.mcp_servers(dir)).flatten();
     let mut list: Vec<McpServer> = s.mcp_servers("").unwrap_or_default().iter()
@@ -540,16 +586,16 @@ fn sorted_mcps(s: &dyn SettingsHost, dir: &str) -> Vec<McpServer> {
 }
 
 #[inline(never)]
-fn mcps(s: &dyn SettingsHost, ops: &dyn ExtensionsOps, p: &Pal) -> Vec<El> {
+fn mcps(s: &dyn SettingsHost, _ops: &dyn ExtensionsOps, p: &Pal) -> Vec<El> {
     let st = &s.settings_pages().extensions;
     let dir = st.active_dir.as_deref().unwrap_or("");
     let list = sorted_mcps(s, dir);
     let n = list.len();
     let rows: Vec<El> = list.iter().enumerate().map(|(k, m)| {
-        let (dot, name_el, badge, trailing) = ops.mcp_row_parts(s, p, dir, &st.sources, m);
-        extension_row(p, format!("settings-mcp-{}", m.name), dot, name_el, badge, Some(trailing), k + 1 == n)
+        let (dot, name_el, trailing) = mcp_row_parts(s, p, dir, m, NAME);
+        extension_row(p, format!("settings-mcp-{}", m.name), dot, name_el, None, Some(trailing), k + 1 == n)
     }).collect();
-    finish_with_sources(p, ops, "settings-mcps", rows, st.sources.failed())
+    if rows.is_empty() { Vec::new() } else { vec![catalog_card(p, "settings-mcps", rows, false)] }
 }
 
 #[inline(never)]
@@ -617,14 +663,13 @@ fn skill_row(p: &Pal, name: &str, name_el: El, last: bool) -> El {
 }
 
 #[inline(never)]
-fn skills_body(s: &dyn SettingsHost, ops: &dyn ExtensionsOps, p: &Pal) -> Vec<El> {
+fn skills_body(s: &dyn SettingsHost, _ops: &dyn ExtensionsOps, p: &Pal) -> Vec<El> {
     let st = &s.settings_pages().extensions;
-    let signed_in = console_signed_in(s, st.active_dir.as_deref());
     let skills = sorted_skills(st);
     let total = skills.len();
     let rows: Vec<El> = skills.iter().enumerate().map(|(k, sk)| {
-        let name_el = ops.skill_name(p, &st.sources, signed_in, format!("settings-skill-console-{}", sk.name), sk);
+        let name_el = skill_name(p, sk, NAME);
         skill_row(p, &sk.name, name_el, k + 1 == total)
     }).collect();
-    finish_with_sources(p, ops, "settings-skills", rows, st.sources.failed())
+    if rows.is_empty() { Vec::new() } else { vec![catalog_card(p, "settings-skills", rows, false)] }
 }

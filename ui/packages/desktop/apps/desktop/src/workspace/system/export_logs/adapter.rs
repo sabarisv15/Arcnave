@@ -28,7 +28,7 @@ mod imp {
     use std::path::PathBuf;
 
     use opencode_feature_export_logs::host::{
-        BrowserSnapshot, BuildInfo, ExportLogsHost, ExportPaths, FailedApply, InstalledRelease,
+        BrowserSnapshot, BuildInfo, ExportLogsHost, ExportPaths, InstalledRelease,
         PluginEntry, PluginsSnapshot, PreviousExit, ReadFile, ServerEntry, ServersSnapshot,
         SettingsSnapshot, UpdaterDiagnostic, UpdaterStoreDiagnostic, WindowSnapshot, WorkerHooks,
     };
@@ -48,7 +48,6 @@ mod imp {
     };
     use crate::plugin_host::{Life, Tier};
     use crate::status_toast;
-    use crate::updater::DiagnosticSnapshot;
 
     /// Per-window export-logs state machine slot.
     pub(crate) static EXPORT_LOGS: Slot<ExportLogs> = Slot::new();
@@ -221,7 +220,22 @@ mod imp {
         }
 
         fn updater_diagnostic(&self) -> UpdaterDiagnostic {
-            map_updater_diagnostic(crate::updater::diagnostic_snapshot(self))
+            UpdaterDiagnostic {
+                phase: "disabled",
+                version: None,
+                staging_version: None,
+                stage: None,
+                progress: None,
+                bytes_downloaded: None,
+                total_bytes: None,
+                has_error: false,
+                start_decision: "removed",
+                suppressed: true,
+                auto_check: false,
+                install_on_quit: false,
+                supports_install_on_quit: false,
+                custom_feed_configured: false,
+            }
         }
 
         #[cfg(feature = "perf-monitor")]
@@ -372,41 +386,8 @@ mod imp {
         }
     }
 
-    fn map_updater_diagnostic(snap: DiagnosticSnapshot) -> UpdaterDiagnostic {
-        UpdaterDiagnostic {
-            phase: snap.phase,
-            version: snap.version,
-            staging_version: snap.staging_version,
-            stage: snap.stage,
-            progress: snap.progress,
-            bytes_downloaded: snap.bytes_downloaded,
-            total_bytes: snap.total_bytes,
-            has_error: snap.has_error,
-            start_decision: snap.start_decision,
-            suppressed: snap.suppressed,
-            auto_check: snap.auto_check,
-            install_on_quit: snap.install_on_quit,
-            supports_install_on_quit: snap.supports_install_on_quit,
-            custom_feed_configured: snap.custom_feed_configured,
-        }
-    }
-
-    fn read_updater_store(read_file: ReadFile) -> Option<UpdaterStoreDiagnostic> {
-        crate::updater::read_store_diagnostic_with(read_file).map(|s| UpdaterStoreDiagnostic {
-            ready_version: s.ready_version,
-            installed_release: s.installed_release.map(|r| InstalledRelease {
-                version: r.version,
-                sequence: r.sequence,
-                has_sha256: r.has_sha256,
-            }),
-            has_staged_bundle: s.has_staged_bundle,
-            has_installed_bundle: s.has_installed_bundle,
-            failed_apply: s.failed_apply.map(|f| FailedApply {
-                version: f.version,
-                count: f.count,
-                kind: f.kind,
-            }),
-        })
+    fn read_updater_store(_read_file: ReadFile) -> Option<UpdaterStoreDiagnostic> {
+        None
     }
 
     /// Builds `settings.json` strictly from an explicit typed allowlist of safe non-PII

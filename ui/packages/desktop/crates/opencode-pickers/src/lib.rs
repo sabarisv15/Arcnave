@@ -19,7 +19,6 @@ pub mod drawer;
 pub mod effort;
 pub mod flyout;
 pub mod go_badge;
-pub mod go_meter;
 mod host;
 pub mod hover;
 mod items_cache;
@@ -51,7 +50,6 @@ use serde_json::Value;
 pub use choices::{Choice, CommitTarget, DRAFT, SelectedEvent, SelectedKind, Selection, Selections};
 pub use effort::Effort;
 pub use flyout::EffortFlyout;
-pub use go_meter::{GoMeterStatus, GoRow, GoUsage, GoWindow, GoWindowKind};
 pub use host::PickerHost;
 pub use hover::ModelHover;
 pub use items_cache::{PickerItems, PickerItemsIntoIter};
@@ -441,10 +439,9 @@ impl Pickers {
         cat.cache.active_models_providers = 0;
     }
 
-    /// The OpenCode integration's provider ids, by id over every provider so a search that hides
-    /// `"opencode"` still keeps them together (`packages/app/src/providers/models/picker-sections.ts`).
+    /// Managed workspace provider ids (none — OpenCode Console integration removed).
     pub(crate) fn console_provider_ids(&self) -> HashSet<String> {
-        workspace::console_provider_group(self).map(|g| g.provider_ids).unwrap_or_default()
+        HashSet::new()
     }
 
     /// The server's `/api/model` and `/api/agent` lists: variants are `{ id }` objects there.

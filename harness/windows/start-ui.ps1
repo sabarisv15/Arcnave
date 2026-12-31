@@ -88,7 +88,7 @@ if ($nativeExe) {
         "--color-theme", "arcnave",
         "--scheme", "light",
         "--tab-layout", "vertical",
-        "--ui-font", '"Curious Sans"'
+        "--ui-font", '"ARC Font"'
     )
 } elseif ($urlMatch.Success) {
     $uiUrl = $urlMatch.Value

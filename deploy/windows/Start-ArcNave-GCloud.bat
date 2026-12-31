@@ -91,7 +91,7 @@ echo        Opening ArcNave anyway so you can retry from Settings - Servers.
 :launch
 echo [2/2] Launching ArcNave Desktop with remote file uploads enabled...
 set "ARCNAVE_REMOTE_FILES=1"
-start "" "%APP_DIR%ArcNave.exe" --server http://127.0.0.1:%LOCAL_PORT% --color-theme arcnave --scheme light --tab-layout vertical --ui-font "Curious Sans"
+start "" "%APP_DIR%ArcNave.exe" --server http://127.0.0.1:%LOCAL_PORT% --color-theme arcnave --scheme light --tab-layout vertical --ui-font "ARC Font"
 exit /b 0
 
 rem ---------------------------------------------------------------------------

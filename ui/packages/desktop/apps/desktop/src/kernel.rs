@@ -228,6 +228,7 @@ pub fn build() -> Kernel<App> {
     b.with_feature(&crate::surfaces::automations::AutomationsFeature);
     #[cfg(feature = "office")]
     b.with_feature(&crate::surfaces::office::OfficeFeature);
+    #[cfg(target_arch = "wasm32")]
     b.with_feature(&crate::surfaces::updater::UpdaterFeature);
     #[cfg(not(target_arch = "wasm32"))]
     b.with_feature(&crate::surfaces::browser::BrowserFeature);
@@ -454,12 +455,7 @@ fn register_core_systems(b: &mut KernelBuilder<App>) {
     #[cfg(target_arch = "wasm32")]
     let _ = appearance_poll;
     b.schedule(stage::INGEST_LOCAL, "text_rendering.poll", |s, _, tx| crate::text_rendering::poll(s, tx));
-    // Precaution: `updater.poll` reads `I18N` via `t!("common.requestFailed")` before locale changes.
-    let language_poll = b.schedule(stage::INGEST_LOCAL, "language.poll", |s, _, tx| crate::language::poll(s, tx));
-    #[cfg(not(target_arch = "wasm32"))]
-    language_poll.after("updater.poll");
-    #[cfg(target_arch = "wasm32")]
-    let _ = language_poll;
+    let _ = b.schedule(stage::INGEST_LOCAL, "language.poll", |s, _, tx| crate::language::poll(s, tx));
     // Precaution: `export_logs.poll`, `install_cli.poll`, and `diag_capture.poll` format toasts via `I18N`.
     b.schedule(stage::INGEST_LOCAL, "export_logs.poll", |s, _, _| crate::export_logs::poll(s)).after("language.poll");
     b.schedule(stage::INGEST_LOCAL, "install_cli.poll", |s, _, _| crate::install_cli::poll(s)).after("language.poll");

@@ -269,19 +269,6 @@ pub(super) fn collect_plugin_prefs(
         push("plugin.review", "panel", json::pair("expandMode", Value::String(em)));
     }
 
-    // 8. `plugin.updater`: releaseNotes, autoCheck, installOnQuit, seen (never `ready`)
-    if let Some(on) = read_updater_release_notes(state)? {
-        push("plugin.updater", "releaseNotes", json::pair("enabled", Value::Bool(on)));
-    }
-    for key in ["autoCheck", "installOnQuit"] {
-        if let Some(on) = read_main_plugin_strict(state, "updater", key)?.into_option().and_then(parse_bool_or_enabled) {
-            push("plugin.updater", key, json::pair("enabled", Value::Bool(on)));
-        }
-    }
-    if let Some(seen) = read_updater_seen(state)? {
-        push("plugin.updater", "seen", seen);
-    }
-
     // 9. `plugin.browser`: preferences (`links`, `agentPages`, `advanced`, `remoteSignIns`) + `rune.sitePermissions`
     let mut browser_prefs = Map::new();
     if let Some(bp) = read_renderer_plugin(state, "browser", "preferences")?
@@ -302,110 +289,6 @@ pub(super) fn collect_plugin_prefs(
     }
 
     Ok(rows)
-}
-
-fn clean_seen_field(v: &Value) -> Option<&str> {
-    let s = v.as_str()?.trim();
-    (!s.is_empty() && s.len() <= 128 && !s.chars().any(char::is_control)).then_some(s)
-}
-
-/// Allow-lists only `version` (required) and `tag` (optional), dropping legacy keys such as
-/// `commit` or unknown fields so Rune's `BOOT_NAMESPACES` boot record stays compact.
-fn sanitize_updater_seen(obj: &Map<String, Value>) -> Option<Value> {
-    let version = obj.get("version").and_then(clean_seen_field)?;
-    let mut out = Map::with_capacity(2);
-    out.insert("version".into(), Value::String(version.to_owned()));
-    if let Some(tag) = obj.get("tag").and_then(clean_seen_field) {
-        out.insert("tag".into(), Value::String(tag.to_owned()));
-    }
-    Some(Value::Object(out))
-}
-
-/// Reads Official Desktop's `releaseNotes` preference following Electron's exact renderer
-/// persistence fallback chain (`packages/gui-plugins/src/updater/index.ts:7,14-25`,
-/// `packages/app/src/runtime/plugin/stores.ts:39-69`,
-/// `packages/app/src/runtime/persistence/storage.ts:232-240,273-335,689-718`,
-/// and `packages/app/src/runtime/persistence/schema.ts:21-37,50-68`):
-/// 1. `("opencode.global.dat", "plugin.updater.releaseNotes")` — stop-on-present: any existing
-///    row (valid JSON or unparseable/oversized) terminates without falling back.
-/// 2. Direct `copyFrom` keys in order:
-///    - `("opencode.global.dat", "extension.updater.releaseNotes")`
-///    - `("default.dat", "extension.updater.releaseNotes")`
-///
-///    Absent or unparseable/oversized rows continue; any valid JSON terminates immediately
-///    (extracting `.enabled` if boolean, else recovering to the default `enabled: true`).
-/// 3. Picked `copyFrom` keys (`value?.general?.releaseNotes`):
-///    - `("opencode.global.dat", "settings.v3")`
-///    - `("default.dat", "settings.v3")`
-///
-///    Absent, unparseable/oversized, or missing `general.releaseNotes` (`undefined`) continues;
-///    any present `general.releaseNotes` terminates immediately (returning its boolean if `bool`,
-///    else recovering to the default `enabled: true`).
-fn read_updater_release_notes(state: &OfficialState<'_>) -> Result<Option<bool>, String> {
-    let extract = |v: Value| v.as_object()?.get("enabled")?.as_bool();
-    match lookup_json_row(state, "opencode.global.dat", "plugin.updater.releaseNotes")? {
-        JsonLookup::Valid(v) => return Ok(extract(v)),
-        JsonLookup::Unparseable => return Ok(None),
-        JsonLookup::Absent => {}
-    }
-    for (ns, key) in [
-        ("opencode.global.dat", "extension.updater.releaseNotes"),
-        ("default.dat", "extension.updater.releaseNotes"),
-    ] {
-        if let JsonLookup::Valid(v) = lookup_json_row(state, ns, key)? {
-            return Ok(extract(v));
-        }
-    }
-    for (ns, key) in [("opencode.global.dat", "settings.v3"), ("default.dat", "settings.v3")] {
-        if let JsonLookup::Valid(Value::Object(obj)) = lookup_json_row(state, ns, key)?
-            && let Some(general) = obj.get("general").and_then(Value::as_object)
-            && let Some(val) = general.get("releaseNotes")
-        {
-            return Ok(val.as_bool());
-        }
-    }
-    Ok(None)
-}
-
-/// Reads Official Desktop's What's New `seen` record following Electron's exact renderer
-/// persistence fallback chain (`packages/gui-plugins/src/updater/index.ts:9,28`,
-/// `packages/app/src/runtime/plugin/stores.ts:39-69`,
-/// `packages/app/src/runtime/persistence/storage.ts:232-240,273-335,689-718`,
-/// `packages/app/src/runtime/persistence/schema.ts:21-37,50-68`,
-/// and `packages/desktop/src/renderer/platform/storage.ts`):
-/// 1. `("opencode.global.dat", "plugin.updater.seen")` — stop-on-present: any existing row
-///    (valid JSON including `{}`, `null`, primitives, arrays, or unparseable/oversized) blocks
-///    fallback.
-/// 2. Legacy `copyFrom` chain in exact order:
-///    - `("opencode.global.dat", "extension.updater.seen")`
-///    - `("default.dat", "extension.updater.seen")`
-///    - `("opencode.global.dat", "highlights.v1")`
-///    - `("default.dat", "highlights.v1")`
-///
-///    Absent or unparseable/oversized rows continue to the next source; any valid JSON value
-///    (`null`, primitive, array, or object) terminates relocation immediately (non-objects and
-///    objects without a valid `version` recover to the empty initial store `{}`).
-fn read_updater_seen(state: &OfficialState<'_>) -> Result<Option<Value>, String> {
-    let extract = |v: Value| match v {
-        Value::Object(obj) => sanitize_updater_seen(&obj),
-        _ => None,
-    };
-    match lookup_json_row(state, "opencode.global.dat", "plugin.updater.seen")? {
-        JsonLookup::Valid(v) => return Ok(extract(v)),
-        JsonLookup::Unparseable => return Ok(None),
-        JsonLookup::Absent => {}
-    }
-    for (ns, key) in [
-        ("opencode.global.dat", "extension.updater.seen"),
-        ("default.dat", "extension.updater.seen"),
-        ("opencode.global.dat", "highlights.v1"),
-        ("default.dat", "highlights.v1"),
-    ] {
-        if let JsonLookup::Valid(v) = lookup_json_row(state, ns, key)? {
-            return Ok(extract(v));
-        }
-    }
-    Ok(None)
 }
 
 fn sanitize_ssh_servers(raw: Value, notes: &mut Vec<String>) -> Option<Value> {

@@ -41,7 +41,6 @@ members = [
     "features/tick-cadence",
     "features/timeline-extras",
     "features/tips",
-    "features/updater",
     "features/windows",
     "features/workspace-tools",
     "crates/authenticode",
@@ -72,7 +71,6 @@ members = [
     "crates/session-view",
     "crates/tar-zst",
     "crates/terminal",
-    "crates/update-delta",
     "crates/ureq-web",
     "crates/win-install",
 ]

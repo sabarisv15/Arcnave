@@ -295,15 +295,6 @@ pub(super) fn plugin_editors_and_events_bytes(plugins: &crate::plugin_host::Plug
             .saturating_add(dialog.id.capacity())
             .saturating_add(data_bytes(&dialog.data));
     }
-    total = total.saturating_add(
-        plugins
-            .go_usage
-            .len()
-            .saturating_mul(size_of::<(String, (u64, opencode_pickers::GoUsage))>().saturating_mul(2)),
-    );
-    for pid in plugins.go_usage.keys() {
-        total = total.saturating_add(pid.capacity());
-    }
     total
 }
 

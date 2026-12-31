@@ -31,21 +31,10 @@ use super::{Accounts, Effect, Event, Removal};
 use crate::PROVIDER_REMOVAL_OVERLAY_ID;
 use crate::host::{ProviderRow, SettingsHost};
 use crate::jobs::{SettingsJob, SettingsRequest};
-use crate::pages::models::ConsoleGroup;
 use crate::pages::{BODY, NAME, NAME_REGULAR, catalog, header_with, page, section};
 
 /// `dialog-title`: 15 on 20 at 530, -0.13 tracking.
 const DIALOG_TITLE: TextStyle = TextStyle::new(15.0, 530.0).lh(20.0).tracking(-0.13);
-
-#[cfg(not(target_arch = "wasm32"))]
-fn console_group(s: &dyn SettingsHost) -> Option<ConsoleGroup> { crate::pages::models::console_group(s) }
-#[cfg(target_arch = "wasm32")]
-fn console_group(s: &dyn SettingsHost) -> Option<ConsoleGroup> { split_bridge::console_group(s) }
-
-#[cfg(not(target_arch = "wasm32"))]
-fn open_for_provider(s: &mut dyn SettingsHost, provider: &str, tx: &mut Tx) { crate::pages::models::open_for_provider(s, provider, tx); }
-#[cfg(target_arch = "wasm32")]
-fn open_for_provider(s: &mut dyn SettingsHost, provider: &str, tx: &mut Tx) { split_bridge::open_for_provider(s, provider, tx); }
 
 #[cfg(not(target_arch = "wasm32"))]
 fn popular_ids() -> &'static [&'static str] { &crate::pages::models::POPULAR }
@@ -59,7 +48,6 @@ fn step_machine(accounts: &mut Accounts, event: Event) -> Effects<Effect> { spli
 
 fn note(id: &str) -> Option<&'static str> {
     Some(match id {
-        "opencode-go" => t!("dialog.provider.opencodeGo.tagline"),
         "anthropic" => t!("dialog.provider.anthropic.note"),
         "claude-agent" => t!("dialog.provider.claudeAgent.note"),
         "openai" => t!("dialog.provider.openai.note"),
@@ -93,20 +81,7 @@ pub(super) fn step_accounts_impl(s: &mut dyn SettingsHost, event: Event, tx: &mu
 }
 
 fn ask_disconnect_provider(s: &mut dyn SettingsHost, id: &str, name: &str, tx: &mut Tx) {
-    let providers = s.provider_rows(None);
-    let count = providers.iter().filter(|pi| pi.integration.as_deref().unwrap_or(&pi.id) == id).count();
-    let description = if id == "opencode" && count > 1 {
-        let workspace = s
-            .integrations(None)
-            .unwrap_or_default()
-            .iter()
-            .find(|i| i.id == id)
-            .and_then(|i| i.connections.iter().find(|c| c.credential))
-            .map_or(t!("usage.workspace.fallback"), |c| c.label.as_str());
-        opencode_i18n::plural!("settings.providers.disconnect.consoleDescription", count, workspace = workspace)
-    } else {
-        t!("settings.providers.disconnect.description").to_owned()
-    };
+    let description = t!("settings.providers.disconnect.description").to_owned();
     step_accounts_impl(s, Event::Ask(Removal::Provider { id: id.to_owned(), name: name.to_owned(), description }), tx);
 }
 
@@ -202,36 +177,24 @@ fn collect_provider_lists<'a>(
     s: &dyn SettingsHost,
     provider_rows: &'a [ProviderRow],
     integrations: &[std::sync::Arc<Integration>],
-    managed: Option<&ConsoleGroup>,
 ) -> (Vec<&'a ProviderRow>, Vec<(String, String)>) {
-    let console_connected = integrations.iter().find(|i| i.id == "opencode").is_some_and(|i| !i.connections.is_empty());
     let paid = |id: &str| s.models().iter().any(|m| m.provider() == id && !m.free());
-    let mut connected: Vec<&ProviderRow> = provider_rows.iter()
-        .filter(|pi| pi.id != "opencode" || managed.is_some() || console_connected || paid(&pi.id))
+    let connected: Vec<&ProviderRow> = provider_rows.iter()
+        .filter(|pi| pi.id != "opencode" || paid(&pi.id))
         .collect();
-    if let Some(pos) = connected.iter().position(|pi| pi.id == "opencode-go") {
-        connected[..=pos].rotate_right(1);
-    }
-    let displayed: Vec<&ProviderRow> = match managed {
-        Some(cg) => connected.iter().copied().filter(|pi| pi.id == cg.root_id || pi.id == "opencode-go" || !cg.ids.contains(&pi.id)).collect(),
-        None => connected.clone(),
-    };
     let ids: Vec<&str> = connected.iter().map(|pi| pi.id.as_str()).collect();
     let popular_order = popular_ids();
     let mut popular: Vec<(usize, String, String)> = integrations.iter()
         .filter(|i| popular_order.contains(&i.id.as_str()))
-        // OpenCode Go connects through OpenCode, so it is listed only for someone who has saved a Go
-        // key (`providers.tsx` `popular`, opencode#65740).
-        .filter(|i| i.id != "opencode-go" || i.connections.iter().any(|c| c.credential))
-        .filter(|i| if i.id == "opencode" { i.connections.iter().find(|c| c.credential).is_none_or(|c| c.method != "oauth") } else { !ids.contains(&i.id.as_str()) })
+        .filter(|i| i.id != "opencode-go")
+        .filter(|i| !ids.contains(&i.id.as_str()))
         .enumerate().map(|(seq, i)| (seq, i.id.clone(), i.name.clone())).collect();
     popular.sort_unstable_by_key(|(seq, id, _)| (popular_order.iter().position(|p| p == id), *seq));
-    // Claude Agent connects from Anthropic's row while both are still to connect (`providers.tsx`
-    // `popular`, `providers/catalog/order.ts` `listedUnder`, `opencode#70138`).
+    // Claude Agent connects from Anthropic's row while both are still to connect.
     if popular.iter().any(|(_, id, _)| id == "anthropic") {
         popular.retain(|(_, id, _)| id != "claude-agent");
     }
-    (displayed, popular.into_iter().map(|(_, id, name)| (id, name)).collect())
+    (connected, popular.into_iter().map(|(_, id, name)| (id, name)).collect())
 }
 
 #[inline(never)]
@@ -278,11 +241,8 @@ struct OptionsMenuArgs {
 trait ProvidersOps {
     fn wire_view_all(&self, el: El) -> El;
     fn switcher(&self, p: &Pal) -> Option<El>;
-    fn wire_console_toggle(&self, el: El) -> El;
-    fn wire_console_item(&self, el: El, pid: String) -> El;
     fn wire_disconnect(&self, btn: Button, id: String, name: String) -> Button;
     fn wire_connect(&self, btn: Button, id: String) -> Button;
-    fn go_usage(&self, p: &Pal) -> Option<El>;
     fn wire_rename(&self, input: rune_kit::TextInput) -> rune_kit::TextInput;
     fn menu_open(&self, anchor: &str) -> bool;
     fn wire_accounts_menu(&self, trigger: El, args: AccountsMenuArgs) -> El;
@@ -299,20 +259,11 @@ impl<H: SettingsHost + PopupHost + 'static> ProvidersOps for H {
     fn switcher(&self, p: &Pal) -> Option<El> {
         crate::pages::servers::switcher(self, p)
     }
-    fn wire_console_toggle(&self, el: El) -> El {
-        el.on_press(|s: &mut H, tx: &mut Tx| toggle_console_providers(s, tx))
-    }
-    fn wire_console_item(&self, el: El, pid: String) -> El {
-        el.on_press(move |s: &mut H, tx: &mut Tx| open_for_provider(s, &pid, tx))
-    }
     fn wire_disconnect(&self, btn: Button, id: String, name: String) -> Button {
         btn.on_press(move |s: &mut H, tx: &mut Tx| ask_disconnect_provider(s, &id, &name, tx))
     }
     fn wire_connect(&self, btn: Button, id: String) -> Button {
         btn.on_press(move |s: &mut H, tx: &mut Tx| open_connect_from_settings(s, Some(&id), tx))
-    }
-    fn go_usage(&self, p: &Pal) -> Option<El> {
-        crate::pages::go_usage::trigger(self, p)
     }
     fn wire_rename(&self, input: rune_kit::TextInput) -> rune_kit::TextInput {
         input
@@ -359,11 +310,8 @@ struct WasmProvidersOps<'a, H> {
 impl<H: 'static> ProvidersOps for WasmProvidersOps<'_, H> {
     fn wire_view_all(&self, el: El) -> El { el.on_link(|s: &mut H, _: &str, tx: &mut Tx| split_bridge::with_settings_host_mut(s, |h| open_connect_from_settings(h, None, tx))) }
     fn switcher(&self, p: &Pal) -> Option<El> { split_bridge::servers_switcher(self.host, p) }
-    fn wire_console_toggle(&self, el: El) -> El { el.on_press(|s: &mut H, tx: &mut Tx| split_bridge::with_settings_host_mut(s, |h| toggle_console_providers(h, tx))) }
-    fn wire_console_item(&self, el: El, pid: String) -> El { el.on_press(move |s: &mut H, tx: &mut Tx| split_bridge::with_settings_host_mut(s, |h| open_for_provider(h, &pid, tx))) }
     fn wire_disconnect(&self, btn: Button, id: String, name: String) -> Button { btn.on_press(move |s: &mut H, tx: &mut Tx| split_bridge::with_settings_host_mut(s, |h| ask_disconnect_provider(h, &id, &name, tx))) }
     fn wire_connect(&self, btn: Button, id: String) -> Button { btn.on_press(move |s: &mut H, tx: &mut Tx| split_bridge::with_settings_host_mut(s, |h| open_connect_from_settings(h, Some(&id), tx))) }
-    fn go_usage(&self, p: &Pal) -> Option<El> { split_bridge::go_usage_trigger(self.host, p) }
     fn wire_rename(&self, input: rune_kit::TextInput) -> rune_kit::TextInput {
         input
             .on_edit_opt(|s: &mut H| split_bridge::rename_field_mut(s))
@@ -413,82 +361,11 @@ fn view_inner(s: &dyn SettingsHost, ops: &dyn ProvidersOps, p: &Pal) -> El {
     let integrations = s.integrations(None).unwrap_or_default();
     let integration = |pi: &ProviderRow| integrations.iter().find(|i| i.id == pi.integration.as_deref().unwrap_or(&pi.id)).map(std::sync::Arc::as_ref);
     let provider_rows = s.provider_rows(None);
-    let managed = console_group(s);
-    let (displayed, popular) = collect_provider_lists(s, &provider_rows, integrations, managed.as_ref());
-    let rows: Vec<El> = displayed.iter().map(|pi| match &managed {
-        Some(cg) if cg.root_id == pi.id => console_row(s, ops, p, pi, cg, integration(pi)),
-        _ => connected_row(s, ops, p, pi, integration(pi)),
-    }).collect();
+    let (displayed, popular) = collect_provider_lists(s, &provider_rows, integrations);
+    let rows: Vec<El> = displayed.iter().map(|pi| connected_row(s, ops, p, pi, integration(pi))).collect();
     let popular_rows: Vec<El> = popular.iter().map(|(id, name)| popular_row(ops, p, id, name)).collect();
     let more = ops.wire_view_all(view_all_face(p));
     providers_page_frame(p, ops.switcher(p), rows, popular_rows, more)
-}
-
-fn toggle_console_providers(s: &mut dyn SettingsHost, tx: &mut Tx) {
-    tx.instant();
-    let pages = s.settings_pages_mut();
-    pages.console_expanded = !pages.console_expanded;
-}
-
-#[inline(never)]
-fn console_toggle_face(p: &Pal, count: usize, expanded: bool) -> El {
-    let count_label = opencode_i18n::plural!("settings.providers.console.available", count);
-    row().key("settings-provider-console-toggle").role("button").label(count_label.clone()).expanded(expanded)
-        .h(28.0).px(4.0).gap(2.0).center_y().radius(4.0).cursor(Cursor::Pointer).focus_default(p).hover_group_focus().hover(p.hover)
-        .child(text(count_label).font(NAME_REGULAR).color(p.muted).group_color(p.text))
-        .child(opencode_ui::style::turn_icon(icon(&ic::CHEVRON_DOWN, 14.0).color(p.icon_muted), if expanded { 0.0 } else { -std::f32::consts::FRAC_PI_2 }).mirror_in_rtl())
-}
-
-#[inline(never)]
-fn console_item_face(p: &Pal, prov: &ProviderRow) -> El {
-    with_prefixed_key("settings-provider-console-item-", &prov.id, |k| row().key(k)).role("button").label(prov.name.clone())
-        .w_full().min_h(24.0).px(10.0).gap(2.0).center_y().radius(4.0).cursor(Cursor::Pointer).focus_default(p).hover(p.hover).hover_group_focus()
-        .child(text(opencode_ui::brand::display_name(&prov.name)).font(NAME_REGULAR).color(p.text).truncate())
-        .child(opencode_ui::style::turn_icon(icon(&ic::CHEVRON_DOWN, 14.0).color(p.icon), -std::f32::consts::FRAC_PI_2).mirror_in_rtl().group_opacity(0.0, 1.0))
-}
-
-#[inline(never)]
-fn console_row_frame(p: &Pal, pi_id: &str, workspace: &str, toggle: Option<El>, trailing: El, items: Option<Vec<El>>) -> El {
-    let summary = row().gap(4.0).shrink().min_w(0.0).wrap().center_y()
-        .child(row().gap(8.0).shrink().min_w(0.0).center_y().child(text(t!("provider.connect.opencode.name")).font(NAME).color(p.text).truncate()).child(badge(p, workspace)))
-        .children(toggle);
-    let lead = row().grow(1.0).shrink().min_w(0.0).gap(8.0).center_y()
-        .child(widgets::provider_mark("opencode", if p.dark { Color::WHITE } else { Color::BLACK }))
-        .child(summary);
-    let mut header = row().key("settings-provider-console-header").w_full().min_h(48.0).py(10.0).gap(16.0).center_y().child(lead).child(trailing);
-    if crate::rows_wrap() {
-        header = header.wrap();
-    }
-    let mut block = with_prefixed_key("settings-provider-", pi_id, |k| col().key(k)).w_full().child(header);
-    if let Some(items) = items {
-        let list = col().key("settings-provider-console-list").w_full().gap(2.0).pb(10.0)
-            .child(el().w_full().h(0.5).mb(6.0).fill(p.border)).children(items);
-        block = block.child(list);
-    }
-    block
-}
-
-/// Connected OpenCode Console workspace row (`providers.tsx:551-612`, `settings.css:1079-1200`):
-/// `OpenCode` + workspace badge, expandable provider list where clicking any provider jumps to
-/// Settings › Models, expands its section, and scrolls/focuses it.
-#[inline(never)]
-fn console_row(
-    s: &dyn SettingsHost, ops: &dyn ProvidersOps, p: &Pal, pi: &ProviderRow, cg: &ConsoleGroup, integration: Option<&Integration>,
-) -> El {
-    let expanded = s.settings_pages().console_expanded;
-    let display = t!("provider.connect.opencode.name");
-    let toggle = (cg.providers.len() > 1).then(|| ops.wire_console_toggle(console_toggle_face(p, cg.providers.len(), expanded)));
-    let accounts = integration.map(Integration::accounts).unwrap_or_default();
-    let id = pi.integration.clone().unwrap_or_else(|| pi.id.clone());
-    let trailing = if !accounts.is_empty() {
-        account_trailing(s, ops, p, &pi.id, &id, display, integration)
-    } else {
-        ops.wire_disconnect(button(t!("common.disconnect"), ButtonVariant::GhostMuted), id, display.to_owned()).build(&kit(p))
-    };
-    let items = expanded.then(|| {
-        cg.providers.iter().map(|prov| ops.wire_console_item(console_item_face(p, prov), prov.id.clone())).collect()
-    });
-    console_row_frame(p, &pi.id, &cg.workspace, toggle, trailing, items)
 }
 
 #[inline(never)]
@@ -530,7 +407,7 @@ fn sign_in_button(ops: &dyn ProvidersOps, p: &Pal, id: &str, status: &Connection
 }
 
 #[inline(never)]
-fn connected_row_frame(p: &Pal, pi: &ProviderRow, integration: Option<&Integration>, go_usage: Option<El>, trailing: Option<El>, env_hint: bool) -> El {
+fn connected_row_frame(p: &Pal, pi: &ProviderRow, integration: Option<&Integration>, trailing: Option<El>, env_hint: bool) -> El {
     let lead = row().grow(1.0).shrink().min_w(0.0).gap(8.0).center_y()
         .child(widgets::provider_mark(&pi.id, if p.dark { Color::WHITE } else { Color::BLACK }))
         .child(
@@ -546,7 +423,7 @@ fn connected_row_frame(p: &Pal, pi: &ProviderRow, integration: Option<&Integrati
             .key("settings-provider-env-hint").font(NAME_REGULAR).color(p.muted).pr(12.0).group_opacity(0.0, 1.0)
     }));
     with_prefixed_key("settings-provider-", &pi.id, |k| row().key(k)).w_full().min_h(48.0).py(10.0).gap(16.0).center_y()
-        .hover_group_focus().child(lead).children(go_usage).children(trailing)
+        .hover_group_focus().child(lead).children(trailing)
 }
 
 #[inline(never)]
@@ -565,18 +442,14 @@ fn connected_row(s: &dyn SettingsHost, ops: &dyn ProvidersOps, p: &Pal, pi: &Pro
     } else {
         None
     };
-    let go_usage = (pi.id == "opencode-go").then(|| ops.go_usage(p)).flatten();
-    connected_row_frame(p, pi, integration, go_usage, trailing, env_connected)
+    connected_row_frame(p, pi, integration, trailing, env_connected)
 }
 
 #[inline(never)]
 fn popular_row_frame(p: &Pal, id: &str, name: &str, connect_btn: El) -> El {
-    let mut main = row().gap(8.0).center_y().child(text(name.to_owned()).font(NAME).color(p.text));
-    if id == "opencode" || id == "opencode-go" {
-        main = main.child(badge(p, t!("dialog.provider.tag.recommended")));
-    }
+    let main = row().gap(8.0).center_y().child(text(name.to_owned()).font(NAME).color(p.text));
     let copy = col().grow(1.0).shrink().min_w(0.0).gap(6.0).child(main).children(note(id).map(|n| text(n).font(BODY).color(p.muted).wrap()));
-    let mark_ink = if id == "opencode" { if p.dark { Color::WHITE } else { Color::BLACK } } else { p.icon };
+    let mark_ink = p.icon;
     with_prefixed_key("settings-popular-", id, |k| row().key(k)).w_full().py(16.0).gap(16.0).center_y()
         .child(row().grow(1.0).shrink().min_w(0.0).gap(8.0).child(widgets::provider_mark(id, mark_ink)).child(copy))
         .child(connect_btn)

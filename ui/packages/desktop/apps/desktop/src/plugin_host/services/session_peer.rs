@@ -577,10 +577,10 @@ impl theme_binding::Service for ThemeHost {
 /// Builds the `Theme` service object (`Current`, `IsDark`, `Resolve`, `Font`, `Changed`).
 pub(super) fn build_theme(ctx: &mut HostCtx<'_>, vmx: &Rc<Vmx>, obj: Val) -> JsResult<()> {
     theme_binding::register(ctx, obj, spec_half(vmx.half.kind), Rc::new(ThemeHost))?;
-    // Handwritten opt-out (`rust: false`): falls back to `"Curious Sans"` for any non-`"mono"` string.
+    // Handwritten opt-out (`rust: false`): falls back to `"ARC Font"` for any non-`"mono"` string.
     method(ctx, obj, theme_binding::KEY_FONT.as_str(), |ctx, args| {
         let family = arg_str(ctx, args, 0)?;
-        Ok(ctx.new_str(if family == "mono" { "OpenMono" } else { "Curious Sans" }))
+        Ok(ctx.new_str(if family == "mono" { "OpenMono" } else { "ARC Font" }))
     });
     lazy_signals(ctx, vmx, obj, theme_binding::SERVICE, theme_binding::SIGNALS)
 }
@@ -745,47 +745,6 @@ pub(super) fn build_models(ctx: &mut HostCtx<'_>, vmx: &Rc<Vmx>, obj: Val) -> Js
             }
         }
         cx::ask(&v.half.id, cx::Request::SetModelBadges { vm: v.vm.get(), badges: map });
-        Ok(Val::UNDEFINED)
-    });
-    // Handwritten opt-out (`rust: false`): floors fractional `resetsAt` floats, checks window half
-    // before decoding, and preserves legacy `"Models.SetGoUsage..."` error messages.
-    let v = vmx.clone();
-    method(ctx, obj, models_binding::KEY_SET_GO_USAGE.as_str(), move |ctx, args| {
-        const KEY_ROLLING: Key = Key::new("rolling");
-        const KEY_WEEKLY: Key = Key::new("weekly");
-        const KEY_MONTHLY: Key = Key::new("monthly");
-        const KEY_PERCENT: Key = Key::new("percent");
-        const KEY_LIMITED: Key = Key::new("limited");
-        const KEY_RESETS_AT: Key = Key::new("resetsAt");
-        if !window {
-            return Err(JsError::runtime("Models.SetGoUsage is only available in the window half"));
-        }
-        super::require_active_server(v.half.server.as_deref(), "Models.SetGoUsage")?;
-        let go_val = arg_val(args, 0);
-        let parsed = if go_val.is_nullish() {
-            None
-        } else {
-            if !ctx.is_object(go_val) {
-                return Err(JsError::type_error("Models.SetGoUsage expects an object or null"));
-            }
-            let window_of = |key: Key, name: &str| -> JsResult<opencode_pickers::GoWindow> {
-                let w = ctx
-                    .obj_get(go_val, key)
-                    .filter(|v| ctx.is_object(*v))
-                    .ok_or_else(|| JsError::type_error(format!("Models.SetGoUsage: missing {name}")))?;
-                let miss = |field: &str| JsError::type_error(format!("Models.SetGoUsage.{name}: missing {field}"));
-                let percent = ctx.obj_get_f64(w, KEY_PERCENT).ok_or_else(|| miss("percent"))?;
-                let limited = ctx.obj_get(w, KEY_LIMITED).and_then(Val::as_bool).ok_or_else(|| miss("limited"))?;
-                let resets_at = ctx.obj_get_f64(w, KEY_RESETS_AT).ok_or_else(|| miss("resetsAt"))?.floor() as i64;
-                Ok(opencode_pickers::GoWindow { percent, limited, resets_at })
-            };
-            Some(opencode_pickers::GoUsage {
-                rolling: window_of(KEY_ROLLING, "rolling")?,
-                weekly: window_of(KEY_WEEKLY, "weekly")?,
-                monthly: window_of(KEY_MONTHLY, "monthly")?,
-            })
-        };
-        cx::ask(&v.half.id, cx::Request::SetGoUsage { vm: v.vm.get(), go: parsed });
         Ok(Val::UNDEFINED)
     });
     lazy_signals(ctx, vmx, obj, models_binding::SERVICE, models_binding::SIGNALS)

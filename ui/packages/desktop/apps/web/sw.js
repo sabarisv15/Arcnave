@@ -414,6 +414,10 @@ self.addEventListener('install', event => {
     await Promise.all([
       'fonts/arcnave-Glide.woff2',
       'fonts/arcnave-Glide-Sans.woff2',
+      'fonts/ARCFont-Regular.woff2',
+      'fonts/ARCFont-Medium.woff2',
+      'fonts/ARCFont-SemiBold.woff2',
+      'fonts/ARCFont-Bold.woff2',
       'fonts/InterVariable.woff2',
       'fonts/OpenMono-Regular.woff2',
       'fonts/OpenMono-Bold.woff2',
