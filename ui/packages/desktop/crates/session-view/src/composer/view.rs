@@ -53,16 +53,12 @@ fn apply_card_surface_in(
     if has_face && face_bare {
         return box_el;
     }
-    // White on white needs the same full outline on the start page and in chat.
-    if p.arcnave_light && !p.forced {
-        let mut elevation = p.raised;
-        elevation[0].y = 3.0;
-        elevation[0].blur = 12.0;
-        elevation[0].color = p.text.alpha(0.09);
-        elevation[1].color = p.text.alpha(0.10);
-        elevation[2].spread = 1.0;
-        elevation[2].color = p.text.alpha(0.22);
-        return box_el.fill(composer_fill(p)).elevate(elevation).clip_soft(0.0);
+    // Flat paper-white / dark card with crisp hairline border and zero drop shadows.
+    if p.arcnave_theme && !p.forced {
+        return box_el
+            .fill(composer_fill(p))
+            .box_shadow(rune::Shadow { spread: 1.0, ..Pal::ring_out(p.border) })
+            .clip_soft(0.0);
     }
     let underlay = if border_underlay {
         box_el.box_shadow(Pal::ring_out(if p.forced { p.border } else { p.text.alpha(if p.dark { 0.30 } else { 0.20 }) }))

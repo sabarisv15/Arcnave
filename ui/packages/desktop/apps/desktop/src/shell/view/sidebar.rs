@@ -177,12 +177,16 @@ pub(crate) fn sidebar(s: &App, p: &Pal) -> El {
     let lift = if peek.open() { PEEK_SHADOW } else { 0.0 };
     if lift > 0.0 {
         let tint = |c: Color| c.alpha((c.a * lift).min(1.0));
-        let blur = PEEK_SHADOW_BLUR;
-        inner = inner
-            // The shadow falls over the chat, on the side away from the window's edge.
-            .box_shadow(Shadow { x: if rtl { -blur / 3.0 } else { blur / 3.0 }, blur, color: tint(p.shadow), ..Shadow::default() })
-            .box_shadow(Shadow { x: if rtl { -1.0 } else { 1.0 }, blur: 4.0, color: tint(p.shadow), ..Shadow::default() })
-            .box_shadow(Shadow { color: tint(p.floating[2].color), ..p.floating[2] });
+        if p.arcnave_theme && !p.forced {
+            inner = inner.box_shadow(Shadow { spread: 1.0, color: tint(p.border), ..Shadow::default() });
+        } else {
+            let blur = PEEK_SHADOW_BLUR;
+            inner = inner
+                // The shadow falls over the chat, on the side away from the window's edge.
+                .box_shadow(Shadow { x: if rtl { -blur / 3.0 } else { blur / 3.0 }, blur, color: tint(p.shadow), ..Shadow::default() })
+                .box_shadow(Shadow { x: if rtl { -1.0 } else { 1.0 }, blur: 4.0, color: tint(p.shadow), ..Shadow::default() })
+                .box_shadow(Shadow { color: tint(p.floating[2].color), ..p.floating[2] });
+        }
     }
     // Out of sight it's out of reach: no Tab stops past the window's edge and nothing in
     // `A11yTree` (matching Desktop's `guardClosingFocus`). On a docked close (`away && !peek_shown`),

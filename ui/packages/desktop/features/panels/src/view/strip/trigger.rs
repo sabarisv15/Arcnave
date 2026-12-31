@@ -113,13 +113,14 @@ fn tab_pill_shell(
 }
 
 fn wrap_tab_slot(p: &Pal, width: f32, active: bool, dragging: bool, pill: El, close: Option<El>) -> El {
+    let active_fill = if p.arcnave_theme { p.pressed } else { p.layer2 };
     row()
         .role("none")
         .w(width)
         .h(28.0)
         .radius(6.0)
-        .fill(if active { p.layer2 } else { Color::TRANSPARENT })
-        .hover(if active { p.layer2 } else { p.hover })
+        .fill(if active { active_fill } else { Color::TRANSPARENT })
+        .hover(if active { active_fill } else { p.hover })
         .hover_group_focus()
         .opacity(if dragging { 0.4 } else { 1.0 })
         .child(pill)

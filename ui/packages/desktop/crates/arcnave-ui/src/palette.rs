@@ -24,6 +24,7 @@ pub struct Pal {
     /// builds a new palette, and what memoizes on the theme keys on both.
     pub generation: u64,
     pub bg_base: Color,
+    pub arcnave_theme: bool,
     pub arcnave_light: bool,
     pub bg_deep: Color,
     pub layer1: Color,
@@ -494,22 +495,49 @@ fn build(theme: usize, generation: u64, dark: bool, raised: bool, readable: bool
         Some(theme) => ThemeSrc::Loaded { theme, fallback: &fallback, dark },
         None => { let mode = usize::from(dark); ThemeSrc::Default { mode, blend_bg: default_oc2::color_at(mode, default_oc2::BLEND_BG_SLOT) } }
     };
-    let arcnave_light = !dark && (theme == 0 || crate::themes::all().get(theme).is_some_and(|i| {
+    let arcnave_theme = theme == 0 || crate::themes::all().get(theme).is_some_and(|i| {
         i.id == crate::brand::THEME_ID
-    }));
+    });
+    let arcnave_light = !dark && arcnave_theme;
     let c = |id: Tok| {
         let color = t.color(id);
-        if !arcnave_light { return color; }
-        match id.1 {
-            "background-bg-base" => hex_or("#ffffffff", color),
-            "background-bg-deep" => hex_or("#fbfbfbff", color),
-            "background-bg-layer-01" => hex_or("#ffffffff", color),
-            "overlay-simple-overlay-hover" => hex_or("#1818180a", color),
-            "overlay-simple-overlay-pressed" => hex_or("#18181814", color),
-            "border-border-muted" => hex_or("#efefefee", color),
-            "border-border-base" => hex_or("#e5e5e5ff", color),
-            "icon-icon-muted" => hex_or("#666666ff", color),
-            _ => color,
+        if !arcnave_theme { return color; }
+        if !dark {
+            match id.1 {
+                "background-bg-base" => hex_or("#ffffffff", color),
+                "background-bg-deep" => hex_or("#ffffffff", color),
+                "background-bg-layer-01" => hex_or("#ffffffff", color),
+                "background-bg-layer-02" => hex_or("#eff5fbff", color),
+                "background-bg-layer-03" => hex_or("#eaf2faff", color),
+                "overlay-simple-overlay-hover" => hex_or("#f5f9fdff", color),
+                "overlay-simple-overlay-pressed" => hex_or("#eaf2faff", color),
+                "border-border-muted" => hex_or("#e5eef6ff", color),
+                "border-border-base" => hex_or("#d6e4f0ff", color),
+                "border-border-focus" => hex_or("#8cbbe0ff", color),
+                "text-text-base" => hex_or("#1f2226ff", color),
+                "text-text-muted" => hex_or("#636b73ff", color),
+                "icon-icon-base" => hex_or("#1f2226ff", color),
+                "icon-icon-muted" => hex_or("#636b73ff", color),
+                _ => color,
+            }
+        } else {
+            match id.1 {
+                "background-bg-base" => hex_or("#111110ff", color),
+                "background-bg-deep" => hex_or("#111110ff", color),
+                "background-bg-layer-01" => hex_or("#181817ff", color),
+                "background-bg-layer-02" => hex_or("#1c2732ff", color),
+                "background-bg-layer-03" => hex_or("#212f3eff", color),
+                "overlay-simple-overlay-hover" => hex_or("#1e2833ff", color),
+                "overlay-simple-overlay-pressed" => hex_or("#212f3eff", color),
+                "border-border-muted" => hex_or("#252e37ff", color),
+                "border-border-base" => hex_or("#364e66ff", color),
+                "border-border-focus" => hex_or("#8cbbe0ff", color),
+                "text-text-base" => hex_or("#f5f4f1ff", color),
+                "text-text-muted" => hex_or("#a3a19dff", color),
+                "icon-icon-base" => hex_or("#f5f4f1ff", color),
+                "icon-icon-muted" => hex_or("#a3a19dff", color),
+                _ => color,
+            }
         }
     };
     let (text, layer2, bg_accent) = (c(k!("text-text-base")), c(k!("background-bg-layer-02")), c(k!("background-bg-accent")));
@@ -564,6 +592,7 @@ fn build(theme: usize, generation: u64, dark: bool, raised: bool, readable: bool
         v1_icon_warning: oc2(k!("state-fg-warning"), "#c78b05", "#f9b13f"),
         v1_icon_strong: if themed { loaded.as_ref().and_then(|th| th.try_color("icon-strong-base")).unwrap_or_else(|| c(k!("icon-icon-base"))) } else { hex(if dark { "#ededed" } else { "#171717" }) },
         v1_icon_weak: oc2(k!("icon-icon-faint"), "#343434", "#dbdbdb"),
+        arcnave_theme,
         arcnave_light,
         bg_base: c(k!("background-bg-base")), bg_deep: c(k!("background-bg-deep")),
         layer1: c(k!("background-bg-layer-01")), layer2, layer3: c(k!("background-bg-layer-03")),
@@ -573,10 +602,13 @@ fn build(theme: usize, generation: u64, dark: bool, raised: bool, readable: bool
         icon_faint: c(k!("icon-icon-faint")), icon_contrast: c(k!("icon-icon-contrast")),
         border: c(k!("border-border-base")), border_muted: c(k!("border-border-muted")),
         hover: c(k!("overlay-simple-overlay-hover")), pressed: c(k!("overlay-simple-overlay-pressed")),
-        scrim: c(k!("overlay-simple-overlay-scrim")), row_active: pick(k!("alpha-light-10"), k!("overlay-simple-overlay-hover")),
+        scrim: c(k!("overlay-simple-overlay-scrim")),
+        row_active: if arcnave_theme { c(k!("overlay-simple-overlay-pressed")) } else { pick(k!("alpha-light-10"), k!("overlay-simple-overlay-hover")) },
         info: c(k!("state-fg-info")),
         ring: pick(k!("alpha-light-16"), k!("alpha-dark-12")), shadow: pick(k!("alpha-dark-30"), k!("alpha-dark-8")), shadow_far: pick(k!("alpha-dark-30"), k!("alpha-dark-4")),
-        raised: elevation(&c, dark, 2.0), floating: elevation(&c, dark, 8.0), overlay: elevation(&c, dark, 16.0),
+        raised: if arcnave_theme { flat_elevation(c(k!("border-border-base"))) } else { elevation(&c, dark, 2.0) },
+        floating: if arcnave_theme { flat_elevation(c(k!("border-border-base"))) } else { elevation(&c, dark, 8.0) },
+        overlay: if arcnave_theme { flat_elevation(c(k!("border-border-base"))) } else { elevation(&c, dark, 16.0) },
         frost: t.alpha(c(k!("background-bg-base")), 0.92), success, danger, warning: c(k!("state-fg-warning")), bg_accent,
         interactive: c(k!("icon-interactive-base")), search_bg: t.alpha(layer2, 0.6),
         inline_code_bg: t.alpha(text, 0.08), selection: t.alpha(c(k!("text-text-accent")), 0.3),
@@ -606,6 +638,16 @@ impl Elevate for El {
         let soft = crate::style::settled_software();
         elevation.into_iter().filter(|s| !soft || s.blur <= 0.0).fold(self, El::box_shadow)
     }
+}
+
+/// Flat ArcNave surface outline: crisp 1 pt outer hairline border with zero drop shadows.
+fn flat_elevation(border: Color) -> [Shadow; 4] {
+    [
+        Shadow::default(),
+        Shadow::default(),
+        Shadow { spread: 1.0, ..Pal::ring_out(border) },
+        Shadow::default(),
+    ]
 }
 
 /// Desktop's `--v2-elevation-raised` (`far` 2), `-floating` (8) and `-overlay` (16), stored
