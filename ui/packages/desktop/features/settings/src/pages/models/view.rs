@@ -18,7 +18,7 @@ use opencode_ui::popup::{Item, Menu};
 use opencode_ui::popup::{self, PopupHost};
 use opencode_ui::virtual_key::with_prefixed_key;
 use opencode_ui::widgets::{self, badge};
-use rune::{Align, Color, Drag, DragHandler, El, Phase, PointerButton, TextEdit, Tx, col, el, icon, row, rule, text};
+use rune::{Align, Drag, DragHandler, El, Phase, PointerButton, TextEdit, Tx, col, el, icon, row, text};
 use rune_kit::Switch;
 use rune_theme_opencode::icons as ic;
 

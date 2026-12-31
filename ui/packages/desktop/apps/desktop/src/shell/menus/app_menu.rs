@@ -407,7 +407,6 @@ fn act_slug(act: Act) -> &'static str {
         Act::Maximize => "maximize",
         Act::ExportLogs => "export-logs",
         Act::InstallCli => "install-cli",
-        Act::CheckForUpdates => "check-for-updates",
         Act::Open(_) => "open",
     }
 }

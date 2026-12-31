@@ -567,7 +567,7 @@ pub fn apply_reply(host: &mut dyn SettingsHost, reply: SettingsReply, tx: &mut T
                 Err(e) => host.toast_failed_wire(t!("rune.settings.project.saveFailed").into(), &e),
             }
         }
-        SettingsReply::ProviderDisconnected { server, name, result } => {
+        SettingsReply::ProviderDisconnected { server: _, name, result } => {
             match result {
                 Ok(()) => host.toast_succeed(
                     t!("provider.disconnect.toast.disconnected.title", provider = name),

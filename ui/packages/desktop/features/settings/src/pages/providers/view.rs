@@ -13,7 +13,6 @@ use std::marker::PhantomData;
 
 use opencode_i18n::t;
 use opencode_kit::integration::{ConnectionStatus, Integration};
-use opencode_ui::focus::FocusExt;
 use opencode_ui::palette::{Pal, kit};
 #[cfg(not(target_arch = "wasm32"))]
 use opencode_ui::popup::{self, MenuButton as _, PopupHost};
@@ -21,7 +20,7 @@ use opencode_ui::popup::{Item, Menu, dots_menu_button_face};
 use opencode_ui::virtual_key::with_prefixed_key;
 use opencode_ui::widgets::{self, DialogSize, Fit, badge, button, dialog_window, sized_modal};
 use rune::machine::Effects;
-use rune::{Align, Color, Cursor, Cx, El, Key, KeyEvent, Link, LinkPaint, TextStyle, Tx, col, el, icon, row, spacer, text};
+use rune::{Align, Color, Cx, El, Key, KeyEvent, Link, LinkPaint, TextStyle, Tx, col, el, icon, row, spacer, text};
 use rune_kit::{Button, ButtonVariant};
 use rune_theme_opencode::icons as ic;
 
