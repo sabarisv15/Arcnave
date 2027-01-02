@@ -17,7 +17,7 @@ use super::{header_with, page_with};
 use crate::host::SettingsHost;
 use crate::preferences::{self, ChoiceCurrent, ChoiceWrite, PreferenceKey, PreferencePage, PreferenceRow, RowDescription};
 use crate::types::{DockPlacement, TerminalMarkShell};
-use crate::{FollowUp, Settings, StartIn, TitlebarPosition, change_settings, set_terminal_placement, setting, switch};
+use crate::{Choice as _, FollowUp, Settings, StartIn, TitlebarPosition, change_settings, set_terminal_placement, setting, switch};
 
 fn is_macos(_: &Settings, _: &dyn SettingsHost) -> bool {
     cfg!(target_os = "macos")
