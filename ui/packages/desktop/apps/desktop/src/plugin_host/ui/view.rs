@@ -86,17 +86,6 @@ pub(crate) fn settings_surfaces_version(app: &App) -> u64 {
             }
         }
     }
-    if on_servers {
-        for c in crate::plugin_host::contributed_servers(app) {
-            (
-                c.key.as_str(),
-                c.rec.state.as_str(),
-                crate::plugin_host::servers::authenticating(c.key.as_str()),
-                crate::plugin_host::servers::can_authenticate(c.key.as_str()),
-            )
-                .hash(&mut h);
-        }
-    }
     h.finish()
 }
 
