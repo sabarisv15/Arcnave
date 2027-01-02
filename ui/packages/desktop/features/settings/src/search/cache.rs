@@ -225,8 +225,7 @@ pub(super) fn cached_index_with(s: &dyn SettingsHost, snap: &Snapshot<'_>) -> Ca
     let catalog_ver = s.commands_catalog_version();
     let cfg = s.settings();
     let leader_key = cfg.terminal_leader_key.as_deref();
-    let settings_bits = u8::from(cfg.model_roles())
-        | (u8::from(crate::pages::experimental::mcp_apps_visible(s)) << 4);
+    let settings_bits: u8 = 0;
 
     let mut vh = DefaultHasher::new();
     for row in crate::preferences::all() {

@@ -90,8 +90,6 @@ impl PluginHostFeature {
                         })
                 } else if surface.starts_with("setting:") {
                     active_page.is_some_and(|page| matches!(page, crate::settings::pages::Page::Extensions))
-                } else if surface.starts_with("server:") {
-                    active_page.is_some_and(|page| matches!(page, crate::settings::pages::Page::Servers))
                 } else if surface.starts_with("cover:") {
                     !settings_open && on_home
                 } else {

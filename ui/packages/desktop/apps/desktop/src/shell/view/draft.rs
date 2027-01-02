@@ -161,26 +161,12 @@ pub(crate) fn draft_page(s: &App, p: &Pal, panel_sz: (f32, f32)) -> El {
         } else {
             composer(s, p).max_w(680.0)
         };
-        let framed = if p.arcnave_theme && !p.forced && !missing {
-            col()
-                .key("draft-composer-tray")
-                .w_full()
-                .max_w(688.0)
-                .px(4.0)
-                .py(4.0)
-                .radius(arcnave_ui::style::COMPOSER_RADIUS + 4.0)
-                .fill(p.layer2)
-                .box_shadow(rune::Shadow { spread: 1.0, ..Pal::ring_out(p.border) })
-                .child(primary)
-        } else {
-            primary
-        };
         col()
             .key("draft-composer")
             .w_full()
             .mt(24.0)
             .gap(4.0)
-            .child(framed)
+            .child(primary)
     });
     let after = crate::plugin_host::draft_composer_after_slots(s, p);
     let content = col()

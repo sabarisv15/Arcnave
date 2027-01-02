@@ -1,4 +1,4 @@
 # Fingerprint of the ui/ tree (scripts/sync-ui.sh --hash). ArcNave and Cyber-Arc ship the same
 # UI source: this file must be identical in both repositories. After an intended change to
 # ui/, run scripts/sync-ui.sh --record here and scripts/sync-ui.sh --from <this repo> in the other.
-55d77e11d66e0a2bbe592f3c57fb4e5c13ed67a76da4f3f5a81d8fce6d382c5e  ui/
+6d75bdf869dbc63be2817954e4cd5781566c94468a8917623726a403c873b5a6  ui/

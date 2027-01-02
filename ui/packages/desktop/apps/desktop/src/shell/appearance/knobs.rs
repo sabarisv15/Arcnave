@@ -4,8 +4,6 @@
 #[cfg(feature = "knobs")]
 use arcnave_feature_settings::Settings;
 #[cfg(feature = "knobs")]
-use arcnave_feature_settings::pages::experimental;
-#[cfg(feature = "knobs")]
 use arcnave_feature_settings::preferences::{PreferenceControl, PreferenceRow, SwitchControl, SwitchWrite};
 #[cfg(feature = "knobs")]
 use arcnave_ui::keymap::{Bind, is_bare_escape};
@@ -59,7 +57,7 @@ const fn exp_switch(name: &'static str, about: &'static str) -> Knob {
 const EXP_REWIND: Knob = exp_switch("Rewind", "Record the last minute for glitch rewind");
 
 #[cfg(feature = "knobs")]
-const MIRRORED_LEN: usize = experimental::PREFERENCES.len() + 1;
+const MIRRORED_LEN: usize = 1;
 #[cfg(feature = "knobs")]
 const UNDO_STACK_CAP: usize = 100;
 #[cfg(feature = "knobs")]
@@ -139,16 +137,9 @@ fn mirrors() -> &'static [Mirror] {
     static ALL: std::sync::OnceLock<Vec<Mirror>> = std::sync::OnceLock::new();
     ALL.get_or_init(|| {
         let defaults = Settings::default();
-        let mut out = Vec::with_capacity(MIRRORED_LEN);
-        for row in experimental::PREFERENCES {
-            let mut knob = pref_knob(row);
-            knob.default = read_pref(row, &defaults);
-            out.push(Mirror { knob, row: Some(row) });
-        }
         let mut rewind = EXP_REWIND;
         rewind.default = bool_f32(defaults.record_glitches);
-        out.push(Mirror { knob: rewind, row: None });
-        out
+        vec![Mirror { knob: rewind, row: None }]
     })
 }
 

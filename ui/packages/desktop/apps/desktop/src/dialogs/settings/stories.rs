@@ -116,10 +116,6 @@ rune_register::register!(crate::scenes::SCENE_LIST: crate::scenes::Scene = [
         providers_with_accounts(s);
     }),
     ("settings-models", |s| on(s, Page::Models)),
-    ("settings-roles", |s| {
-        s.settings.model_roles = Some(true);
-        on(s, Page::Roles);
-    }),
     ("settings-extensions", |s| on(s, Page::Extensions)),
     // Extensions > Plugins matching official `app-dialog-settings--plugins` story (#64511).
     ("settings-extensions-plugins", |s| {
@@ -140,13 +136,7 @@ rune_register::register!(crate::scenes::SCENE_LIST: crate::scenes::Scene = [
         ]));
     }),
     ("settings-projects", |s| on(s, Page::Projects)),
-    ("settings-worktrees", |s| on(s, Page::Worktrees)),
     ("settings-preferences", |s| on(s, Page::General)),
-    // Preferences with new sessions in a new worktree of the current project.
-    ("settings-new-session-worktree", |s| {
-        on(s, Page::General);
-        s.settings.worktree = crate::settings::Worktree::New;
-    }),
     // Preferences with new sessions in the server's default directory, as it reported it.
     ("settings-new-session-directory", |s| {
         on(s, Page::General);
@@ -164,11 +154,8 @@ rune_register::register!(crate::scenes::SCENE_LIST: crate::scenes::Scene = [
         on(s, Page::Appearance);
         s.settings.renderer = crate::settings::Renderer::Gpu;
     }),
-    ("settings-notifications", |s| on(s, Page::Notifications)),
     ("settings-shortcuts", |s| on(s, Page::Shortcuts)),
     ("settings-pairing", |s| on(s, Page::Plugin("pairing.pairing".into()))),
-    ("settings-server", |s| on(s, Page::Servers)),
-    ("settings-experimental", |s| on(s, Page::Experimental)),
     ("settings-about", |s| on(s, Page::About)),
     // Settings search for "notif": its results in the rail, Preferences beside them.
     ("settings-search", |s| {

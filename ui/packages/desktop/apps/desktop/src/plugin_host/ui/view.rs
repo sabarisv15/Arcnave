@@ -42,7 +42,6 @@ pub(crate) fn settings_surfaces_version(app: &App) -> u64 {
     let pages = app.kernel.slots.untracked(&crate::settings::SETTINGS_PAGES);
     let page = &pages.page;
     let on_extensions = matches!(page, Page::Extensions);
-    let on_servers = matches!(page, Page::Servers);
     let on_local_server = pages.server.key.is_sidecar();
     let on_active_server = crate::servers::runtime::same_peer_key(&pages.server.key, crate::servers::runtime::active(app));
     let dev = show_dev_untracked(app);
@@ -67,7 +66,7 @@ pub(crate) fn settings_surfaces_version(app: &App) -> u64 {
         if on_extensions && dev {
             pl.memory_bytes_split().hash(&mut h);
         }
-        if has_settings || on_extensions || on_servers {
+        if has_settings || on_extensions {
             pl.half.surface_version(pl.script()).hash(&mut h);
             for (key, deps) in pl.half.reads.borrow().iter() {
                 if key.starts_with("page:")

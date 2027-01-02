@@ -39,7 +39,6 @@ pub(crate) static SETTINGS_SPLIT: Slot<SettingsSplit> = Slot::new_untracked_mut(
 #[derive(Clone, Copy)]
 pub(crate) enum SettingsOverlay {
     AboutNotices,
-    WorktreeDelete,
     ThemePicker,
     ProviderRemoval,
 }
@@ -76,7 +75,6 @@ pub(crate) struct SettingsModule {
     pub(crate) render_page: fn(&App, &Pal, (f32, f32)) -> El,
     pub(crate) poll_search_and_models: fn(&mut App, &mut Tx) -> bool,
     pub(crate) poll_servers_unavailable: fn(&mut App, &mut Tx),
-    pub(crate) poll_worktrees: fn(&mut App, &mut Tx) -> bool,
     pub(crate) poll_project: fn(&mut App, &mut Tx) -> bool,
     pub(crate) poll_about: fn(&mut App, f64, &mut Tx) -> bool,
     pub(crate) poll_theme_picker: fn(&mut App, f64, &mut Tx) -> bool,
@@ -144,7 +142,7 @@ impl SettingsSplit {
 #[cfg(target_arch = "wasm32")]
 #[inline(never)]
 pub(super) fn install_page_bridges() {
-    use pages::{about, extensions, models, project, providers, shortcuts, worktrees};
+    use pages::{about, extensions, models, project, providers, shortcuts};
     if !about::split_bridge::has_core_ops() { about::split_bridge::install_core_ops(about::split_bridge::build_core_ops::<App>()); }
     about::split_bridge::install_for::<App>();
     if !extensions::split_bridge::has_core_ops() { extensions::split_bridge::install_core_ops(extensions::split_bridge::build_core_ops::<App>()); }
@@ -157,8 +155,6 @@ pub(super) fn install_page_bridges() {
     providers::split_bridge::install_for::<App>();
     if !shortcuts::split_bridge::has_core_ops() { shortcuts::split_bridge::install_core_ops(shortcuts::split_bridge::build_core_ops::<App>()); }
     shortcuts::split_bridge::install_for::<App>();
-    if !worktrees::split_bridge::has_core_ops() { worktrees::split_bridge::install_core_ops(worktrees::split_bridge::build_core_ops::<App>()); }
-    worktrees::split_bridge::install_for::<App>();
 }
 
 #[rune::split("settings")]
@@ -169,7 +165,6 @@ pub(crate) async fn load_settings_module() -> SettingsModule {
         render_page: |s, p, sz| page(s, p, sz),
         poll_search_and_models: |s, tx| search::poll(s, tx) | pages::models::poll(s, tx),
         poll_servers_unavailable: |s, tx| pages::servers::unavailable::poll(s, tx),
-        poll_worktrees: |s, tx| pages::worktrees::poll(s, tx),
         poll_project: |s, tx| pages::project::poll(s, tx),
         poll_about: |s, now, tx| pages::about::poll(s, now, tx),
         poll_theme_picker: |s, now, tx| pages::theme_picker::poll(s, now, tx),
@@ -213,7 +208,6 @@ pub(crate) async fn load_settings_module() -> SettingsModule {
 fn render_overlay_impl(s: &App, p: &Pal, cx: &mut Cx<App>, which: SettingsOverlay) -> Vec<El> {
     match which {
         SettingsOverlay::AboutNotices => pages::about::notices_dialog(s, p, cx),
-        SettingsOverlay::WorktreeDelete => pages::worktrees::dialog(s, p, cx),
         SettingsOverlay::ProviderRemoval if s.settings_open() => pages::providers::confirmation(s, p, cx),
         SettingsOverlay::ProviderRemoval | SettingsOverlay::ThemePicker => Vec::new(),
     }
@@ -228,17 +222,6 @@ fn dismiss_overlay_impl(s: &mut App, tx: &mut Tx, which: SettingsOverlay) {
                 tx.return_focus(focus, tx.focus_visible());
             }
         }
-        SettingsOverlay::WorktreeDelete => {
-            let attempt = match &s.kernel.slots.get(&SETTINGS_PAGES).worktrees.delete.phase {
-                pages::worktrees::Phase::ConfirmingOne { attempt, .. }
-                | pages::worktrees::Phase::ConfirmingMany { attempt, .. } => Some(*attempt),
-                _ => None,
-            };
-            if let Some(attempt) = attempt {
-                tx.instant();
-                pages::worktrees::dispatch(s, pages::worktrees::Event::ConfirmCancelled { attempt });
-            }
-        }
         SettingsOverlay::ThemePicker => {
             tx.instant();
             pages::theme_picker::dispatch(s, pages::theme_picker::Event::Closed { restore_focus: true }, tx);
@@ -250,7 +233,7 @@ fn dismiss_overlay_impl(s: &mut App, tx: &mut Tx, which: SettingsOverlay) {
 fn key_overlay_impl(s: &mut App, ev: &KeyEvent, tx: &mut Tx, which: SettingsOverlay) -> bool {
     match which {
         SettingsOverlay::ThemePicker => pages::theme_picker::key(s, ev, tx),
-        SettingsOverlay::AboutNotices | SettingsOverlay::WorktreeDelete | SettingsOverlay::ProviderRemoval => false,
+        SettingsOverlay::AboutNotices | SettingsOverlay::ProviderRemoval => false,
     }
 }
 

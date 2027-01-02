@@ -31,7 +31,7 @@ const RETRY_WAKE_KEY: WakeKey = WakeKey::new(0x0700_0B00_0000_0000);
 fn edit_unavailable_server(s: &mut dyn SettingsHost, http: Option<&str>, tx: &mut Tx) {
     match http {
         Some(url) => s.open_server_dialog(Some(url), tx),
-        None => crate::pages::open_page(s, crate::pages::Page::Servers, tx),
+        None => crate::pages::open_page(s, crate::pages::Page::Providers, tx),
     }
 }
 

@@ -19,7 +19,6 @@ use crate::pages::project::Field as ProjectField;
 use crate::pages::project_extensions::{Lsp, SkillPairs, configured_lsps_entries};
 use crate::pages::roles::{Snapshot as AgentModelsSnapshot, parse_global_agent_models_bytes};
 use crate::pages::servers::{parse_global_shell_bytes, parse_shells_bytes};
-use crate::pages::worktrees::{self, Inspection, Skip, Target};
 
 /// Background server request dispatched by [`SettingsHost::spawn_job`].
 #[derive(Clone, Debug)]
@@ -97,30 +96,12 @@ pub enum SettingsRequest {
         value: String,
         previous: String,
     },
-    SetMcpApps {
-        key: ServerKey,
-        value: bool,
-    },
     LoadAgentModels { key: ServerKey },
     SetAgentModel {
         key: ServerKey,
         agent_id: String,
         value: String,
         previous: String,
-    },
-    InspectWorktree {
-        attempt: u64,
-        directory: String,
-        project_worktree: String,
-        active: Option<String>,
-        linked: bool,
-    },
-    DeleteWorktree {
-        attempt: u64,
-        target: Target,
-        force: bool,
-        active: Option<String>,
-        linked: bool,
     },
 }
 
@@ -141,13 +122,6 @@ pub enum PluginUpdateResult {
 }
 
 /// Result of a [`SettingsRequest`], applied on the UI thread by [`apply_reply`].
-/// Failure when toggling the server's `experimental.mcp_apps` flag.
-#[derive(Clone, Debug)]
-pub enum McpAppsSaveError {
-    Wire(WireError),
-    Overridden,
-}
-
 #[derive(Clone, Debug)]
 pub enum SettingsReply {
     ExtensionsLoaded {
@@ -216,11 +190,6 @@ pub enum SettingsReply {
         previous: String,
         failed: Option<WireError>,
     },
-    McpAppsSaved {
-        key: ServerKey,
-        value: bool,
-        outcome: Result<(), McpAppsSaveError>,
-    },
     AgentModelsLoaded {
         key: ServerKey,
         snapshot: Option<AgentModelsSnapshot>,
@@ -230,15 +199,6 @@ pub enum SettingsReply {
         agent_id: String,
         previous: String,
         failed: Option<WireError>,
-    },
-    WorktreeInspected {
-        attempt: u64,
-        inspection: Option<Inspection>,
-    },
-    WorktreeDeleted {
-        attempt: u64,
-        target: Target,
-        result: Result<(), Skip>,
     },
 }
 
@@ -406,27 +366,6 @@ pub async fn execute_request(srv: &Server, request: SettingsRequest) -> Settings
             let failed = srv.write("PATCH", "/api/experimental/config", Some(body)).await.err();
             SettingsReply::ServerShellSaved { key, previous, failed }
         }
-        SettingsRequest::SetMcpApps { key, value } => {
-            let outcome = if let Err(e) = srv.write(
-                "PATCH",
-                "/api/experimental/config",
-                Some(json!({ "experimental": { "mcp_apps": value } })),
-            ).await {
-                Err(McpAppsSaveError::Wire(e))
-            } else if let Err(e) = srv.write("POST", "/api/location/reload", None).await {
-                Err(McpAppsSaveError::Wire(e))
-            } else {
-                match srv.flags(None).await {
-                    arcnave_kit::client::FlagsOutcome::Loaded { flags, .. }
-                        if (flags.get("mcp_apps").copied() == Some(true)) != value =>
-                    {
-                        Err(McpAppsSaveError::Overridden)
-                    }
-                    _ => Ok(()),
-                }
-            };
-            SettingsReply::McpAppsSaved { key, value, outcome }
-        }
         SettingsRequest::LoadAgentModels { key } => {
             let snapshot = srv.get_json_with("/api/config", parse_global_agent_models_bytes).await.ok().flatten();
             SettingsReply::AgentModelsLoaded { key, snapshot }
@@ -438,31 +377,6 @@ pub async fn execute_request(srv: &Server, request: SettingsRequest) -> Settings
             let body = json!({ "agents": Value::Object(agents) });
             let failed = srv.write("PATCH", "/api/experimental/config", Some(body)).await.err();
             SettingsReply::AgentModelSaved { key, agent_id, previous, failed }
-        }
-        SettingsRequest::InspectWorktree { attempt, directory, project_worktree, active, linked } => {
-            let inspection = worktrees::inspect_on_server(srv, &directory, &project_worktree, active.as_deref(), linked).await;
-            SettingsReply::WorktreeInspected { attempt, inspection }
-        }
-        SettingsRequest::DeleteWorktree { attempt, target, force, active, linked } => {
-            // A bulk delete checks each worktree first; a single one was checked in its
-            // confirmation and deletes with force.
-            let blocked = if force {
-                None
-            } else {
-                match worktrees::inspect_on_server(srv, &target.directory, &target.project_worktree, active.as_deref(), linked).await {
-                    Some(i) if i.active || i.linked || i.dirty || i.unchecked => Some(Skip::Blocked(i)),
-                    Some(_) => None,
-                    None => Some(Skip::Failed(None)),
-                }
-            };
-            let result = match blocked {
-                Some(reason) => Err(reason),
-                None => srv
-                    .remove_worktree_force(&target.project, &target.directory, force)
-                    .await
-                    .map_err(|e| Skip::Failed(Some(format_wire_error(&e)))),
-            };
-            SettingsReply::WorktreeDeleted { attempt, target, result }
         }
     }
 }
@@ -604,27 +518,6 @@ pub fn apply_reply(host: &mut dyn SettingsHost, reply: SettingsReply, tx: &mut T
                 host.on_server_shell_changed(&key);
             }
         }
-        SettingsReply::McpAppsSaved { key, value, outcome } => {
-            tx.instant();
-            crate::pages::experimental::step_mcp_apps(
-                &mut host.settings_pages_mut().mcp_apps,
-                crate::pages::experimental::McpAppsEvent::Saved { server: key.clone() },
-            );
-            match outcome {
-                Ok(()) => host.on_mcp_apps_changed(&key, Some(value), tx),
-                Err(McpAppsSaveError::Overridden) => {
-                    host.on_mcp_apps_changed(&key, None, tx);
-                    host.toast_fail(
-                        t!("common.requestFailed").into(),
-                        t!("rune.settings.experimental.row.mcpApps.overridden").into(),
-                    );
-                }
-                Err(McpAppsSaveError::Wire(e)) => {
-                    host.on_mcp_apps_changed(&key, None, tx);
-                    host.toast_failed_wire(t!("common.requestFailed").into(), &e);
-                }
-            }
-        }
         SettingsReply::AgentModelsLoaded { key, snapshot } => {
             if let Some(snapshot) = snapshot {
                 tx.instant();
@@ -636,36 +529,6 @@ pub fn apply_reply(host: &mut dyn SettingsHost, reply: SettingsReply, tx: &mut T
                 tx.instant();
                 host.settings_pages_mut().roles.set_model(key, &agent_id, previous);
                 host.toast_failed_wire(t!("common.requestFailed").into(), &e);
-            }
-        }
-        SettingsReply::WorktreeInspected { attempt, inspection } => {
-            tx.instant();
-            worktrees::dispatch(
-                host,
-                match inspection {
-                    Some(inspection) => worktrees::Event::InspectSucceeded { attempt, inspection },
-                    None => worktrees::Event::InspectFailed { attempt },
-                },
-            );
-        }
-        SettingsReply::WorktreeDeleted { attempt, target, result } => {
-            tx.instant();
-            let server = target.server.clone();
-            let key = target.key.clone();
-            if result.is_ok() {
-                host.list_worktrees(&target.project);
-            }
-            worktrees::dispatch(
-                host,
-                match result {
-                    Ok(()) => worktrees::Event::DeleteSucceeded { attempt, target },
-                    Err(reason) => worktrees::Event::DeleteSkipped { attempt, reason },
-                },
-            );
-            // The deleted row closes up on its own curve (`.settings-workspaces-row-motion`).
-            if host.settings_pages().worktrees.delete.row(&server, &key).1 {
-                tx.animated();
-                tx.motion_curve(worktrees::COLLAPSE);
             }
         }
     }

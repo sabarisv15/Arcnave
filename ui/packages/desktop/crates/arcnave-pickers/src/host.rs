@@ -218,16 +218,10 @@ pub trait PickerHost: Sized + 'static {
     /// The picks kept for `scope` changed: a host that keeps them across a relaunch writes
     /// them (`selection-machine.ts` `persist.write`).
     fn picker_changed(&mut self, _scope: &str) {}
-    /// Whether switching agents is enabled by host settings (`general.showCustomAgents`).
-    fn picker_agent_enabled(&self) -> bool { true }
-    /// Whether the toolbar shows the agent's picker (`packages/app/src/composer/model.ts`
-    /// `agentOptions`, `packages/app/src/composer/editor/editor.tsx`): shown whenever agent
-    /// switching is enabled and selectable agents are present (including `Build`), on a subagent
-    /// page, or while the agent menu is already open.
-    fn picker_show_agent(&self) -> bool {
-        self.picker_subagent().is_some()
-            || (self.picker_agent_enabled() && (!self.pickers().catalog.agents.is_empty() || self.pickers().open() == Some(Kind::Agent)))
-    }
+    /// ArcNave uses a single unified mode without a Chat/Agent switcher.
+    fn picker_agent_enabled(&self) -> bool { false }
+    /// Single unified mode: never display an Agent/Mode picker trigger in the composer toolbar.
+    fn picker_show_agent(&self) -> bool { false }
     /// Whether `kind` opens as a bottom-sheet drawer instead of a desktop dialog or popover.
     /// Narrow viewports use drawers for all composer pickers (except projects); touch composers
     /// also open the agent picker in a drawer on wider viewports (`opencode#62332`).

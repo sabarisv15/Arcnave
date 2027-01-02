@@ -45,7 +45,6 @@ use types::{PLATFORM_FONT_FAMILY, sanitize_font_name};
 
 pub const OVERLAY_ID: &str = "dialog.settings";
 pub const PROVIDER_REMOVAL_OVERLAY_ID: &str = "dialog.settings.provider_removal";
-pub const WORKTREE_DELETE_OVERLAY_ID: &str = "dialog.settings.worktree_delete";
 pub const ABOUT_NOTICES_OVERLAY_ID: &str = "dialog.settings.about_notices";
 pub use pages::theme_picker::OVERLAY_ID as THEME_PICKER_OVERLAY_ID;
 
@@ -194,9 +193,8 @@ pub struct Settings {
 impl Default for Settings {
     fn default() -> Self {
         Settings {
-            // Desktop shows the composer's agent picker by default (`settings/model.tsx:308`,
-            // `showCustomAgents: true`).
-            show_agent: true,
+            // ArcNave runs in a single unified mode without a Chat/Agent picker.
+            show_agent: false,
             scheme: Scheme::default(),
             fold_user: true,
             terminal_placement: DockPlacement::Side,
@@ -350,7 +348,7 @@ impl Settings {
         let code_font = v["codeFont"].as_str().filter(|&s| s != "IBM Plex Mono");
         let strings = |val: &Value| -> Vec<String> { val.as_array().map(|a| a.iter().filter_map(|m| m.as_str().map(str::to_owned)).collect()).unwrap_or_default() };
         Settings {
-            show_agent: v["showAgentPicker"].as_bool().unwrap_or(true),
+            show_agent: false,
             scheme: Scheme::ALL.into_iter().find(|s| Some(s.name()) == v["appearance"].as_str()).unwrap_or_default(),
             fold_user: v["foldUserMessages"].as_bool().unwrap_or(d.fold_user),
             terminal_placement: DockPlacement::parse(v["terminalPlacement"].as_str()),
@@ -771,7 +769,6 @@ pub fn poll(host: &mut dyn SettingsHost, now: f64, tx: &mut Tx) -> bool {
     changed |= search::poll(host, tx);
     changed |= pages::models::poll(host, tx);
     pages::servers::unavailable::poll(host, tx);
-    changed |= pages::worktrees::poll(host, tx);
     changed |= pages::project::poll(host, tx);
     changed |= pages::about::poll(host, now, tx);
     changed |= pages::projects::poll(host);

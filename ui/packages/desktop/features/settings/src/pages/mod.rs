@@ -4,11 +4,9 @@
 
 pub mod about;
 pub mod appearance;
-pub mod experimental;
 pub mod extensions;
 pub mod general;
 pub mod models;
-pub mod notifications;
 pub mod plugin_update;
 pub mod project;
 pub mod project_extensions;
@@ -22,7 +20,6 @@ pub mod sidebar_nav;
 pub mod theme_picker;
 
 pub mod timeline;
-pub mod worktrees;
 
 use arcnave_i18n::t;
 use arcnave_ui::popup::{self, Menu, MenuButton as _, PopupHost};
@@ -70,7 +67,6 @@ pub struct State {
     pub about_notices: about::NoticesState,
     pub shortcuts: shortcuts::State,
     pub projects: projects::State,
-    pub worktrees: worktrees::State,
     pub servers: servers::State,
     /// The server the per-server pages show, and their Retry while it can't be reached.
     pub server: servers::Scope,
@@ -78,17 +74,13 @@ pub struct State {
     pub timeline: timeline::State,
     /// A project's own pages.
     pub project: project::State,
-    /// Explicit save state machine for the server-backed Settings › Experimental › MCP Apps toggle.
-    pub mcp_apps: experimental::McpAppsState,
 }
 
 impl State {
-    /// True when Settings has in-flight background work (worktree delete timers or an armed
-    /// unavailable-server retry probe) that must continue polling after Settings closes.
+    /// True when Settings has in-flight background work (an armed unavailable-server retry probe)
+    /// that must continue polling after Settings closes.
     pub fn has_background_work(&self) -> bool {
-        self.worktrees.has_pending_work()
-            || matches!(self.server.wait, servers::unavailable::Wait::Armed { .. })
-            || matches!(self.mcp_apps, experimental::McpAppsState::Saving { .. })
+        matches!(self.server.wait, servers::unavailable::Wait::Armed { .. })
     }
 
     /// Takes focus out of every field on the pages.
@@ -119,11 +111,6 @@ pub const LINE: TextStyle = TextStyle::new(13.0, 440.0).lh(24.0);
 /// Shows `page` (Desktop's `surface.select`): resets ephemeral page UI state and kicks off loads
 /// for pages that read from the server.
 pub fn show_page(host: &mut dyn SettingsHost, page: Page) {
-    let page = if page == Page::Roles && !host.settings().model_roles() {
-        Page::Models
-    } else {
-        page
-    };
     if host.settings_pages().page == Page::Appearance {
         appearance::commit_terminal_font_on_leave(host);
     }
@@ -145,12 +132,6 @@ pub fn show_page(host: &mut dyn SettingsHost, page: Page) {
         }
         Page::Models => {
             host.sync_catalogs(None);
-            if !host.settings().model_roles() {
-                roles::load(host);
-            }
-        }
-        Page::Roles => {
-            host.sync_catalogs(None);
             roles::load(host);
         }
         Page::Extensions => {
@@ -165,11 +146,6 @@ pub fn show_page(host: &mut dyn SettingsHost, page: Page) {
         }
         #[cfg(target_arch = "wasm32")]
         Page::About => about::request_brush_on_open(host.waker()),
-        Page::Servers => servers::load(host),
-        Page::Worktrees => {
-            host.settings_pages_mut().worktrees.filter = worktrees::Filter::All;
-            worktrees::load(host);
-        }
         Page::Project(dir, tab) => {
             let dir = dir.clone();
             project::load(host, &dir, *tab);
@@ -670,20 +646,15 @@ pub(crate) fn pal_key(p: &Pal) -> (usize, u64, bool, bool, bool, u16) {
     (p.theme, p.generation, p.dark, p.forced, p.readable, arcnave_ui::readability::stamp())
 }
 
-/// Resolves the effective page rendered by [`view`], falling back to Models when Roles is disabled.
+/// Resolves the effective page rendered by [`view`].
 pub(crate) fn resolved_page(s: &dyn SettingsHost) -> Page {
-    let st = s.settings_pages();
-    if st.page == Page::Roles && !s.settings().model_roles() {
-        Page::Models
-    } else {
-        st.page.clone()
-    }
+    s.settings_pages().page.clone()
 }
 
 /// Whether `page` embeds plugin-contributed surfaces whose internal revisions live outside
-/// `SettingsHost`'s tracked cells (`General`, `Servers`, `Extensions`, `Plugin`).
+/// `SettingsHost`'s tracked cells (`General`, `Extensions`, `Plugin`).
 pub(crate) fn page_uses_plugin_surfaces(page: &Page) -> bool {
-    matches!(page, Page::General | Page::Servers | Page::Extensions | Page::Plugin(_))
+    matches!(page, Page::General | Page::Extensions | Page::Plugin(_))
 }
 
 #[inline(never)]
@@ -694,9 +665,7 @@ fn unavailable_page_meta(s: &dyn SettingsHost, page: &Page) -> Option<(&'static 
     Some(match page {
         Page::Providers => ("settings-providers-page", t!("settings.providers.title"), t!("settings.providers.description")),
         Page::Models => ("settings-models-page", t!("settings.models.title"), t!("settings.models.description")),
-        Page::Roles => ("settings-roles-page", t!("settings.roles.title"), t!("settings.roles.description")),
         Page::Extensions => ("settings-extensions-page", t!("settings.tab.extensions"), t!("settings.extensions.description")),
-        Page::Worktrees => ("settings-workspaces-page", t!("settings.tab.workspaces"), t!("settings.workspaces.description")),
         _ => ("settings-projects-page", t!("settings.projects.title"), t!("settings.projects.description")),
     })
 }
@@ -711,16 +680,11 @@ pub fn view<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal) -> El {
     match &page {
         Page::Providers => providers::view(s, p),
         Page::Models => models::view(s, p),
-        Page::Roles => roles::view(s, p),
         Page::Extensions => extensions::view(s, p),
         Page::Projects => projects::view(s, p),
-        Page::Worktrees => worktrees::view(s, p),
         Page::General => general::view(s, p),
         Page::Appearance => appearance::view(s, p),
-        Page::Notifications => notifications::view(s, p),
         Page::Shortcuts => shortcuts::view(s, p),
-        Page::Servers => servers::view(s, p),
-        Page::Experimental => experimental::view(s, p),
         Page::About => about::view(s, p),
         Page::Plugin(id) => plugin_page(s, p, id),
         Page::Project(dir, tab) => project::view(s, p, dir, *tab),

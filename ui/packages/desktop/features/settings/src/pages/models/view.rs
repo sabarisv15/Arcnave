@@ -333,9 +333,7 @@ fn view_inner<H: ModelsHost>(s: &H, p: &Pal) -> El {
     let split = arcnave_kit::model::split_free_models(groups(host));
     retain_mounted_models(host, &split, searching);
     let mut sections = Vec::new();
-    if !host.settings().model_roles() {
-        sections.push(<H as ModelsHost>::title_model_section(s, p));
-    }
+    sections.push(<H as ModelsHost>::title_model_section(s, p));
     if split.groups.is_empty() && split.free.is_none() {
         sections.push(models_empty_state(p, searching, &host.settings_pages().search.text));
     } else {

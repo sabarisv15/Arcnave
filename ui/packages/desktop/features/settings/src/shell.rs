@@ -66,13 +66,9 @@ pub fn groups(s: &dyn SettingsHost) -> Vec<Vec<Page>> {
 }
 
 /// Like [`groups`], reusing a pre-fetched `plugin_pages` slice.
-pub(crate) fn groups_with(s: &dyn SettingsHost, plugin_pages: &[PluginPageMeta]) -> Vec<Vec<Page>> {
-    let client = vec![Page::General, Page::Appearance, Page::Notifications, Page::Shortcuts];
-    let mut server = vec![Page::Providers, Page::Models];
-    if is_builtin_page_visible(s, &Page::Roles) {
-        server.push(Page::Roles);
-    }
-    server.extend([Page::Extensions, Page::Projects, Page::Worktrees, Page::Servers]);
+pub(crate) fn groups_with(_s: &dyn SettingsHost, plugin_pages: &[PluginPageMeta]) -> Vec<Vec<Page>> {
+    let client = vec![Page::General, Page::Appearance, Page::Shortcuts];
+    let mut server = vec![Page::Providers, Page::Models, Page::Extensions, Page::Projects];
     let mut plugins = Vec::new();
     let mut last = Vec::new();
     for p in plugin_pages {
@@ -84,26 +80,21 @@ pub(crate) fn groups_with(s: &dyn SettingsHost, plugin_pages: &[PluginPageMeta])
             plugins.push(Page::Plugin(p.id.clone()));
         }
     }
-    last.extend([Page::Experimental, Page::About]);
+    last.push(Page::About);
     [server, client, plugins, last].into_iter().filter(|group| !group.is_empty()).collect()
 }
 
 /// Whether a built-in Settings page is included in [`groups_with`].
-fn is_builtin_page_visible(s: &dyn SettingsHost, page: &Page) -> bool {
+fn is_builtin_page_visible(_s: &dyn SettingsHost, page: &Page) -> bool {
     match page {
         Page::General
         | Page::Appearance
-        | Page::Notifications
         | Page::Shortcuts
         | Page::Providers
         | Page::Models
         | Page::Extensions
         | Page::Projects
-        | Page::Worktrees
-        | Page::Servers
-        | Page::Experimental
         | Page::About => true,
-        Page::Roles => s.settings().model_roles(),
         Page::Plugin(..) | Page::Project(..) => false,
     }
 }
@@ -119,7 +110,6 @@ fn page_in_groups(s: &dyn SettingsHost, page: &Page, plugin_pages: &[PluginPageM
 pub fn label(s: &dyn SettingsHost, page: &Page) -> String {
     match page {
         Page::Plugin(id) => s.plugin_pages().into_iter().find(|p| p.id == *id).map_or_else(|| id.clone(), |p| p.title),
-        Page::Servers if pages::servers::count(s) > 1 => t!("settings.tab.servers").to_owned(),
         other => other.tab_label().to_owned(),
     }
 }
@@ -127,7 +117,6 @@ pub fn label(s: &dyn SettingsHost, page: &Page) -> String {
 fn label_with(s: &dyn SettingsHost, page: &Page, frame: &FrameData) -> String {
     match page {
         Page::Plugin(id) => frame.plugin_pages(s).iter().find(|p| p.id == *id).map_or_else(|| id.clone(), |p| p.title.clone()),
-        Page::Servers if frame.multiple_servers(s) => t!("settings.tab.servers").to_owned(),
         other => other.tab_label().to_owned(),
     }
 }
@@ -320,12 +309,10 @@ fn content_region_inputs(s: &dyn SettingsHost, p: &Pal, page: &Page, frame: &Fra
     }
     match page {
         Page::Providers => s.now_minute_ms().hash(&mut h),
-        Page::Worktrees => (arcnave_kit::model::project_sandboxes_version(), s.now_minute_ms()).hash(&mut h),
         Page::Project(_, tab) => {
             arcnave_kit::model::project_sandboxes_version().hash(&mut h);
             match tab {
                 pages::project::Tab::General => rune::text::font_epoch().hash(&mut h),
-                pages::project::Tab::Worktrees => s.now_minute_ms().hash(&mut h),
                 pages::project::Tab::Extensions => {}
             }
         }
@@ -343,7 +330,6 @@ fn content_region_inputs(s: &dyn SettingsHost, p: &Pal, page: &Page, frame: &Fra
             rune::text::font_epoch(),
         )
             .hash(&mut h),
-        Page::Experimental => arcnave_ui::keymap::overrides::version().hash(&mut h),
         Page::About => {
             let info = s.about_info();
             (

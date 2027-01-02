@@ -22,8 +22,6 @@ use crate::prefs::Choice;
 pub enum PreferencePage {
     General,
     Appearance,
-    Notifications,
-    Experimental,
 }
 
 impl PreferencePage {
@@ -32,8 +30,6 @@ impl PreferencePage {
         match self {
             Self::General => Page::General,
             Self::Appearance => Page::Appearance,
-            Self::Notifications => Page::Notifications,
-            Self::Experimental => Page::Experimental,
         }
     }
 }
@@ -395,10 +391,7 @@ pub const GROUPS: &[&[PreferenceRow]] = &[
     pages::general::MAIN_PREFERENCES,
     pages::general::TAIL_PREFERENCES,
     pages::timeline::PREFERENCES,
-    pages::experimental::PREFERENCES,
     pages::appearance::PREFERENCES,
-    pages::notifications::NOTIFY_PREFERENCES,
-    pages::notifications::SOUND_PREFERENCES,
 ];
 
 /// Iterates every static [`PreferenceRow`] descriptor without allocating.

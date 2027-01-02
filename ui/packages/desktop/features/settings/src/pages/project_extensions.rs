@@ -19,7 +19,7 @@ use serde_json::Value;
 #[cfg(target_arch = "wasm32")]
 use std::any::Any;
 
-use super::extensions::{ExtensionHost, load_failed_with, mcp_row_parts, skill_name};
+use super::extensions::{ExtensionHost, load_failed_with, mcp_row_parts};
 use super::Page;
 #[cfg(not(target_arch = "wasm32"))]
 use super::{catalog, header, page};
@@ -37,7 +37,6 @@ pub enum Tab {
     #[default]
     Mcps,
     Plugins,
-    Skills,
     Lsps,
 }
 
@@ -233,14 +232,13 @@ mod view_ops {
     use arcnave_ui::palette::Pal;
     use rune::El;
 
-    use super::super::extensions::{load_failed_with, skills_link};
-    use super::{BODY, Lsp, SectionArgs, Tab, lsps, retry_project, section_with, tabs};
+    use super::super::extensions::load_failed_with;
+    use super::{Lsp, SectionArgs, Tab, lsps, retry_project, section_with, tabs};
     use crate::host::SettingsHost;
 
     pub(super) trait ProjectExtensionsOps: 'static {
         fn section(&self, s: &dyn SettingsHost, p: &Pal, a: SectionArgs<'_>) -> El;
         fn plugins_failed(&self, p: &Pal) -> El;
-        fn skills_link(&self, p: &Pal) -> El;
         fn lsps(&self, p: &Pal, read: Option<&Result<(bool, Vec<Lsp>), ()>>) -> El;
         fn tabs(&self, p: &Pal, on: Tab) -> El;
     }
@@ -251,7 +249,6 @@ mod view_ops {
     impl<H: SettingsHost + 'static> ProjectExtensionsOps for H {
         fn section(&self, s: &dyn SettingsHost, p: &Pal, a: SectionArgs<'_>) -> El { section_with::<H>(s, p, a.kind, a.action, a.empty, a.status, a.cards) }
         fn plugins_failed(&self, p: &Pal) -> El { load_failed_with::<H>(p, "project-plugins-failed", t!("settings.extensions.plugins.loadFailed"), t!("common.retry"), retry_project) }
-        fn skills_link(&self, p: &Pal) -> El { skills_link::<H>(p, BODY) }
         fn lsps(&self, p: &Pal, read: Option<&Result<(bool, Vec<Lsp>), ()>>) -> El { lsps::<H>(p, read) }
         fn tabs(&self, p: &Pal, on: Tab) -> El { tabs::<H>(p, on) }
     }
@@ -263,7 +260,6 @@ mod view_ops {
     impl<H: 'static> ProjectExtensionsOps for WasmOps<H> {
         fn section(&self, s: &dyn SettingsHost, p: &Pal, a: SectionArgs<'_>) -> El { section_with::<H>(s, p, a.kind, a.action, a.empty, a.status, a.cards) }
         fn plugins_failed(&self, p: &Pal) -> El { load_failed_with::<H>(p, "project-plugins-failed", t!("settings.extensions.plugins.loadFailed"), t!("common.retry"), retry_project) }
-        fn skills_link(&self, p: &Pal) -> El { skills_link::<H>(p, BODY) }
         fn lsps(&self, p: &Pal, read: Option<&Result<(bool, Vec<Lsp>), ()>>) -> El { lsps::<H>(p, read) }
         fn tabs(&self, p: &Pal, on: Tab) -> El { tabs::<H>(p, on) }
     }
@@ -292,14 +288,6 @@ fn view_inner(s: &dyn SettingsHost, ops: &dyn view_ops::ProjectExtensionsOps, p:
             };
             ops.section(s, p, SectionArgs { kind: "plugins", action: manage(p), empty: loaded.is_some() && own.is_empty(), status, cards: split("plugins", &own, &shared, make_rows) })
         }
-        Tab::Skills => {
-            let (shared, mut own) = st.skills.clone().unwrap_or_default();
-            own.retain(|sk| !shared.iter().any(|sh| sh.name == sk.name && sh.path == sk.path));
-            let make_rows = |list: &[SkillInfo], key: &str| {
-                catalog_card(p, key, list.iter().map(|sk| skill_row(p, &format!("{key}-{}", sk.name), sk)).collect())
-            };
-            ops.section(s, p, SectionArgs { kind: "skills", action: ops.skills_link(p), empty: own.is_empty(), status: None, cards: split("skills", &own, &shared, make_rows) })
-        }
         Tab::Lsps => ops.lsps(p, st.lsps.as_ref()),
     };
     let content = col()
@@ -317,7 +305,6 @@ fn view_inner(s: &dyn SettingsHost, ops: &dyn view_ops::ProjectExtensionsOps, p:
                         match st.tab {
                             Tab::Mcps => "mcps",
                             Tab::Plugins => "plugins",
-                            Tab::Skills => "skills",
                             Tab::Lsps => "lsps",
                         }
                     ))
@@ -369,11 +356,6 @@ fn mcp_row(s: &dyn SettingsHost, p: &Pal, dir: &str, prefix: &str, name: &str) -
     line(format!("{prefix}-{name}"), 16.0).child(lead).child(trailing)
 }
 
-fn skill_row(p: &Pal, key: &str, skill: &SkillInfo) -> El {
-    let name_el = skill_name(p, skill, NAME);
-    line(key.to_owned(), 8.0).child(icon(&ic::POST_SKILL, 16.0).color(p.icon_muted)).child(name_el)
-}
-
 /// A catalog row, 56 tall at least, with its items centred.
 fn line(key: String, gap: f32) -> El {
     row().key(key).w_full().min_h(56.0).py(16.0).gap(gap).center_y()
@@ -401,7 +383,6 @@ fn tabs<H: ExtensionHost>(p: &Pal, on: Tab) -> El {
     for (tab, id, label) in [
         (Tab::Mcps, "mcps", t!("settings.extensions.tab.mcps")),
         (Tab::Plugins, "plugins", t!("settings.extensions.tab.plugins")),
-        (Tab::Skills, "skills", t!("settings.extensions.tab.skills")),
         (Tab::Lsps, "lsps", t!("project.settings.extensions.tab.lsps")),
     ] {
         let picked = tab == on;

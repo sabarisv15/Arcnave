@@ -17,7 +17,7 @@ use super::{header_with, page_with};
 use crate::host::SettingsHost;
 use crate::preferences::{self, ChoiceCurrent, ChoiceWrite, PreferenceKey, PreferencePage, PreferenceRow, RowDescription};
 use crate::types::{DockPlacement, TerminalMarkShell};
-use crate::{Choice as _, FollowUp, Settings, StartIn, TitlebarPosition, Worktree, change_settings, set_terminal_placement, setting, switch};
+use crate::{FollowUp, Settings, StartIn, TitlebarPosition, change_settings, set_terminal_placement, setting, switch};
 
 fn is_macos(_: &Settings, _: &dyn SettingsHost) -> bool {
     cfg!(target_os = "macos")
@@ -34,14 +34,6 @@ fn start_in_description(st: &Settings, s: &dyn SettingsHost) -> Cow<'static, str
         (StartIn::Directory, None) => Cow::Borrowed(t!("rune.settings.newSession.startIn.directoryUnknown")),
         (StartIn::Project, _) => Cow::Borrowed(t!("rune.settings.newSession.startIn.description")),
     }
-}
-
-fn worktree_description(st: &Settings, _: &dyn SettingsHost) -> Cow<'static, str> {
-    Cow::Borrowed(match st.worktree {
-        Worktree::Default => t!("rune.settings.newSession.worktree.defaultDescription"),
-        Worktree::New => t!("rune.settings.newSession.worktree.newDescription"),
-        Worktree::LastUsed => t!("rune.settings.newSession.worktree.lastUsedDescription"),
-    })
 }
 
 fn follow_up_description(_: &Settings, _: &dyn SettingsHost) -> Cow<'static, str> {
@@ -61,13 +53,6 @@ fn toggle_terminal_mark(s: &mut dyn SettingsHost, id: &'static str) {
             x.terminal_marks.push(id.to_owned());
         }
     });
-}
-
-fn pick_worktree(host: &mut dyn SettingsHost, id: &str, _: &mut Tx) {
-    let picked = Worktree::parse(Some(id));
-    if host.settings().worktree == picked { return; }
-    change_settings(host, |x| x.worktree = picked);
-    host.sync_draft_worktree();
 }
 
 const fn gen_switch(
@@ -130,22 +115,8 @@ pub(crate) const MAIN_PREFERENCES: &[PreferenceRow] = &[
     gen_choice::<StartIn>("settings-new-session-start", "settings-new-session-start-select", key!("rune.settings.newSession.startIn.title"), RowDescription::Dynamic(start_in_description), |s| s.start_in.name(), |x, id| x.start_in = StartIn::parse(Some(id)))
         .search_description(key!("rune.settings.newSession.startIn.description"))
         .keywords("new session start project default directory folder"),
-    gen_select(
-        "settings-new-session-worktree",
-        "settings-new-session-worktree-select",
-        key!("rune.settings.newSession.worktree.title"),
-        RowDescription::Dynamic(worktree_description),
-        |_| preferences::map_options(Worktree::ALL, Worktree::name, Worktree::label),
-        ChoiceCurrent::Static(|s| s.worktree.name()),
-        ChoiceWrite::Host(pick_worktree),
-    )
-        .search_description(key!("rune.settings.newSession.worktree.defaultDescription"))
-        .keywords("worktree workspace checkout new last used")
-        .visible(|st, _| st.start_in == StartIn::Project),
     gen_switch_host("settings-auto-accept-permissions", "auto-accept-switch", key!("command.permissions.autoaccept.enable"), key!("settings.permissions.autoAccept.default.description"), |s| s.auto_accept, |s, on| s.set_auto_accept(on))
         .keywords("permissions approve allow auto accept default"),
-    gen_switch("settings-show-custom-agents", "show-agent", key!("settings.general.row.showCustomAgents.title"), key!("settings.general.row.showCustomAgents.description"), |s| s.show_agent, |x, on| x.show_agent = on)
-        .omit_search_description(),
     gen_choice::<FollowUp>("settings-follow-up-behavior", "settings-follow-up-behavior-select", key!("settings.general.row.followUpBehavior.title"), RowDescription::Dynamic(follow_up_description), |s| s.follow_up.name(), |x, id| x.follow_up = FollowUp::parse(Some(id)))
         .keywords("queue steer follow up")
         .omit_search_description(),
@@ -199,12 +170,7 @@ pub(crate) const TAIL_PREFERENCES: &[PreferenceRow] = &[
 #[inline(never)]
 fn terminal_placement_row(p: &Pal, control: El) -> (&'static str, El) {
     let placement_help = t!("rune.settings.general.row.terminalPlacement.description");
-    let placement_help = if cfg!(windows) {
-        format!("{placement_help} {}", t!("rune.settings.general.row.terminalPlacement.wslFolder"))
-    } else {
-        placement_help.to_owned()
-    };
-    ("terminal-placement", setting(p, "terminal-placement", t!("rune.settings.general.row.terminalPlacement.title"), &placement_help, control))
+    ("terminal-placement", setting(p, "terminal-placement", t!("rune.settings.general.row.terminalPlacement.title"), placement_help, control))
 }
 
 #[inline(never)]
@@ -216,7 +182,7 @@ fn terminal_mark_switch_face(p: &Pal, shell: TerminalMarkShell, on: bool) -> El 
 fn terminal_mark_row(p: &Pal, shell: TerminalMarkShell, control: El) -> (&'static str, El) {
     let description = match shell {
         TerminalMarkShell::Cmd => t!("rune.settings.general.row.terminalMarks.descriptionCmd").to_owned(),
-        TerminalMarkShell::GitBash | TerminalMarkShell::Wsl => t!("rune.settings.general.row.terminalMarks.descriptionBash", shell = shell.label()),
+        TerminalMarkShell::GitBash => t!("rune.settings.general.row.terminalMarks.descriptionBash", shell = shell.label()),
         TerminalMarkShell::Pwsh | TerminalMarkShell::PowerShell => t!("rune.settings.general.row.terminalMarks.description", shell = shell.label()),
     };
     let title = t!("rune.settings.general.row.terminalMarks.title", shell = shell.label());

@@ -436,14 +436,7 @@ fn ensure_projects_target_mounted(s: &mut dyn SettingsHost, target: &str) -> boo
 fn ensure_target_mounted(s: &mut dyn SettingsHost, page: &Page, target: &str) -> bool {
     match page {
         Page::Projects => ensure_projects_target_mounted(s, target),
-        Page::Roles => {
-            if !s.settings().model_roles() { return false; }
-            if target == TITLE_MODEL_TARGET { return true; }
-            let Some(agent_id) = target.strip_prefix("settings-subagent-model-") else { return false };
-            let server = &s.settings_pages().server.key;
-            s.settings_pages().roles.subagents(server).iter().any(|e| e.id == agent_id)
-        }
-        Page::Models => !s.settings().model_roles() && target == TITLE_MODEL_TARGET,
+        Page::Models => target == TITLE_MODEL_TARGET,
         _ => false,
     }
 }

@@ -4,7 +4,7 @@
 use super::{SETTINGS_PAGES, SETTINGS_SCREEN};
 use arcnave_feature_settings::{
     ABOUT_NOTICES_OVERLAY_ID, OVERLAY_ID, PROVIDER_REMOVAL_OVERLAY_ID, Scheme, Settings,
-    THEME_PICKER_OVERLAY_ID, WORKTREE_DELETE_OVERLAY_ID, change_settings, pages, set_fold_user, set_scheme,
+    THEME_PICKER_OVERLAY_ID, change_settings, pages, set_fold_user, set_scheme,
     set_show_agent,
 };
 use arcnave_kernel::{CommandEntry, Feature, KernelBuilder, OverlayRegistration};
@@ -289,14 +289,6 @@ impl Feature<App> for SettingsFeature {
                 .with_dismiss(|s, tx| split::dismiss_overlay(s, tx, SettingsOverlay::AboutNotices)),
         );
         builder.register_overlay(
-            OverlayRegistration::<App>::new(WORKTREE_DELETE_OVERLAY_ID)
-                .with_render(crate::overlays::layer::ACTION_DIALOG, |s, cx| {
-                    split::render_overlay(s, cx, SettingsOverlay::WorktreeDelete)
-                })
-                .above(crate::terminal::PASTE_OVERLAY_ID)
-                .with_dismiss(|s, tx| split::dismiss_overlay(s, tx, SettingsOverlay::WorktreeDelete)),
-        );
-        builder.register_overlay(
             OverlayRegistration::<App>::new(OVERLAY_ID)
                 // Full-page Settings renders inside `shell`'s main panel (not as an overlay), so its
                 // key handler runs last in `key_band::LOW`, after both switchers.
@@ -336,9 +328,6 @@ impl Feature<App> for SettingsFeature {
                 (m.poll_servers_unavailable)(s, tx);
                 false
             })
-        });
-        builder.schedule(stage::DERIVE_TIMELINE, "settings.worktrees", |s, _, tx| {
-            split::poll_with(s, |m, s| (m.poll_worktrees)(s, tx))
         });
         builder.schedule(stage::REACT_STATUS, "settings.project", |s, _, tx| {
             split::poll_with(s, |m, s| (m.poll_project)(s, tx))

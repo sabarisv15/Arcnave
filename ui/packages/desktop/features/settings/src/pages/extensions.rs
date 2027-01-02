@@ -68,20 +68,6 @@ impl<H: 'static> ExtensionHost for H {
 }
 
 #[inline(never)]
-pub(super) fn skills_link<H: ExtensionHost>(p: &Pal, font: TextStyle) -> El {
-    let words = t!("settings.extensions.addSkills");
-    const URL: &str = "https://github.com/sabarisv15/arcnave#skills-and-capabilities";
-    <H as ExtensionHost>::open_link(
-        text(words)
-            .key("settings-extension-link")
-            .font(font)
-            .color(p.accent)
-            .spans(vec![Span::new(0, words.len()).underline(p.accent)])
-            .link(rune::Link::new(0..words.len(), URL).role("link").label(words).hover(rune::LinkPaint::new().color(p.accent_hover).underline(p.accent_hover))),
-    )
-}
-
-#[inline(never)]
 pub(super) fn mcp_row_parts(s: &dyn SettingsHost, p: &Pal, dir: &str, server: &McpServer, name_font: TextStyle) -> (El, El, El) {
     let name = &server.name;
     let disabled = server.status == McpStatus::Disabled;
@@ -95,18 +81,6 @@ pub(super) fn mcp_row_parts(s: &dyn SettingsHost, p: &Pal, dir: &str, server: &M
         .min_w(0.0);
     let trailing = s.mcp_row_trailing(p, dir, server);
     (widgets::status_dot(p, server.status.name()), name_el, trailing)
-}
-
-#[inline(never)]
-pub(super) fn skill_name(p: &Pal, skill: &SkillInfo, name_font: TextStyle) -> El {
-    text(skill.name.clone())
-        .font(name_font)
-        .color(p.text)
-        .truncate()
-        .help_when_truncated(skill.name.clone())
-        .help_above()
-        .shrink()
-        .min_w(0.0)
 }
 
 #[inline(never)]
@@ -373,7 +347,6 @@ trait ExtensionsOps {
     fn wire_tab(&self, pill: El, tab: ExtensionsTab) -> El;
     fn wire_check_updates(&self, btn: Button) -> Button;
     fn wire_update_plugin(&self, btn: Button, target: String) -> Button;
-    fn skills_link(&self, p: &Pal) -> El;
     fn load_failed(&self, p: &Pal, key: &str, message: &str, on_retry: fn(&mut dyn SettingsHost, &mut Tx)) -> El;
 }
 
@@ -398,7 +371,6 @@ impl<H: SettingsHost + PopupHost + 'static> ExtensionsOps for H {
     fn wire_tab(&self, pill: El, tab: ExtensionsTab) -> El { wire_tab_for::<H>(pill, tab) }
     fn wire_check_updates(&self, btn: Button) -> Button { wire_check_updates_for::<H>(btn) }
     fn wire_update_plugin(&self, btn: Button, target: String) -> Button { wire_update_plugin_for::<H>(btn, target) }
-    fn skills_link(&self, p: &Pal) -> El { skills_link::<H>(p, LINE) }
     fn load_failed(&self, p: &Pal, key: &str, message: &str, on_retry: fn(&mut dyn SettingsHost, &mut Tx)) -> El {
         load_failed_with::<H>(p, key, message, t!("common.retry"), on_retry)
     }
@@ -416,7 +388,6 @@ impl<H: 'static> ExtensionsOps for WasmExtensionsOps<'_, H> {
     fn wire_tab(&self, pill: El, tab: ExtensionsTab) -> El { wire_tab_for::<H>(pill, tab) }
     fn wire_check_updates(&self, btn: Button) -> Button { wire_check_updates_for::<H>(btn) }
     fn wire_update_plugin(&self, btn: Button, target: String) -> Button { wire_update_plugin_for::<H>(btn, target) }
-    fn skills_link(&self, p: &Pal) -> El { skills_link::<H>(p, LINE) }
     fn load_failed(&self, p: &Pal, key: &str, message: &str, on_retry: fn(&mut dyn SettingsHost, &mut Tx)) -> El {
         load_failed_with::<H>(p, key, message, t!("common.retry"), on_retry)
     }
@@ -454,13 +425,11 @@ fn view_inner(s: &dyn SettingsHost, ops: &dyn ExtensionsOps, p: &Pal) -> El {
     let (link, content) = match tab {
         ExtensionsTab::Mcps => (manage(p), mcps(s, ops, p)),
         ExtensionsTab::Plugins => (plugins_header_actions(s, ops, p), plugins_body(s, ops, p)),
-        ExtensionsTab::Skills => (ops.skills_link(p), skills_body(s, ops, p)),
     };
     let extra = (tab == ExtensionsTab::Plugins).then(|| s.plugin_extensions_section(p)).flatten();
     let tab_id = match tab {
         ExtensionsTab::Mcps => "mcps",
         ExtensionsTab::Plugins => "plugins",
-        ExtensionsTab::Skills => "skills",
     };
     extensions_page_frame(
         p,
@@ -530,7 +499,6 @@ fn tabs(p: &Pal, ops: &dyn ExtensionsOps, on: ExtensionsTab) -> El {
     let pills = [
         (ExtensionsTab::Mcps, "mcps", t!("settings.extensions.tab.mcps")),
         (ExtensionsTab::Plugins, "plugins", t!("settings.extensions.tab.plugins")),
-        (ExtensionsTab::Skills, "skills", t!("settings.extensions.tab.skills")),
     ]
     .into_iter()
     .map(|(tab, id, label)| ops.wire_tab(tab_pill_face(p, id, label, tab == on), tab))
@@ -648,28 +616,4 @@ fn plugins_body(s: &dyn SettingsHost, ops: &dyn ExtensionsOps, p: &Pal) -> Vec<E
         }
     }
     out
-}
-
-#[inline(never)]
-fn sorted_skills(st: &State) -> Vec<&SkillInfo> {
-    let mut skills: Vec<&SkillInfo> = st.skills.as_deref().unwrap_or_default().iter().collect();
-    skills.sort_by(|a, b| rune::text::compare_names(&a.name, &b.name));
-    skills
-}
-
-#[inline(never)]
-fn skill_row(p: &Pal, name: &str, name_el: El, last: bool) -> El {
-    extension_row(p, format!("settings-skills-{name}"), icon(&ic::POST_SKILL, 16.0).color(p.icon_muted), name_el, None, None, last)
-}
-
-#[inline(never)]
-fn skills_body(s: &dyn SettingsHost, _ops: &dyn ExtensionsOps, p: &Pal) -> Vec<El> {
-    let st = &s.settings_pages().extensions;
-    let skills = sorted_skills(st);
-    let total = skills.len();
-    let rows: Vec<El> = skills.iter().enumerate().map(|(k, sk)| {
-        let name_el = skill_name(p, sk, NAME);
-        skill_row(p, &sk.name, name_el, k + 1 == total)
-    }).collect();
-    if rows.is_empty() { Vec::new() } else { vec![catalog_card(p, "settings-skills", rows, false)] }
 }

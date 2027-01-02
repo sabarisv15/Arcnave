@@ -82,8 +82,6 @@ fn build_switcher_menu(s: &dyn SettingsHost) -> Menu {
     });
     Menu::new(t!("settings.server.switcher.label"))
         .items(items)
-        .separator()
-        .item(Item::new("\u{0}manage", t!("settings.server.switcher.manage")).slot_icon(&ic::SERVER))
         .align(Align::End)
         .gap(6.0)
         .item_inset(8.0)
@@ -92,10 +90,8 @@ fn build_switcher_menu(s: &dyn SettingsHost) -> Menu {
 }
 
 fn pick_switcher(s: &mut dyn SettingsHost, picked: Option<&str>, tx: &mut Tx) {
-    match picked {
-        None => {}
-        Some("\u{0}manage") => crate::pages::open_page(s, crate::pages::Page::Servers, tx),
-        Some(key) => select(s, &ServerKey::new(key), tx),
+    if let Some(key) = picked {
+        select(s, &ServerKey::new(key), tx);
     }
 }
 

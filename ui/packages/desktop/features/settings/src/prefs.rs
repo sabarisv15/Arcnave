@@ -243,8 +243,10 @@ impl crate::Settings {
 
     /// Experimental › Home folder (`homeFolder`): Home pinned in the project picker and the default
     /// for new sessions. On by default in dev builds, off in stable and beta until it graduates.
+    /// Whether the Home folder is available as a project-free chat workspace.
+    /// Enabled by default across all build channels in ArcNave.
     pub fn home_folder(&self) -> bool {
-        self.home_folder.unwrap_or(!matches!(option_env!("OPENCODE_RUNE_BUILD_CHANNEL"), Some("stable" | "beta")))
+        self.home_folder.unwrap_or(true)
     }
 }
 

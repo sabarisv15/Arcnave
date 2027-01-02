@@ -436,6 +436,19 @@ pub(crate) fn first_launch(s: &mut App, tx: &mut Tx) {
     }
     cancel_sources_wake(s, tx);
     let should_trigger = on_empty_home && only_sidecar;
+    if should_trigger && let Some(home_dir) = s.home_folder().map(std::borrow::Cow::into_owned) {
+        for effect in dispatch(Event::FinishRequested { directory: None }) {
+            if matches!(effect, Effect::PersistComplete) {
+                persist_complete();
+            }
+        }
+        s.new_session_in(&home_dir, tx);
+        if crate::auto_focus_composer(tx) {
+            s.composer.focused = true;
+        }
+        crate::view::splash::onboarding_settled(s, tx);
+        return;
+    }
     let directory = if should_trigger {
         let Some(dir) = documents_dir().map(|d| d.join(arcnave_i18n::t!("desktop.onboarding.defaultProject"))) else {
             crate::view::splash::reveal_now(s, tx);

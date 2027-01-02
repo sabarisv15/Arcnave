@@ -102,17 +102,7 @@ impl PickerHost for App {
         }
     }
     fn picker_agent_enabled(&self) -> bool {
-        if self.settings.show_agent {
-            return true;
-        }
-        let (is_subagent, current_agent) = match rune::Tracked::untracked(&self.route) {
-            Route::Session { id, .. } => match self.session_untracked(id) {
-                Some(info) => (info.parent.is_some(), Some(info.agent.as_str())),
-                None => (false, None),
-            },
-            _ => (false, None),
-        };
-        self.agent_enabled_for(is_subagent, current_agent)
+        false
     }
     fn picker_uses_drawer(&self, kind: Kind) -> bool {
         kind != Kind::Project

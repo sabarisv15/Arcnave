@@ -294,7 +294,7 @@ fn wake(s: &mut App, key: &ServerKey, tx: &mut Tx) {
 /// [`wake`], then Settings › Servers so the user can inspect `key`.
 fn open_server_settings(s: &mut App, key: &ServerKey, tx: &mut Tx) {
     wake(s, key, tx);
-    s.open_settings_page(crate::settings::pages::Page::Servers, tx);
+    s.open_settings_page(crate::settings::pages::Page::Providers, tx);
 }
 
 /// Runs the appropriate sign-in or reconnect recovery action for a signed-out `server`.

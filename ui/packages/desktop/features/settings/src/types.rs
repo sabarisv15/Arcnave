@@ -489,11 +489,10 @@ pub enum TerminalMarkShell {
     PowerShell,
     Cmd,
     GitBash,
-    Wsl,
 }
 
 impl TerminalMarkShell {
-    pub const ALL: [Self; 5] = [Self::Pwsh, Self::PowerShell, Self::Cmd, Self::GitBash, Self::Wsl];
+    pub const ALL: [Self; 4] = [Self::Pwsh, Self::PowerShell, Self::Cmd, Self::GitBash];
 
     /// Its id in the settings (`terminal.marks`).
     pub fn id(self) -> &'static str {
@@ -502,7 +501,6 @@ impl TerminalMarkShell {
             Self::PowerShell => "powershell",
             Self::Cmd => "cmd",
             Self::GitBash => "gitbash",
-            Self::Wsl => "wsl",
         }
     }
 
@@ -513,7 +511,6 @@ impl TerminalMarkShell {
             Self::PowerShell => "terminal-marks-powershell",
             Self::Cmd => "terminal-marks-cmd",
             Self::GitBash => "terminal-marks-gitbash",
-            Self::Wsl => "terminal-marks-wsl",
         }
     }
 
@@ -524,7 +521,6 @@ impl TerminalMarkShell {
             Self::PowerShell => "Windows PowerShell",
             Self::Cmd => "cmd",
             Self::GitBash => "Git Bash",
-            Self::Wsl => "WSL",
         }
     }
 }

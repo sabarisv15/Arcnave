@@ -79,25 +79,23 @@ pub(super) fn options_with_any(host: &dyn Any, p: &Pal, x: &Project, key: &str, 
 pub enum Tab {
     #[default]
     General,
-    Worktrees,
     Extensions,
 }
 
 impl Tab {
-    pub const ALL: [Tab; 3] = [Tab::General, Tab::Worktrees, Tab::Extensions];
+    pub const ALL: [Tab; 2] = [Tab::General, Tab::Extensions];
 
     pub fn id(self) -> &'static str {
-        match self { Tab::General => "project-general", Tab::Worktrees => "project-workspaces", Tab::Extensions => "project-extensions" }
+        match self { Tab::General => "project-general", Tab::Extensions => "project-extensions" }
     }
     pub fn label(self) -> &'static str {
         match self {
             Tab::General => t!("settings.general.section.general"),
-            Tab::Worktrees => t!("settings.tab.workspaces"),
             Tab::Extensions => t!("settings.tab.extensions"),
         }
     }
     pub fn icon(self) -> &'static Icon {
-        match self { Tab::General => &ic::FOLDER, Tab::Worktrees => &ic::OUTLINE_WORKTREE, Tab::Extensions => &ic::EXTENSIONS }
+        match self { Tab::General => &ic::FOLDER, Tab::Extensions => &ic::EXTENSIONS }
     }
 }
 
@@ -183,11 +181,6 @@ pub fn load(s: &mut dyn SettingsHost, dir: &str, tab: Tab) {
         });
     }
     match tab {
-        Tab::Worktrees => {
-            if let Some(id) = project(s, dir).map(|p| p.id.clone()) {
-                s.list_worktrees(&id);
-            }
-        }
         Tab::Extensions => super::project_extensions::load(s, dir),
         Tab::General => {}
     }
@@ -205,7 +198,6 @@ pub fn view<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal, dir: &str, ta
             #[cfg(not(target_arch = "wasm32"))]
             { general(s, p, &x) }
         }
-        Tab::Worktrees => super::worktrees::view_for(s, p, Some(&x.id)),
         Tab::Extensions => super::project_extensions::view(s, p, &x),
     }
 }
@@ -341,7 +333,7 @@ fn general<H: ProjectHost>(s: &H, p: &Pal, x: &Project) -> El {
     let name_failed = st.failed.contains(&Field::Name);
     let server_link = multi_server_name_op(host).map(|name| {
         server_link_face(p, name)
-            .on_press(|s: &mut H, tx: &mut Tx| <H as ProjectHost>::with_host_mut(s, |h| open_page_op(h, Page::Servers, tx)))
+            .on_press(|s: &mut H, tx: &mut Tx| <H as ProjectHost>::with_host_mut(s, |h| open_page_op(h, Page::Providers, tx)))
     });
     let mut name_builder = rune_kit::TextInput::new(&st.name)
         .placeholder(folder)

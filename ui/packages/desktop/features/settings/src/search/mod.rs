@@ -218,17 +218,13 @@ fn build_index(s: &dyn SettingsHost, inputs: &cache::IndexInputs<'_>) -> Vec<Ent
                 .iter()
                 .find(|p| p.id == *id)
                 .map_or_else(|| id.clone(), |p| p.title.clone()),
-            Page::Servers if multiple => t!("settings.tab.servers").to_owned(),
             other => other.tab_label().to_owned(),
         };
         let keywords = match page {
             Page::Shortcuts => "keybind keyboard hotkey",
             Page::About => "version license credits",
-            Page::Experimental => "experiments preview beta",
-            Page::Worktrees => "workspaces disk usage cleanup delete",
             Page::Providers => "connect api key credentials",
             Page::Models => "model picker visibility",
-            Page::Roles => "subagents agents general explore title model",
             _ => "",
         };
         let id = format!("{}::{label}", page.id());
@@ -256,64 +252,26 @@ fn build_index(s: &dyn SettingsHost, inputs: &cache::IndexInputs<'_>) -> Vec<Ent
         add(row.page.to_page(), row.key.target, row.title, row.section, row.search_description_key(), meta.keywords);
     }
     for (page, target, title, section, description, keywords) in CUSTOM_ROWS {
-        if matches!(page, Page::Servers) && !selected.availability.can_index() {
-            continue;
-        }
         add(page.clone(), target, *title, *section, *description, keywords);
     }
     if selected.availability.can_index() {
-        if s.settings().model_roles() {
-            add(
-                Page::Roles,
-                "settings-subagent-model-general",
-                key!("settings.roles.subagent.general.title"),
-                Some(key!("settings.roles.section.subagents")),
-                Some(key!("settings.roles.subagent.general.description")),
-                "subagent general agent model override default session",
-            );
-            add(
-                Page::Roles,
-                "settings-subagent-model-explore",
-                key!("settings.roles.subagent.explore.title"),
-                Some(key!("settings.roles.section.subagents")),
-                Some(key!("settings.roles.subagent.explore.description")),
-                "subagent explore search agent model override default session",
-            );
-        }
-        let (title_page, title_section) = if s.settings().model_roles() {
-            (Page::Roles, Some(key!("settings.roles.section.background")))
-        } else {
-            (Page::Models, None)
-        };
         add(
-            title_page,
+            Page::Models,
             "settings-title-model",
             key!("settings.models.titleModel.title"),
-            title_section,
+            None,
             Some(key!("settings.models.titleModel.description")),
             "title name thread regenerate ai model automatic small",
         );
     }
     add(Page::General, "settings-navigation-mode", key!("navigation.setting.mode.title"), Some(key!("navigation.page.title")), Some(key!("navigation.setting.mode.description")), "tabs sessions navigation sidebar layout top side vertical horizontal");
     if cfg!(windows) {
-        add(Page::General, "terminal-marks-pwsh", key!("rune.settings.general.row.terminalMarks.search"), None, None, "terminal shell integration prompt marks osc 133 powershell pwsh cmd git bash wsl");
+        add(Page::General, "terminal-marks-pwsh", key!("rune.settings.general.row.terminalMarks.search"), None, None, "terminal shell integration prompt marks osc 133 powershell pwsh cmd git bash");
     }
     add(Page::General, "terminal-placement", key!("rune.settings.general.row.terminalPlacement.title"), None, Some(key!("rune.settings.general.row.terminalPlacement.description")), "terminal dock side bottom");
-    if pages::experimental::mcp_apps_visible(s) {
-        add(
-            Page::Experimental,
-            "settings-mcp-apps",
-            key!("rune.settings.experimental.row.mcpApps.title"),
-            None,
-            Some(key!("rune.settings.experimental.row.mcpApps.description")),
-            "mcp apps interactive views ui tools widgets",
-        );
-    }
-    add(Page::Experimental, "record-glitches", key!("rune.settings.developer.rewind.title"), Some(key!("rune.settings.developer.title")), None, "glitch record frames developer");
     for (tab, id, title, keywords) in [
         (ExtensionsTab::Mcps, "mcps", t!("settings.extensions.tab.mcps"), "model context protocol tools"),
         (ExtensionsTab::Plugins, "plugins", t!("settings.extensions.tab.plugins"), "extension gui built-in"),
-        (ExtensionsTab::Skills, "skills", t!("settings.extensions.tab.skills"), ""),
     ] {
         let mut e = entry(format!("extensions:{id}"), &Page::Extensions, title, Page::Extensions.label(), None, keywords, "", false);
         e.subtab = Some(tab);
@@ -321,27 +279,11 @@ fn build_index(s: &dyn SettingsHost, inputs: &cache::IndexInputs<'_>) -> Vec<Ent
     }
     append_shortcut_entries(s, &mut out);
     plugin_entries(s, inputs.plugin_search, inputs.resolved_pages, &mut out);
-    for e in out.iter_mut().filter(|e| e.page.per_server() || e.target.as_deref() == Some("settings-shell")) {
+    for e in out.iter_mut().filter(|e| e.page.per_server()) {
         if multiple {
             e.owner = selected.name.clone();
             e.server = Some(selected.key.clone());
         }
-    }
-    for server in servers {
-        let mut e = entry(
-            format!("server:{}", server.key),
-            &Page::Servers,
-            &server.name,
-            t!("settings.server.section.connection"),
-            None,
-            "",
-            "",
-            false,
-        );
-        e.owner = t!("settings.tab.servers").into();
-        e.entity = true;
-        e.server = multiple.then(|| server.key.clone());
-        out.push(e);
     }
     // The projects of the server the pages show, once the window has read them.
     if selected.availability.can_index() && *inputs.active_server_key == selected.key {
@@ -459,7 +401,7 @@ fn plugin_entries(s: &dyn SettingsHost, items: &[PluginSearchItem], resolved: &[
         let (page, where_) = match e.page.as_str() {
             "general" => (Page::General, format!("{} / {}", Page::General.label(), e.owner)),
             "plugins" => (Page::Extensions, Page::Extensions.label().to_owned()),
-            "servers" => (Page::Servers, Page::Servers.label().to_owned()),
+            "servers" => (Page::Providers, Page::Providers.label().to_owned()),
             id => {
                 let (key, title) = resolved
                     .iter()
@@ -492,7 +434,6 @@ const CUSTOM_ROWS: &[Row] = &[
     (Page::Appearance, "settings-renderer", key!("rune.renderer.title"), None, Some(key!("rune.renderer.description")), "graphics gpu cpu software hardware acceleration memory remote desktop rdp vm restart"),
     #[cfg(target_arch = "wasm32")]
     (Page::Appearance, "settings-renderer", key!("rune.renderer.title"), None, Some(key!("rune.renderer.description.web")), "graphics gpu cpu software hardware acceleration memory webgpu canvas reload"),
-    (Page::Servers, "settings-shell", key!("settings.general.row.shell.title"), None, Some(key!("settings.general.row.shell.description")), "bash zsh powershell"),
 ];
 
 /// `rankSettings`: entries any of whose words the query names, the pages first, then the
